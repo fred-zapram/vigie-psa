@@ -1,0 +1,9 @@
+{% load i18n espace %}{% autoescape off %}{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% blocktranslate with qui=invite_par|personne count jours=jours %}{{ qui }} vous invite sur Vigie PSA ({{ societe }}). Choisissez votre mot de passe avec ce lien, valable {{ jours }} jour et utilisable une fois :{% plural %}{{ qui }} vous invite sur Vigie PSA ({{ societe }}). Choisissez votre mot de passe avec ce lien, valable {{ jours }} jours et utilisable une fois :{% endblocktranslate %}
+{{ lien }}
+
+{% blocktranslate with identifiant=user.get_username %}Votre identifiant : {{ identifiant }}{% endblocktranslate %}
+
+{% translate "Vous ne connaissez pas cette personne ? Ignorez ce mail : sans mot de passe choisi, le compte reste fermé." %}
+{% endautoescape %}

@@ -1,19 +1,31 @@
-{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% extends "comptes/base_acces.html" %}{% load static espace i18n %}
 {% block titre %}{% translate "Vérification en deux étapes" %}{% endblock %}
 {% block contenu %}
 <span class="acces-icone" aria-hidden="true">{% icone 'cadenas' 22 %}</span>
 <h1>{% translate "Vérification en deux étapes" %}</h1>
+{% if cles %}
+<div class="acces-cle" data-cles-connexion data-options="{% url 'connexion_cle_options' %}" data-envoi="{% url 'connexion_cle' %}"
+  data-csrf="{{ csrf_token }}" data-txt-attente="{% translate 'Suivez les indications de votre appareil…' %}"
+  data-txt-annule="{% translate 'Vérification annulée. Réessayez, ou saisissez un code.' %}" data-txt-erreur="{% translate 'Clé refusée. Réessayez, ou saisissez un code.' %}">
+  <button type="button" class="bouton bouton--principal bouton--large" data-cles-bouton>{% icone 'cle' 17 %} {% translate "Utiliser ma clé d'accès" %}</button>
+  <p class="petit" data-cles-message role="status" aria-live="polite"></p>
+  <p class="cles-non-gere petit discret" hidden>{% translate "Ce navigateur ne gère pas les clés d'accès : saisissez un code." %}</p>
+</div>
+<p class="acces-ou"><span>{% if apps %}{% translate "ou saisissez un code" %}{% else %}{% translate "ou un code de secours" %}{% endif %}</span></p>
+{% else %}
 <p class="acces-texte">{% translate "Saisissez le code à 6 chiffres affiché par votre application d'authentification." %}</p>
+{% endif %}
 <form method="post" novalidate>{% csrf_token %}
   {% if erreur %}<div class="acces-erreur" role="alert">{{ erreur }}</div>{% endif %}
-  <div class="zone"><label for="id_code">{% translate "Code" %}</label>
-    <input class="champ champ--code" id="id_code" name="code" inputmode="numeric" autocomplete="one-time-code"
-      autocapitalize="none" spellcheck="false" maxlength="20" required autofocus aria-describedby="aide-code"{% if erreur %} aria-invalid="true"{% endif %}></div>
-  <button class="bouton bouton--principal bouton--large">{% translate "Vérifier" %}</button>
+  <div class="zone"><label for="id_code">{% if apps %}{% translate "Code" %}{% else %}{% translate "Code de secours" %}{% endif %}</label>
+    <input class="champ champ--code" id="id_code" name="code" inputmode="{% if apps %}numeric{% else %}text{% endif %}" autocomplete="one-time-code"
+      autocapitalize="none" spellcheck="false" maxlength="20" required{% if not cles %} autofocus{% endif %} aria-describedby="aide-code"{% if erreur %} aria-invalid="true"{% endif %}></div>
+  <button class="bouton {% if not cles %}bouton--principal {% endif %}bouton--large">{% translate "Vérifier" %}</button>
 </form>
 <details class="acces-details" id="aide-code">
   <summary>{% translate "Je n'ai pas mon téléphone" %}</summary>
   <p>{% translate "Saisissez dans le même champ l'un de vos codes de secours (10 caractères, par exemple abcde-23456). Chacun ne sert qu'une fois." %}</p>
   <p>{% translate "Plus de code de secours ? Un administrateur peut retirer votre double authentification ; vous la reconfigurerez à la connexion suivante." %}</p>
 </details>
+<script src="{% static 'zapram/cles-acces.js' %}" defer></script>
 {% endblock %}

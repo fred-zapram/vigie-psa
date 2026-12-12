@@ -100,6 +100,7 @@ class AccesTests(TestCase):
         self.assertRedirects(self.client.get("/pipeline/"), "/connexion/?next=/pipeline/")
 
 
+@override_settings(OIDC_ACTIVE=True)
 class PageDroitsTests(TestCase):
     def setUp(self):
         self.camille = User.objects.create_user("camille", password="x", is_staff=True, is_superuser=True)
@@ -164,7 +165,7 @@ class SynchronisationTests(TestCase):
     def test_synchroniser(self):
         with mock.patch("droits.synchro.authentik._appel", return_value=REPONSE) as appel:
             resume = synchroniser()
-        self.assertEqual(appel.call_args.kwargs["include_users"], "true")
+        self.assertEqual(appel.call_args_list[0].kwargs["include_users"], "true")
         self.assertIn("3 groupes lus", resume)
         self.assertEqual({g.nom for g in self.jp.groupes_authentik.all()}, {"Sales", "PSA - utilisateurs"})
         self.assertFalse(self.ancien.groupes_authentik.exists())

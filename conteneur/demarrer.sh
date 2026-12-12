@@ -6,4 +6,4 @@ python manage.py migrate --noinput
 if [ -n "$PSA_THEMES_DOSSIER" ]; then
   python manage.py collectstatic --noinput --verbosity 0
 fi
-exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-2}" --timeout 60 --access-logfile -
+exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-2}" --timeout 60 --access-logfile - --no-control-socket

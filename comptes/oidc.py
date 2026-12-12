@@ -28,7 +28,7 @@ class AuthentikBackend(OIDCAuthenticationBackend):
         # Certains fournisseurs (Microsoft Entra ID) ne renvoient les groupes, rôles ou l'adresse que
         # dans le jeton d'identité, déjà vérifié à ce stade : on complète l'userinfo avec ses valeurs.
         infos = super().get_userinfo(access_token, id_token, payload)
-        for cle in (settings.OIDC_CLAIM_GROUPES, "email", "name"):
+        for cle in (settings.OIDC_CLAIM_GROUPES, "email", "name", settings.OIDC_CLAIM_PHOTO):
             if cle not in infos and cle in (payload or {}):
                 infos[cle] = payload[cle]
         return infos
@@ -38,6 +38,12 @@ class AuthentikBackend(OIDCAuthenticationBackend):
             return False
         groupes = groupes_de(claims)
         return bool((settings.PSA_GROUPES_UTILISATEURS | settings.PSA_GROUPES_ADMINS) & groupes)
+
+    def get_user(self, user_id):
+        # Un compte désactivé dans le PSA (Réglages > Utilisateurs) perd sa session tout de suite,
+        # même si le fournisseur l'autorise encore.
+        user = super().get_user(user_id)
+        return user if user is not None and user.is_active else None
 
     def filter_users_by_claims(self, claims):
         sub = claims.get("sub")
@@ -68,6 +74,10 @@ class AuthentikBackend(OIDCAuthenticationBackend):
         # Les modules ouverts dépendent des groupes Authentik (réglage « Droits d'accès »).
         from droits.synchro import enregistrer_groupes
         enregistrer_groupes(user, groupes)
+        # Photo de profil du fournisseur (claim « picture »), sauf si la personne a choisi la sienne.
+        if settings.OIDC_CLAIM_PHOTO and settings.OIDC_CLAIM_PHOTO in claims:
+            from .photos import depuis_fournisseur
+            depuis_fournisseur(user, claims.get(settings.OIDC_CLAIM_PHOTO) or "")
         return user
 
 

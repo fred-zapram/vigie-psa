@@ -5,12 +5,13 @@
   <div>
     <div class="surtitre">{% translate "Réglages" %}</div>
     <h1>{% translate "Droits d'accès" %}</h1>
-    <div class="sous">{% translate "Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des groupes Authentik. Les administrateurs voient tout." %}</div>
+    <div class="sous">{% if oidc %}{% translate "Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des groupes Authentik. Les administrateurs voient tout." %}{% else %}{% url 'utilisateurs' as url_utilisateurs %}{% blocktranslate %}Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des groupes. Les groupes se donnent aux personnes dans <a href="{{ url_utilisateurs }}">Utilisateurs</a>. Les administrateurs voient tout.{% endblocktranslate %}{% endif %}</div>
   </div>
   <div class="boutons">
-    <form method="post" action="{% url 'droits_synchroniser' %}" style="margin:0">{% csrf_token %}
+    <a class="bouton" href="{% url 'utilisateurs' %}">{% icone 'contacts' 16 %} {% translate "Utilisateurs" %}</a>
+    {% if oidc %}<form method="post" action="{% url 'droits_synchroniser' %}" style="margin:0">{% csrf_token %}
       <button class="bouton"{% if not api %} disabled title="{% translate 'Il manque le jeton Authentik du PSA' %}"{% endif %}>{% icone 'actualiser' 16 %} {% translate "Synchroniser avec Authentik" %}</button>
-    </form>
+    </form>{% endif %}
   </div>
 </div>
 
@@ -31,10 +32,10 @@
         <div class="meta">{{ m.definition.description }}</div>
         <div class="choix-groupes" role="group" aria-label="{% translate 'Accès au module' %} {{ m.definition.nom }}">
           <label class="choix choix--tous"><input type="checkbox" name="tous_{{ m.code }}" value="1"{% if m.tous %} checked{% endif %}> {% translate "Tous les utilisateurs" %}</label>
-          {% for g in groupes %}<label class="choix choix-groupe{% if g.present is False %} choix--absent{% endif %}"{% if g.present is not True %} title="{% translate 'Pas trouvé dans Authentik' %}"{% endif %}>
+          {% for g in groupes %}<label class="choix choix-groupe{% if oidc and g.present is False %} choix--absent{% endif %}"{% if oidc and g.present is not True %} title="{% translate 'Pas trouvé dans Authentik' %}"{% endif %}>
             <input type="checkbox" name="groupes_{{ m.code }}" value="{{ g.pk }}"{% if g.pk in m.choisis %} checked{% endif %}> {{ g.nom }}</label>{% endfor %}
-          {% if autres %}<select class="champ choix-ajout" name="ajout_{{ m.code }}" aria-label="{% translate 'Ajouter un groupe Authentik au module' %} {{ m.definition.nom }}">
-            <option value="">{% translate "Ajouter un groupe Authentik…" %}</option>
+          {% if autres %}<select class="champ choix-ajout" name="ajout_{{ m.code }}" aria-label="{% if oidc %}{% translate 'Ajouter un groupe Authentik au module' %}{% else %}{% translate 'Ajouter un groupe au module' %}{% endif %} {{ m.definition.nom }}">
+            <option value="">{% if oidc %}{% translate "Ajouter un groupe Authentik…" %}{% else %}{% translate "Ajouter un groupe…" %}{% endif %}</option>
             {% for g in autres %}<option value="{{ g.pk }}">{{ g.nom }}</option>{% endfor %}
           </select>{% endif %}
         </div>
@@ -42,32 +43,38 @@
     </li>{% endfor %}
   </ul>
   <div class="form-pied"><button class="bouton bouton--principal">{% icone 'coche' 16 %} {% translate "Enregistrer" %}</button>
-    <span class="petit discret">{% blocktranslate %}« Tous les utilisateurs » = tout le groupe « {{ groupe_utilisateurs }} ».{% endblocktranslate %}</span></div>
+    <span class="petit discret">{% if oidc %}{% blocktranslate %}« Tous les utilisateurs » = tout le groupe « {{ groupe_utilisateurs }} ».{% endblocktranslate %}{% else %}{% translate "« Tous les utilisateurs » = tous les comptes actifs de l'équipe." %}{% endif %}</span></div>
 </form>
 
 <div class="grille grille--2" style="margin-top:18px">
   <section class="panneau">
-    <div class="panneau-tete"><h2>{% translate "Groupes utilisés" %} <span class="compteur">{{ groupes|length }}</span></h2>{% if ignores %}<span class="petit discret">{% blocktranslate count n=ignores %}{{ n }} autre groupe Authentik ignoré{% plural %}{{ n }} autres groupes Authentik ignorés{% endblocktranslate %}</span>{% endif %}</div>
+    <div class="panneau-tete"><h2>{% translate "Groupes utilisés" %} <span class="compteur">{{ groupes|length }}</span></h2>{% if oidc and ignores %}<span class="petit discret">{% blocktranslate count n=ignores %}{{ n }} autre groupe Authentik ignoré{% plural %}{{ n }} autres groupes Authentik ignorés{% endblocktranslate %}</span>{% endif %}</div>
     {% if groupes %}<div class="tableau-cadre"><table class="tableau">
-      <thead><tr><th>{% translate "Groupe" %}</th><th>{% translate "État" %}</th><th class="nombre">{% translate "Comptes du PSA" %}</th></tr></thead>
+      <thead><tr><th>{% translate "Groupe" %}</th>{% if oidc %}<th>{% translate "État" %}</th>{% endif %}<th class="nombre">{% translate "Comptes du PSA" %}</th></tr></thead>
       <tbody>{% for g in groupes %}<tr>
         <td><b>{{ g.nom }}</b>{% if g.modules.all %}<div class="sous-ligne">{% for m in g.modules.all %}{{ m }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}</td>
-        <td>{% if g.present %}<span class="pastille pastille--ok">{% translate "Dans Authentik" %}</span>{% elif g.present is False %}<span class="pastille pastille--alerte">{% translate "Introuvable" %}</span>{% else %}<span class="pastille pastille--attention">{% translate "Pas encore vu" %}</span>{% endif %}</td>
+        {% if oidc %}<td>{% if g.present %}<span class="pastille pastille--ok">{% translate "Dans Authentik" %}</span>{% elif g.present is False %}<span class="pastille pastille--alerte">{% translate "Introuvable" %}</span>{% else %}<span class="pastille pastille--attention">{% translate "Pas encore vu" %}</span>{% endif %}</td>{% endif %}
         <td class="nombre">{{ g.membres.all|length }}</td>
       </tr>{% endfor %}</tbody></table></div>
     {% else %}<div class="vide">{% translate "Aucun groupe rattaché à un module." %}</div>{% endif %}
+    {% if not oidc %}<form method="post" action="{% url 'droits_groupe_creer' %}" class="panneau-corps groupe-creer">{% csrf_token %}
+      <label for="groupe-nom">{% translate "Nouveau groupe" %}</label>
+      <div class="ligne-saisie"><input class="champ" id="groupe-nom" name="nom" maxlength="150" required placeholder="{% translate 'Commerciaux, Techniciens…' %}">
+        <button class="bouton">{% icone 'plus' 16 %} {% translate "Créer" %}</button></div>
+      <p class="petit discret">{% translate "Le groupe apparaît ensuite dans « Ajouter un groupe… » de chaque module." %}</p>
+    </form>{% else %}
     <div class="panneau-corps petit discret">
       {% if derniere %}{% blocktranslate with le_relatif=derniere.le|relatif %}Dernière synchronisation {{ le_relatif }}{% endblocktranslate %}{% if derniere.par %} {% blocktranslate with par_personne=derniere.par|personne %}par {{ par_personne }}{% endblocktranslate %}{% endif %} : {% if not derniere.reussie %}{% blocktranslate with resume=derniere.resume %}échec, {{ resume }}{% endblocktranslate %}{% else %}{{ derniere.resume }}{% endif %}
       {% elif api %}{% translate "Pas encore synchronisé. En attendant, les groupes apparaissent à la connexion de chacun." %}
       {% else %}{% translate "Jeton Authentik absent : les groupes sont relus à chaque connexion seulement." %}{% endif %}
-    </div>
+    </div>{% endif %}
   </section>
 
   <section class="panneau">
-    <div class="panneau-tete"><h2>{% translate "Qui voit quoi" %}</h2><span class="petit discret">{% translate "comptes connus du PSA" %}</span></div>
+    <div class="panneau-tete"><h2>{% translate "Qui voit quoi" %}</h2><a class="petit" href="{% url 'utilisateurs' %}">{% translate "Gérer les utilisateurs" %}</a></div>
     {% if comptes %}<ul class="liste">
-      {% for c in comptes %}<li><span class="avatar">{{ c.user|personne|initiales }}</span><div class="corps">
-        <div class="titre">{{ c.user|personne }}</div>
+      {% for c in comptes %}<li><span class="avatar">{% photo c.user %}</span><div class="corps">
+        <div class="titre"><a href="{% url 'utilisateur' c.user.pk %}">{{ c.user|personne }}</a></div>
         <div class="meta">{% if c.user.is_superuser %}{% translate "Administrateur : tous les modules" %}{% else %}{{ c.modules|join:", "|default:_("Aucun module") }}{% endif %}</div>
         {% if c.groupes %}<div class="meta">{% for g in c.groupes %}{{ g.nom }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
       </div></li>{% endfor %}

@@ -190,7 +190,8 @@ class RendezVousTests(TestCase):
     def test_planifier_sans_agenda(self):
         debut = timezone.localtime(timezone.now() + timedelta(days=2)).replace(hour=14, minute=0, second=0, microsecond=0)
         r = self.client.post(f"/commandes/{self.bc.pk}/rdv/planifier/", {
-            "debut": debut.strftime("%Y-%m-%dT%H:%M"), "duree": 90, "lieu": "3 rue du Lac, 26000 Valence"})
+            "debut": debut.strftime("%Y-%m-%dT%H:%M"), "duree": 90, "lieu": "3 rue du Lac, 26000 Valence",
+            "intervenant": self.camille.pk})
         self.assertRedirects(r, f"/commandes/{self.bc.pk}/", fetch_redirect_response=False)
         rdv = RendezVous.objects.get()
         self.assertEqual(rdv.fin - rdv.debut, timedelta(minutes=90))
@@ -198,10 +199,48 @@ class RendezVousTests(TestCase):
         page = self.client.get(f"/commandes/{self.bc.pk}/")
         self.assertContains(page, "Rendez-vous pris")
 
-    def _planifier(self, heure=9):
+    def _planifier(self, heure=9, intervenant=None):
         debut = timezone.localtime(timezone.now() + timedelta(days=2)).replace(hour=heure, minute=0)
         return self.client.post(f"/commandes/{self.bc.pk}/rdv/planifier/", {
-            "debut": debut.strftime("%Y-%m-%dT%H:%M"), "duree": 120, "lieu": "Valence"})
+            "debut": debut.strftime("%Y-%m-%dT%H:%M"), "duree": 120, "lieu": "Valence",
+            "intervenant": (intervenant or self.camille).pk})
+
+    @override_settings(AGENDA_CALDAV_UTILISATEUR="AB12345", AGENDA_CALDAV_MOT_DE_PASSE="mdp-app",
+                       AGENDA_RDV="https://sync.infomaniak.com/calendars/AB12345/entreprise/")
+    def test_planifier_dans_l_agenda_de_l_intervenant(self):
+        from projets.models import AgendaPlanning
+        jp = User.objects.create_user("jp", "jp@exemple.fr", "x", first_name="Jean-Philippe", last_name="Durand",
+                                      is_staff=True)
+        AgendaPlanning.objects.create(utilisateur=jp, fournisseur="infomaniak",
+                                      agenda="https://sync.infomaniak.com/calendars/CD67890/agenda-jp/")
+        with mock.patch("agendas.code_choisi", return_value="infomaniak"), \
+                mock.patch("agendas.fournisseurs.http") as ouvrir:
+            page = self.client.get(f"/commandes/{self.bc.pk}/rdv/planifier/")
+            self.assertContains(page, "Jean-Philippe Durand</option>")
+            self.assertContains(page, "Camille Martin (pas d&#x27;agenda")
+            r = self._planifier(intervenant=jp)
+            self.assertRedirects(r, f"/commandes/{self.bc.pk}/", fetch_redirect_response=False)
+            rdv = RendezVous.objects.get()
+            self.assertEqual(rdv.intervenant, jp)
+            self.assertTrue(rdv.agenda_ok)
+            methode, url = ouvrir.call_args.args
+            self.assertTrue(url.startswith("https://sync.infomaniak.com/calendars/CD67890/agenda-jp/psa-"))
+            self.assertEqual(rdv.agenda_cible, "https://sync.infomaniak.com/calendars/CD67890/agenda-jp/")
+            self.assertTrue(Activite.objects.filter(responsable=jp, objet__startswith="Intervention").exists())
+            page = self.client.get(f"/commandes/{self.bc.pk}/")
+            self.assertContains(page, "Jean-Philippe Durand")
+            # L'agenda de la personne change ensuite : l'annulation vise toujours celui où l'événement est.
+            jp.agenda_planning.agenda = "https://sync.infomaniak.com/calendars/CD67890/autre/"
+            jp.agenda_planning.save()
+            self.client.post(f"/commandes/rdv/{rdv.pk}/annuler/")
+            methode, url = ouvrir.call_args.args
+            self.assertEqual(methode, "DELETE")
+            self.assertTrue(url.startswith("https://sync.infomaniak.com/calendars/CD67890/agenda-jp/"))
+            # Sans agenda personnel : celui de l'entreprise.
+            RendezVous.objects.all().delete()
+            self._planifier()
+            methode, url = ouvrir.call_args.args
+            self.assertTrue(url.startswith("https://sync.infomaniak.com/calendars/AB12345/entreprise/psa-"))
 
     @override_settings(NEXTCLOUD_URL="https://cloud.exemple.fr", NEXTCLOUD_UTILISATEUR="vigie-psa",
                        NEXTCLOUD_MOT_DE_PASSE="x", NEXTCLOUD_AGENDA="personal_shared_by_camille")

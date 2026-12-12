@@ -89,6 +89,34 @@ class CourrielTests(TestCase):
         self.assertIsNone(courriel.traiter(mail_brut("Absent", "Je suis absent", Auto_Submitted="auto-replied").as_bytes()))
         self.assertEqual(Ticket.objects.count(), 1)
 
+    def test_reference_citee_par_une_adresse_etrangere_ouvre_un_ticket_a_part(self):
+        t = services.creer_ticket(sujet="Wi-Fi", client=self.pro, demandeur=self.sophie, canal="mail",
+                                  notifier=False)
+        t.statut = Ticket.Statut.ATTENTE_CLIENT
+        t.save()
+        m = courriel.traiter(mail_brut(f"RE: [{t.reference}] Wi-Fi", "Cliquez ici", de="pirate@ailleurs.test").as_bytes())
+        t.refresh_from_db()
+        self.assertEqual(t.statut, Ticket.Statut.ATTENTE_CLIENT)  # le fil du client n'a pas bougé
+        self.assertFalse(t.messages.filter(texte__contains="Cliquez ici").exists())
+        self.assertNotEqual(m.ticket, t)
+        self.assertTrue(m.ticket.a_qualifier)
+        self.assertIsNone(m.ticket.client)
+        self.assertIn(t, m.ticket.lie_a.all())
+
+    def test_reference_citee_par_un_collegue_du_client_reste_dans_le_fil(self):
+        t = services.creer_ticket(sujet="Wi-Fi", client=self.pro, demandeur=self.sophie, canal="mail",
+                                  notifier=False)
+        from clients.models import Contact, DomaineMail
+        marc = Contact.objects.create(nom="Duval", prenom="Marc", email="marc@perso.test")
+        marc.clients.add(self.pro)
+        DomaineMail.objects.create(client=self.pro, domaine="duval.fr")
+        avant = t.messages.filter(type=Message.Type.CLIENT).count()
+        courriel.traiter(mail_brut(f"[{t.reference}] Wi-Fi", "Pareil chez moi", de="marc@perso.test").as_bytes())
+        courriel.traiter(mail_brut(f"[{t.reference}] Wi-Fi", "Et moi", de="lea@duval.fr").as_bytes())
+        courriel.traiter(mail_brut(f"[{t.reference}] Wi-Fi", "Je regarde", de="camille@exemple.fr").as_bytes())
+        self.assertEqual(Ticket.objects.count(), 1)
+        self.assertEqual(t.messages.filter(type=Message.Type.CLIENT).count(), avant + 3)
+
     def test_message_sur_ticket_ferme_ouvre_un_ticket_lie(self):
         t = services.creer_ticket(sujet="Wi-Fi", client=self.pro, demandeur=self.sophie, notifier=False)
         t.statut = Ticket.Statut.FERME

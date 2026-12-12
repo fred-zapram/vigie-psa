@@ -150,3 +150,20 @@ def icone(nom, taille=18, classe=""):
         f'<svg class="icone {classe}" width="{int(taille)}" height="{int(taille)}" viewBox="0 0 24 24" '
         f'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
         f'stroke-linejoin="round" aria-hidden="true" focusable="false">{trace}</svg>')
+
+
+@register.simple_tag
+def photo(u):
+    """Contenu d'une pastille « avatar » : la photo de profil du compte, sinon ses initiales.
+
+    <span class="avatar">{% photo user %}</span>
+    """
+    if not u:
+        return "?"
+    from comptes.photos import version
+    v = version(u)
+    if v:
+        from django.urls import reverse
+        return format_html('<img src="{}?v={}" alt="" loading="lazy" decoding="async">',
+                           reverse("photo_profil", args=[u.pk]), v)
+    return initiales(personne(u))

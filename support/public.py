@@ -23,6 +23,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.core import signing
 from django.core.cache import cache
+
+from config.securite import adresse_ip
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -45,19 +47,18 @@ LIMITE_PAR_IP = 6
 LIMITE_GLOBALE = 40
 
 
-def adresse_ip(request):
-    transmise = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return (transmise.split(",")[0].strip() if transmise else "") or request.META.get("REMOTE_ADDR", "")
+def _compter(cle, limite):
+    """Vrai si la limite d'une heure est atteinte ; sinon compte cet envoi."""
+    cache.add(cle, 0, 3600)
+    try:
+        return cache.incr(cle) > limite
+    except ValueError:  # clé expirée entre les deux appels
+        cache.set(cle, 1, 3600)
+        return False
 
 
 def _compter_ip(request, quoi):
-    """Vrai si l'IP a dépassé sa limite ; sinon compte cet envoi."""
-    cle = f"portail-public:{quoi}:{adresse_ip(request)}"
-    n = cache.get(cle, 0)
-    if n >= LIMITE_PAR_IP:
-        return True
-    cache.set(cle, n + 1, 3600)
-    return False
+    return _compter(f"portail-public:{quoi}:{adresse_ip(request) or 'inconnue'}", LIMITE_PAR_IP)
 
 
 def identifier(email):
@@ -159,11 +160,10 @@ def inscription(request):
         d = form.cleaned_data
         email = d["email"].lower()
         cle = f"portail-public:inscription:{email}"
-        if cache.get(cle, 0) >= LIMITE_PAR_ADRESSE or _compter_ip(request, "inscription"):
+        if _compter(cle, LIMITE_PAR_ADRESSE) or _compter_ip(request, "inscription"):
             form.add_error(None, _("Plusieurs demandes viennent d'être faites pour cette adresse. "
                                  "Regardez votre boîte mail ou réessayez dans une heure."))
         else:
-            cache.set(cle, cache.get(cle, 0) + 1, 3600)
             if eligible(email):
                 jeton = signing.dumps({"e": email, "p": d["prenom"], "n": d["nom"]}, salt=SEL_INSCRIPTION)
                 lien = request.build_absolute_uri(reverse("portail_inscription_confirmer", args=[jeton]))

@@ -121,3 +121,5 @@
   .plan-grille { grid-template-columns: 132px repeat(var(--jours), minmax(40px, 1fr)); min-width: calc(132px + var(--jours) * 40px); }
   .plan-personne { margin-left: 0; width: 100%; }
 }
+.plan-avatar { overflow: hidden; }
+.plan-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }

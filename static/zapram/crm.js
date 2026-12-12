@@ -71,7 +71,7 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
 
   /* Menus <details> : se ferment au clic ailleurs ou avec Échap */
   document.addEventListener("click", function (e) {
-    document.querySelectorAll("details.menu[open], .onglets-mobile details[open]").forEach(function (d) {
+    document.querySelectorAll("details.menu[open], details.bulle[open], .onglets-mobile details[open]").forEach(function (d) {
       if (!d.contains(e.target)) d.removeAttribute("open");
     });
   });
@@ -448,6 +448,25 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
         bloc.querySelectorAll('[data-contact]:not([hidden]) input[name="contact"]').forEach(function (c) { c.checked = tout.checked; });
       }
       compter();
+    });
+  });
+})();
+
+/* Mon profil : aperçu de la photo choisie avant l'envoi. */
+(function () {
+  document.querySelectorAll("[data-envoi-photo]").forEach(function (form) {
+    var entree = form.querySelector("input[type=file]");
+    var cible = document.querySelector(".avatar--photo");
+    if (!entree || !cible) return;
+    entree.addEventListener("change", function () {
+      var fichier = entree.files && entree.files[0];
+      if (!fichier || !/^image\//.test(fichier.type)) return;
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = URL.createObjectURL(fichier);
+      cible.replaceChildren(img);
+      var bouton = form.querySelector("[data-envoi-bouton]");
+      if (bouton) { bouton.hidden = false; bouton.focus(); }
     });
   });
 })();

@@ -8,7 +8,7 @@
 </div></div>
 <form method="post" class="panneau formulaire" novalidate style="max-width:760px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
-  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'rdv' %}<span>{% if agenda_configure %}{% blocktranslate with agenda=nom_agenda %}Le rendez-vous sera écrit dans l'agenda de l'entreprise ({{ agenda }}). Le client n'est pas prévenu automatiquement.{% endblocktranslate %}{% else %}{% translate "L'agenda de l'entreprise n'est pas réglé sur ce serveur : le rendez-vous sera seulement noté dans le PSA." %}{% endif %}</span></div></div>
+  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'rdv' %}<span>{% if agenda_configure %}{% blocktranslate with agenda=nom_agenda %}Le rendez-vous sera écrit dans l'agenda de l'intervenant choisi ({{ agenda }}), ou dans celui de l'entreprise s'il n'en a pas. Le client n'est pas prévenu automatiquement.{% endblocktranslate %}{% else %}{% translate "Aucun agenda n'est réglé sur ce serveur : le rendez-vous sera seulement noté dans le PSA." %}{% endif %}</span></div></div>
   <div class="form-pied">
     <button class="bouton bouton--principal">{% translate "Enregistrer le rendez-vous" %}</button>
     <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">{% translate "Annuler" %}</a>

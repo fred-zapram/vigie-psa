@@ -1,10 +1,11 @@
 from datetime import timedelta
 
 from django import forms
+from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.utils import timezone
 
-from espace.forms import Disposition
+from espace.forms import Disposition, nom_utilisateur
 
 from .models import BonCommande, LigneBonCommande
 from django.utils.translation import gettext as _, gettext_lazy
@@ -76,16 +77,30 @@ def prochain_creneau():
     return timezone.make_aware(timezone.datetime(jour.year, jour.month, jour.day, 9, 0))
 
 
+def libelle_intervenant(u):
+    """Nom du membre de l'équipe ; ceux qui n'ont pas d'agenda réglé sont signalés."""
+    from . import agenda
+    nom = nom_utilisateur(u)
+    return nom if agenda.agenda_personnel(u) else _("%(nom)s (pas d'agenda : agenda de l'entreprise)") % {"nom": nom}
+
+
 class PlanifierForm(Disposition, forms.Form):
+    intervenant = forms.ModelChoiceField(
+        queryset=get_user_model().objects.none(), label=gettext_lazy("intervenant"),
+        help_text=gettext_lazy("Le rendez-vous est écrit dans l'agenda de cette personne (Projets › Planning › "
+                               "Mon agenda) ; à défaut, dans l'agenda de l'entreprise."))
     debut = forms.DateTimeField(label=gettext_lazy("début"), widget=forms.DateTimeInput(
         attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))
     duree = forms.IntegerField(label=gettext_lazy("durée (minutes)"), min_value=15, max_value=60 * 12)
     lieu = forms.CharField(max_length=300, required=False)
 
-    rangs = [("debut", "duree"), "lieu"]
+    rangs = ["intervenant", ("debut", "duree"), "lieu"]
 
     def __init__(self, *args, **kwargs):
+        from projets.forms import equipe
         kwargs.setdefault("initial", {})
         kwargs["initial"].setdefault("debut", timezone.localtime(prochain_creneau()).strftime("%Y-%m-%dT%H:%M"))
         kwargs["initial"].setdefault("duree", settings.RDV_DUREE_MINUTES)
         super().__init__(*args, **kwargs)
+        self.fields["intervenant"].queryset = equipe().select_related("agenda_planning")
+        self.fields["intervenant"].label_from_instance = libelle_intervenant

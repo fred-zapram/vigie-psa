@@ -37,6 +37,7 @@ urlpatterns = [
     path("preferences/menu/replis/", droits_vues.menu_replis_enregistrer, name="menu_replis"),
     path("propositions/", include("annexes.urls")),
     path("propositions/", include("envois.urls_devis")),
+    path("aide/", include("aide.urls")),
     path("", include("comptes.urls")),
     path("", include("parc.urls")),
     path("", include("espace.urls")),

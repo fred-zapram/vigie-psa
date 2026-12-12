@@ -1,0 +1,6 @@
+{% extends "comptes/mails/_cadre.html" %}{% load i18n espace %}
+{% block corps %}<p style="margin:0 0 12px">{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0">{% blocktranslate with qui=invite_par|personne count jours=jours %}{{ qui }} vous invite sur Vigie PSA. Choisissez votre mot de passe avec ce lien, valable {{ jours }} jour et utilisable une fois.{% plural %}{{ qui }} vous invite sur Vigie PSA. Choisissez votre mot de passe avec ce lien, valable {{ jours }} jours et utilisable une fois.{% endblocktranslate %}</p>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0"><tr><td style="border-radius:8px;background:{{ theme.couleurs.principale|default:'#1F3FD1' }}"><a href="{{ lien }}" style="display:inline-block;padding:12px 22px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:8px">{% translate "Choisir mon mot de passe" %}</a></td></tr></table>
+<p style="margin:0 0 8px;font-size:13px;color:#6B7280">{% blocktranslate with identifiant=user.get_username %}Votre identifiant : {{ identifiant }}{% endblocktranslate %}</p>
+<p style="margin:0;font-size:13px;color:#6B7280">{% translate "Vous ne connaissez pas cette personne ? Ignorez ce mail : sans mot de passe choisi, le compte reste fermé." %}</p>{% endblock %}

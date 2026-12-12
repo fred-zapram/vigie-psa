@@ -39,7 +39,7 @@
         <td>{% statut t %}</td>
         <td class="masque-mobile">{% priorite t %}</td>
         <td class="masque-mobile">{% echeance t t.etat %}</td>
-        <td class="masque-mobile">{% if t.assigne %}<span class="avatar" title="{{ t.assigne|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{{ t.assigne|personne|initiales }}</span>{% else %}<span class="non-assigne">{% translate "Personne" %}</span>{% endif %}</td>
+        <td class="masque-mobile">{% if t.assigne %}<span class="avatar" title="{{ t.assigne|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo t.assigne %}</span>{% else %}<span class="non-assigne">{% translate "Personne" %}</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ t.modifie_le|relatif }}</td>
       </tr>
     {% empty %}

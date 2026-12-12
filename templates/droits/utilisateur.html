@@ -1,0 +1,112 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% if nouveau %}{% translate "Inviter un collègue" %}{% else %}{{ cible|personne }}{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div class="entete-personne">
+    {% if not nouveau %}<span class="avatar avatar--grand">{% photo cible %}</span>{% endif %}
+    <div>
+      <div class="surtitre"><a href="{% url 'utilisateurs' %}">{% translate "Utilisateurs" %}</a></div>
+      <h1>{% if nouveau %}{% translate "Inviter un collègue" %}{% else %}{{ cible|personne }}{% endif %}</h1>
+      <div class="sous">{% if nouveau %}{% blocktranslate count jours=jours %}Il reçoit un mail pour choisir son mot de passe, valable {{ jours }} jour. Il activera ensuite sa double authentification.{% plural %}Il reçoit un mail pour choisir son mot de passe, valable {{ jours }} jours. Il activera ensuite sa double authentification.{% endblocktranslate %}
+        {% else %}{{ cible.email|default:cible.username }}{% if not local %} · {% blocktranslate %}compte {{ fournisseur }}{% endblocktranslate %}{% endif %}{% endif %}</div>
+    </div>
+  </div>
+  {% if not nouveau %}<div class="boutons">
+    {% if etat == 'desactive' %}<span class="pastille pastille--neutre">{% translate "Désactivé" %}</span>
+    {% elif etat == 'invite' %}<span class="pastille pastille--attention">{% translate "Invitation envoyée" %}</span>
+    {% elif cible.is_superuser %}<span class="pastille pastille--marque">{% translate "Administrateur" %}</span>
+    {% else %}<span class="pastille pastille--ok">{% translate "Actif" %}</span>{% endif %}
+  </div>{% endif %}
+</div>
+
+{% if nouveau and oidc %}<div class="bandeau bandeau--attention" role="note">{% icone 'alerte' 18 %}<span>{% blocktranslate %}Cette installation passe par {{ fournisseur }} : invitez plutôt vos collègues chez lui. Un compte créé ici est un compte local de secours, avec son propre mot de passe.{% endblocktranslate %}</span></div>{% endif %}
+
+<div class="grille grille--2 fiche-utilisateur">
+{% if form %}
+<form method="post" class="panneau" novalidate>{% csrf_token %}
+  <div class="panneau-tete"><h2>{% translate "Compte" %}</h2></div>
+  <div class="panneau-corps">
+    {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="rang">
+      {% for champ in form %}{% if champ.name == 'first_name' or champ.name == 'last_name' %}<div class="zone{% if champ.errors %} erreur{% endif %}">
+        <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if not champ.field.required %} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span>{% endif %}</label>
+        <input class="champ" type="text" name="{{ champ.html_name }}" id="{{ champ.id_for_label }}" value="{{ champ.value|default:'' }}" maxlength="150" autocomplete="off"{% if champ.field.required %} required{% endif %}{% if nouveau and champ.name == 'first_name' %} autofocus{% endif %}>
+        {% for e in champ.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+    </div>
+    <div class="zone{% if form.email.errors %} erreur{% endif %}">
+      <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      <input class="champ" type="email" name="email" id="{{ form.email.id_for_label }}" value="{{ form.email.value|default:'' }}" autocomplete="off" required spellcheck="false" autocapitalize="none">
+      {% for e in form.email.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+      {% if nouveau %}<div class="aide">{% translate "Elle lui sert aussi d'identifiant." %}</div>{% endif %}
+    </div>
+    <div class="zone zone--case">
+      <label><input type="checkbox" name="administrateur"{% if form.administrateur.value %} checked{% endif %}{% if moi %} disabled{% endif %}> {% translate "Administrateur" %}</label>
+      {% if moi %}<input type="hidden" name="administrateur" value="on">{% endif %}
+      <div class="aide">{% if moi %}{% translate "Vous ne pouvez pas retirer vos propres droits." %}{% else %}{% translate "Ouvre tous les modules et les Réglages (utilisateurs, droits, intégrations)." %}{% endif %}</div>
+    </div>
+    <div class="zone zone--cases" role="group" aria-labelledby="groupes-titre">
+      <span class="zone-titre" id="groupes-titre">{% translate "Groupes" %} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span></span>
+      <div class="cases-choix">{% for g in groupes %}<label class="case-choix"><input type="checkbox" name="groupes" value="{{ g.pk }}"{% if g.pk|stringformat:'s' in choisis %} checked{% endif %}> <span>{{ g.nom }}{% if g.modules.all %} <small class="discret">· {% for m in g.modules.all %}{{ m }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}</span></label>{% empty %}<span class="discret petit">{% translate "Aucun groupe pour l'instant." %}</span>{% endfor %}</div>
+      <div class="aide">{% url 'droits' as url_droits %}{% blocktranslate %}Chaque groupe ouvre des modules, réglés dans <a href="{{ url_droits }}">Droits d'accès</a>. Sans groupe, la personne ouvre les modules « Tous les utilisateurs ».{% endblocktranslate %}</div>
+    </div>
+  </div>
+  <div class="form-pied">
+    {% if nouveau %}<button class="bouton bouton--principal">{% icone 'mail' 16 %} {% translate "Envoyer l'invitation" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'utilisateurs' %}">{% translate "Annuler" %}</a>
+    {% else %}<button class="bouton bouton--principal">{% icone 'coche' 16 %} {% translate "Enregistrer" %}</button>{% endif %}
+  </div>
+</form>
+{% elif not nouveau %}
+<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Compte" %}</h2><span class="petit discret">{% blocktranslate %}géré par {{ fournisseur }}{% endblocktranslate %}</span></div>
+  <div class="panneau-corps">
+    <p>{% blocktranslate %}Le nom, l'adresse, le rôle d'administrateur et les groupes viennent de {{ fournisseur }} à chaque connexion : changez-les chez lui.{% endblocktranslate %}</p>
+    <dl class="donnees">
+      <dt>{% translate "Rôle" %}</dt><dd>{% if cible.is_superuser %}{% translate "Administrateur" %}{% else %}{% translate "Utilisateur" %}{% endif %}</dd>
+      <dt>{% translate "Groupes" %}</dt><dd>{% for g in groupes_idp %}<span class="groupe-puce">{{ g.nom }}</span>{% empty %}<span class="discret">—</span>{% endfor %}</dd>
+    </dl>
+  </div>
+</section>
+{% endif %}
+
+{% if not nouveau %}
+<div class="pile">
+  <section class="panneau">
+    <div class="panneau-tete"><h2>{% translate "Ce qu'il ouvre" %}</h2></div>
+    <div class="panneau-corps">{% if etat == 'desactive' %}<p class="discret">{% translate "Rien : le compte est désactivé." %}</p>
+      {% elif cible.is_superuser %}<p>{% translate "Tous les modules et les Réglages." %}</p>
+      {% else %}<div class="modules-ouverts">{% for m in modules_ouverts %}<span class="groupe-puce">{{ m }}</span>{% empty %}<span class="discret">{% translate "Aucun module" %}</span>{% endfor %}</div>{% endif %}</div>
+  </section>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>{% translate "Accès" %}</h2></div>
+    <div class="panneau-corps actions-compte">
+      <p class="petit discret">{% if cible.last_login %}{% blocktranslate with quand=cible.last_login|relatif %}Dernière connexion {{ quand }}.{% endblocktranslate %}{% else %}{% translate "Jamais connecté." %}{% endif %}
+        {% if local %}{% if mfa %}{% translate "Double authentification active." %}{% else %}{% translate "Double authentification pas encore activée." %}{% endif %}{% endif %}</p>
+      <form method="post" action="{% url 'utilisateur_action' cible.pk %}">{% csrf_token %}
+        {% if local and cible.is_active and cible.email and mail_regle %}<button class="bouton" name="action" value="inviter">{% icone 'mail' 16 %} {% if etat == 'invite' %}{% translate "Renvoyer l'invitation" %}{% else %}{% translate "Envoyer un lien pour changer de mot de passe" %}{% endif %}</button>{% endif %}
+        {% if local and mfa %}<button class="bouton" name="action" value="mfa" title="{% translate 'Téléphone perdu : la personne reconfigurera son application à la prochaine connexion' %}">{% icone 'cadenas' 16 %} {% translate "Réinitialiser la double authentification" %}</button>{% endif %}
+        {% if not moi %}{% if cible.is_active %}<button class="bouton bouton--danger" name="action" value="desactiver">{% icone 'bloquer' 16 %} {% translate "Désactiver le compte" %}</button>
+        {% else %}<button class="bouton bouton--principal" name="action" value="reactiver">{% icone 'coche' 16 %} {% translate "Réactiver le compte" %}</button>{% endif %}{% endif %}
+      </form>
+      {% if lien_invitation %}<div class="invitation-lien">
+        <p class="petit discret">{% if mail_regle %}{% blocktranslate %}Le mail n'arrive pas ? Copiez le lien d'invitation et transmettez-le vous-même. Il est valable {{ jours }} jours et ne sert qu'une fois.{% endblocktranslate %}{% else %}{% blocktranslate %}Aucun serveur d'envoi n'est réglé : copiez le lien d'invitation et transmettez-le vous-même. Il est valable {{ jours }} jours et ne sert qu'une fois.{% endblocktranslate %}{% endif %}</p>
+        <div class="ligne-saisie"><input class="champ grandit" readonly value="{{ lien_invitation }}" aria-label="{% translate "Lien d'invitation" %}">
+          <button type="button" class="bouton" data-copier="{{ lien_invitation }}">{% icone 'copie' 16 %} <span>{% translate "Copier le lien" %}</span></button></div>
+      </div>{% endif %}
+      {% if not moi and cible.is_active %}<p class="petit discret">{% if local %}{% translate "Désactiver coupe l'accès tout de suite, sans rien effacer : ses tickets, affaires et temps passés restent. Vous pourrez le réactiver." %}{% else %}{% blocktranslate %}Désactiver coupe l'accès à Vigie PSA tout de suite, même si {{ fournisseur }} l'autorise encore. Rien n'est effacé.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    </div>
+  </section>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll("[data-copier]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(b.dataset.copier.trim()).then(function () {
+      b.querySelector("span").textContent = "{{ _('Lien copié')|escapejs }}";
+    });
+  });
+});
+</script>{% endblock %}

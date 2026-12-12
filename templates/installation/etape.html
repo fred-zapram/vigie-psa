@@ -1,11 +1,11 @@
-{% extends "espace/base.html" %}{% load espace i18n %}
+{% extends "espace/base.html" %}{% load espace i18n aide %}
 {% block titre %}{% blocktranslate with titre=etape.titre %}{{ titre }} · Installation{% endblocktranslate %}{% endblock %}
 {% block tete %}{% include "installation/_style.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
     <div class="surtitre"><a href="{% url 'installation' %}">{% translate "Installation" %}</a> · {% blocktranslate %}étape {{ index }} sur {{ total }}{% endblocktranslate %}</div>
-    <h1>{{ etape.titre }}</h1>
+    <h1>{{ etape.titre }}{% bulle etape.bulle etape.article "" etape.titre %}</h1>
     <div class="sous">{{ etape.description }}</div>
   </div>
   {% if not retour %}<div class="boutons">
@@ -66,7 +66,7 @@
     {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     {% for g in form.groupes %}
     <fieldset class="form-section" style="border:0;padding:0;margin:0 0 18px">
-      <legend><h2 style="margin:0">{{ g.q.titre }}</h2></legend>
+      <legend><h2 style="margin:0">{{ g.q.titre }}{% bulle g.q.bulle g.q.article "" g.q.titre %}</h2></legend>
       <p class="petit discret">{{ g.q.aide }}{% if g.detecte %} {% blocktranslate with detecte=g.detecte %}Détecté sur le serveur : <b>{{ detecte }}</b>.{% endblocktranslate %}{% endif %}</p>
       {% for e in g.champ.errors %}<div class="message-erreur" role="alert">{{ e }}</div>{% endfor %}
       <div class="assistant-choix">
@@ -76,13 +76,14 @@
           <span><span class="nom">{{ c.c.nom }}</span>{% if c.c.prevu %} <span class="pastille pastille--info">{% translate "bientôt" %}</span>{% endif %}
             {% if c.c.aide %}<div class="meta">{{ c.c.aide }}</div>{% endif %}
             {% if c.c.prevu %}<div class="meta">{% translate "Choix enregistré ; le connecteur arrive dans une prochaine version." %}</div>{% endif %}
-            {% if c.c.variables and not c.c.prevu %}<ul class="assistant-variables" aria-label="{% translate 'Variables du serveur' %}">{% for v in c.c.variables %}<li><code>{{ v }}</code></li>{% endfor %}</ul>{% endif %}</span>
+            {% if c.c.variables and not c.c.prevu %}<ul class="assistant-variables" aria-label="{% translate 'Variables du serveur' %}">{% for v in c.c.variables %}<li><code>{{ v }}</code></li>{% endfor %}</ul>{% endif %}
+            {% if c.c.code != 'aucun' or c.c.article %}{% aide_url c.c.article|default:g.q.article c.c.ancre as guide %}{% if guide %}<div class="meta"><a href="{{ guide }}" target="_blank" rel="noopener">{% translate "Guide pas à pas" %}</a></div>{% endif %}{% endif %}</span>
         </label>
         {% endfor %}
       </div>
     </fieldset>
     {% endfor %}
-    <p class="petit discret">{% blocktranslate %}Les adresses, identifiants et secrets restent sur le serveur : déclarez les variables indiquées (ou leurs fichiers <code>*_FILE</code> du coffre), puis redémarrez le PSA.{% endblocktranslate %}</p>
+    <p class="petit discret">{% blocktranslate %}Les adresses, identifiants et secrets restent sur le serveur : déclarez les variables indiquées (ou leurs fichiers <code>*_FILE</code> du coffre), puis redémarrez le PSA.{% endblocktranslate %}{% translate "Une variable ordinaire s'écrit dans le fichier .env du serveur (ou dans les variables de l'application avec Coolify ou Kubernetes). Un mot de passe ou une clé ne va jamais dans .env : il s'enregistre à part, chiffré, avec la commande « sudo psa-secrets ajouter NOM ». Redémarrez ensuite le PSA : l'assistant affichera « Détecté sur le serveur »." as aide_variables %}{% translate "Où déclarer ces variables" as libelle_variables %}{% bulle aide_variables "secrets" "" libelle_variables %}</p>
   {% endif %}
   </div>
   <div class="form-pied">

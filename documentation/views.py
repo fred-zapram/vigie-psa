@@ -10,6 +10,7 @@ from django.utils.text import get_valid_filename
 from django.views.decorators.http import require_POST
 
 from clients.models import Client
+from config.securite import adresse_ip
 from espace.views import ecran
 import fichiers
 
@@ -152,7 +153,7 @@ def lire_secret(request, pk, element_id):
     """Valeur d'un secret, à la demande, journalisée. Jamais mise en cache ni enregistrée."""
     doc = _doc(pk)
     action = AccesSecret.Action.COPIE if request.POST.get("action") == "copie" else AccesSecret.Action.AFFICHAGE
-    ip = request.META.get("REMOTE_ADDR")
+    ip = adresse_ip(request)
     try:
         elements = {e.id: e for e in onepassword.elements(doc.coffre)} if onepassword.actif() else {}
         element = elements.get(element_id)
@@ -257,7 +258,7 @@ def pdf(request, pk):
     if not possible:
         messages.error(request, raison)
         return redirect("doc_generer", pk=pk)
-    ip = request.META.get("REMOTE_ADDR")
+    ip = adresse_ip(request)
     def noter(action):
         AccesSecret.objects.create(client=doc.client, cle="Documentation permanente (PDF)", action=action,
                                    utilisateur=request.user, adresse_ip=ip)

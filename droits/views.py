@@ -62,8 +62,32 @@ def droits(request):
         "liste_modules": modules, "groupes": utilises, "autres": autres, "comptes": comptes,
         "ignores": GroupeAuthentik.objects.count() - len(utilises),
         "derniere": Synchronisation.objects.first(), "api": authentik.configure(),
-        "groupe_utilisateurs": settings.PSA_GROUPE_UTILISATEURS,
-        "manquants": [g for g in utilises if g.present is not True]})
+        "groupe_utilisateurs": settings.PSA_GROUPE_UTILISATEURS, "oidc": settings.OIDC_ACTIVE,
+        "manquants": [g for g in utilises if g.present is not True] if settings.OIDC_ACTIVE else []})
+
+
+@administrateur
+@require_POST
+def groupe_creer(request):
+    """Sans fournisseur d'identité, les groupes se créent ici, puis se donnent aux comptes dans
+    Réglages > Utilisateurs. Avec un fournisseur, ils viennent de lui (synchronisation)."""
+    if settings.OIDC_ACTIVE:
+        messages.error(request, _("Les groupes viennent du fournisseur d'identité : créez-les chez lui, puis synchronisez."))
+        return redirect("droits")
+    nom = " ".join((request.POST.get("nom") or "").split())[:150]
+    if not nom or _technique(nom):
+        messages.error(request, _("Donnez un nom de groupe, par exemple « Commerciaux »."))
+        return redirect("droits")
+    groupe, cree = GroupeAuthentik.objects.get_or_create(nom=nom)
+    module = Module.objects.filter(code=request.POST.get("module", "")).first()
+    if module:
+        module.groupes.add(groupe)
+    if cree:
+        messages.success(request, _("Groupe « %(nom)s » créé. Donnez-le aux personnes dans Réglages > Utilisateurs.")
+                         % {"nom": nom})
+    else:
+        messages.info(request, _("Le groupe « %(nom)s » existe déjà.") % {"nom": nom})
+    return redirect("droits")
 
 
 @administrateur

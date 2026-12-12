@@ -101,6 +101,11 @@ class Connecteur:
     site = ""            # site de l'éditeur
     aide = ""            # texte affiché en tête de l'écran de configuration (où trouver la clé, etc.)
 
+    @property
+    def article(self):
+        """Fiche pas à pas du centre d'aide (docs/, sans .md)."""
+        return f"integrations/{self.code}"
+
     # --- Droits ---------------------------------------------------------------------------------
     # Module du PSA (droits.modules) dont les membres peuvent ouvrir les écrans du connecteur
     # (/integrations/<code>/…, panneau de la fiche client). La configuration reste réservée aux admins.

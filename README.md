@@ -57,6 +57,11 @@ et des règles métier est dans [docs/fonctionnalites.md](docs/fonctionnalites.m
 
 ### Installer
 
+**Juste pour voir ?** [Essayer Vigie PSA en dix minutes](docs/demarrage/essai-rapide.md) : sur votre
+poste, avec Docker, sans nom de domaine ni aucun service à brancher.
+
+**Pour de bon**, choisissez votre méthode :
+
 | Votre cas | Guide |
 | --- | --- |
 | Un serveur ou une VM Linux, la voie recommandée | [Docker Compose](docs/installation/docker-compose.md) |
@@ -64,32 +69,80 @@ et des règles métier est dans [docs/fonctionnalites.md](docs/fonctionnalites.m
 | Pas de conteneurs sur la machine | [VM Ubuntu sans conteneur](docs/installation/vm-sans-conteneur.md) |
 | Un cluster existant | [Kubernetes](docs/installation/kubernetes.md) |
 
-En bref, avec Docker Compose sur une VM Ubuntu 24.04 dont le nom pointe déjà vers elle :
+#### Les étapes avec Docker Compose
+
+Sur une VM Ubuntu Server 24.04 avec Docker, dont le nom (par exemple `psa.example.com`) pointe déjà
+vers elle. Comptez 30 minutes. Chaque étape est détaillée dans le
+[guide Docker Compose](docs/installation/docker-compose.md).
+
+**1. Récupérer le logiciel.** Une version précise, jamais la branche de développement.
 
 ```sh
-git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa && cd /opt/vigie-psa
-cp .env.exemple .env && nano .env                # société, domaines, connexion ; aucun mot de passe
-sudo install -m 755 outils/psa-secrets /usr/local/sbin/
-sudo psa-secrets generer DJANGO_SECRET_KEY       # secrets chiffrés sur le disque, jamais affichés
-sudo psa-secrets generer POSTGRES_PASSWORD 32
-sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
-sudo systemctl enable --now vigie-psa
+git clone --branch v2.0.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+cd /opt/vigie-psa
 ```
 
-Puis : [brancher le fournisseur d'identité](docs/identite.md), [régler l'installation](docs/configuration.md)
-et [mettre en place les sauvegardes](docs/exploitation.md).
+**2. Écrire les réglages.** Le fichier `.env` décrit votre installation. Il ne contient **aucun mot
+de passe**. Pour démarrer, trois lignes suffisent ; le reste se règle plus tard.
+
+```sh
+cp .env.exemple .env && chmod 600 .env && nano .env
+```
+
+| Variable | Ce que vous y mettez |
+| --- | --- |
+| `PSA_SOCIETE_NOM` | le nom de votre société |
+| `DJANGO_ALLOWED_HOSTS` | le nom public de l'application, par exemple `psa.example.com` |
+| `PSA_DOMAINE` | le même nom : Caddy, fourni, obtient son certificat HTTPS tout seul |
+
+Tout ce qui est facultatif peut rester vide : fournisseur d'identité, e-mails, serveur de fichiers,
+agenda, 1Password. Le logiciel fonctionne sans, et chaque service se branche ensuite quand vous en avez
+besoin.
+
+**3. Créer les secrets.** Ils sont chiffrés sur le disque et jamais affichés.
+
+```sh
+sudo install -m 755 outils/psa-secrets /usr/local/sbin/
+sudo psa-secrets generer DJANGO_SECRET_KEY       # clé de signature des sessions
+sudo psa-secrets generer POSTGRES_PASSWORD 32    # mot de passe de la base de données
+```
+
+**4. Démarrer.** Le service déchiffre les secrets en mémoire puis lance le logiciel, à chaque
+démarrage de la machine.
+
+```sh
+sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
+sudo systemctl enable --now vigie-psa
+curl -fsS https://psa.example.com/sante/         # doit répondre {"etat": "ok"}
+```
+
+**5. Créer votre compte administrateur.**
+
+```sh
+docker compose exec psa python manage.py createsuperuser
+```
+
+**6. Se connecter et suivre l'assistant.** Ouvrez `https://psa.example.com`. À la première
+connexion, ajoutez votre double authentification, puis laissez-vous guider par l'**assistant
+d'installation** : sept étapes, toutes facultatives, avec une bulle d'aide « i » sur chaque choix.
+
+**7. Avant d'y mettre de vraies données** : [sauvegardes](docs/exploitation.md), puis
+[premiers pas](docs/demarrage/premiers-pas.md) (e-mails, équipe, droits, intégrations).
 
 ### Documentation
 
-- [Choisir son installation et dimensionner le serveur](docs/installation/README.md)
-- [Référence des réglages](docs/configuration.md)
-- [Secrets : chiffrés sur le disque, déchiffrés en mémoire](docs/secrets.md)
-- [Connexion : Authentik, Keycloak, Microsoft Entra ID](docs/identite.md)
-- [Sans fournisseur d'identité : comptes locaux, lien de connexion, double authentification](docs/connexion-locale.md)
-- [Exploitation : sauvegardes, restauration, mises à jour, supervision](docs/exploitation.md)
+Toute la documentation est dans [docs/](docs/README.md). Elle se lit aussi **dans le logiciel**, menu
+*Centre d'aide*, avec une recherche : c'est la même source.
+
+- [Démarrer](docs/README.md#démarrer) : essai rapide, méthodes d'installation, premiers pas
+- [Assistant d'installation et services](docs/README.md#assistant-dinstallation-et-services) :
+  identité, proxy, e-mails, agenda, serveur de fichiers, options
+- [Intégrations](docs/integrations/README.md) : une fiche pas à pas par connecteur
+- [Référence des réglages](docs/configuration.md) · [Secrets](docs/secrets.md) ·
+  [Exploitation](docs/exploitation.md)
 - [Fonctionnalités et règles métier](docs/fonctionnalites.md)
-- [Développer et contribuer](docs/developpement.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
-- [Intégrations : écrire un connecteur](integrations/README.md)
+- [Développer et contribuer](docs/developpement.md) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+  [écrire un connecteur](integrations/README.md)
 
 ### Sécurité
 
@@ -177,6 +230,11 @@ are described in [docs/fonctionnalites.md](docs/fonctionnalites.md) (in French).
 
 ### Install
 
+**Just looking?** [Try Vigie PSA in ten minutes](docs/demarrage/essai-rapide.md) (guide in French): on
+your own machine, with Docker, no domain name and nothing to connect.
+
+**For real**, pick your method:
+
 | Your setup | Guide (in French) |
 | --- | --- |
 | A Linux server or VM, the recommended path | [Docker Compose](docs/installation/docker-compose.md) |
@@ -184,33 +242,71 @@ are described in [docs/fonctionnalites.md](docs/fonctionnalites.md) (in French).
 | No containers on the machine | [Ubuntu VM without containers](docs/installation/vm-sans-conteneur.md) |
 | An existing cluster | [Kubernetes](docs/installation/kubernetes.md) |
 
-In short, with Docker Compose on an Ubuntu 24.04 VM whose domain name already points to it:
+#### The steps with Docker Compose
+
+On an Ubuntu Server 24.04 VM with Docker, whose name (for example `psa.example.com`) already points
+to it. Allow 30 minutes.
+
+**1. Get the software.** A tagged version, never the development branch.
 
 ```sh
-git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa && cd /opt/vigie-psa
-cp .env.exemple .env && nano .env                # company, domains, sign-in; no passwords
-sudo install -m 755 outils/psa-secrets /usr/local/sbin/
-sudo psa-secrets generer DJANGO_SECRET_KEY       # secrets encrypted on disk, never displayed
-sudo psa-secrets generer POSTGRES_PASSWORD 32
-sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
-sudo systemctl enable --now vigie-psa
+git clone --branch v2.0.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+cd /opt/vigie-psa
 ```
 
-Then [connect your identity provider](docs/identite.md), [configure the installation](docs/configuration.md)
-and [set up backups](docs/exploitation.md). To show the interface in American English by default,
-set `PSA_LANGUE=en-us`.
+**2. Write the settings.** The `.env` file describes your installation. It holds **no password**.
+Three lines are enough to start: `PSA_SOCIETE_NOM` (your company name), `DJANGO_ALLOWED_HOSTS` and
+`PSA_DOMAINE` (the public name; the bundled Caddy gets its HTTPS certificate by itself). Everything
+optional can stay empty: identity provider, email, file server, calendar, 1Password. To show the
+interface in American English by default, set `PSA_LANGUE=en-us`.
+
+```sh
+cp .env.exemple .env && chmod 600 .env && nano .env
+```
+
+**3. Create the secrets.** Encrypted on disk, never displayed.
+
+```sh
+sudo install -m 755 outils/psa-secrets /usr/local/sbin/
+sudo psa-secrets generer DJANGO_SECRET_KEY       # session signing key
+sudo psa-secrets generer POSTGRES_PASSWORD 32    # database password
+```
+
+**4. Start.**
+
+```sh
+sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
+sudo systemctl enable --now vigie-psa
+curl -fsS https://psa.example.com/sante/         # must answer {"etat": "ok"}
+```
+
+**5. Create your administrator account.**
+
+```sh
+docker compose exec psa python manage.py createsuperuser
+```
+
+**6. Sign in and follow the setup assistant.** Open `https://psa.example.com`, add your two-factor
+authentication, then follow the **setup assistant**: seven optional steps, each choice with an "i"
+help bubble.
+
+**7. Before entering real data**: [backups](docs/exploitation.md), then
+[first steps](docs/demarrage/premiers-pas.md).
 
 ### Documentation (in French)
 
-- [Choosing an installation and sizing the server](docs/installation/README.md)
-- [Settings reference](docs/configuration.md)
-- [Secrets: encrypted on disk, decrypted in memory](docs/secrets.md)
-- [Sign-in: Authentik, Keycloak, Microsoft Entra ID](docs/identite.md)
-- [Without an identity provider: local accounts, sign-in link, two-factor authentication](docs/connexion-locale.md)
-- [Operations: backups, restore, updates, monitoring](docs/exploitation.md)
+All documentation lives in [docs/](docs/README.md). It can also be read **inside the software**, under
+*Help centre*, with a search: it is the same source.
+
+- [Getting started](docs/README.md#démarrer): quick trial, installation methods, first steps
+- [Setup assistant and services](docs/README.md#assistant-dinstallation-et-services): identity,
+  proxy, email, calendar, file server, options
+- [Integrations](docs/integrations/README.md): one step-by-step guide per connector
+- [Settings reference](docs/configuration.md) · [Secrets](docs/secrets.md) ·
+  [Operations](docs/exploitation.md)
 - [Features and business rules](docs/fonctionnalites.md)
-- [Development and contributing](docs/developpement.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
-- [Integrations: writing a connector](integrations/README.md)
+- [Development and contributing](docs/developpement.md) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+  [writing a connector](integrations/README.md)
 
 ### Security
 

@@ -25,6 +25,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 
+from config.securite import adresse_ip  # noqa: F401 (repris par les vues)
+
 from .models import DoubleAuthentification, EvenementConnexion
 
 T = EvenementConnexion.Type
@@ -38,10 +40,6 @@ DEMANDES_PAR_ADRESSE = 3
 DEMANDES_PAR_IP = 10
 
 
-def adresse_ip(request):
-    transmise = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    ip = (transmise.split(",")[0].strip() if transmise else "") or request.META.get("REMOTE_ADDR", "")
-    return ip or None
 
 
 def est_compte_local(user):
@@ -165,6 +163,8 @@ def terminer_connexion(request, user, suivant, via):
                                         "e": 0, "via": via}
         return "/connexion/verification/"
     login(request, user, backend=backend)
+    from .methodes import marquer_sensible
+    marquer_sensible(request)
     return suivant
 
 

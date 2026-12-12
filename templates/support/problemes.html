@@ -38,7 +38,7 @@
         <td>{% statut_probleme p %}</td>
         <td class="masque-mobile">{% priorite p %}</td>
         <td class="nombre"><span class="chiffre">{{ p.nb_incidents }}</span>{% if p.nb_ouverts %} <span class="discret petit">{% blocktranslate count n=p.nb_ouverts %}dont {{ n }} ouvert{% plural %}dont {{ n }} ouverts{% endblocktranslate %}</span>{% endif %}{% if p.nb_clients > 1 %}<div class="discret petit">{% blocktranslate with nb_clients=p.nb_clients %}{{ nb_clients }} clients{% endblocktranslate %}</div>{% endif %}</td>
-        <td class="masque-mobile">{% if p.responsable %}<span class="avatar" title="{{ p.responsable|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{{ p.responsable|personne|initiales }}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="masque-mobile">{% if p.responsable %}<span class="avatar" title="{{ p.responsable|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo p.responsable %}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ p.modifie_le|relatif }}</td>
       </tr>
     {% empty %}

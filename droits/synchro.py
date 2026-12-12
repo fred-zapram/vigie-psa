@@ -33,6 +33,37 @@ def _tous_les_groupes():
     return groupes
 
 
+def _tous_les_comptes():
+    comptes, page = [], 1
+    while page:
+        reponse = authentik._appel("GET", "/core/users/", page=page, page_size=100)
+        comptes += reponse.get("results", [])
+        page = (reponse.get("pagination") or {}).get("next") or 0
+        if page and page > 50:  # garde-fou
+            break
+    return comptes
+
+
+def synchroniser_photos(comptes):
+    """Photos de profil d'Authentik (champ « avatar » de l'API) pour les comptes du PSA qui la suivent.
+
+    Renvoie le nombre de photos changées. Une erreur ici n'empêche pas la synchronisation des groupes.
+    """
+    from comptes.photos import depuis_fournisseur
+    try:
+        distants = _tous_les_comptes()
+    except Exception:  # noqa: BLE001 — les photos ne doivent jamais faire échouer la synchronisation
+        return 0
+    par_uid = {f"ak-{d.get('uid')}": d for d in distants if d.get("uid")}
+    par_mail = {(d.get("email") or "").lower(): d for d in distants if d.get("email")}
+    changees = 0
+    for u in comptes.values():
+        d = par_uid.get(u.username) or par_mail.get((u.email or "").lower())
+        if d is not None and "avatar" in d:
+            changees += depuis_fournisseur(u, d.get("avatar") or "")
+    return changees
+
+
 def synchroniser(par=None):
     """Relit tous les groupes d'Authentik et leurs membres. Renvoie le résumé affiché à l'écran."""
     if not authentik.configure():
@@ -79,5 +110,9 @@ def synchroniser(par=None):
         resume += " ; " + ngettext("%(n)s introuvable", "%(n)s introuvables", nb_absents) % {"n": nb_absents}
     resume += " ; " + ngettext("%(n)s compte du PSA mis à jour.", "%(n)s comptes du PSA mis à jour.",
                                len(comptes)) % {"n": len(comptes)}
+    photos = synchroniser_photos(comptes)
+    if photos:
+        resume += " " + ngettext("%(n)s photo de profil mise à jour.", "%(n)s photos de profil mises à jour.",
+                                 photos) % {"n": photos}
     Synchronisation.objects.create(par=par, reussie=True, resume=resume)
     return resume

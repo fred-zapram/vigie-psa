@@ -13,6 +13,10 @@ Il décrit l'installation en sept étapes, toutes facultatives :
 | Fichiers | Nextcloud, Infomaniak kDrive, Dropbox, NAS Synology (SMB), Google Drive, OneDrive | en base (choix) |
 | Options | Modules facultatifs (contrats récurrents, contrôle du parc, achats et stock, Pennylane, reprise Dolibarr) | en base |
 
+Chaque étape porte des **bulles d'aide** : le petit « i » à côté d'un titre déplie une explication en
+langage courant et un lien « Lire le guide » vers l'article du centre d'aide. Sous chaque choix, « Guide
+pas à pas » ouvre la marche à suivre pour ce choix précis.
+
 Chaque étape a deux boutons : **Enregistrer et continuer** et **Passer**. Une étape passée reste
 signalée dans *Réglages › Installation* et sur le tableau de bord des administrateurs, jusqu'à ce
 qu'elle soit faite. **Terminer plus tard** ferme l'assistant sans rien perdre.

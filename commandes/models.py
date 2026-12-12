@@ -286,7 +286,13 @@ class RendezVous(models.Model):
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.CONFIRME)
     source = models.CharField(max_length=10, choices=Source.choices, default=Source.AGENDA)
     uid = models.CharField(gettext_lazy("identifiant de l'événement"), max_length=200, blank=True, db_index=True)
-    agenda_ok = models.BooleanField(gettext_lazy("inscrit dans l'agenda de l'entreprise"), default=False)
+    intervenant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="rendez_vous_bc", verbose_name=gettext_lazy("intervenant"))
+    agenda_ok = models.BooleanField(gettext_lazy("inscrit dans l'agenda"), default=False)
+    agenda_cible = models.CharField(gettext_lazy("agenda"), max_length=500, blank=True,
+                                    help_text=gettext_lazy("Agenda où l'événement a été écrit (celui de l'intervenant, "
+                                                           "ou celui de l'entreprise)."))
+    agenda_compte = models.CharField(gettext_lazy("compte de l'agenda"), max_length=200, blank=True)
     agenda_ref = models.CharField(gettext_lazy("référence dans l'agenda"), max_length=300, blank=True,
                                   help_text=gettext_lazy("Identifiant de l'événement chez le fournisseur d'agenda "
                                                          "(UID en CalDAV, identifiant Microsoft 365 ou Google)."))

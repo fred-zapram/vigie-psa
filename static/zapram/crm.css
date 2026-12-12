@@ -232,6 +232,9 @@ a.indicateur:hover { text-decoration: none; background: var(--surface-2); }
   background: var(--accent-fond); color: var(--accent); font: 700 12px/1 Montserrat, sans-serif; letter-spacing: .02em; }
 .avatar--grand { width: 52px; height: 52px; border-radius: 13px; font-size: 18px; }
 .avatar--part { background: color-mix(in srgb, var(--ciel) 28%, var(--surface)); color: var(--nuit); }
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar--photo { width: 112px; height: 112px; border-radius: 24px; font-size: 36px; }
 
 /* --- Tableaux ------------------------------------------------------------ */
 .tableau-cadre { overflow-x: auto; }
@@ -359,6 +362,9 @@ select[multiple].champ { background-image: none; padding-right: 11px; }
 input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--klein); }
 
 /* --- Messages ------------------------------------------------------------ */
+.bandeau-essai { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 10px 14px; border-radius: 9px;
+  background: var(--alerte-fond); color: var(--alerte); font-size: 14px; }
+.invitation-lien { margin: 14px 0; }
 .messages { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .messages li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 9px;
   background: var(--ok-fond); color: var(--ok); font-weight: 550; animation: arrivee .25s ease-out; }
@@ -941,3 +947,123 @@ a.indicateur[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .codes-liste { columns: 2; column-gap: 24px; margin: 12px 0 16px; padding-left: 22px; }
 .codes-liste li { margin: 4px 0; }
 .codes-liste code { font-size: 15px; letter-spacing: .05em; user-select: all; }
+
+/* --- Utilisateurs (Réglages) et Mon profil -------------------------------- */
+.personne-ligne { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.personne-ligne > div { min-width: 0; }
+.tableau--utilisateurs .avatar { width: 34px; height: 34px; }
+.ligne-desactivee .personne-ligne { opacity: .55; }
+.ligne-desactivee .avatar img { filter: grayscale(1); }
+.groupe-puce { display: inline-block; margin: 0 4px 4px 0; padding: 1px 8px; border-radius: 999px; background: var(--survol);
+  color: var(--texte-2); font-size: 12px; font-weight: 550; line-height: 20px; }
+.actions-ligne { text-align: right; white-space: nowrap; }
+.actions-ligne form { display: inline; margin: 0; }
+.note-bas { margin: 12px 2px 0; max-width: 72ch; }
+.entete-personne { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.actions-compte form { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.actions-compte p { margin: 0; }
+.modules-ouverts { display: flex; flex-wrap: wrap; }
+.fiche-utilisateur { align-items: start; }
+.groupe-creer label { display: block; font-size: 13px; font-weight: 550; color: var(--texte-2); margin-bottom: 5px; }
+.groupe-creer p { margin: 8px 0 0; }
+.profil-photo { display: flex; gap: 22px; align-items: flex-start; }
+.profil-photo-actions { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.profil-photo-actions p { margin: 0; }
+.profil-envoi, .profil-autres { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+.profil-envoi label.bouton { cursor: pointer; }
+.profil-envoi:has(input:focus-visible) label.bouton { outline: 2px solid var(--accent, var(--klein)); outline-offset: 2px; }
+.profil-envoi [data-envoi-bouton][hidden] { display: none; }
+.barre-pied a.avatar { text-decoration: none; }
+.barre-pied a.avatar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .profil-photo { flex-direction: column; align-items: center; text-align: center; }
+  .profil-envoi, .profil-autres { justify-content: center; }
+  .entete-personne .avatar--grand { width: 44px; height: 44px; }
+}
+.barre-liens { display: block; margin-top: 2px; }
+.barre-liens .barre-securite { display: inline; margin: 0; }
+
+/* --- Méthodes de double authentification ---------------------------------- */
+.methodes { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--trait); border-radius: var(--rayon); }
+.methode { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.methode + .methode { border-top: 1px solid var(--trait); }
+.methode-icone { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none;
+  background: var(--accent-fond); color: var(--accent); }
+.methode-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.methode-corps .petit { overflow-wrap: anywhere; }
+.methode form { margin: 0; }
+.methode-ajouts { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 6px; }
+.methode-ajout > summary { list-style: none; display: inline-flex; cursor: pointer; }
+.methode-ajout > summary::-webkit-details-marker { display: none; }
+.methode-ajout[open] { border: 1px solid var(--trait); border-radius: var(--rayon); padding: 14px; }
+.methode-ajout[open] > summary { margin-bottom: 10px; }
+.methode-ajout p { margin: 0 0 10px; }
+.securite-confirmer { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--rayon); background: var(--info-fond); }
+.securite-confirmer p { margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+.acces-cle { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+.acces-cle p { margin: 0; }
+.acces-ou { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--texte-3); font-size: 13px; }
+.acces-ou::before, .acces-ou::after { content: ""; flex: 1; height: 1px; background: var(--trait); }
+
+/* --- Centre d'aide (docs/ affichés dans le PSA) et bulles d'aide --------------------------------- */
+.aide-sommaire { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.aide-sommaire #integrations { grid-column: 1 / -1; }
+.aide-sommaire #integrations .aide-liste { columns: 3 280px; column-gap: 0; }
+.aide-sommaire #integrations .aide-liste li { break-inside: avoid; }
+.aide-sommaire .panneau-tete { flex-direction: column; align-items: flex-start; gap: 2px; }
+.aide-liste .titre { font-weight: 600; }
+.aide-liste .meta { max-width: 80ch; }
+.aide-article { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 24px; align-items: start; }
+.aide-prose { padding: 22px 28px 26px; font-size: 15px; line-height: 1.65; }
+.aide-prose > * { max-width: 78ch; }
+.aide-prose > .table, .aide-prose > pre { max-width: none; }
+.aide-prose h2 { font-size: 19px; margin: 1.7em 0 .5em; padding-top: .9em; border-top: 1px solid var(--trait); scroll-margin-top: 76px; }
+.aide-prose h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.aide-prose h3 { font-size: 15.5px; margin: 1.4em 0 .4em; scroll-margin-top: 76px; }
+.aide-prose p, .aide-prose ul, .aide-prose ol { margin: 0 0 .9em; }
+.aide-prose ul, .aide-prose ol { padding-left: 1.4em; }
+.aide-prose li { margin: .25em 0; }
+.aide-prose li > ul, .aide-prose li > ol { margin: .25em 0 .4em; }
+.aide-prose code { font-size: 13px; background: var(--survol); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.aide-prose pre { background: var(--surface-2); border: 1px solid var(--trait); border-radius: var(--rayon-petit);
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 1em; line-height: 1.5; }
+.aide-prose pre code { background: none; padding: 0; overflow-wrap: normal; white-space: pre; }
+.aide-prose .table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 1.1em; font-size: 14px; }
+.aide-prose .table th, .aide-prose .table td { border: 1px solid var(--trait); padding: 7px 10px; text-align: left; vertical-align: top; }
+.aide-prose .table th { background: var(--surface-2); font-weight: 600; }
+.aide-prose blockquote { margin: 0 0 1em; padding: 10px 14px; background: var(--info-fond); color: var(--info); border-radius: var(--rayon-petit); }
+.aide-prose blockquote p:last-child { margin-bottom: 0; }
+.aide-prose img { max-width: 100%; height: auto; border-radius: var(--rayon-petit); border: 1px solid var(--trait); }
+.aide-prose hr { border: 0; border-top: 1px solid var(--trait); margin: 1.6em 0; }
+.aide-plan { position: sticky; top: 76px; font-size: 13px; }
+.aide-plan ol { list-style: none; margin: 8px 0 0; padding: 0; border-left: 1px solid var(--trait); }
+.aide-plan li a { display: block; padding: 4px 0 4px 12px; color: var(--texte-2); }
+.aide-plan li a:hover { color: var(--accent); }
+.aide-voisins { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; }
+.aide-voisins a { display: flex; flex-direction: column; gap: 2px; font-weight: 600; max-width: 46%; }
+.aide-voisins .a-droite { text-align: right; margin-left: auto; }
+@media (max-width: 980px) {
+  .aide-article { grid-template-columns: minmax(0, 1fr); }
+  .aide-plan { display: none; }
+  .aide-sommaire { grid-template-columns: minmax(0, 1fr); }
+  .aide-prose { padding: 16px; }
+}
+.bulle { display: inline-block; position: relative; vertical-align: middle; margin-left: 4px; }
+.bulle > summary { list-style: none; cursor: pointer; width: 18px; height: 18px; border-radius: 50%; display: inline-grid;
+  place-items: center; font: 700 11.5px/1 Georgia, "Times New Roman", serif; font-style: italic;
+  color: var(--info); background: var(--info-fond); border: 1px solid transparent; user-select: none; }
+.bulle > summary::-webkit-details-marker { display: none; }
+.bulle > summary:hover, .bulle[open] > summary { border-color: var(--info); }
+.bulle > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bulle-corps { position: absolute; z-index: 30; top: 24px; left: -8px; width: min(340px, 78vw); padding: 11px 13px;
+  background: var(--surface); border: 1px solid var(--trait-fort); border-radius: var(--rayon-petit);
+  box-shadow: var(--ombre-haute); font: 400 13.5px/1.5 Inter, system-ui, sans-serif; color: var(--texte); text-align: left;
+  white-space: normal; letter-spacing: 0; text-transform: none; }
+.bulle-corps p { margin: 0 0 .5em; }
+.bulle-corps > :last-child { margin-bottom: 0; }
+.bulle-corps a { font-weight: 600; }
+.bulle--droite .bulle-corps { left: auto; right: -8px; }
+@media (max-width: 700px) {
+  .bulle { position: static; }
+  .bulle-corps { left: 16px; right: 16px; width: auto; top: auto; margin-top: 6px; }
+}

@@ -1,0 +1,22 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ article.titre }} · {% translate "Centre d'aide" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'aide' %}">{% translate "Centre d'aide" %}</a>{% if rubrique %} · <a href="{% url 'aide' %}#{{ rubrique.0 }}">{{ rubrique.1 }}</a>{% endif %}</div>
+    <h1>{{ article.titre }}</h1>
+  </div>
+  <div class="boutons"><a class="bouton bouton--discret" href="{{ article.source }}" target="_blank" rel="noopener noreferrer">{% translate "Voir sur le dépôt" %}</a></div>
+</div>
+<div class="aide-article">
+  <article class="panneau aide-prose" lang="fr">{{ article.html|safe }}</article>
+  {% if article.plan %}<nav class="aide-plan" aria-label="{% translate 'Dans ce guide' %}">
+    <b>{% translate "Dans ce guide" %}</b>
+    <ol>{% for ancre, titre in article.plan %}<li><a href="#{{ ancre }}">{{ titre }}</a></li>{% endfor %}</ol>
+  </nav>{% endif %}
+</div>
+<nav class="aide-voisins" aria-label="{% translate 'Guides voisins' %}">
+  {% if precedent %}<a href="{{ precedent.url }}"><span class="petit discret">{% translate "Précédent" %}</span>{{ precedent.titre }}</a>{% else %}<span></span>{% endif %}
+  {% if suivant %}<a class="a-droite" href="{{ suivant.url }}"><span class="petit discret">{% translate "Suivant" %}</span>{{ suivant.titre }}</a>{% endif %}
+</nav>
+{% endblock %}

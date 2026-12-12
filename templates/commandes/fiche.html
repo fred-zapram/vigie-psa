@@ -92,7 +92,7 @@
       <div class="panneau-tete"><h2>{% translate "Rendez-vous" %} <span class="compteur">{{ rendez_vous|length }}</span></h2></div>
       {% if rendez_vous %}<div class="tableau-cadre"><table class="tableau"><tbody>
         {% for r in rendez_vous %}<tr><td>{{ r.debut|date:_("D j M Y, H:i") }}–{{ r.fin|date:"TIME_FORMAT" }}
-          <div class="sous-ligne">{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}{% if r.source == 'agenda' %} · {% if r.agenda_ok %}{% translate "dans l'agenda de l'entreprise" %}{% else %}{% translate "absent de l'agenda de l'entreprise" %}{% endif %}{% endif %}</div>{% if r.statut != 'annule' %}{% visio_rdv r %}{% endif %}</td>
+          <div class="sous-ligne">{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}{% if r.intervenant %} · {{ r.intervenant.get_full_name|default:r.intervenant.username }}{% endif %}{% if r.source == 'agenda' %} · {% if r.agenda_ok %}{% translate "dans l'agenda" %}{% else %}{% translate "absent de l'agenda" %}{% endif %}{% endif %}</div>{% if r.statut != 'annule' %}{% visio_rdv r %}{% endif %}</td>
           <td>{% if r.statut == 'annule' %}<span class="pastille pastille--neutre">{% translate "Annulé" %}</span>{% elif r.debut < maintenant %}<span class="pastille pastille--neutre">{% translate "Passé" %}</span>{% else %}
             <form method="post" action="{% url 'rdv_annuler' r.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="{% translate 'Annuler ce rendez-vous ?' %}">{% translate "Annuler" %}</button></form>{% endif %}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<div class="vide">{% translate "Aucun rendez-vous." %}</div>{% endif %}

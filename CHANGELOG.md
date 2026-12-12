@@ -13,6 +13,17 @@ supplémentaire de la licence (NOTICE).
 
 ### Ajouté
 
+- *Réglages › Utilisateurs* : inviter un collègue (lien valable `PSA_INVITATION_JOURS` jours),
+  désactiver ou réactiver un compte, régler ses groupes et son rôle d'administrateur, renvoyer
+  l'invitation, réinitialiser sa double authentification. Sans fournisseur d'identité, les groupes
+  se créent dans *Droits d'accès*. Un compte du fournisseur désactivé ici perd sa session tout de suite.
+- *Mon profil* : photo de profil (envoyée, ou reprise du fournisseur d'identité par la revendication
+  `picture` ou l'API d'Authentik), affichée dans la barre latérale, les tickets et le planning.
+- Comptes locaux : plusieurs méthodes de double authentification par personne, applications
+  d'authentification nommées et clés d'accès (WebAuthn : Touch ID, Face ID, Windows Hello, clé de
+  sécurité). Ajouter ou retirer une méthode demande de confirmer son mot de passe. Nouvelle
+  dépendance `webauthn`, variable facultative `PSA_WEBAUTHN_RP_ID`. La migration reprend
+  l'application déjà configurée.
 - Agendas : variable `AGENDA_UID_DOMAINE` pour figer le domaine des identifiants des rendez-vous et
   événements poussés dans les agendas. Changer l'adresse du PSA ne les fait plus réapparaître en double.
 - Mention discrète « Développé par Zapram », avec le logo de l'éditeur, sous le formulaire de connexion et
@@ -29,7 +40,9 @@ supplémentaire de la licence (NOTICE).
   journal des connexions et page *Sécurité du compte*. Invitation d'un collègue depuis
   l'administration (« Envoyer un lien pour choisir le mot de passe »). Rien ne change avec un
   fournisseur d'identité. Voir `docs/connexion-locale.md`.
-
+- Bons de commande : « Planifier moi-même » demande l'intervenant (menu de l'équipe). Le rendez-vous
+  s'écrit dans son agenda (Projets › Planning › Mon agenda), ou dans celui de l'entreprise s'il n'en a
+  pas ; la fiche du bon de commande affiche l'intervenant de chaque rendez-vous.
 - Support : un ticket déposé par le client (portail ou mail) arrive « à qualifier ». Sa fiche affiche
   un bandeau pour confirmer le client, le demandeur, le type, la catégorie, la priorité et l'assigné ;
   le bandeau disparaît une fois le ticket qualifié (date et auteur gardés, ligne dans l'historique).
@@ -89,6 +102,8 @@ supplémentaire de la licence (NOTICE).
 
 ### Modifié
 
+- Image du conteneur sur Python 3.13 ; gunicorn 27, pikepdf 10, psycopg 3.3.10 et pypdf 7.3.1 (essayées
+  avec la suite de tests et la construction de l'image).
 - Le logiciel s'appelle désormais **Vigie PSA** (anciennement Zapram PSA) : écrans, e-mails par défaut,
   documentation. Le dépôt devient `vigie-psa`, l'image `ghcr.io/<propriétaire>/vigie-psa`, les services
   systemd `vigie-psa*.service` et les dossiers d'une installation sans conteneur `/opt/vigie-psa`,
@@ -119,6 +134,60 @@ supplémentaire de la licence (NOTICE).
   un liseré et un fond sur l'entrée active et le symbole du logo en Aqua. Captures FR et EN refaites.
 - Réponses types de départ du support signées « L'équipe support » au lieu d'un prénom (nouvelles
   installations ; les réponses déjà créées ne changent pas).
+
+### Documentation et centre d'aide
+
+- **Centre d'aide** dans le logiciel (menu *Centre d'aide*, toute l'équipe) : les guides de `docs/`
+  affichés par rubrique, avec une recherche, un plan par guide et un lien vers le dépôt. Une seule
+  source : le même fichier Markdown se lit sur le dépôt et dans le logiciel.
+- **Bulles d'aide « i »** dans l'assistant d'installation : une explication en langage courant pour
+  chaque étape et chaque question, et un lien « Guide pas à pas » sous chaque choix.
+- **Une fiche pas à pas par intégration** (`docs/integrations/`, 20 fiches) : avant de commencer, mise
+  en place, vérification, usage, dépannage. Leur « Fiche technique » (réglages, secrets,
+  synchronisations) est écrite d'après le connecteur par `python manage.py aide_fiches` ; un test
+  échoue si elle n'est plus à jour. Bouton « Guide pas à pas » sur l'écran de chaque connecteur.
+- Nouveaux guides : essai en dix minutes, premiers pas, société et charte, proxy HTTPS, e-mails,
+  agenda et rendez-vous, serveur de fichiers, options. README : installation détaillée étape par
+  étape. `docs/README.md` : sommaire de toute la documentation.
+- `.env.exemple` : les services facultatifs (fournisseur d'identité, e-mails, portail) sont en
+  commentaire, pour qu'une copie avec trois lignes remplies démarre en mode simple.
+- Nouvelle dépendance : `Markdown`.
+
+### Installation simple
+
+Vérification faite sur une installation Docker Compose neuve, sans fournisseur d'identité, sans serveur
+de mail, sans serveur de fichiers, sans 1Password ni prise de rendez-vous.
+
+- `PSA_ESSAI_LOCAL=1` : essai sur son poste en HTTP (`http://localhost:8000`), sans nom de domaine ni
+  certificat, avec un bandeau d'avertissement sur chaque écran.
+- Sans serveur d'envoi (`EMAIL_HOST`), l'invitation d'un collègue donne un lien à copier au lieu d'un
+  mail perdu, et la page de connexion ne propose plus les liens par mail qui ne partiraient pas.
+- Fiche client : le panneau « Dossier » dit où sont rangés les fichiers (serveur branché ou serveur du
+  PSA) au lieu d'annoncer Nextcloud.
+- Tâche planifiée des droits : plus d'erreur toutes les heures quand aucun fournisseur d'identité
+  n'est réglé. gunicorn 27 : plus d'erreur « Control server » au démarrage.
+- Contrôle `psa.E001` : message plus clair quand seul `localhost` est déclaré.
+
+### Sécurité
+
+Correctifs issus de la revue de code faite avant cette version.
+
+- Pièces jointes des tickets et annexes des devis : seuls une image (PNG, JPEG, GIF, WebP) ou un PDF
+  reconnus à leur contenu s'affichent dans le navigateur. Tout le reste se télécharge. Un fichier SVG
+  ou HTML envoyé par mail au support, ouvert par un technicien, aurait pu exécuter un script avec sa
+  session.
+- Support par mail : une référence de ticket citée dans l'objet par une adresse étrangère au ticket
+  n'écrit plus dans le fil du client. Le mail ouvre un ticket à qualifier, lié au premier. Répondre à
+  un message du support, ou écrire depuis l'adresse du demandeur, d'un contact ou du domaine du client,
+  reste rattaché comme avant.
+- Limitation des essais (connexion, liens par mail, portail sans compte) : l'adresse IP du visiteur ne
+  se falsifie plus par l'en-tête `X-Forwarded-For`. Nouvelle variable facultative
+  `PSA_PROXYS_CONFIANCE` pour un relais à adresse publique. Le journal des accès aux secrets note
+  aussi la vraie adresse derrière un proxy.
+- Les compteurs de limitation du portail sont communs à tous les processus (cache rangé dans la base,
+  table `psa_cache` créée par la migration) au lieu d'un compteur par processus.
+- Adresse de retour après une action (`suivant`) : une adresse de la forme `/\site` ne renvoie plus
+  vers un autre site.
 
 ### Corrigé
 
