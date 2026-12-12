@@ -5,6 +5,12 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.0.0] - 2026-12-12
+
+Version majeure : le logiciel s'appelle désormais **Vigie PSA**. Avant de mettre à jour une
+installation existante, lire « Modifié » (image Docker et services renommés) et la condition
+supplémentaire de la licence (NOTICE).
+
 ### Ajouté
 
 - Agendas : variable `AGENDA_UID_DOMAINE` pour figer le domaine des identifiants des rendez-vous et
@@ -223,6 +229,7 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/zapram-psa/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/fred-zapram/zapram-psa/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/fred-zapram/zapram-psa/releases/tag/v1.0.0
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/fred-zapram/vigie-psa/releases/tag/v1.0.0
