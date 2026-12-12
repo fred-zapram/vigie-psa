@@ -106,7 +106,7 @@
         <span class="grandit"><label class="discret petit" for="id_assigne">{% translate "Assigné à" %}</label>{{ assignation_form.assigne }}</span>
         <button class="bouton bouton--petit">{% translate "Changer" %}</button>
       </form>
-      {% if intervenants %}<ul class="liste">{% for u in intervenants %}<li><span class="avatar" style="width:26px;height:26px;font-size:10px;border-radius:7px">{{ u|personne|initiales }}</span><div class="corps"><span class="titre">{{ u|personne }}</span><div class="meta">{% translate "intervenant · peut répondre" %}</div></div>
+      {% if intervenants %}<ul class="liste">{% for u in intervenants %}<li><span class="avatar" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo u %}</span><div class="corps"><span class="titre">{{ u|personne }}</span><div class="meta">{% translate "intervenant · peut répondre" %}</div></div>
         <form method="post" action="{% url 'ticket_intervenants' t.numero %}" class="droite">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--icone" name="retirer" value="{{ u.pk }}" aria-label="{% translate 'Retirer' %} {{ u|personne }} {% translate 'du ticket' %}" title="{% translate 'Retirer du ticket' %}">{% translate "×" %}</button></form></li>{% endfor %}</ul>{% endif %}
       {% if intervenant_form.fields.intervenant.queryset.exists %}<details class="panneau-corps"><summary class="petit lien-action">{% translate "Ajouter un intervenant" %}</summary>
         <form method="post" action="{% url 'ticket_intervenants' t.numero %}" class="ligne-saisie" style="margin-top:8px">{% csrf_token %}

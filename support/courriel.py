@@ -13,7 +13,9 @@ from email.utils import getaddresses, parseaddr
 from django.conf import settings
 from django.utils.html import strip_tags
 
-from clients.models import Contact
+from django.contrib.auth import get_user_model
+
+from clients.models import Contact, DomaineMail
 
 from . import services
 from .models import REF_TICKET, Message, Ticket
@@ -66,17 +68,37 @@ def pieces(msg):
 
 
 def ticket_cible(msg):
-    m = REF.search(msg.get("Subject", ""))
-    if m:
-        t = Ticket.objects.filter(numero=int(m.group(1))).first()
-        if t:
-            return t.fusionne_dans or t
+    """Le ticket visé par le mail et la preuve : vrai s'il répond à un de nos messages (en-têtes
+    In-Reply-To / References), faux s'il ne fait que citer une référence dans son objet."""
     refs = " ".join(filter(None, [msg.get("In-Reply-To"), msg.get("References")])).split()
     if refs:
         message = Message.objects.filter(message_id__in=refs).select_related("ticket").first()
         if message:
-            return message.ticket.fusionne_dans or message.ticket
-    return None
+            return message.ticket.fusionne_dans or message.ticket, True
+    m = REF.search(msg.get("Subject", ""))
+    if m:
+        t = Ticket.objects.filter(numero=int(m.group(1))).first()
+        if t:
+            return t.fusionne_dans or t, False
+    return None, False
+
+
+def expediteur_connu(ticket, adresse, contact):
+    """L'adresse a-t-elle sa place dans ce ticket ? Demandeur, personne qui y a déjà écrit, contact ou
+    domaine du client, membre de l'équipe. Les références de tickets se devinent : sans cela, n'importe
+    qui pourrait écrire dans le fil d'un client en citant un numéro dans l'objet de son mail."""
+    if not adresse:
+        return False
+    if adresse == (ticket.demandeur_email or "").lower():
+        return True
+    if ticket.messages.filter(auteur_email__iexact=adresse).exists():
+        return True
+    if ticket.client_id:
+        if contact and contact.clients.filter(pk=ticket.client_id).exists():
+            return True
+        if DomaineMail.client_pour(adresse) == ticket.client:
+            return True
+    return get_user_model().objects.filter(email__iexact=adresse, is_staff=True, is_active=True).exists()
 
 
 def traiter(brut):
@@ -95,7 +117,11 @@ def traiter(brut):
     contact = Contact.objects.filter(email__iexact=adresse).first() if adresse else None
     texte = texte_du_mail(msg)
     fichiers = list(pieces(msg))
-    ticket = ticket_cible(msg)
+    ticket, reponse = ticket_cible(msg)
+    origine = None
+    if ticket and not reponse and not expediteur_connu(ticket, adresse, contact):
+        # Référence citée par une adresse étrangère au ticket : nouveau ticket à qualifier, lié au premier.
+        origine, ticket = ticket, None
     if ticket:
         return services.message_client(ticket, texte=sans_citation(texte) or texte, contact=contact, email=adresse,
                                        fichiers=fichiers, message_id=message_id)
@@ -109,6 +135,10 @@ def traiter(brut):
     t = services.creer_ticket(sujet=sujet, description=texte, client=client, demandeur=contact,
                               demandeur_email=adresse, canal=Ticket.Canal.MAIL, fichiers=fichiers,
                               message_id=message_id)
+    if origine is not None:
+        t.lie_a.add(origine)
+        services.evenement(t, _("Mail reçu d'une adresse inconnue du ticket %(reference)s, cité dans son objet : "
+                                "ouvert à part, à qualifier.") % {"reference": origine.reference})
     return t.messages.first()
 
 

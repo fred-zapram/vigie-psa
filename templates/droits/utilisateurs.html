@@ -1,0 +1,53 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Utilisateurs" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">{% translate "Réglages" %}</div>
+    <h1>{% translate "Utilisateurs" %}</h1>
+    <div class="sous">{% if oidc %}{% blocktranslate %}Les comptes viennent de {{ fournisseur }} : on y invite les collègues (groupe « {{ groupe_utilisateurs }} »). Ici, vous pouvez couper l'accès au PSA d'un compte et voir ce qu'il ouvre.{% endblocktranslate %}{% else %}{% translate "Invitez vos collègues, choisissez les modules qu'ils ouvrent et coupez un accès en un clic." %}{% endif %}</div>
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="{% url 'droits' %}">{% icone 'droits' 16 %} {% translate "Droits d'accès" %}</a>
+    {% if not oidc %}<a class="bouton bouton--principal" href="{% url 'utilisateur_inviter' %}">{% icone 'inviter' 17 %} {% translate "Inviter un collègue" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="filtres">
+  <div class="onglets" role="tablist">
+    <a href="?" {% if not filtre %}aria-current="true"{% endif %}>{% translate "Tous" %} <span class="n">{{ total }}</span></a>
+    <a href="?etat=actif" {% if filtre == 'actif' %}aria-current="true"{% endif %}>{% translate "Actifs" %} <span class="n">{{ compte.actif }}</span></a>
+    {% if compte.invite or filtre == 'invite' %}<a href="?etat=invite" {% if filtre == 'invite' %}aria-current="true"{% endif %}>{% translate "Invitations en attente" %} <span class="n">{{ compte.invite }}</span></a>{% endif %}
+    <a href="?etat=desactive" {% if filtre == 'desactive' %}aria-current="true"{% endif %}>{% translate "Désactivés" %} <span class="n">{{ compte.desactive }}</span></a>
+  </div>
+</div>
+
+<div class="panneau tableau-cadre">
+  <table class="tableau tableau--utilisateurs">
+    <thead><tr><th>{% translate "Personne" %}</th><th>{% translate "Accès" %}</th><th class="masque-mobile">{% translate "Groupes" %}</th><th class="masque-mobile">{% translate "Dernière connexion" %}</th><th class="masque-mobile"><span class="visuel-masque">{% translate "Actions" %}</span></th></tr></thead>
+    <tbody>
+    {% for c in comptes %}{% with u=c.user %}
+      <tr{% if c.etat == 'desactive' %} class="ligne-desactivee"{% endif %}>
+        <td><div class="personne-ligne"><span class="avatar">{% photo u %}</span><div>
+          <a class="lien-ligne" href="{% url 'utilisateur' u.pk %}">{{ u|personne }}</a>
+          <div class="sous-ligne">{{ u.email|default:u.username }}{% if not c.local %} · {{ fournisseur }}{% endif %}</div></div></div></td>
+        <td>{% if c.etat == 'desactive' %}<span class="pastille pastille--neutre">{% translate "Désactivé" %}</span>
+          {% elif c.etat == 'invite' %}<span class="pastille pastille--attention">{% translate "Invitation envoyée" %}</span>
+          {% elif u.is_superuser %}<span class="pastille pastille--marque">{% translate "Administrateur" %}</span>
+          {% else %}<span class="pastille pastille--ok">{% translate "Actif" %}</span>{% endif %}
+          {% if c.local and c.etat == 'actif' and not c.mfa %}<span class="pastille pastille--attention pastille--mini masque-mobile" title="{% translate 'Double authentification pas encore activée' %}">{% translate "Sans 2FA" %}</span>{% endif %}</td>
+        <td class="masque-mobile">{% for g in c.groupes %}<span class="groupe-puce">{{ g.nom }}</span>{% empty %}<span class="discret">{% if u.is_superuser %}{% translate "Tous les modules" %}{% else %}—{% endif %}</span>{% endfor %}</td>
+        <td class="masque-mobile">{% if u.last_login %}<span title="{{ u.last_login|date:'DATETIME_FORMAT' }}">{{ u.last_login|relatif }}</span>{% else %}<span class="discret">{% translate "Jamais" %}</span>{% endif %}</td>
+        <td class="actions-ligne masque-mobile">{% if u != user %}<form method="post" action="{% url 'utilisateur_action' u.pk %}">{% csrf_token %}<input type="hidden" name="retour" value="liste">
+          {% if u.is_active %}<button class="bouton bouton--petit bouton--discret" name="action" value="desactiver" title="{% translate 'Couper son accès à Vigie PSA' %}">{% icone 'bloquer' 15 %} <span class="masque-mobile">{% translate "Désactiver" %}</span></button>
+          {% else %}<button class="bouton bouton--petit" name="action" value="reactiver">{% icone 'coche' 15 %} <span class="masque-mobile">{% translate "Réactiver" %}</span></button>{% endif %}
+        </form>{% else %}<span class="petit discret">{% translate "Vous" %}</span>{% endif %}</td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="5"><div class="vide">{% if filtre %}{% translate "Aucun compte dans cette liste." %}{% else %}{% translate "Aucun compte pour l'instant." %}{% endif %}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if oidc %}<p class="petit discret note-bas">{% blocktranslate %}Désactiver un compte ici lui ferme Vigie PSA tout de suite, même si {{ fournisseur }} l'autorise encore. Pour le retirer partout, retirez-le aussi du groupe « {{ groupe_utilisateurs }} » chez {{ fournisseur }}. Les administrateurs sont ceux du groupe « {{ groupe_admins }} ».{% endblocktranslate %}</p>{% endif %}
+{% endblock %}

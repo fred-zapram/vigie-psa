@@ -123,7 +123,14 @@ def agenda_rdv():
 
 
 def agenda_configure():
-    return bool(agenda_rdv())
+    """Vrai si un rendez-vous peut aller dans un agenda : celui de l'entreprise ou celui d'une personne."""
+    if agenda_rdv():
+        return True
+    f = _fournisseur()
+    if not f:
+        return False
+    from projets.models import AgendaPlanning
+    return AgendaPlanning.objects.filter(actif=True, fournisseur__in=("", f.code)).exclude(agenda="").exists()
 
 
 def nom_agenda():
@@ -134,10 +141,39 @@ def nom_agenda():
 
 class _Reglage:
     """Ce dont un fournisseur a besoin : l'agenda, et la boîte qui le porte (M365, Google)."""
-    def __init__(self, agenda):
+    def __init__(self, agenda, compte=None):
         self.agenda = agenda
-        self.identifiant = (settings.AGENDA_RDV_COMPTE or "").strip()
+        self.identifiant = (settings.AGENDA_RDV_COMPTE if compte is None else compte or "").strip()
         self.utilisateur = type("Boite", (), {"email": self.identifiant, "username": "", "pk": 0})()
+
+
+def agenda_personnel(utilisateur):
+    """Agenda de la personne (Projets › Planning › Mon agenda) chez le fournisseur actuel, ou None."""
+    f = _fournisseur()
+    reglage = getattr(utilisateur, "agenda_planning", None) if utilisateur else None
+    if f and reglage and reglage.pret and reglage.fournisseur in ("", f.code):
+        return reglage
+    return None
+
+
+def cible(utilisateur):
+    """(agenda, compte, personnel) : où écrire un rendez-vous dont cette personne est l'intervenant.
+
+    Son propre agenda s'il est réglé, sinon l'agenda de l'entreprise (AGENDA_RDV).
+    """
+    reglage = agenda_personnel(utilisateur)
+    if reglage:
+        return reglage.agenda, (reglage.identifiant or utilisateur.email or "").strip(), True
+    return agenda_rdv(), (settings.AGENDA_RDV_COMPTE or "").strip(), False
+
+
+def destination(rdv):
+    """Phrase courte pour les messages : « l'agenda de Jean Dupont » ou « l'agenda de l'entreprise »."""
+    from espace.forms import nom_utilisateur
+    reglage = agenda_personnel(rdv.intervenant) if rdv.intervenant_id else None
+    if reglage and (not rdv.agenda_cible or rdv.agenda_cible == reglage.agenda):
+        return _("l'agenda de %(nom)s") % {"nom": nom_utilisateur(rdv.intervenant)}
+    return _("l'agenda de l'entreprise")
 
 
 def _echapper(texte):
@@ -189,24 +225,32 @@ def ics(rdv):
 
 
 def ecrire(rdv):
-    """Crée ou remplace l'événement dans l'agenda de l'entreprise. Lève AgendaIndisponible.
+    """Crée ou remplace l'événement dans l'agenda de l'intervenant (ou, à défaut, celui de
+    l'entreprise). Lève AgendaIndisponible.
 
-    La référence distante (identifiant Graph/Google, UID en CalDAV) est gardée dans rdv.agenda_ref.
+    L'agenda choisi à la première écriture est gardé (rdv.agenda_cible, rdv.agenda_compte) pour que
+    les réécritures et l'annulation visent le même ; la référence distante (identifiant Graph/Google,
+    UID en CalDAV) est gardée dans rdv.agenda_ref.
     """
     from agendas import AgendaIndisponible as Refus
-    agenda = agenda_rdv()
-    if not agenda:
-        raise AgendaIndisponible(_("Agenda de l'entreprise non réglé (assistant d'installation, étape « Agenda », "
-                                   "et AGENDA_RDV)."))
+    if rdv.agenda_cible:
+        agenda, compte = rdv.agenda_cible, rdv.agenda_compte
+    else:
+        agenda, compte, _personnel = cible(rdv.intervenant)
     f = _fournisseur()
+    if not (f and agenda):
+        raise AgendaIndisponible(_("Ni l'intervenant (Projets › Planning › Mon agenda) ni l'entreprise "
+                                   "(assistant d'installation, étape « Agenda », et AGENDA_RDV) n'ont d'agenda réglé."))
     try:
-        ref = f.ecrire(_Reglage(agenda), evenement(rdv), rdv.agenda_ref, timezone.now())
+        ref = f.ecrire(_Reglage(agenda, compte), evenement(rdv), rdv.agenda_ref, timezone.now())
     except Refus as e:
         raise AgendaIndisponible((_("%(agenda)s a refusé l'événement : %(e)s") % {"agenda": f.nom, "e": e})) from e
-    if ref and ref != rdv.agenda_ref:
-        rdv.agenda_ref = ref
-        if rdv.pk:
-            rdv.save(update_fields=["agenda_ref"])
+    champs = {"agenda_ref": ref or rdv.agenda_ref, "agenda_cible": agenda, "agenda_compte": compte}
+    modifies = [k for k, v in champs.items() if getattr(rdv, k) != v]
+    for k in modifies:
+        setattr(rdv, k, champs[k])
+    if modifies and rdv.pk:
+        rdv.save(update_fields=modifies)
     return ref
 
 
@@ -214,12 +258,13 @@ def effacer(rdv):
     if not rdv.agenda_ok:
         return
     from agendas import AgendaIndisponible as Refus
-    agenda = agenda_rdv()
-    if not agenda:
-        return
+    agenda = rdv.agenda_cible or agenda_rdv()
     f = _fournisseur()
+    if not (f and agenda):
+        return
+    compte = rdv.agenda_compte if rdv.agenda_cible else None
     try:
-        f.effacer(_Reglage(agenda), rdv.agenda_ref or rdv.uid)
+        f.effacer(_Reglage(agenda, compte), rdv.agenda_ref or rdv.uid)
     except Refus as e:
         raise AgendaIndisponible((_("%(agenda)s a refusé la suppression : %(e)s") % {"agenda": f.nom, "e": e})) from e
 

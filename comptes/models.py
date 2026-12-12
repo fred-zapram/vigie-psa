@@ -9,16 +9,16 @@ from django.utils.translation import gettext_lazy as _
 
 
 class DoubleAuthentification(models.Model):
-    """Application d'authentification (TOTP, RFC 6238) d'un compte local, et ses codes de secours."""
+    """Double authentification d'un compte local : état, codes de secours.
+
+    Les méthodes elles-mêmes sont à part, et un compte peut en avoir plusieurs : applications
+    d'authentification (AppAuthentification, TOTP) et clés d'accès (CleAcces, WebAuthn/passkeys).
+    La ligne existe et est active tant que le compte a au moins une méthode (comptes.methodes).
+    """
     utilisateur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                                        related_name="double_authentification")
-    # Secret chiffré par une clé dérivée de DJANGO_SECRET_KEY (comptes.totp) : une copie de la base
-    # seule ne permet pas de générer les codes.
-    secret_chiffre = models.TextField(_("secret chiffré"))
     active = models.BooleanField(_("active"), default=False)
     activee_le = models.DateTimeField(_("activée le"), null=True, blank=True)
-    # Dernier pas de 30 s accepté : un code déjà servi ne repasse pas (rejeu).
-    dernier_pas = models.BigIntegerField(_("dernier pas accepté"), default=0)
     # Empreintes des codes de secours restants (à usage unique).
     codes_secours = models.JSONField(_("codes de secours"), default=list, blank=True)
 
@@ -28,6 +28,49 @@ class DoubleAuthentification(models.Model):
 
     def __str__(self):
         return f"{self.utilisateur} ({_('active') if self.active else _('en attente')})"
+
+
+class AppAuthentification(models.Model):
+    """Application d'authentification (TOTP, RFC 6238) d'un compte local. Un compte peut en avoir
+    plusieurs (téléphone, gestionnaire de mots de passe…)."""
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                    related_name="apps_authentification")
+    nom = models.CharField(_("nom"), max_length=80)
+    # Secret chiffré par une clé dérivée de DJANGO_SECRET_KEY (comptes.totp) : une copie de la base
+    # seule ne permet pas de générer les codes.
+    secret_chiffre = models.TextField(_("secret chiffré"))
+    # Dernier pas de 30 s accepté : un code déjà servi ne repasse pas (rejeu).
+    dernier_pas = models.BigIntegerField(_("dernier pas accepté"), default=0)
+    creee_le = models.DateTimeField(_("ajoutée le"), auto_now_add=True)
+    utilisee_le = models.DateTimeField(_("utilisée le"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("application d'authentification")
+        verbose_name_plural = _("applications d'authentification")
+        ordering = ["creee_le"]
+
+    def __str__(self):
+        return self.nom
+
+
+class CleAcces(models.Model):
+    """Clé d'accès (passkey, clé de sécurité FIDO2/WebAuthn) d'un compte local, en second facteur."""
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cles_acces")
+    nom = models.CharField(_("nom"), max_length=80)
+    identifiant = models.CharField(_("identifiant de la clé"), max_length=1400, unique=True)  # base64url
+    cle_publique = models.BinaryField(_("clé publique"))
+    compteur = models.BigIntegerField(_("compteur de signatures"), default=0)
+    transports = models.JSONField(_("transports"), default=list, blank=True)
+    creee_le = models.DateTimeField(_("ajoutée le"), auto_now_add=True)
+    utilisee_le = models.DateTimeField(_("utilisée le"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("clé d'accès")
+        verbose_name_plural = _("clés d'accès")
+        ordering = ["creee_le"]
+
+    def __str__(self):
+        return self.nom
 
 
 class EvenementConnexion(models.Model):
@@ -41,6 +84,7 @@ class EvenementConnexion(models.Model):
         OUBLI_DEMANDE = "oubli_demande", _("mot de passe oublié")
         MOT_DE_PASSE_CHANGE = "mot_de_passe_change", _("mot de passe changé")
         CODE = "code", _("code de double authentification")
+        CLE = "cle", _("clé d'accès")
         MFA_ACTIVEE = "mfa_activee", _("double authentification activée")
         MFA_DESACTIVEE = "mfa_desactivee", _("double authentification désactivée")
 
@@ -59,3 +103,35 @@ class EvenementConnexion(models.Model):
 
     def __str__(self):
         return f"{self.date:%d/%m/%Y %H:%M} {self.get_type_display()} {self.identifiant}"
+
+
+class Profil(models.Model):
+    """Photo de profil d'un compte de l'équipe.
+
+    La photo est rangée dans la base (petite image carrée, réencodée) : pas de volume de fichiers à
+    prévoir, et elle n'est servie qu'aux comptes connectés de l'équipe (comptes.views.photo).
+    Avec un fournisseur d'identité, la photo peut suivre la sienne (claim « picture » à la connexion,
+    ou API d'Authentik à la synchronisation) tant que la personne n'en a pas choisi une elle-même.
+    """
+
+    class Source(models.TextChoices):
+        AUCUNE = "", _("aucune")
+        PERSO = "perso", _("choisie par la personne")
+        IDP = "idp", _("fournisseur d'identité")
+
+    utilisateur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profil")
+    photo = models.BinaryField(_("photo"), null=True, blank=True, editable=False)
+    photo_type = models.CharField(_("type de la photo"), max_length=30, blank=True)
+    photo_source = models.CharField(_("origine de la photo"), max_length=10, choices=Source.choices, blank=True)
+    photo_le = models.DateTimeField(_("photo changée le"), null=True, blank=True)
+    # Adresse (ou empreinte d'une image en ligne « data: ») de la dernière photo lue chez le fournisseur :
+    # tant qu'elle ne change pas, la photo n'est pas retéléchargée à chaque connexion.
+    photo_idp_origine = models.CharField(_("origine chez le fournisseur"), max_length=500, blank=True)
+    suivre_idp = models.BooleanField(_("reprendre la photo du fournisseur d'identité"), default=True)
+
+    class Meta:
+        verbose_name = _("profil")
+        verbose_name_plural = _("profils")
+
+    def __str__(self):
+        return str(self.utilisateur)

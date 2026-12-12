@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace i18n %}
+{% extends "espace/base.html" %}{% load static espace i18n %}
 {% block titre %}{% translate "Sécurité du compte" %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
@@ -31,34 +31,72 @@
   <div class="panneau-tete"><h2>{% translate "Double authentification" %}</h2>
     {% if da %}<span class="pastille pastille--ok">{% translate "Active" %}</span>{% else %}<span class="pastille pastille--attention">{% translate "Inactive" %}</span>{% endif %}</div>
   <div class="panneau-corps">
-  {% if da %}
-    <p>{% blocktranslate with date=da.activee_le|date:"DATE_FORMAT" n=da.codes_secours|length %}Activée le {{ date }}. Un code vous est demandé à chaque connexion. Codes de secours restants : {{ n }}.{% endblocktranslate %}</p>
-    <form method="post" action="{% url 'securite_mfa_codes' %}" class="securite-action">{% csrf_token %}
-      <label for="code-codes">{% translate "Code actuel de l'application" %}</label>
-      <div class="ligne-saisie"><input class="champ champ--code" id="code-codes" name="code" inputmode="numeric" autocomplete="one-time-code" required>
-        <button class="bouton">{% translate "Nouveaux codes de secours" %}</button></div>
+  {% if da and not sensible %}
+    <form method="post" action="{% url 'securite_confirmer' %}" class="securite-confirmer">{% csrf_token %}
+      <input type="text" name="username" value="{{ user.get_username }}" autocomplete="username" hidden>
+      <p>{% icone 'cadenas' 16 %} {% translate "Pour ajouter ou retirer une méthode, confirmez votre mot de passe (valable 15 minutes)." %}</p>
+      {% if mot_de_passe_utilisable %}<div class="ligne-saisie"><input class="champ grandit" type="password" name="password" autocomplete="current-password" required aria-label="{% translate 'Mot de passe actuel' %}" placeholder="{% translate 'Mot de passe actuel' %}">
+        <button class="bouton">{% translate "Confirmer" %}</button></div>
+      {% else %}<p class="petit discret">{% translate "Ce compte n'a pas de mot de passe : déconnectez-vous puis reconnectez-vous par lien pour modifier vos méthodes." %}</p>{% endif %}
     </form>
-    {% if not mfa_imposee %}<form method="post" action="{% url 'securite_mfa_desactiver' %}" class="securite-action">{% csrf_token %}
-      <label for="code-desactiver">{% translate "Pour désactiver, saisissez un code" %}</label>
-      <div class="ligne-saisie"><input class="champ champ--code" id="code-desactiver" name="code" inputmode="numeric" autocomplete="one-time-code" required>
-        <button class="bouton bouton--danger">{% translate "Désactiver" %}</button></div>
-    </form>{% endif %}
+  {% endif %}
+
+  {% if apps or cles %}
+    <ul class="methodes">
+      {% for a in apps %}<li class="methode">
+        <span class="methode-icone" aria-hidden="true">{% icone 'smartphone' 18 %}</span>
+        <div class="methode-corps"><b>{{ a.nom }}</b>
+          <span class="petit discret">{% translate "Application d'authentification" %} · {% blocktranslate with le=a.creee_le|date:"DATE_FORMAT" %}ajoutée le {{ le }}{% endblocktranslate %}{% if a.utilisee_le %} · {% blocktranslate with quand=a.utilisee_le|relatif %}utilisée {{ quand }}{% endblocktranslate %}{% endif %}</span></div>
+        {% if sensible %}<form method="post" action="{% url 'securite_methode_retirer' 'app' a.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret" aria-label="{% blocktranslate with nom=a.nom %}Retirer {{ nom }}{% endblocktranslate %}">{% translate "Retirer" %}</button></form>{% endif %}
+      </li>{% endfor %}
+      {% for c in cles %}<li class="methode">
+        <span class="methode-icone" aria-hidden="true">{% icone 'cle' 18 %}</span>
+        <div class="methode-corps"><b>{{ c.nom }}</b>
+          <span class="petit discret">{% translate "Clé d'accès" %} · {% blocktranslate with le=c.creee_le|date:"DATE_FORMAT" %}ajoutée le {{ le }}{% endblocktranslate %}{% if c.utilisee_le %} · {% blocktranslate with quand=c.utilisee_le|relatif %}utilisée {{ quand }}{% endblocktranslate %}{% endif %}</span></div>
+        {% if sensible %}<form method="post" action="{% url 'securite_methode_retirer' 'cle' c.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret" aria-label="{% blocktranslate with nom=c.nom %}Retirer {{ nom }}{% endblocktranslate %}">{% translate "Retirer" %}</button></form>{% endif %}
+      </li>{% endfor %}
+    </ul>
+    <p class="petit discret">{% blocktranslate count n=da.codes_secours|length %}Code de secours restant : {{ n }}.{% plural %}Codes de secours restants : {{ n }}.{% endblocktranslate %} {% translate "Gardez au moins deux méthodes (par exemple le téléphone et une clé d'accès) pour ne jamais rester à la porte." %}</p>
   {% else %}
-    <ol class="securite-etapes">
-      <li><b>{% translate "Installez une application d'authentification" %}</b>
-        <span>{% translate "1Password, Bitwarden, Mots de passe (iPhone, Mac), Google ou Microsoft Authenticator…" %}</span></li>
-      <li><b>{% translate "Scannez ce QR code" %}</b>
-        <div class="securite-qr" role="img" aria-label="{% translate 'QR code à scanner avec l’application' %}">{{ qr|safe }}</div>
-        <details class="securite-secret"><summary>{% translate "Impossible de scanner ?" %}</summary>
-          <p>{% translate "Saisissez cette clé dans l'application (type : basé sur le temps) :" %}</p>
-          <code>{{ secret }}</code>
-          <p><a href="{{ otpauth }}">{% translate "Ouvrir dans l'application de ce téléphone" %}</a></p></details></li>
-      <li><b>{% translate "Saisissez le code affiché" %}</b>
-        <form method="post" action="{% url 'securite_mfa_activer' %}">{% csrf_token %}
-          <div class="ligne-saisie"><input class="champ champ--code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-label="{% translate 'Code à 6 chiffres' %}" placeholder="123456">
-          <button class="bouton bouton--principal">{% translate "Activer" %}</button></div>
-        </form></li>
-    </ol>
+    <p>{% translate "Ajoutez une ou plusieurs méthodes : une application d'authentification (code à 6 chiffres) et, si vous voulez, une clé d'accès (Touch ID, Face ID, Windows Hello, clé de sécurité)." %}</p>
+  {% endif %}
+
+  {% if sensible %}
+  <div class="methode-ajouts">
+    <details class="methode-ajout" id="ajout-app"{% if ajout_ouvert %} open{% endif %}>
+      <summary class="bouton">{% icone 'smartphone' 16 %} {% translate "Ajouter une application d'authentification" %}</summary>
+      <ol class="securite-etapes">
+        <li><b>{% translate "Installez une application d'authentification" %}</b>
+          <span>{% translate "1Password, Bitwarden, Mots de passe (iPhone, Mac), Google ou Microsoft Authenticator…" %}</span></li>
+        <li><b>{% translate "Scannez ce QR code" %}</b>
+          <div class="securite-qr" role="img" aria-label="{% translate 'QR code à scanner avec l’application' %}">{{ qr|safe }}</div>
+          <details class="securite-secret"><summary>{% translate "Impossible de scanner ?" %}</summary>
+            <p>{% translate "Saisissez cette clé dans l'application (type : basé sur le temps) :" %}</p>
+            <code>{{ secret }}</code>
+            <p><a href="{{ otpauth }}">{% translate "Ouvrir dans l'application de ce téléphone" %}</a></p></details></li>
+        <li><b>{% translate "Nommez-la et saisissez le code affiché" %}</b>
+          <form method="post" action="{% url 'securite_mfa_activer' %}">{% csrf_token %}
+            <div class="ligne-saisie"><input class="champ grandit" name="nom" maxlength="80" placeholder="{% translate 'iPhone, 1Password…' %}" aria-label="{% translate 'Nom de l’application' %}">
+            <input class="champ champ--code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-label="{% translate 'Code à 6 chiffres' %}" placeholder="123456">
+            <button class="bouton bouton--principal">{% translate "Ajouter" %}</button></div>
+          </form></li>
+      </ol>
+    </details>
+    <details class="methode-ajout" id="ajout-cle" data-cles-ajout data-options="{% url 'securite_cle_options' %}" data-envoi="{% url 'securite_cle_ajouter' %}"
+      data-csrf="{{ csrf_token }}" data-txt-attente="{% translate 'Suivez les indications de votre appareil…' %}"
+      data-txt-annule="{% translate 'Ajout annulé.' %}" data-txt-erreur="{% translate 'La clé n’a pas pu être enregistrée. Réessayez.' %}">
+      <summary class="bouton">{% icone 'cle' 16 %} {% translate "Ajouter une clé d'accès" %}</summary>
+      <p>{% translate "Touch ID ou Face ID (Mac, iPhone), Windows Hello, Android, ou une clé de sécurité USB/NFC. Elle remplace le code à 6 chiffres à la connexion." %}</p>
+      <p class="cles-non-gere" hidden>{% translate "Ce navigateur ne gère pas les clés d'accès." %}</p>
+      <div class="ligne-saisie"><input class="champ grandit" data-cles-nom maxlength="80" placeholder="{% translate 'MacBook, YubiKey…' %}" aria-label="{% translate 'Nom de la clé' %}">
+        <button type="button" class="bouton bouton--principal" data-cles-bouton>{% translate "Créer la clé" %}</button></div>
+      <p class="petit" data-cles-message role="status" aria-live="polite"></p>
+    </details>
+  </div>
+  {% if da %}<form method="post" action="{% url 'securite_mfa_codes' %}" class="securite-action">{% csrf_token %}
+    <button class="bouton bouton--petit">{% translate "Nouveaux codes de secours" %}</button>
+    <span class="petit discret">{% translate "Les anciens ne vaudront plus rien." %}</span>
+  </form>{% endif %}
   {% endif %}
   </div>
 </section>
@@ -94,7 +132,7 @@
   {% else %}<div class="vide">{% translate "Rien à signaler pour l'instant." %}</div>{% endif %}
 </section>
 {% endblock %}
-{% block scripts %}<script>
+{% block scripts %}<script src="{% static 'zapram/cles-acces.js' %}" defer></script><script>
 document.querySelectorAll("[data-copier]").forEach(function (b) {
   b.addEventListener("click", function () {
     navigator.clipboard.writeText(b.dataset.copier.trim()).then(function () {

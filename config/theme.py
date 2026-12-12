@@ -169,6 +169,7 @@ def contexte(request):
         "societe": nom,
         "portail_pied": settings.PSA_PORTAIL_PIED,
         "source_url": settings.PSA_SOURCE_URL,
+        "essai_local": settings.PSA_ESSAI_LOCAL,
         "editeur": EDITEUR,
         "groupe_utilisateurs": settings.PSA_GROUPE_UTILISATEURS,
         "theme": {**t, **urls, "sigle": t["sigle"] or nom.upper()},

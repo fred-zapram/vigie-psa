@@ -1,0 +1,62 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Mon profil" %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre">{% translate "Préférences" %}</div>
+  <h1>{% translate "Mon profil" %}</h1>
+  <div class="sous">{{ user|personne }}{% if user.email %} · {{ user.email }}{% endif %} · <a href="{% url 'securite' %}">{% translate "Sécurité du compte" %}</a></div>
+</div></div>
+
+<div class="grille grille--2 profil-grille">
+<section class="panneau" id="photo">
+  <div class="panneau-tete"><h2>{% translate "Photo" %}</h2>
+    {% if profil.photo_source == 'idp' %}<span class="pastille pastille--info">{% blocktranslate %}reprise de {{ fournisseur }}{% endblocktranslate %}</span>
+    {% elif profil.photo_source == 'perso' %}<span class="pastille pastille--neutre">{% translate "choisie par vous" %}</span>{% endif %}</div>
+  <div class="panneau-corps profil-photo">
+    <span class="avatar avatar--photo">{% photo user %}</span>
+    <div class="profil-photo-actions">
+      <p class="petit discret">{% translate "Elle s'affiche dans la barre latérale, sur les tickets et le planning, pour l'équipe seulement." %}</p>
+      <form method="post" action="{% url 'profil_photo' %}" enctype="multipart/form-data" class="profil-envoi" data-envoi-photo>{% csrf_token %}
+        <label class="bouton" for="photo-fichier">{% icone 'photo' 16 %} {% if profil.photo %}{% translate "Changer de photo" %}{% else %}{% translate "Choisir une photo" %}{% endif %}</label>
+        <input class="visuel-masque" type="file" id="photo-fichier" name="photo" accept="image/png,image/jpeg,image/webp,image/gif" required>
+        <button class="bouton bouton--principal" data-envoi-bouton hidden>{% translate "Enregistrer la photo" %}</button>
+        <noscript><button class="bouton bouton--principal">{% translate "Enregistrer la photo" %}</button></noscript>
+      </form>
+      <p class="petit discret">{% translate "PNG, JPEG, WebP ou GIF, 5 Mo au plus. Elle est recadrée en carré." %}</p>
+      <form method="post" action="{% url 'profil_photo' %}" class="profil-autres">{% csrf_token %}
+        {% if fournisseur and api_authentik or fournisseur and not profil.suivre_idp %}<button class="bouton bouton--petit" name="action" value="fournisseur">{% icone 'actualiser' 15 %} {% blocktranslate %}Reprendre la photo de {{ fournisseur }}{% endblocktranslate %}</button>{% endif %}
+        {% if profil.photo %}<button class="bouton bouton--petit bouton--discret" name="action" value="retirer">{% translate "Retirer la photo" %}</button>{% endif %}
+      </form>
+      {% if fournisseur and profil.suivre_idp %}<p class="petit discret">{% blocktranslate %}Votre photo suit celle de {{ fournisseur }} : elle se met à jour à chaque connexion. Choisir une photo ici arrête ce suivi.{% endblocktranslate %}</p>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Nom affiché" %}</h2></div>
+  {% if local %}
+  <form method="post" class="panneau-corps">{% csrf_token %}<input type="hidden" name="action" value="nom">
+    <div class="rang">
+      <div class="zone"><label for="id_first_name">{% translate "Prénom" %}</label><input class="champ" id="id_first_name" name="first_name" value="{{ form_nom.first_name.value|default:'' }}" maxlength="150" autocomplete="given-name"></div>
+      <div class="zone"><label for="id_last_name">{% translate "Nom" %}</label><input class="champ" id="id_last_name" name="last_name" value="{{ form_nom.last_name.value|default:'' }}" maxlength="150" autocomplete="family-name"></div>
+    </div>
+    <button class="bouton">{% icone 'coche' 16 %} {% translate "Enregistrer" %}</button>
+  </form>
+  {% else %}
+  <div class="panneau-corps"><p>{% blocktranslate %}Votre nom et votre adresse viennent de {{ fournisseur }} : changez-les chez lui, ils seront repris à la prochaine connexion.{% endblocktranslate %}</p></div>
+  {% endif %}
+</section>
+
+{% if local %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Double authentification" %}</h2>
+    {% if mfa %}<span class="pastille pastille--ok">{% translate "Active" %}</span>{% else %}<span class="pastille pastille--attention">{% translate "Inactive" %}</span>{% endif %}</div>
+  <div class="panneau-corps">
+    {% with apps=methodes.0 cles=methodes.1 %}{% if apps or cles %}<ul class="methodes">
+      {% for a in apps %}<li class="methode"><span class="methode-icone" aria-hidden="true">{% icone 'smartphone' 18 %}</span><div class="methode-corps"><b>{{ a.nom }}</b><span class="petit discret">{% translate "Application d'authentification" %}</span></div></li>{% endfor %}
+      {% for c in cles %}<li class="methode"><span class="methode-icone" aria-hidden="true">{% icone 'cle' 18 %}</span><div class="methode-corps"><b>{{ c.nom }}</b><span class="petit discret">{% translate "Clé d'accès" %}</span></div></li>{% endfor %}
+    </ul>{% endif %}{% endwith %}
+    <a class="bouton" href="{% url 'securite' %}#double-authentification">{% icone 'cadenas' 16 %} {% translate "Gérer mes méthodes" %}</a>
+  </div>
+</section>{% endif %}
+</div>
+{% endblock %}

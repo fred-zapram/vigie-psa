@@ -1,7 +1,7 @@
 """Écrans des annexes d'un devis : pièces jointes et proposition commerciale."""
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 import fichiers
 from commercial.models import Proposition
 from documentation.rendu import html as md_html
+from config.securite import servir_fichier
 from espace.views import ecran
 
 from . import latex, services
@@ -64,8 +65,7 @@ def telecharger(request, pk):
         fichier = pj.fichier.open("rb")
     except Exception as e:  # noqa: BLE001
         raise Http404("Fichier introuvable") from e
-    en_ligne = pj.est_image or pj.est_pdf
-    return FileResponse(fichier, as_attachment=not en_ligne, filename=pj.nom, content_type=pj.type_mime or None)
+    return servir_fichier(fichier, pj.nom, pj.type_mime)
 
 
 @ecran

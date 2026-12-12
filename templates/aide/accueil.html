@@ -1,0 +1,32 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Centre d'aide" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>{% translate "Centre d'aide" %}</h1><div class="sous">{% translate "Installer, régler et brancher Vigie PSA, pas à pas. Les mêmes guides se lisent sur le dépôt du logiciel." %}</div></div>
+</div>
+<form class="filtres" method="get" role="search">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q_aide }}" placeholder="{% translate 'Rechercher dans les guides…' %}" aria-label="{% translate 'Rechercher dans les guides' %}">
+  <button class="bouton">{% icone 'recherche' 16 %} {% translate "Rechercher" %}</button>
+  {% if q_aide %}<a class="bouton bouton--discret" href="{% url 'aide' %}">{% translate "Tout le sommaire" %}</a>{% endif %}
+</form>
+{% if resultats is not None %}
+<section class="panneau">
+  <div class="panneau-tete"><h2>{% blocktranslate count n=resultats|length %}{{ n }} guide trouvé{% plural %}{{ n }} guides trouvés{% endblocktranslate %}</h2></div>
+  <ul class="liste aide-liste">
+    {% for a, extrait in resultats %}<li><div class="corps"><a class="titre" href="{{ a.url }}">{{ a.titre }}</a><div class="meta">{{ extrait }}</div></div></li>
+    {% empty %}<li><div class="corps discret">{% translate "Aucun guide ne contient ces mots. Essayez un seul mot, ou parcourez le sommaire." %}</div></li>{% endfor %}
+  </ul>
+</section>
+{% else %}
+<div class="aide-sommaire">
+  {% for code, titre, description, articles in rubriques %}
+  <section class="panneau" id="{{ code }}">
+    <div class="panneau-tete"><h2>{{ titre }}</h2>{% if description %}<span class="petit discret">{{ description }}</span>{% endif %}</div>
+    <ul class="liste aide-liste">
+      {% for a in articles %}<li><div class="corps"><a class="titre" href="{{ a.url }}">{{ a.titre }}</a>{% if a.resume %}<div class="meta">{{ a.resume|truncatechars:170 }}</div>{% endif %}</div></li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

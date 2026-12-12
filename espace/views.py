@@ -18,7 +18,9 @@ from django.views.decorators.http import require_POST
 from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacement, prix_deplacement
 from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
 
+import fichiers
 from clients import annuaire
+from config.securite import adresse_interne
 from installation.options import option_active
 from integrations.panneaux import panneaux_client
 
@@ -39,8 +41,7 @@ def ecran(vue):
 
 def suivant(request, defaut):
     """Adresse de retour sûre (?suivant=/…), sinon la valeur par défaut."""
-    cible = request.POST.get("suivant") or request.GET.get("suivant") or ""
-    return cible if cible.startswith("/") and not cible.startswith("//") else defaut
+    return adresse_interne(request, request.POST.get("suivant") or request.GET.get("suivant"), defaut)
 
 
 # --- Connexion ---------------------------------------------------------------
@@ -232,6 +233,7 @@ def client_fiche(request, pk):
         "aujourdhui": aujourdhui,
         "contrats_actifs": [c for c in client.contrats.all() if not c.fin or c.fin >= aujourdhui],
         "panneaux_integrations": panneaux_client(client, request),
+        "fichiers_distants": fichiers.distant(), "fichiers_nom": fichiers.nom_serveur(),
         "contacts_cles": _contacts_cles(client),
     }
     return render(request, "espace/clients/fiche.html", contexte)

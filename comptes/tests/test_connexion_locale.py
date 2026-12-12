@@ -9,7 +9,7 @@ from django.core import mail
 from django.test import TestCase, override_settings
 
 from comptes import connexion, totp
-from comptes.models import DoubleAuthentification, EvenementConnexion
+from comptes.models import AppAuthentification, DoubleAuthentification, EvenementConnexion
 
 MDP = "une phrase assez longue 42"
 
@@ -184,7 +184,7 @@ class DoubleAuthentificationTests(TestCase):
 
     def test_secret_chiffre_en_base(self):
         secret, _codes = self._activer()
-        self.assertNotIn(secret, DoubleAuthentification.objects.get().secret_chiffre)
+        self.assertNotIn(secret, AppAuthentification.objects.get().secret_chiffre)
 
     def test_obligatoire(self):
         self.client.force_login(self.user)

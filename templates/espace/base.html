@@ -59,7 +59,7 @@
         <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'support' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate "Support : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre" %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Support" %}</span>{% icone 'poignee' 14 'poignee' %}</div>
         <a href="{% url 'tickets' %}" data-libelle="{% translate 'Tickets' %}" {% if r == 'tickets' or 'ticket' in r %}aria-current="page"{% endif %}>{% icone 'support' %}<span class="libelle">{% translate "Tickets" %}</span>{% if nav_tickets %}<span class="compte{% if nav_tickets_retard %} compte--alerte{% endif %}">{{ nav_tickets }}</span>{% endif %}</a>
         <a href="{% url 'problemes' %}" data-libelle="{% translate 'Problèmes' %}" {% if 'probleme' in r %}aria-current="page"{% endif %}>{% icone 'probleme' %}<span class="libelle">{% translate "Problèmes" %}</span>{% if nav_problemes %}<span class="compte">{{ nav_problemes }}</span>{% endif %}</a>
-        <a href="{% url 'articles' %}" data-libelle="{% translate 'Base de connaissances' %}" {% if 'article' in r %}aria-current="page"{% endif %}>{% icone 'aide' %}<span class="libelle">{% translate "Base de connaissances" %}</span></a>
+        <a href="{% url 'articles' %}" data-libelle="{% translate 'Base de connaissances' %}" {% if 'article' in r and r != 'aide_guide' %}aria-current="page"{% endif %}>{% icone 'aide' %}<span class="libelle">{% translate "Base de connaissances" %}</span></a>
         <a href="{% url 'rapports_support' %}" data-libelle="{% translate 'Rapports' %}" {% if r == 'rapports_support' %}aria-current="page"{% endif %}>{% icone 'rapports' %}<span class="libelle">{% translate "Rapports" %}</span></a>
       </div>
       {% endif %}
@@ -90,6 +90,7 @@
       {% if user.is_superuser %}
       <div class="nav-groupe nav-groupe--fin{% if 'reglages' in menu_replis %} nav-groupe--replie{% endif %}" data-repli-code="reglages">
         <div class="nav-titre" data-repli tabindex="0" role="button" aria-expanded="{% if 'reglages' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate 'Réglages : Entrée pour replier ou déplier' %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Réglages" %}</span></div>
+        <a href="{% url 'utilisateurs' %}" data-libelle="{% translate 'Utilisateurs' %}" {% if r == 'utilisateurs' or r == 'utilisateur' or r == 'utilisateur_inviter' %}aria-current="page"{% endif %}>{% icone 'utilisateurs' %}<span class="libelle">{% translate "Utilisateurs" %}</span></a>
         <a href="{% url 'droits' %}" data-libelle="{% translate "Droits d'accès" %}" {% if r == 'droits' %}aria-current="page"{% endif %}>{% icone 'droits' %}<span class="libelle">{% translate "Droits d'accès" %}</span></a>
         <a href="{% url 'integrations' %}" data-libelle="{% translate 'Intégrations' %}" {% if r|slice:':11' == 'integration' %}aria-current="page"{% endif %}>{% icone 'integration' %}<span class="libelle">{% translate "Intégrations" %}</span></a>
         <a href="{% url 'installation' %}" data-libelle="{% translate 'Installation' %}" {% if r|slice:':12' == 'installation' %}aria-current="page"{% endif %}>{% icone 'reglages' %}<span class="libelle">{% translate "Installation" %}</span></a>
@@ -97,6 +98,9 @@
         <a href="/admin/" data-libelle="{% translate 'Administration' %}">{% icone 'reglages' %}<span class="libelle">{% translate "Administration" %}</span></a>
       </div>
       {% endif %}
+      <div class="nav-groupe nav-groupe--fin">
+        <a href="{% url 'aide' %}" data-libelle="{% translate "Centre d'aide" %}" {% if r == 'aide' or r == 'aide_guide' %}aria-current="page"{% endif %}>{% icone 'documentation' %}<span class="libelle">{% translate "Centre d'aide" %}</span></a>
+      </div>
       <p class="visuel-masque" aria-live="polite" data-menu-annonce></p>
     </nav>
     <button type="button" class="barre-bascule" data-barre-bascule aria-expanded="true" data-libelle="{% translate 'Déplier le menu' %}" title="{% translate 'Réduire ou déplier le menu ( [ )' %}">
@@ -104,10 +108,10 @@
       <span class="si-courte">{% icone 'deplier' %}<span class="visuel-masque">{% translate "Déplier le menu" %}</span></span>
     </button>
     <div class="barre-pied">
-      <span class="avatar" title="{{ user|personne }}">{{ user|personne|initiales }}</span>
+      <a class="avatar" href="{% url 'profil' %}" title="{% translate 'Mon profil' %}" aria-label="{% translate 'Mon profil' %}">{% photo user %}</a>
       <span class="qui libelle"><b>{{ user|personne }}</b>
         <form method="post" action="{% url 'deconnexion' %}" style="display:inline">{% csrf_token %}<button>{% translate "Se déconnecter" %}</button></form>
-        <a class="barre-securite" href="{% url 'securite' %}">{% translate "Sécurité du compte" %}</a>
+        <span class="barre-liens"><a class="barre-securite" href="{% url 'profil' %}">{% translate "Mon profil" %}</a> · <a class="barre-securite" href="{% url 'securite' %}">{% translate "Sécurité" %}</a></span>
         {% url 'langue_choisir' as action_langue %}{% include "langues/_selecteur.html" with action=action_langue id="menu" %}
       </span>
       <form class="si-courte" method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button title="{% translate 'Se déconnecter' %}" aria-label="{% translate 'Se déconnecter' %}">{% icone 'sortie' 17 %}</button></form>
@@ -145,6 +149,7 @@
       </div>
     </header>
     <main class="contenu">
+      {% if essai_local %}<p class="bandeau-essai" role="note">{% icone 'alerte' 16 %} {% translate "Installation d'essai, en HTTP sur ce poste (PSA_ESSAI_LOCAL=1). Ne l'ouvrez pas sur Internet : pour une vraie installation, suivez le guide d'installation." %}</p>{% endif %}
       {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{% if 'error' in m.tags %}{% icone 'alerte' %}{% else %}{% icone 'coche' %}{% endif %}{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block contenu %}{% endblock %}
     </main>
@@ -172,11 +177,14 @@
       {% if 'projet' in modules %}<a href="{% url 'projets' %}">{% icone 'projet' 20 %}{% translate "Projets" %}</a>{% endif %}
       {% if 'produits' in modules %}<a href="{% url 'produits' %}">{% icone 'produits' 20 %}{% translate "Produits et services" %}</a>
       <a href="{% url 'deplacements' %}">{% icone 'deplacements' 20 %}{% translate "Déplacements" %}</a>{% endif %}
+      <a href="{% url 'aide' %}">{% icone 'documentation' 20 %}{% translate "Centre d'aide" %}</a>
+      <a href="{% url 'profil' %}">{% icone 'photo' 20 %}{% translate "Mon profil" %}</a>
       <a href="{% url 'securite' %}">{% icone 'cadenas' 20 %}{% translate "Sécurité du compte" %}</a>
       {% if 'achats' in modules %}<a href="{% url 'achats_commandes' %}">{% icone 'achats' 20 %}{% translate "Achats" %}</a>
       <a href="{% url 'achats_stock' %}">{% icone 'stock' 20 %}{% translate "Stock" %}</a>
       <a href="{% url 'achats_livraisons' %}">{% icone 'livraison' 20 %}{% translate "Bons de livraison" %}</a>{% endif %}
-      {% if user.is_superuser %}<a href="{% url 'droits' %}">{% icone 'droits' 20 %}{% translate "Droits d'accès" %}</a>
+      {% if user.is_superuser %}<a href="{% url 'utilisateurs' %}">{% icone 'utilisateurs' 20 %}{% translate "Utilisateurs" %}</a>
+      <a href="{% url 'droits' %}">{% icone 'droits' 20 %}{% translate "Droits d'accès" %}</a>
       <a href="{% url 'integrations' %}">{% icone 'integration' 20 %}{% translate "Intégrations" %}</a>
       <a href="{% url 'importation' %}">{% icone 'importer' 20 %}{% translate "Importation" %}</a>
       <a href="/admin/">{% icone 'reglages' 20 %}{% translate "Administration" %}</a>{% endif %}

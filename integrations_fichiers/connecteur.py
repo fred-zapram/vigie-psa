@@ -27,6 +27,7 @@ class ServeurFichiers(Connecteur):
     categorie = _("Serveur de fichiers")
     theme = "fichiers"
     icone = "dossier"
+    article = "reglages/fichiers"
 
     @property
     def f(self):

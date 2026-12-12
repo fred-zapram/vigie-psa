@@ -62,7 +62,7 @@ def fiche(request, pk):
     return render(request, "commandes/fiche.html", {
         "bc": bc,
         "lignes": bc.lignes.select_related("article"),
-        "rendez_vous": bc.rendez_vous.all(),
+        "rendez_vous": bc.rendez_vous.select_related("intervenant"),
         "lien_rdv": agenda.lien_reservation(bc),
         "agenda_configure": agenda.agenda_configure(),
         "nom_agenda": agenda.nom_agenda(),
@@ -160,17 +160,18 @@ def depuis_devis(request, proposition_pk):
 
 # --- Rendez-vous ---------------------------------------------------------------
 
-def enregistrer_rdv(bc, debut, fin, *, source, uid, lieu="", participant=""):
+def enregistrer_rdv(bc, debut, fin, *, source, uid, lieu="", participant="", intervenant=None):
     """Note le rendez-vous, solde la relance « Prendre rendez-vous » et passe le BC en cours."""
     rdv = RendezVous.objects.create(bon_commande=bc, debut=debut, fin=fin, lieu=lieu[:300],
-                                    source=source, uid=uid, participant=participant[:200])
+                                    source=source, uid=uid, participant=participant[:200],
+                                    intervenant=intervenant)
     quand = timezone.localtime(debut)
     bc.relances_rdv().update(fait=True, fait_le=timezone.now(),
                              resultat=(_("Rendez-vous pris pour le %(quand)s.") % {"quand": date_format(quand, "SHORT_DATETIME_FORMAT")}))
     Activite.objects.create(
         type=Activite.Type.RDV, objet=f"Intervention {bc.client.nom} ({bc.numero}) à {quand:%H:%M}",
         echeance=quand.date(), client=bc.client, opportunite=bc.opportunite,
-        responsable=bc.responsable)
+        responsable=intervenant or bc.responsable)
     bc.avancer()
     return rdv
 
@@ -224,10 +225,12 @@ def proposer_rdv(request, pk):
 
 @ecran
 def planifier_rdv(request, pk):
-    bc = get_object_or_404(BonCommande.objects.select_related("client", "contact"), pk=pk)
+    bc = get_object_or_404(BonCommande.objects.select_related("client", "contact", "responsable"), pk=pk)
     site = bc.client.sites.first()
     lieu = ", ".join(x for x in (site.adresse, f"{site.code_postal} {site.commune}".strip()) if x) if site else ""
-    form = PlanifierForm(request.POST or None, initial={"lieu": lieu})
+    pressentis = [u for u in (bc.responsable, request.user) if u and u.is_active and u.is_staff]
+    form = PlanifierForm(request.POST or None, initial={
+        "lieu": lieu, "intervenant": pressentis[0].pk if pressentis else None})
     if request.method == "POST" and form.is_valid():
         debut = form.cleaned_data["debut"]
         fin = debut + timedelta(minutes=form.cleaned_data["duree"])
@@ -235,15 +238,17 @@ def planifier_rdv(request, pk):
             rdv = enregistrer_rdv(bc, debut, fin, source=RendezVous.Source.AGENDA,
                                   uid=f"psa-{bc.numero}-{uuid.uuid4().hex[:12]}@{agenda.domaine_uid()}",
                                   lieu=form.cleaned_data["lieu"],
-                                  participant=str(bc.contact) if bc.contact else "")
+                                  participant=str(bc.contact) if bc.contact else "",
+                                  intervenant=form.cleaned_data["intervenant"])
         try:
             agenda.ecrire(rdv)
         except agenda.AgendaIndisponible as e:
-            messages.warning(request, (_("Rendez-vous noté dans le PSA, mais pas dans l'agenda de l'entreprise : %(e)s") % {"e": e}))
+            messages.warning(request, (_("Rendez-vous noté dans le PSA, mais pas dans l'agenda : %(e)s") % {"e": e}))
         else:
             rdv.agenda_ok = True
             rdv.save(update_fields=["agenda_ok"])
-            messages.success(request, (_("Rendez-vous noté et ajouté à l'agenda de l'entreprise (%(agenda)s).") % {"agenda": agenda.nom_agenda()}))
+            messages.success(request, (_("Rendez-vous noté et ajouté à %(destination)s (%(agenda)s).")
+                                       % {"destination": agenda.destination(rdv), "agenda": agenda.nom_agenda()}))
         return redirect("bon_commande", pk=pk)
     return render(request, "commandes/rdv_planifier.html", {
         "bc": bc, "form": form, "agenda_configure": agenda.agenda_configure(), "nom_agenda": agenda.nom_agenda()})

@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace i18n %}
+{% extends "espace/base.html" %}{% load espace i18n aide %}
 {% block titre %}{% blocktranslate with nom=c.nom %}{{ nom }} · Intégrations{% endblocktranslate %}{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -11,6 +11,7 @@
     </div>
   </div>
   <div class="boutons">
+    {% aide_url c.article as guide %}{% if guide %}<a class="bouton" href="{{ guide }}" target="_blank" rel="noopener">{% icone 'documentation' 16 %} {% translate "Guide pas à pas" %}</a>{% endif %}
     {% include "integrations/_interrupteur.html" %}
   </div>
 </div>
@@ -38,7 +39,7 @@
 
     {% if secrets %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Clés et secrets" %}</h2><span class="petit discret">{% translate "jamais affichés" %}</span></div>
+      <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Clés et secrets" %}{% translate "Une clé ou un mot de passe ne se saisit jamais ici. Rangez la valeur dans le coffre de l'entreprise, enregistrez-la sur le serveur sous le nom de variable indiqué (sudo psa-secrets ajouter NOM), puis redémarrez le PSA : la ligne passe à « Présent »." as aide_secrets %}{% translate "Poser un secret" as libelle_secrets %}{% bulle aide_secrets "integrations/README" "poser-un-secret" libelle_secrets %}</h2><span class="petit discret">{% translate "jamais affichés" %}</span></div>
       <ul class="liste">
         {% for s in secrets %}<li>
           <div class="corps">

@@ -47,7 +47,7 @@
          style="grid-column:{{ b.col|add:1 }} / span {{ b.span }};grid-row:1" href="{% url 'projet' p.pk %}"
          title="{{ p.numero }} - {{ p.client.nom }} - {{ p.nom }} · {{ p.date_debut|date:'SHORT_DATE_FORMAT' }} → {{ p.date_fin_prevue|date:'SHORT_DATE_FORMAT'|default:'?' }}">
         <span class="plan-barre-texte">{{ p.nom }}</span>
-        <span class="plan-equipe">{% for u in p.equipe|slice:":4" %}<span class="plan-avatar" title="{{ u|personne }}">{{ u|personne|initiales }}</span>{% endfor %}</span>
+        <span class="plan-equipe">{% for u in p.equipe|slice:":4" %}<span class="plan-avatar" title="{{ u|personne }}">{% photo u %}</span>{% endfor %}</span>
       </a>
     </div>
     {% endwith %}{% endwith %}{% empty %}

@@ -99,6 +99,10 @@ déclare son option par `option="achats_stock"`.
 
 ## Application
 
+Pour un simple essai sur son poste, `PSA_ESSAI_LOCAL=1` suffit : le PSA accepte `http://localhost:8000`
+sans nom de domaine ni certificat, et un bandeau le rappelle sur chaque écran. À retirer avant toute mise
+en ligne (les cookies de session ne réclament alors pas HTTPS).
+
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | — | **Secret, obligatoire.** Clé de signature des sessions : `openssl rand -base64 48`. La changer déconnecte tout le monde. |
@@ -140,6 +144,8 @@ Voir [identite.md](identite.md) pour le pas à pas par fournisseur.
 | `OIDC_RP_CLIENT_SECRET` | — | **Secret, obligatoire.** |
 | `OIDC_RP_SCOPES` | `openid email profile` | Ajouter le scope qui expose les groupes si le fournisseur en demande un. |
 | `OIDC_CLAIM_GROUPES` | `groups` | Revendication qui porte les groupes (`roles` avec les rôles d'application Entra). |
+| `OIDC_CLAIM_PHOTO` | `picture` | Revendication qui porte l'adresse de la photo de profil (vide : jamais reprise). |
+| `OIDC_NOM` | `Authentik` si `OIDC_AUTHENTIK_URL` est réglé | Nom du fournisseur montré à l'écran (« Reprendre la photo de … »). |
 | `PSA_GROUPE_UTILISATEURS` | `PSA - utilisateurs` | Groupe qui ouvre l'accès au PSA. |
 | `PSA_GROUPE_ADMINS` | `PSA - administrateurs` | Groupe des administrateurs (réglages, droits, intégrations). |
 | `PSA_GROUPES_ANCIENS` | vide | Anciens noms de groupes encore acceptés pendant un renommage. |
@@ -152,10 +158,13 @@ Voir [connexion-locale.md](connexion-locale.md).
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `PSA_CONNEXION_PAR_MAIL` | `1` sans OIDC, `0` avec | « Mot de passe oublié ? » et lien de connexion par mail. |
-| `PSA_MFA_OBLIGATOIRE` | `1` sans OIDC, `0` avec | Double authentification (TOTP) exigée des comptes locaux de l'équipe. |
+| `PSA_MFA_OBLIGATOIRE` | `1` sans OIDC, `0` avec | Double authentification (application ou clé d'accès) exigée des comptes locaux de l'équipe. |
 | `PSA_LIEN_CONNEXION_MINUTES` | `15` | Validité du lien de connexion. |
 | `PSA_LIEN_MOT_DE_PASSE_SECONDES` | `3600` | Validité du lien de mot de passe. |
+| `PSA_WEBAUTHN_RP_ID` | nom d'hôte | Domaine des clés d'accès (WebAuthn). Ne pas changer une fois des clés créées. |
+| `PSA_INVITATION_JOURS` | `7` | Validité du lien d'invitation d'un collègue (tant que le compte ne s'est jamais connecté). |
 | `PSA_CONNEXION_ESSAIS_COMPTE`, `PSA_CONNEXION_ESSAIS_IP` | `5`, `20` | Échecs tolérés en 15 minutes avant blocage. |
+| `PSA_PROXYS_CONFIANCE` | vide | Relais HTTPS à adresse publique (CDN), en adresses ou réseaux séparés par des virgules (`203.0.113.0/24`). Les réseaux privés sont toujours de confiance. Sert à lire la vraie adresse IP du visiteur (blocage des essais, journaux). |
 
 ## E-mails
 
@@ -274,8 +283,10 @@ utilisé pour l'agenda et Talk quand `NEXTCLOUD_URL` est renseigné, quel que so
 
 Choisi dans l'assistant d'installation (étape « Agenda et rendez-vous »), ou deviné des variables
 déclarées. Le planning des projets y écrit les tâches et projets de chacun (*Planning › Mon agenda*).
-Les interventions des bons de commande (« Planifier moi-même ») vont dans l'agenda `AGENDA_RDV` du même
-fournisseur.
+Les interventions des bons de commande (« Planifier moi-même ») vont dans l'agenda de l'**intervenant**
+choisi dans le formulaire (son agenda de *Planning › Mon agenda*) ; s'il n'en a pas, dans l'agenda
+`AGENDA_RDV` du même fournisseur. L'agenda visé est gardé sur le rendez-vous : l'annuler le retire du même
+agenda, même si la personne a changé d'agenda depuis.
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |

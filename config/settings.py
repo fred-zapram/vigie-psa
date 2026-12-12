@@ -73,6 +73,10 @@ def env_liste(nom, defaut=""):
 
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
+# Essai sur son propre poste, en HTTP sur http://localhost:8000, sans nom de domaine ni certificat :
+# localhost est accepté et les cookies ne réclament pas HTTPS. Un bandeau le rappelle sur chaque écran.
+# Jamais pour une installation joignable depuis Internet.
+PSA_ESSAI_LOCAL = env_bool("PSA_ESSAI_LOCAL", False)
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
@@ -104,7 +108,7 @@ PSA_OPTIONS = frozenset(o.lower() for o in env_liste("PSA_OPTIONS", ""))
 # Noms publics de l'application (le premier est l'adresse de l'équipe), sans « https:// ».
 ALLOWED_HOSTS = env_liste("DJANGO_ALLOWED_HOSTS", "")
 _HOTES_PUBLICS = list(ALLOWED_HOSTS)
-if DEBUG:
+if DEBUG or PSA_ESSAI_LOCAL:
     ALLOWED_HOSTS += ["localhost", "127.0.0.1"]
 # Par défaut : https://<nom> pour chaque nom public.
 CSRF_TRUSTED_ORIGINS = env_liste(
@@ -140,6 +144,7 @@ INSTALLED_APPS = [
     "visio",
     "installation",
     "achats",
+    "aide",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).
@@ -277,6 +282,11 @@ OIDC_OP_LOGOUT_ENDPOINT = os.environ.get("OIDC_OP_LOGOUT_ENDPOINT") or f"{_AK}en
 OIDC_RP_SCOPES = os.environ.get("OIDC_RP_SCOPES") or "openid email profile"
 # Revendication (claim) qui porte les noms des groupes de l'utilisateur.
 OIDC_CLAIM_GROUPES = os.environ.get("OIDC_CLAIM_GROUPES") or "groups"
+# Nom du fournisseur d'identité montré à l'écran (« Reprendre la photo de … »). Vide : Authentik si
+# OIDC_AUTHENTIK_URL est réglé, sinon « votre fournisseur d'identité ».
+PSA_NOM_FOURNISSEUR = os.environ.get("OIDC_NOM", "").strip() or ("Authentik" if os.environ.get("OIDC_AUTHENTIK_URL") else "")
+# Claim OIDC de la photo de profil (standard : « picture »). Vide : la photo n'est jamais reprise à la connexion.
+OIDC_CLAIM_PHOTO = os.environ.get("OIDC_CLAIM_PHOTO", "picture").strip()
 OIDC_STORE_ID_TOKEN = True
 OIDC_OP_LOGOUT_URL_METHOD = "comptes.oidc.url_deconnexion"
 # Groupes Authentik : accès à Vigie PSA et droits d'administration.
@@ -319,21 +329,38 @@ LOGOUT_REDIRECT_URL = "/admin/login/"
 # --- Comptes locaux : mot de passe oublié, lien de connexion, double authentification ----------
 # Par défaut, seulement quand l'équipe ne passe pas par un fournisseur d'identité (OIDC) : avec un
 # fournisseur, c'est lui qui gère mots de passe et double authentification. Voir docs/connexion-locale.md.
-PSA_CONNEXION_PAR_MAIL = env_bool("PSA_CONNEXION_PAR_MAIL", not OIDC_ACTIVE)
+PSA_CONNEXION_PAR_MAIL = env_bool("PSA_CONNEXION_PAR_MAIL", not OIDC_ACTIVE) and bool(
+    os.environ.get("EMAIL_HOST", "").strip() or "smtp" not in os.environ.get("EMAIL_BACKEND", "smtp"))
 PSA_MFA_OBLIGATOIRE = env_bool("PSA_MFA_OBLIGATOIRE", not OIDC_ACTIVE)
 # Durées de validité : lien « mot de passe oublié » (secondes) et lien de connexion (minutes).
 PASSWORD_RESET_TIMEOUT = int(os.environ.get("PSA_LIEN_MOT_DE_PASSE_SECONDES", "3600") or 3600)
+# Lien d'invitation d'un collègue (Réglages > Utilisateurs) : valable tant que le compte ne s'est jamais connecté.
+PSA_INVITATION_JOURS = int(os.environ.get("PSA_INVITATION_JOURS", "7") or 7)
+# Domaine des clés d'accès (passkeys) des comptes locaux. Vide : l'adresse du PSA. Une clé ne sert que
+# sur ce domaine : après un changement d'adresse, chacun ajoute une nouvelle clé.
+PSA_WEBAUTHN_RP_ID = os.environ.get("PSA_WEBAUTHN_RP_ID", "").strip()
 PSA_LIEN_CONNEXION_MINUTES = int(os.environ.get("PSA_LIEN_CONNEXION_MINUTES", "15") or 15)
 # Essais refusés avant blocage temporaire (15 min) : par identifiant et par adresse IP.
 PSA_CONNEXION_ESSAIS_COMPTE = int(os.environ.get("PSA_CONNEXION_ESSAIS_COMPTE", "5") or 5)
 PSA_CONNEXION_ESSAIS_IP = int(os.environ.get("PSA_CONNEXION_ESSAIS_IP", "20") or 20)
 
+# Relais HTTPS de confiance, en plus des réseaux privés (toujours de confiance) : adresses ou réseaux
+# séparés par des virgules, par ex. ceux d'un CDN. Sert à lire l'adresse IP du visiteur dans
+# X-Forwarded-For sans croire ce qu'il y écrit lui-même (limitation des essais, journaux).
+import ipaddress as _ipaddress  # noqa: E402
+
+PSA_PROXYS_CONFIANCE = tuple(_ipaddress.ip_network(r, strict=False) for r in env_liste("PSA_PROXYS_CONFIANCE", ""))
+
+# Cache partagé par tous les processus (gunicorn, tâches planifiées) : dans la base, sans service en
+# plus. Les compteurs de limitation ne valent que s'ils sont communs à tous les processus.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "psa_cache"}}
+
 # --- Sécurité derrière Caddy (HTTPS terminé par Caddy, Traefik de Coolify) ----
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
 if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = not PSA_ESSAI_LOCAL
+    CSRF_COOKIE_SECURE = not PSA_ESSAI_LOCAL
     SESSION_COOKIE_AGE = 60 * 60 * 12
     SECURE_CONTENT_TYPE_NOSNIFF = True
     # HSTS et redirection HTTPS : d'ordinaire posés par le proxy HTTPS (voir conteneur/Caddyfile).
@@ -346,6 +373,9 @@ if not DEBUG:
 # --- E-mails sortants (SMTP) ----------------------------------------------------
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
+# Un serveur d'envoi est-il déclaré ? Sans lui, le PSA ne propose pas les liens par mail (mot de passe
+# oublié, lien de connexion) et donne le lien d'invitation à copier au lieu de l'envoyer.
+PSA_MAIL_REGLE = bool(os.environ.get("EMAIL_HOST", "").strip()) or "smtp" not in os.environ.get("EMAIL_BACKEND", "smtp")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "465"))
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", True)
 # STARTTLS (port 587) : EMAIL_USE_TLS=1 avec EMAIL_USE_SSL=0.

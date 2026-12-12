@@ -8,6 +8,10 @@ updates:
     groups:
       correctifs:
         update-types: [patch, minor]
+    ignore:
+      # Django : on reste sur la version LTS (5.2 jusqu'en avril 2028), puis la LTS suivante (6.2).
+      - dependency-name: django
+        versions: [">=6.0, <6.2"]
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly, day: monday}

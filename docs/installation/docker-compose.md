@@ -56,8 +56,9 @@ Vérifier : `dig +short psa.example.com`. Les certificats ne s'obtiennent que si
 déjà vers la VM et que le port 80 est joignable depuis Internet.
 
 Derrière un proxy existant (pare-feu, relais), n'utilisez pas le profil `https` : faites pointer
-votre proxy vers `127.0.0.1:8000` (ou réglez `PSA_PORT`) en transmettant `X-Forwarded-Proto` et
-`Host`.
+votre proxy vers `127.0.0.1:8000` (ou réglez `PSA_PORT`) en transmettant `X-Forwarded-Proto`,
+`X-Forwarded-For` et `Host`. Si ce proxy a une adresse publique (CDN), déclarez-la dans
+`PSA_PROXYS_CONFIANCE` pour que le blocage des essais de connexion voie la vraie adresse des visiteurs.
 
 ## 4. Récupérer le PSA
 
@@ -78,9 +79,19 @@ chmod 600 .env
 nano .env
 ```
 
-Au minimum : `PSA_SOCIETE_NOM`, `DJANGO_ALLOWED_HOSTS`, `PSA_DOMAINE` (et `PSA_DOMAINE_PORTAIL`),
-le fournisseur d'identité (`OIDC_*`), le SMTP (`EMAIL_*`), `SUPPORT_EMAIL`. Chaque variable est
-décrite dans [configuration.md](../configuration.md). **Aucun mot de passe dans `.env`.**
+Pour démarrer, trois lignes suffisent :
+
+| Variable | Valeur |
+| --- | --- |
+| `PSA_SOCIETE_NOM` | le nom de votre société |
+| `DJANGO_ALLOWED_HOSTS` | le nom public, par exemple `psa.example.com` (ajoutez celui du portail client s'il sert) |
+| `PSA_DOMAINE` | le même nom, pour le certificat HTTPS de Caddy (`PSA_DOMAINE_PORTAIL` pour le portail) |
+
+Le reste est facultatif et se branche quand vous en avez besoin, chacun avec son guide :
+[fournisseur d'identité](../identite.md) (sans lui : [comptes locaux](../connexion-locale.md)),
+[e-mails](../reglages/mail.md), [serveur de fichiers](../reglages/fichiers.md),
+[agenda](../reglages/agenda-et-rendez-vous.md). Chaque variable est décrite dans
+[configuration.md](../configuration.md). **Aucun mot de passe dans `.env`.**
 
 ## 6. Secrets : chiffrés sur le disque
 
@@ -152,13 +163,16 @@ attendu, Caddy envoie l'en-tête HSTS et redirige HTTP vers HTTPS. Sans Caddy, r
 
 Ouvrir `https://psa.example.com` : la page de connexion porte le nom de votre société.
 
-Compte de secours (si le fournisseur d'identité est indisponible), à garder dans le coffre :
+Créez le premier compte administrateur (avec un fournisseur d'identité, c'est aussi le compte de
+secours, à garder dans le coffre) :
 
 ```sh
 docker compose exec psa python manage.py createsuperuser
 ```
 
-Il se connecte par le formulaire de `https://psa.example.com/connexion/`, sous le bouton du fournisseur.
+Il se connecte par le formulaire de `https://psa.example.com/connexion/` (sous le bouton du
+fournisseur s'il y en a un). À la première connexion : double authentification, puis l'assistant
+d'installation. La suite : [premiers pas](../demarrage/premiers-pas.md).
 
 ## 9. Sauvegardes
 

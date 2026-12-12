@@ -68,7 +68,7 @@
     {% if 'documentation' in modules %}{% documentation_client client %}{% endif %}
     <section class="panneau">
       <div class="panneau-tete"><h2>{% translate "Dossier" %}</h2></div>
-      <div class="panneau-corps"><div class="reserve">{% icone 'dossier' %}<span><b style="overflow-wrap:anywhere">{{ client.dossier_nextcloud }}</b><br>{% translate "La liste des fichiers Nextcloud s'affichera ici avec le lot 3." %}</span></div></div>
+      <div class="panneau-corps"><div class="reserve">{% icone 'dossier' %}<span><b style="overflow-wrap:anywhere">{{ client.dossier_nextcloud }}</b><br>{% if fichiers_distants %}{% blocktranslate %}Dossier du client sur {{ fichiers_nom }} : pièces jointes, annexes des devis et PDF signés y sont rangés.{% endblocktranslate %}{% else %}{% translate "Aucun serveur de fichiers n'est branché : pièces jointes, annexes et PDF sont gardés sur le serveur de Vigie PSA. Pour les ranger dans Nextcloud, kDrive, un NAS ou un autre espace : Réglages › Installation › Fichiers." %}{% endif %}</span></div></div>
     </section>
     {% for p in panneaux_integrations %}{% if p.erreur %}<section class="panneau">
       <div class="panneau-tete"><h2>{% icone p.connecteur.icone 16 %} {{ p.connecteur.nom }}</h2></div>
