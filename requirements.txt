@@ -3,10 +3,10 @@ mozilla-django-oidc==5.0.2
 cryptography==51.0.1
 whitenoise==6.12.0
 gunicorn==23.0.0
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
 dj-database-url==3.1.2
 weasyprint==70.0
-pypdf==7.2.0
+pypdf==7.3.1
 pikepdf==9.4.2
 smbprotocol==1.17.0
 onepassword-sdk==0.5.0
