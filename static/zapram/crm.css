@@ -1,4 +1,4 @@
-/* Zapram PSA : feuille de style de l'espace de travail.
+/* Vigie PSA : feuille de style de l'espace de travail.
    Les couleurs de marque (--klein, --nuit, --ciel, --pale et les accents du mode sombre) viennent
    du thème (config/theme.py, gabarit commun/theme.html) ; valeurs ci-dessous = thème neutre.
    Titres en Montserrat, texte en Inter. */
@@ -9,7 +9,7 @@
   font-weight: 100 900; font-display: swap; }
 
 :root {
-  --klein: #157175; --nuit: #0C3031; --ciel: #85CED1; --pale: #E1F3F4;
+  --klein: #002395; --nuit: #001A75; --ciel: #7DA2FF; --pale: #E6E9FF;
   --fond: #F5F6FA; --surface: #FFFFFF; --surface-2: #F9FAFD; --survol: #F1F3FA;
   --trait: #E3E6EF; --trait-fort: #CDD2E0;
   --texte: #141A33; --texte-2: #4A5170; --texte-3: #6E7593;
@@ -27,7 +27,7 @@
     --fond: #0C0F1C; --surface: #141829; --surface-2: #181D31; --survol: #1D2339;
     --trait: #262C45; --trait-fort: #343C5C;
     --texte: #E9ECF7; --texte-2: #B3B9D1; --texte-3: #8A91AD;
-    --accent: #85CED1; --accent-fond: #123436; --accent-texte: #0C0F1C;
+    --accent: #7DA2FF; --accent-fond: #1B2550; --accent-texte: #0C0F1C;
     --ok: #6CD49A; --ok-fond: #12301F; --attention: #F2BC6B; --attention-fond: #35270F;
     --alerte: #FF9C88; --alerte-fond: #3A1A14; --info: #A9C0FF; --info-fond: #1B2550;
     --ombre: none; --ombre-haute: 0 12px 32px rgba(0, 0, 0, .5);
@@ -38,7 +38,7 @@
   --fond: #0C0F1C; --surface: #141829; --surface-2: #181D31; --survol: #1D2339;
   --trait: #262C45; --trait-fort: #343C5C;
   --texte: #E9ECF7; --texte-2: #B3B9D1; --texte-3: #8A91AD;
-  --accent: #85CED1; --accent-fond: #123436; --accent-texte: #0C0F1C;
+  --accent: #7DA2FF; --accent-fond: #1B2550; --accent-texte: #0C0F1C;
   --ok: #6CD49A; --ok-fond: #12301F; --attention: #F2BC6B; --attention-fond: #35270F;
   --alerte: #FF9C88; --alerte-fond: #3A1A14; --info: #A9C0FF; --info-fond: #1B2550;
   --ombre: none; --ombre-haute: 0 12px 32px rgba(0, 0, 0, .5);
@@ -339,6 +339,11 @@ select[multiple].champ { background-image: none; padding-right: 11px; }
 .rang { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
 .zone label, .zone .etiquette { display: block; font-size: 13px; font-weight: 550; color: var(--texte-2); margin-bottom: 5px; }
 .zone--case label { display: inline-flex; gap: 9px; align-items: center; color: var(--texte); font-weight: 500; margin: 6px 0 0; }
+.zone--cases .zone-titre { display: block; font-size: 13px; font-weight: 550; color: var(--texte-2); margin-bottom: 7px; }
+.cases-choix { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.zone .case-choix { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px 6px 9px; border: 1px solid var(--trait-fort); border-radius: 999px; background: var(--surface); color: var(--texte); font-weight: 500; cursor: pointer; }
+.zone .case-choix:has(input:checked) { border-color: var(--accent); background: var(--accent-fond); }
+.zone .case-choix:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .zone .aide { font-size: 12.5px; color: var(--texte-3); margin-top: 4px; }
 .zone .message-erreur { font-size: 12.5px; color: var(--alerte); margin-top: 4px; font-weight: 550; }
 .form-pied { display: flex; gap: 8px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--trait);
@@ -488,8 +493,10 @@ dl.donnees dd { margin: 0; overflow-wrap: anywhere; }
 .connexion { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .connexion-visuel { background: var(--nuit); color: #fff; padding: 48px; display: flex; flex-direction: column;
   justify-content: space-between; position: relative; overflow: hidden; }
-.connexion-visuel::after { content: ""; position: absolute; right: -140px; bottom: -140px; width: 420px; height: 420px;
-  border-radius: 50%; border: 56px solid rgba(125, 162, 255, .14); }
+/* Radar « vigie » : dessin du logiciel (pas du thème), teinté par la couleur ciel du thème. */
+.connexion-visuel > * { position: relative; z-index: 1; }
+.connexion-visuel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--ciel);
+  -webkit-mask: url("vigie-radar.svg") right center / cover no-repeat; mask: url("vigie-radar.svg") right center / cover no-repeat; }
 .connexion-visuel img, .connexion-logo .logo-anime { width: 180px; height: auto; display: block; }
 .connexion-societe { font: 700 26px/1.1 Montserrat, Inter, sans-serif; letter-spacing: -.01em; }
 .connexion-visuel h1 { font-size: 34px; max-width: 420px; line-height: 1.15; }
@@ -826,8 +833,9 @@ a.indicateur[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .chrono-pastille--marche { background: var(--alerte); border-color: var(--alerte); color: var(--surface); }
 .chrono-pastille .compte { font-size: 11px; background: var(--surface); color: var(--texte-2); border-radius: 999px;
   padding: 0 6px; line-height: 18px; }
-.menu--chrono .menu-liste { min-width: 300px; }
-.chrono-lien .chrono-lien-texte { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu--chrono .menu-liste { min-width: 340px; max-width: min(520px, 94vw); }
+.chrono-lien .chrono-lien-texte { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+.chrono-pastille-libelle { max-width: clamp(120px, 24vw, 340px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; opacity: .9; border-left: 1px solid currentColor; padding-left: 8px; margin-left: 2px; }
 .chrono-lien .chrono-lien-temps { color: var(--texte-2); font-variant-numeric: tabular-nums; font-size: 13px; }
 @media (max-width: 720px) {
   .chrono-temps { font-size: 20px; }
@@ -851,3 +859,85 @@ a.indicateur[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
   max-width: 100%; }
 .barre-pied .langue-choix select option { color: #0C0F1C; }
 .connexion-langue { margin-top: 18px; text-align: right; font-size: 13px; }
+
+/* --- Mention de l'éditeur (« Développé par … », config/editeur.py) ------------------------- */
+.editeur { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px;
+  color: var(--texte-3); text-decoration: none; }
+.editeur img { display: block; width: auto; height: 17px; opacity: .85; transition: opacity .15s; }
+.editeur:hover { color: var(--texte-2); text-decoration: none; }
+.editeur:hover img { opacity: 1; }
+.editeur:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.editeur .editeur-sombre { display: none; }
+:root[data-theme="dark"] .editeur .editeur-clair { display: none; }
+:root[data-theme="dark"] .editeur .editeur-sombre { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .editeur .editeur-clair { display: none; }
+  :root:not([data-theme="light"]) .editeur .editeur-sombre { display: block; }
+}
+.editeur--connexion { margin-top: 26px; }
+.editeur--barre { justify-content: flex-start; margin: 10px 8px 0; font-size: 10.5px; color: rgba(255, 255, 255, .45); }
+.editeur--barre img { height: 14px; opacity: .6; }
+.editeur--barre:hover { color: rgba(255, 255, 255, .8); }
+.editeur--barre:focus-visible { outline-color: var(--ciel); }
+:root[data-barre="courte"] .editeur--barre { justify-content: center; margin: 10px 0 0; }
+:root[data-barre="courte"] .editeur--barre span { display: none; }
+:root[data-barre="courte"] .editeur--barre img { height: 11px; }
+/* --- Comptes locaux : pages d'accès (mot de passe oublié, lien, code) et sécurité du compte --- */
+.connexion-libelle { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.connexion-libelle a { font-size: 13px; color: var(--texte-2); }
+.connexion-lien { margin-top: 10px; gap: 9px; }
+.acces-messages { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.acces-messages li { padding: 10px 14px; border-radius: 9px; background: var(--ok-fond); color: var(--ok); font-weight: 550; }
+.acces-messages li.error { background: var(--alerte-fond); color: var(--alerte); }
+.acces-messages li.warning, .acces-messages li.info { background: var(--info-fond); color: var(--texte); }
+.acces { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px;
+  background: var(--fond); }
+.acces-boite { width: 100%; max-width: 400px; }
+.acces-marque { display: flex; width: fit-content; align-items: center; gap: 10px; color: var(--texte); font-weight: 650;
+  margin-bottom: 36px; text-decoration: none; }
+.acces-marque img { width: 32px; height: 32px; border-radius: 8px; }
+.acces-marque:hover { text-decoration: none; }
+.acces h1 { font-size: 26px; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 10px; text-wrap: balance; }
+.acces-texte { color: var(--texte-2); margin: 0 0 22px; line-height: 1.55; text-wrap: pretty; }
+.acces form .zone { margin-bottom: 16px; }
+.acces-erreur { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--alerte-fond); color: var(--alerte); }
+.acces-alternative { margin: 20px 0 0; font-size: 13.5px; color: var(--texte-2); line-height: 1.5; }
+.acces-icone { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--accent-fond, var(--pale)); color: var(--accent, var(--klein)); margin-bottom: 18px; }
+.acces-icone--alerte { background: var(--alerte-fond); color: var(--alerte); }
+.acces-pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--trait); font-size: 13px; }
+.acces-pied a { display: inline-flex; align-items: center; gap: 6px; color: var(--texte-2); }
+.acces-details { margin-top: 20px; font-size: 13.5px; color: var(--texte-2); }
+.acces-details summary { cursor: pointer; color: var(--texte); font-weight: 550; }
+.acces-details p { margin: 8px 0 0; line-height: 1.5; }
+.acces-compte { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 18px;
+  border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--surface); }
+.acces-compte small { display: block; color: var(--texte-3); font-size: 12.5px; }
+.champ--code { font-variant-numeric: tabular-nums; letter-spacing: .18em; font-size: 18px; text-align: center; max-width: 220px; }
+.acces .champ--code { max-width: none; height: 48px; }
+.barre-securite { display: block; margin-top: 2px; }
+.securite-grille { align-items: start; }
+#mot-de-passe .zone { margin-bottom: 14px; }
+.securite-externe { display: flex; gap: 12px; align-items: flex-start; color: var(--texte-2); }
+.securite-etapes { margin: 0; padding: 0; list-style: none; counter-reset: etape; display: grid; gap: 18px; }
+.securite-etapes > li { counter-increment: etape; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; }
+.securite-etapes > li::before { content: counter(etape); grid-row: span 3; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent-fond, var(--pale)); color: var(--accent, var(--klein));
+  font-weight: 700; font-size: 13px; }
+.securite-etapes > li > span, .securite-etapes > li > form, .securite-etapes > li > div, .securite-etapes > li > details { grid-column: 2; }
+.securite-etapes > li > span { color: var(--texte-2); font-size: 13.5px; }
+.securite-etapes form { margin-top: 8px; }
+.securite-qr { width: 196px; margin-top: 10px; padding: 8px; border-radius: 10px; background: #fff; color: #0C0F1C;
+  border: 1px solid var(--trait); }
+.securite-qr svg { display: block; width: 100%; height: auto; }
+.securite-secret { margin-top: 10px; font-size: 13px; color: var(--texte-2); }
+.securite-secret summary { cursor: pointer; }
+.securite-secret code { display: inline-block; margin: 6px 0; padding: 6px 10px; border-radius: 7px; background: var(--surface-2);
+  font-size: 14px; letter-spacing: .06em; user-select: all; }
+.securite-action { margin-top: 16px; }
+.securite-action label { display: block; font-size: 13px; font-weight: 550; color: var(--texte-2); margin-bottom: 5px; }
+.securite-codes { margin-bottom: 18px; border-color: var(--accent, var(--klein)); }
+.codes-liste { columns: 2; column-gap: 24px; margin: 12px 0 16px; padding-left: 22px; }
+.codes-liste li { margin: 4px 0; }
+.codes-liste code { font-size: 15px; letter-spacing: .05em; user-select: all; }

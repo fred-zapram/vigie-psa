@@ -1,4 +1,4 @@
-"""Langues proposées par Zapram PSA.
+"""Langues proposées par Vigie PSA.
 
 Ce module ne dépend pas de Django : config/settings.py le lit pour construire LANGUAGES.
 Ajouter une langue (espagnol, italien…) : voir docs/langues.md.

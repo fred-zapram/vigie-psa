@@ -5,7 +5,7 @@
   <div>
     <div class="surtitre">{% translate "Réglages" %}</div>
     <h1>{% translate "Importation" %}</h1>
-    <div class="sous">{% translate "Reprendre des clients ou des articles depuis un fichier CSV. Rien n'est écrit avant votre validation, après un aperçu ligne à ligne." %}</div>
+    <div class="sous">{% translate "Reprendre des clients, des contacts ou des articles depuis un fichier CSV. Rien n'est écrit avant votre validation, après un aperçu ligne à ligne." %}</div>
   </div>
 </div>
 
@@ -33,6 +33,7 @@
         <span class="petit discret">{% blocktranslate %}{{ lignes_max }} lignes et {{ taille_max }} Mo au plus{% endblocktranslate %}</span>
       </label>
       {% if type == 'clients' %}<p class="petit discret" style="margin:12px 0 0">{% translate "Chaque client créé reçoit le code client suivant (CUAAMM-XXXX, mois de l'import), comme une création à la main. L'ancien numéro peut être gardé dans « Ancien numéro client »." %}</p>
+      {% elif type == 'contacts' %}<p class="petit discret" style="margin:12px 0 0">{% translate "Chaque contact est rattaché à un client existant, repéré par son code client, à défaut par son SIREN, son ancien numéro ou son nom exact. Aucun client n'est créé : une ligne dont le client est introuvable est signalée et laissée de côté. Un contact déjà présent chez ce client (même e-mail) est mis à jour." %}</p>
       {% else %}<p class="petit discret" style="margin:12px 0 0">{% url 'produits' as url_produits %}{% blocktranslate %}Un article sans référence reçoit la suivante (ART-00001…). Les articles arrivent dans <a href="{{ url_produits }}">Produits et services › Catalogue</a>.{% endblocktranslate %}</p>{% endif %}
     </div>
     <div class="form-pied">

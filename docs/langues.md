@@ -1,6 +1,6 @@
-# Langues de Zapram PSA
+# Langues de Vigie PSA
 
-Zapram PSA parle français, anglais britannique (`en-gb`) et anglais américain (`en-us`).
+Vigie PSA parle français, anglais britannique (`en-gb`) et anglais américain (`en-us`).
 
 ## Qui choisit la langue
 

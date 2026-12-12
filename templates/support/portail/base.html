@@ -29,7 +29,7 @@
     {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{% icone 'coche' %}{{ m }}</li>{% endfor %}</ul>{% endif %}
     {% block contenu %}{% endblock %}
   </main>
-  <footer class="portail-pied">{{ portail_pied|default:societe }} · <a href="{{ source_url }}" rel="noopener">{% translate "Zapram PSA, logiciel libre" %}</a>
+  <footer class="portail-pied">{{ portail_pied|default:societe }} · <a href="{{ source_url }}" rel="noopener">{% translate "Vigie PSA, logiciel libre" %}</a>
     · {% include "langues/_selecteur.html" with action="/preferences/langue/" id="portail" %}</footer>
 </div>
 {% block scripts %}{% endblock %}

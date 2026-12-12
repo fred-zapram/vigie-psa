@@ -83,7 +83,7 @@ class ChronoEcransTests(TestCase):
         c = Chrono.objects.get()
         r = self.client.get(self.url)
         self.assertContains(r, "chrono-pastille--marche")
-        self.assertContains(r, "ASK-0001 · Imprimante")
+        self.assertContains(r, f"{self.t.reference} - {self.t.client.nom} - Imprimante")
         self.assertContains(r, "Arrêter le chrono et compter")
         self.assertContains(r, "bouton--vif")  # Pause en couleur vive tant que le chrono tourne
         self.assertNotContains(r, "Vous travaillez sur ce ticket ?")

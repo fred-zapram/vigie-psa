@@ -4,6 +4,10 @@ Le serveur Connect tourne sur le Proxmox (réseau interne). Son jeton d'accès,
 en lecture seule et limité aux coffres des clients (« <code> - <nom> »), est donné par la variable
 ONEPASSWORD_CONNECT_JETON (variable d'environnement secrète).
 Les valeurs ne sont jamais enregistrées par le CRM : lues à la demande, puis oubliées.
+
+Si le connecteur « 1Password » est actif avec « Lire les secrets par le compte de service »,
+les mêmes fonctions passent par le compte de service (integrations_onepassword.lecture) :
+il voit tout de suite les coffres qu'il crée, sans nouveau jeton Connect.
 """
 import json
 from dataclasses import dataclass
@@ -28,7 +32,24 @@ class Element:
     coffre_id: str
 
 
+def _compte_de_service():
+    """(module de lecture, jeton) si le compte de service remplace Connect, sinon None."""
+    try:
+        from integrations.registre import actif as connecteur_actif
+        c = connecteur_actif("onepassword")
+        if c is None or not c.reglage("lecture_secrets") or not c.secret_present("jeton"):
+            return None
+        from integrations_onepassword import lecture
+        return lecture, c.secret("jeton")
+    except ImportError:
+        return None
+    except Exception:  # noqa: BLE001 : base indisponible (migrations, tests sans base…)
+        return None
+
+
 def actif():
+    if _compte_de_service():
+        return True
     return bool(settings.ONEPASSWORD_CONNECT_URL and settings.ONEPASSWORD_CONNECT_JETON)
 
 
@@ -50,6 +71,9 @@ def _api(chemin):
 def coffre_id(nom):
     """L'identifiant du coffre nommé `nom`. Pour un nom « <code> - <nom du client> », un coffre
     qui commence par « <code> - » convient aussi : renommer le client ne casse pas le lien."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].coffre_id(cs[1], nom)
     filtre = quote(f'name eq "{nom}"')
     coffres = _api(f"/v1/vaults?filter={filtre}") or []
     if not coffres and " - " in nom:
@@ -62,6 +86,9 @@ def coffre_id(nom):
 
 def elements(nom_coffre):
     """Les éléments du coffre (titre = clé citée dans la documentation), sans leurs valeurs."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].elements(cs[1], nom_coffre)
     vid = coffre_id(nom_coffre)
     return [Element(id=e["id"], cle=e.get("title", ""), categorie=e.get("category", ""),
                     url=((e.get("urls") or [{}])[0] or {}).get("href", ""), coffre_id=vid)
@@ -70,6 +97,9 @@ def elements(nom_coffre):
 
 def valeur(coffre_id_, element_id):
     """La valeur secrète d'un élément : champ mot de passe, sinon premier champ masqué."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].valeur(cs[1], coffre_id_, element_id)
     champs = (_api(f"/v1/vaults/{coffre_id_}/items/{element_id}") or {}).get("fields") or []
     for test in (lambda c: c.get("purpose") == "PASSWORD", lambda c: c.get("type") == "CONCEALED"):
         for c in champs:
@@ -81,6 +111,9 @@ def valeur(coffre_id_, element_id):
 def champs(nom_coffre, titre):
     """Les champs d'un élément nommé {libellé ou rôle: valeur}, pour les identifiants d'API
     d'un client (ex. élément « Mosyle API »). Lus à la demande, jamais enregistrés."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].champs(cs[1], nom_coffre, titre)
     filtre = quote(f'title eq "{titre}"')
     vid = coffre_id(nom_coffre)
     trouves = _api(f"/v1/vaults/{vid}/items?filter={filtre}") or []

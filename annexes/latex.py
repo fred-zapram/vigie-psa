@@ -90,7 +90,7 @@ def tex(pc, images=(), finale=False):
     client = devis.opportunite.client
     options = pc.tlp + (",final" if finale else "")
     L = [
-        f"%% Proposition commerciale {devis.numero} générée par Zapram PSA le {timezone.localtime():%d/%m/%Y à %H:%M}",
+        f"%% Proposition commerciale {devis.numero} générée par Vigie PSA le {timezone.localtime():%d/%m/%Y à %H:%M}",
         *preambule_latex(),
         f"\\documentclass[{options}]{{zapram}}",
         r"\usepackage{caption}",

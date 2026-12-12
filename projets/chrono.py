@@ -12,7 +12,9 @@ class FormulaireArret(Disposition, forms.Form):
 
 
 def libelle(tache):
-    return f"{tache.titre} · {tache.projet.nom}"
+    """« PRJ2612001 - CLIENT - Nom du projet - Tâche », pour l'indicateur des chronos de l'en-tête."""
+    p = tache.projet
+    return " - ".join(x for x in (p.numero, p.client.nom, p.nom, tache.titre) if x)
 
 
 def url(tache):

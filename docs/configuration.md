@@ -18,7 +18,7 @@ les secrets sont **chiffrés sur le disque** et déchiffrés en mémoire au dém
    secret chiffré `psa.NOM` est déchiffré par systemd dans `$CREDENTIALS_DIRECTORY`, lu par le PSA.
 2. **Dossier de secrets** : `PSA_SECRETS_DOSSIER=/run/secrets/psa`. Chaque fichier `NOM.txt` (ou
    `NOM`) devient la variable `NOM`. Avec Docker Compose, ce dossier est un montage en mémoire
-   alimenté par le service systemd (`PSA_SECRETS_HOTE=/run/zapram-psa/secrets` dans `.env`).
+   alimenté par le service systemd (`PSA_SECRETS_HOTE=/run/vigie-psa/secrets` dans `.env`).
 3. **Un fichier par variable** : `NOM_FILE=/chemin/du/fichier` (convention Docker et Kubernetes).
 4. **Gestionnaire de secrets de l'hébergeur** (Coolify « Is Secret », Kubernetes `Secret`), qui
    injecte la variable directement.
@@ -47,17 +47,21 @@ remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installatio
 
 ### Thème par défaut (`neutre`)
 
-Ses couleurs déclinent le Pantone 14-4812 Aqua Splash (#85CED1). Chaque couple texte et fond
-respecte le niveau AA des WCAG (contraste d'au moins 4,5:1), en mode clair comme en mode sombre.
+Ses couleurs sont celles de la charte Zapram (Bleu Klein, Bleu nuit, Bleu ciel), les couleurs
+d'origine de Vigie PSA. Chaque couple texte et fond respecte le niveau AA des WCAG (contraste d'au
+moins 4,5:1), en mode clair comme en mode sombre.
 
 | Clé de `theme.json` | Valeur | Usage | Contraste vérifié |
 | --- | --- | --- | --- |
-| `principale` | `#157175` | Boutons, liens et accents du mode clair | 5,75:1 sous du texte blanc, 5,33:1 sur le fond de page |
-| `nuit` | `#0C3031` | Barre latérale, en-tête du portail | 14,16:1 sous du texte blanc |
-| `ciel` | `#85CED1` | Aqua Splash : repères sur la barre, boutons du mode sombre | 7,92:1 sur `nuit`, 10,67:1 sous le texte sombre des boutons |
-| `pale` | `#E1F3F4` | Fonds teintés du mode clair | 5,02:1 sous `principale` |
-| `accent_sombre` | `#85CED1` | Liens et accents du mode sombre | 9,85:1 sur les cartes sombres |
-| `accent_fond_sombre` | `#123436` | Fonds teintés du mode sombre | 7,48:1 sous `accent_sombre` |
+| `principale` | `#002395` | Bleu Klein : boutons, liens et accents du mode clair | 12,54:1 sous du texte blanc, 11,61:1 sur le fond de page |
+| `nuit` | `#001A75` | Bleu nuit : barre latérale, en-tête du portail, panneau de connexion | 14,95:1 sous du texte blanc |
+| `ciel` | `#7DA2FF` | Bleu ciel : repères sur la barre, radar de la connexion, boutons du mode sombre | 6,04:1 sur `nuit`, 7,71:1 sous le texte sombre des boutons |
+| `pale` | `#E6E9FF` | Fonds teintés du mode clair | 10,43:1 sous `principale` |
+| `accent_sombre` | `#7DA2FF` | Liens et accents du mode sombre | 7,12:1 sur les cartes sombres |
+| `accent_fond_sombre` | `#1B2550` | Fonds teintés du mode sombre | 5,95:1 sous `accent_sombre` |
+
+Seuls les couleurs, le nom et les logos de la société changent d'un thème à l'autre : le radar
+« vigie » de la page de connexion fait partie du logiciel et prend la couleur `ciel` du thème.
 
 Un thème maison qui ne donne pas toutes ses couleurs reprend celles-ci pour les clés manquantes.
 
@@ -107,7 +111,7 @@ déclare son option par `option="achats_stock"`.
 | `DJANGO_MEDIA_ROOT` | `<code>/media` | Dossier des fichiers déposés. À placer sur un volume persistant et à sauvegarder. |
 | `SUPPORT_CRM_URL` | `https://<premier nom>` | Adresse de l'équipe dans les liens, si elle diffère du premier nom. |
 | `GUNICORN_WORKERS` | `2` | Processus web (image Docker). Environ 120 Mo chacun. |
-| `PSA_SECRETS_HOTE` | `./secrets` | Docker Compose : dossier de la machine monté dans les conteneurs. `/run/zapram-psa/secrets` avec les secrets chiffrés. |
+| `PSA_SECRETS_HOTE` | `./secrets` | Docker Compose : dossier de la machine monté dans les conteneurs. `/run/vigie-psa/secrets` avec les secrets chiffrés. |
 | `COMPOSE_PROFILES` | vide | Docker Compose : `https` lance Caddy (certificats, redirection HTTPS). |
 | `PSA_TACHES_DESACTIVEES` | vide | Tâches que `psa_planificateur` ne lance pas, séparées par des virgules (`support_relever_mails`, `integrations_synchroniser`, `support_automatismes`, `droits_synchroniser`). |
 
@@ -141,6 +145,18 @@ Voir [identite.md](identite.md) pour le pas à pas par fournisseur.
 | `PSA_GROUPES_ANCIENS` | vide | Anciens noms de groupes encore acceptés pendant un renommage. |
 | `DROITS_GROUPES_IGNORES` | vide | Groupes jamais proposés dans *Réglages › Droits d'accès*. |
 
+## Comptes locaux (sans fournisseur d'identité)
+
+Voir [connexion-locale.md](connexion-locale.md).
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `PSA_CONNEXION_PAR_MAIL` | `1` sans OIDC, `0` avec | « Mot de passe oublié ? » et lien de connexion par mail. |
+| `PSA_MFA_OBLIGATOIRE` | `1` sans OIDC, `0` avec | Double authentification (TOTP) exigée des comptes locaux de l'équipe. |
+| `PSA_LIEN_CONNEXION_MINUTES` | `15` | Validité du lien de connexion. |
+| `PSA_LIEN_MOT_DE_PASSE_SECONDES` | `3600` | Validité du lien de mot de passe. |
+| `PSA_CONNEXION_ESSAIS_COMPTE`, `PSA_CONNEXION_ESSAIS_IP` | `5`, `20` | Échecs tolérés en 15 minutes avant blocage. |
+
 ## E-mails
 
 | Variable | Défaut | Rôle |
@@ -150,7 +166,7 @@ Voir [identite.md](identite.md) pour le pas à pas par fournisseur.
 | `EMAIL_USE_SSL` | `1` | SSL implicite (port 465). Mettre `0` et `EMAIL_USE_TLS=1` pour STARTTLS sur 587. |
 | `EMAIL_HOST_USER` | — | Compte SMTP. |
 | `EMAIL_HOST_PASSWORD` | — | **Secret.** |
-| `DEFAULT_FROM_EMAIL` | `Zapram PSA <EMAIL_HOST_USER>` | Expéditeur des e-mails système. |
+| `DEFAULT_FROM_EMAIL` | `Vigie PSA <EMAIL_HOST_USER>` | Expéditeur des e-mails système. |
 | `EMAIL_BACKEND` | SMTP | `django.core.mail.backends.console.EmailBackend` pour afficher les e-mails dans les journaux (essai). |
 | `IMAP_HOTE` | `EMAIL_HOST` | Serveur IMAP commun aux boîtes relevées. |
 
@@ -179,6 +195,7 @@ Voir [identite.md](identite.md) pour le pas à pas par fournisseur.
 | `CALDIY_TYPE_RDV_COMMERCIAL` | vide | Type de rendez-vous commercial. |
 | `CALDIY_WEBHOOK_SECRET` | — | **Secret.** Signature des notifications cal.diy. |
 | `RDV_DUREE_MINUTES` | `120` | Durée par défaut d'une intervention. |
+| `PROJETS_HEURES_JOUR` | `7` | Planning des projets : heures de travail par jour et par personne ; la charge du jour passe en alerte au-delà. |
 
 ## Support et portail client
 
@@ -253,6 +270,29 @@ kDrive passe par WebDAV, absent des offres kSuite Free, kSuite Standard et my kS
 exige un drive partagé (Google Workspace) : un compte de service n'a pas d'espace à lui. Nextcloud reste
 utilisé pour l'agenda et Talk quand `NEXTCLOUD_URL` est renseigné, quel que soit le serveur de fichiers.
 
+## Agenda de l'entreprise (planning des projets, interventions)
+
+Choisi dans l'assistant d'installation (étape « Agenda et rendez-vous »), ou deviné des variables
+déclarées. Le planning des projets y écrit les tâches et projets de chacun (*Planning › Mon agenda*).
+Les interventions des bons de commande (« Planifier moi-même ») vont dans l'agenda `AGENDA_RDV` du même
+fournisseur.
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `AGENDA_CALDAV_URL` | vide | Infomaniak : vide (`https://sync.infomaniak.com`). Autre serveur CalDAV : base des agendas du compte de service (facultatif si chacun colle l'adresse complète de son agenda). |
+| `AGENDA_CALDAV_UTILISATEUR` | vide | Infomaniak / CalDAV : compte de service (Infomaniak : identifiant de synchronisation). |
+| `AGENDA_CALDAV_MOT_DE_PASSE` | — | **Secret.** Mot de passe d'application du compte de service. |
+| `AGENDA_M365_LOCATAIRE` | vide | Microsoft 365 : locataire Entra ID (domaine ou ID). |
+| `AGENDA_M365_CLIENT_ID` | vide | Microsoft 365 : application Entra ID, permission d'application `Calendars.ReadWrite` (consentement administrateur). |
+| `AGENDA_M365_SECRET` | — | **Secret.** Secret client de l'application. |
+| `AGENDA_GOOGLE_CLE_JSON` | — | **Secret.** Google Agenda : clé JSON d'un compte de service avec délégation à l'échelle du domaine (portée `https://www.googleapis.com/auth/calendar`). |
+| `AGENDA_RDV` | vide | Agenda des interventions des bons de commande. Infomaniak / CalDAV : adresse CalDAV complète de l'agenda partagé en écriture au compte de service (ou son chemin depuis `AGENDA_CALDAV_URL`). Microsoft 365 / Google : identifiant de l'agenda. Nextcloud : vide = `NEXTCLOUD_AGENDA`. |
+| `AGENDA_RDV_COMPTE` | vide | Microsoft 365 / Google : adresse de la boîte qui porte cet agenda. |
+
+Nextcloud reprend `NEXTCLOUD_URL`, `NEXTCLOUD_UTILISATEUR` et `NEXTCLOUD_MOT_DE_PASSE`. Aucun mot de passe
+personnel n'est enregistré : avec Infomaniak ou CalDAV, chacun partage un agenda en écriture au compte de
+service et en colle l'adresse.
+
 ## Nextcloud, documentation, intégrations
 
 | Variable | Défaut | Rôle |
@@ -262,7 +302,7 @@ utilisé pour l'agenda et Talk quand `NEXTCLOUD_URL` est renseigné, quel que so
 | `NEXTCLOUD_MOT_DE_PASSE` | — | **Secret.** Mot de passe d'application. |
 | `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs. |
 | `NEXTCLOUD_RACINE_COMPTE` | `NEXTCLOUD_RACINE_CLIENTS` | Le même dossier, tel que le voit le compte de service (dossier partagé). |
-| `NEXTCLOUD_AGENDA` | `personal` | Agenda où le PSA écrit les interventions. |
+| `NEXTCLOUD_AGENDA` | `personal` | Agenda Nextcloud des interventions, quand l'agenda de l'entreprise est Nextcloud et `AGENDA_RDV` vide. |
 | `ONEPASSWORD_CONNECT_URL` | vide | Serveur 1Password Connect (documentation permanente). Vide : désactivé. |
 | `ONEPASSWORD_CONNECT_JETON` | — | **Secret.** Jeton en lecture seule. |
 | `INTEGRATION_<CONNECTEUR>_<SECRET>` | — | **Secrets** des connecteurs ; l'écran de chaque connecteur donne le nom exact. |

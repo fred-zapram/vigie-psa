@@ -1,0 +1,36 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Nomenclature 1Password" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">{% translate "Documentation · 1Password" %}</div><h1>{% translate "Nomenclature des coffres clients" %}</h1>
+    <div class="sous">{% translate "Un coffre par client, nommé « code - nom ». Chaque élément s'appelle « Domaine - Objet - Rôle » : ce titre est aussi la clé citée dans la Documentation permanente." %}</div></div>
+  {% if request.user.is_superuser %}<div class="boutons"><a class="bouton bouton--discret" href="/reglages/integrations/onepassword/">{% icone 'reglages' 17 %} {% translate "Configuration" %}</a></div>{% endif %}
+</div>
+
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>{% translate "Domaine" %}</th><th>{% translate "Ce qu'on y range" %}</th><th>{% translate "Catégorie 1Password" %}</th><th>{% translate "Étiquette" %}</th><th>{% translate "Exemple de titre" %}</th></tr></thead>
+    <tbody>{% for d in domaines %}<tr>
+      <td><b>{{ d.nom }}</b></td><td>{{ d.contenu }}</td><td>{{ d.libelle_categorie }}</td><td><code>{{ d.etiquette }}</code></td><td><code>{{ d.exemple }}</code></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<section class="panneau"><div class="panneau-corps">
+  <h2>{% translate "Règles" %}</h2>
+  <ul>
+    <li>{% translate "Le domaine vient de la liste ci-dessus, écrit tel quel (pas de « Wifi » ni de « Reseau »)." %}</li>
+    <li>{% translate "L'objet est le nom de l'appareil ou du service tel qu'il figure dans le parc (nom d'hôte en majuscules)." %}</li>
+    <li>{% translate "Le rôle est omis quand il n'y en a qu'un. Rôles conseillés :" %} {% for r in roles %}{{ r }}{% if not forloop.last %}, {% endif %}{% endfor %}.</li>
+    <li>{% translate "Le nom du client n'apparaît jamais dans un titre : le coffre le porte déjà." %}</li>
+    <li>{% translate "Dans la Documentation permanente :" %} <code>{% templatetag openvariable %}secret:Réseau - Wi-Fi Bureau{% templatetag closevariable %}</code></li>
+  </ul>
+  <h2>{% translate "Posé par le PSA dans chaque nouveau coffre" %}</h2>
+  <ul>
+    <li><code>{{ lisez_moi }}</code> : {% translate "rappel de ces règles." %}</li>
+    <li><code>{{ exemple_dmg }}</code> : {% translate "mot de passe de l'image disque chiffrée du client." %}</li>
+    <li><code>{{ exemple_pdf }}</code> : {% translate "mot de passe de la copie PDF remise au client." %}</li>
+  </ul>
+  <p class="petit discret">{% translate "Les anciens noms (dmg_<code>-IDs, pdf_<code>-IDs, « Mosyle API ») restent reconnus : renommez-les au fil de l'eau, avec leur référence dans la documentation." %}</p>
+</div></section>
+{% endblock %}

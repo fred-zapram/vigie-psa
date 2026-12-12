@@ -9,7 +9,8 @@ Pour pouvoir générer le PDF depuis un PC ou un iPad, sans image disque ni outi
    effacé. Rien n'est conservé ni journalisé à part qui a généré quoi, et quand.
 
 La copie remise au client est un PDF chiffré AES-256. Son mot de passe n'est pas créé ici :
-il est lu dans l'élément pdf_<volume> du coffre du client, à défaut dmg_<volume> (le mot de
+il est lu dans l'élément « Zapram - PDF <volume> » (ou pdf_<volume>) du coffre du client, à défaut
+celui de l'image disque, « Zapram - DMG <volume> » ou dmg_<volume> (le mot de
 passe de l'image disque, déjà connu du client), pour que le jeton Connect reste en lecture seule.
 """
 import io
@@ -53,7 +54,9 @@ def lire_secrets(doc):
 
 
 def noms_mot_de_passe_copie(doc):
-    return [f"pdf_{doc.volume}", f"dmg_{doc.volume}"]
+    """« Zapram - PDF <volume> », puis l'ancien pdf_<volume>, puis le mot de passe de l'image disque."""
+    from integrations_onepassword import nomenclature
+    return nomenclature.noms_copie_pdf(doc.volume)
 
 
 def mot_de_passe_copie(doc):

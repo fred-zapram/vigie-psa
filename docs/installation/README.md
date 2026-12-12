@@ -1,4 +1,4 @@
-# Installer Zapram PSA : choisir sa méthode
+# Installer Vigie PSA : choisir sa méthode
 
 ## Les méthodes
 

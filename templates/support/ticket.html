@@ -18,6 +18,23 @@
   <div class="boutons"><a class="bouton aller-note" href="#note-privee">{% icone 'cadenas' 16 %} {% translate "Note privée" %}</a><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
 </div>
 
+{% if qualification_form %}{% with f=qualification_form %}
+<form class="qualifier" method="post" action="{% url 'ticket_qualifier' t.numero %}" aria-labelledby="titre-qualifier">{% csrf_token %}
+  <div class="qualifier-tete">{% icone 'alerte' 20 %}<div>
+    <h2 id="titre-qualifier">{% translate "Ticket à qualifier" %}</h2>
+    <p>{% if t.canal == 'portail' %}{% translate "Déposé par le client sur le portail : personne de l'équipe ne l'a encore vérifié." %}{% else %}{% translate "Reçu par mail : personne de l'équipe ne l'a encore vérifié." %}{% endif %}
+      {% if t.client %}{% blocktranslate with client=t.client.nom %}Confirmez le client ({{ client }}), puis le type, la catégorie et la priorité, et assignez-le.{% endblocktranslate %}{% else %}{% translate "Aucun client n'a été reconnu : rattachez-le à un client, puis confirmez le type, la catégorie et la priorité, et assignez-le." %}{% endif %}</p>
+  </div></div>
+  <div class="qualifier-champs">
+    {% for champ in f %}<div><label for="{{ champ.id_for_label }}">{{ champ.label|capfirst }}</label>{{ champ }}</div>{% endfor %}
+  </div>
+  <div class="qualifier-pied">
+    <button class="bouton bouton--principal">{% icone 'coche' 16 %} {% translate "Valider la qualification" %}</button>
+    <span class="discret">{% translate "Le demandeur est rattaché au client s'il ne l'est pas encore. Ce bandeau disparaît une fois le ticket qualifié." %}</span>
+  </div>
+</form>
+{% endwith %}{% endif %}
+
 <div class="grille grille--ticket">
   <div class="pile">
     {% chrono_panneau t %}
@@ -184,7 +201,7 @@
       <div class="panneau-tete"><h2>{% translate "Tickets liés" %}</h2></div>
       {% if lies %}<ul class="liste">{% for l in lies %}<li><div class="corps"><a class="titre" href="{% url 'ticket' l.numero %}">{{ l.sujet }}</a><div class="meta">{{ l.reference }}</div></div><div class="droite">{% statut l %}</div></li>{% endfor %}</ul>{% endif %}
       <form class="panneau-corps ligne-saisie" method="post" action="{% url 'ticket_lier' t.numero %}">{% csrf_token %}
-        <span class="grandit"><input class="champ" name="reference" placeholder="{% translate 'ASK-0042' %}" aria-label="{% translate 'Référence du ticket' %}" required></span>
+        <span class="grandit"><input class="champ" name="reference" placeholder="{% translate 'TKT2612042' %}" aria-label="{% translate 'Référence du ticket' %}" required></span>
         <button class="bouton bouton--petit" name="action" value="lier">{% translate "Lier" %}</button>
         <button class="bouton bouton--petit bouton--discret" name="action" value="fusionner" data-confirmer="{% translate 'Fusionner ces deux tickets ? Le plus récent sera fermé et sa conversation rejoindra le plus ancien.' %}">{% translate "Fusionner" %}</button>
       </form>

@@ -1,6 +1,6 @@
-"""Module support de Zapram PSA, inspiré de Freshservice et taillé pour une petite structure.
+"""Module support de Vigie PSA, inspiré de Freshservice et taillé pour une petite structure.
 
-Ticket (ASK-0001) → Messages (réponses, notes internes, messages du client)
+Ticket (TKT2612001) → Messages (réponses, notes internes, messages du client)
 → Pièces jointes (dossier Nextcloud du client) ; Saisies de temps décomptées
 des forfaits d'heures prépayés ; politiques SLA en heures ouvrées ; réponses
 types ; base de connaissances ; règles d'automatisation ; accès au portail.
@@ -26,16 +26,30 @@ from django.utils.translation import gettext as _, gettext_lazy
 
 
 
-# Préfixe des tickets : ASK (demandes de support et demandes de changement).
-# D'anciens préfixes (SUPPORT_PREFIXES_ANCIENS) restent reconnus pour les fils de mails et liens déjà en cours.
-PREFIXE_TICKET = "ASK"
-PREFIXES_RECONNUS = (PREFIXE_TICKET, *(p for p in settings.SUPPORT_PREFIXES_ANCIENS if p != PREFIXE_TICKET))
-REF_TICKET = re.compile(r"\[?\b(?:%s)-(\d{1,6})\]?" % "|".join(PREFIXES_RECONNUS), re.I)
+# Référence des tickets : TKT + année et mois de création (AAMM) + numéro du ticket sur 3 chiffres
+# au moins (TKT2612042). Le numéro est un compteur global qui ne repart jamais à zéro : c'est lui
+# qui sert dans les adresses (/support/42/). Les anciennes références restent reconnues dans les
+# mails, la recherche et les liens : TKT-0042, ASK-0042 (versions 1.0 et 1.1), et les préfixes
+# de SUPPORT_PREFIXES_ANCIENS.
+PREFIXE_TICKET = "TKT"
+PREFIXES_HISTORIQUES = ("ASK",)
+PREFIXES_RECONNUS = tuple(dict.fromkeys(
+    (PREFIXE_TICKET, *PREFIXES_HISTORIQUES, *settings.SUPPORT_PREFIXES_ANCIENS)))
+# Le groupe 1 est toujours le numéro : TKT2612042 → « 042 », [ASK-0042] → « 0042 ».
+REF_TICKET = re.compile(r"\[?\b(?:%s\d{4}(?=\d{3,}\b)|(?:%s)-)(\d{1,6})\b\]?"
+                        % (PREFIXE_TICKET, "|".join(PREFIXES_RECONNUS)), re.I)
+
+
+def former_reference_ticket(date, numero):
+    return f"{PREFIXE_TICKET}{date:%y%m}{numero:03d}"
 
 
 def numero_de_reference(texte):
-    """« ASK-0042 », « zap-42 » ou « 42 » → 42 ; None si ce n'est pas une référence."""
+    """« TKT2612042 », « TKT-0042 », « ask-42 » ou « 42 » → 42 ; None si ce n'est pas une référence."""
     t = str(texte or "").strip().upper()
+    m = re.fullmatch(r"%s\d{4}(\d{3,})" % PREFIXE_TICKET, t)
+    if m:
+        return int(m.group(1))
     for prefixe in PREFIXES_RECONNUS:
         t = t.removeprefix(prefixe + "-")
     t = t.lstrip("0")
@@ -143,6 +157,8 @@ class Ticket(models.Model):
         RAVI = 3, gettext_lazy("Ravi")
 
     numero = models.PositiveIntegerField(gettext_lazy("numéro"), unique=True, editable=False)
+    ref = models.CharField(gettext_lazy("référence"), max_length=20, blank=True, db_index=True, editable=False,
+                           help_text=gettext_lazy("TKT + AAMM de création + numéro (TKT2612042)."))
     sujet = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     client = models.ForeignKey(Client, on_delete=models.PROTECT, null=True, blank=True, related_name="tickets",
@@ -165,6 +181,12 @@ class Ticket(models.Model):
                   "quand le client écrit."))
     niveau = models.PositiveSmallIntegerField(choices=Niveau.choices, default=Niveau.N1)
     escalade_le = models.DateTimeField(gettext_lazy("escaladé le"), null=True, blank=True, editable=False)
+    # Ticket déposé par le client (portail, mail) : l'équipe confirme le client, le type, la catégorie,
+    # la priorité et l'assigné avant de le traiter. Un bandeau le signale tant que ce n'est pas fait.
+    a_qualifier = models.BooleanField(gettext_lazy("à qualifier"), default=False, editable=False)
+    qualifie_le = models.DateTimeField(gettext_lazy("qualifié le"), null=True, blank=True, editable=False)
+    qualifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name="+", editable=False, verbose_name=gettext_lazy("qualifié par"))
     devis = models.ForeignKey(
         "commercial.Proposition", on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets",
         help_text=gettext_lazy("Pour une demande de changement : le devis qui la couvre."))
@@ -223,7 +245,9 @@ class Ticket(models.Model):
 
     @property
     def reference(self):
-        return f"{PREFIXE_TICKET}-{self.numero:04d}" if self.numero else f"{PREFIXE_TICKET}-…"
+        if self.ref:
+            return self.ref
+        return former_reference_ticket(timezone.localtime(self.cree_le), self.numero) if self.numero else f"{PREFIXE_TICKET}…"
 
     @property
     def est_ouvert(self):
@@ -331,6 +355,7 @@ class Ticket(models.Model):
         if nouveau:
             with transaction.atomic():
                 self.numero = (Ticket.objects.select_for_update().aggregate(m=Max("numero"))["m"] or 0) + 1
+                self.ref = former_reference_ticket(timezone.localtime(self.cree_le), self.numero)
                 self.calculer_sla()
                 if self.statut in self.STATUTS_EN_PAUSE:
                     self.en_pause_depuis = self.cree_le

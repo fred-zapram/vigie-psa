@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, F, Q, Sum
+from django.db.models import Avg, Case, Count, F, IntegerField, Q, Sum, When
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -15,7 +15,8 @@ from espace.views import ecran
 from integrations.panneaux import panneaux_ticket
 
 from . import authentik, notifications, rendezvous, services
-from .forms import (ArticleForm, NotePriveeForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, ProfilAgentForm, ProprietesForm, ReponseForm,
+from .forms import (ArticleForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, NotePriveeForm,
+                    ProfilAgentForm, ProprietesForm, QualificationForm, ReponseForm,
                     RetourNiveau1Form, TempsForm, TicketForm, equipe)
 from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAgent, Categorie, PieceJointe, Priorite,
                      ReponseType, SaisieTemps, Ticket,
@@ -27,9 +28,15 @@ from django.utils.translation import gettext as _
 S = Ticket.Statut
 
 
+# Ticket à reprendre en main : déposé par le client et pas encore qualifié, sans client ou sans assigné.
+A_QUALIFIER = Q(a_qualifier=True) | Q(client__isnull=True) | Q(assigne__isnull=True)
+
+
 def _vues(user, maintenant):
     ouverts = Ticket.objects.exclude(statut__in=Ticket.STATUTS_TERMINES)
     return {
+        "ouverts": (_("Ouverts"), ouverts),
+        "qualifier": (_("À qualifier"), ouverts.filter(A_QUALIFIER)),
         "a_traiter": (_("À traiter"), ouverts.exclude(statut__in=Ticket.STATUTS_EN_PAUSE)),
         "miens": (_("Les miens"), ouverts.filter(Q(assigne=user) | Q(intervenants=user)).distinct()),
         "niveau2": (_("Niveau 2"), ouverts.filter(niveau=Niveau.N2)),
@@ -37,7 +44,6 @@ def _vues(user, maintenant):
         "retard": (_("En retard"), ouverts.filter(en_pause_depuis__isnull=True).filter(
             Q(resolution_due__lt=maintenant)
             | Q(premiere_reponse_le__isnull=True, premiere_reponse_due__lt=maintenant))),
-        "qualifier": (_("À qualifier"), ouverts.filter(Q(client__isnull=True) | Q(assigne__isnull=True))),
         "resolus": (_("Résolus"), Ticket.objects.filter(statut__in=Ticket.STATUTS_TERMINES)),
         "tous": (_("Tous"), Ticket.objects.all()),
     }
@@ -47,14 +53,15 @@ def _vues(user, maintenant):
 def tickets(request):
     maintenant = timezone.now()
     vues = _vues(request.user, maintenant)
-    vue = request.GET.get("vue") if request.GET.get("vue") in vues else "a_traiter"
+    # Par défaut, tous les tickets ouverts : les nouveaux non qualifiés ou non assignés en tête.
+    vue = request.GET.get("vue") if request.GET.get("vue") in vues else "ouverts"
     q = request.GET.get("q", "").strip()
     priorite = request.GET.get("priorite", "")
     categorie = request.GET.get("categorie", "")
     agent = request.GET.get("agent", "")
     qs = vues[vue][1].select_related("client", "demandeur", "assigne", "categorie__parent", "probleme")
     if q:
-        filtre = (Q(sujet__icontains=q) | Q(client__nom__icontains=q) | Q(demandeur__nom__icontains=q)
+        filtre = (Q(sujet__icontains=q) | Q(ref__icontains=q) | Q(client__nom__icontains=q) | Q(demandeur__nom__icontains=q)
                   | Q(demandeur_email__icontains=q) | Q(etiquettes__icontains=q))
         num = numero_de_reference(q)
         if num:
@@ -68,16 +75,21 @@ def tickets(request):
         qs = qs.filter(assigne__isnull=True)
     elif agent.isdigit():
         qs = qs.filter(Q(assigne_id=agent) | Q(intervenants=agent)).distinct()
-    ordre = ["-priorite", F("resolution_due").asc(nulls_last=True)] if vue not in ("resolus", "tous") \
-        else ["-numero"]
+    if vue in ("resolus", "tous"):
+        ordre = ["-numero"]
+    else:
+        qs = qs.annotate(en_tete=Case(When(A_QUALIFIER, then=0), default=1, output_field=IntegerField()))
+        ordre = ["en_tete", "-priorite", F("resolution_due").asc(nulls_last=True), "-numero"]
     page = Paginator(qs.order_by(*ordre), 40).get_page(request.GET.get("page"))
     for t in page:
         t.etat = t.etat_sla(maintenant)
+        t.a_reprendre = t.est_ouvert and (t.a_qualifier or not t.client_id or not t.assigne_id)
     onglets = [(cle, nom, lot.count()) for cle, (nom, lot) in vues.items()]
+    a_qualifier = dict((cle, n) for cle, _nom, n in onglets)["qualifier"]
     return render(request, "support/tickets.html", {
         "page": page, "onglets": onglets, "vue": vue, "q": q, "priorite": priorite, "categorie": categorie,
         "priorites": Priorite.choices, "categories": Categorie.objects.filter(parent__isnull=True),
-        "agent": agent, "agents": equipe(),
+        "agent": agent, "agents": equipe(), "a_qualifier": a_qualifier,
         "reste": f"&vue={vue}&q={q}&priorite={priorite}&categorie={categorie}&agent={agent}"})
 
 
@@ -167,6 +179,8 @@ def ticket(request, numero):
         "intervenant_form": IntervenantForm(ticket=t), "assignation_form": AssignationForm(initial={"assigne": t.assigne_id}), "escalade_form": EscaladeForm(ticket=t),
         "retour_form": RetourNiveau1Form(ticket=t),
         "commercial_form": CommercialForm(),
+        "qualification_form": (QualificationForm(instance=t, utilisateur=request.user)
+                               if t.a_qualifier and t.est_ouvert else None),
         "proposition_rdv": rendezvous.texte_proposition(t, request.user),
         **_contexte_note(t, request.user),
         "panneaux_integrations": panneaux_ticket(t, request)})
@@ -263,6 +277,25 @@ def ticket_proprietes(request, numero):
     else:
         messages.error(request, _("Modification refusée : ") + "; ".join(
             f"{k} : {' '.join(v)}" for k, v in form.errors.items()))
+    return redirect("ticket", numero=numero)
+
+
+@ecran
+@require_POST
+def ticket_qualifier(request, numero):
+    """Bandeau « À qualifier » : client, demandeur, type, catégorie, priorité et assigné confirmés."""
+    t = get_object_or_404(Ticket, numero=numero)
+    form = QualificationForm(request.POST, instance=Ticket.objects.get(pk=t.pk), utilisateur=request.user)
+    if form.is_valid():
+        d = form.cleaned_data
+        services.qualifier(t, client=d["client"], demandeur=d["demandeur"], type=d["type"],
+                           categorie=d["categorie"], priorite=d["priorite"], assigne=d["assigne"],
+                           auteur=request.user)
+        messages.success(request, _("Ticket qualifié et assigné à %(nom)s.") % {"nom": services.nom(t.assigne)})
+    else:
+        messages.error(request, _("Qualification incomplète : ") + "; ".join(
+            f"{form.fields[k].label if k in form.fields else ''} : {' '.join(v)}".lstrip(" :")
+            for k, v in form.errors.items()))
     return redirect("ticket", numero=numero)
 
 

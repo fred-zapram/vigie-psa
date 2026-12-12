@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · Zapram PSA</title>
+<title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · Vigie PSA</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zapram PSA">
+<meta name="apple-mobile-web-app-title" content="Vigie PSA">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="csrf" content="{{ csrf_token }}">
 <link rel="preload" href="{% static 'zapram/polices/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
@@ -19,9 +19,9 @@
 {% with r=request.resolver_match.url_name %}
 <div class="app">
   <aside class="barre" aria-label="{% translate 'Menu' %}">
-    <a class="marque" href="{% url 'accueil' %}" aria-label="{% translate 'Zapram PSA, tableau de bord' %}">
+    <a class="marque" href="{% url 'accueil' %}" aria-label="{% translate 'Vigie PSA, tableau de bord' %}">
       {% if theme.en_ligne.symbole_anime %}{{ theme.en_ligne.symbole_anime }}{% elif theme.symbole_blanc %}<img src="{{ theme.symbole_blanc }}" alt="">{% endif %}
-      <span class="libelle"><b>{{ theme.sigle }}</b><small>PSA</small></span>
+      <span class="libelle"><b>{{ theme.sigle }}</b><small>Vigie PSA</small></span>
     </a>
     <nav class="nav" aria-label="{% translate 'Navigation principale' %}" data-menu-ordre="{% url 'menu_ordre' %}" data-menu-replis="{% url 'menu_replis' %}">
       <div class="nav-groupe">
@@ -67,6 +67,7 @@
       <div class="nav-groupe{% if 'projet' in menu_replis %} nav-groupe--replie{% endif %}" data-module="projet" style="order:{{ ordre_menu.projet }}">
         <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'projet' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate "Projet : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre" %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Projet" %}</span>{% icone 'poignee' 14 'poignee' %}</div>
         <a href="{% url 'projets' %}" data-libelle="{% translate 'Projets' %}" {% if r == 'projets' or r == 'projet' or r|slice:':7' == 'projet_' %}aria-current="page"{% endif %}>{% icone 'projet' %}<span class="libelle">{% translate "Projets" %}</span></a>
+        <a href="{% url 'projets_planning' %}" data-libelle="{% translate 'Planning' %}" {% if r == 'projets_planning' or r == 'projets_mon_agenda' %}aria-current="page"{% endif %}>{% icone 'planning' %}<span class="libelle">{% translate "Planning" %}</span></a>
         <a href="{% url 'projets_mes_taches' %}" data-libelle="{% translate 'Mes tâches' %}" {% if r == 'projets_mes_taches' %}aria-current="page"{% endif %}>{% icone 'tache' %}<span class="libelle">{% translate "Mes tâches" %}</span>{% if nav_mes_taches %}<span class="compte{% if nav_mes_taches_retard %} compte--alerte{% endif %}">{{ nav_mes_taches }}</span>{% endif %}</a>
         <a href="{% url 'projets_modeles' %}" data-libelle="{% translate 'Modèles de tâches' %}" {% if r|slice:':15' == 'projets_modele' %}aria-current="page"{% endif %}>{% icone 'modele' %}<span class="libelle">{% translate "Modèles de tâches" %}</span></a>
       </div>
@@ -106,11 +107,13 @@
       <span class="avatar" title="{{ user|personne }}">{{ user|personne|initiales }}</span>
       <span class="qui libelle"><b>{{ user|personne }}</b>
         <form method="post" action="{% url 'deconnexion' %}" style="display:inline">{% csrf_token %}<button>{% translate "Se déconnecter" %}</button></form>
+        <a class="barre-securite" href="{% url 'securite' %}">{% translate "Sécurité du compte" %}</a>
         {% url 'langue_choisir' as action_langue %}{% include "langues/_selecteur.html" with action=action_langue id="menu" %}
       </span>
       <form class="si-courte" method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button title="{% translate 'Se déconnecter' %}" aria-label="{% translate 'Se déconnecter' %}">{% icone 'sortie' 17 %}</button></form>
       <button type="button" data-theme-bascule title="{% translate 'Thème clair ou sombre' %}" aria-label="{% translate 'Changer de thème' %}">{% icone 'lune' 17 %}</button>
     </div>
+    {% if editeur %}{% include "commun/editeur.html" with classe="editeur--barre" blanc=True %}{% endif %}
   </aside>
 
   <div class="principal">
@@ -122,9 +125,9 @@
       </form>
       <div class="actions-haut">
         {% if mes_chronos %}{% with c=mes_chronos.0 %}<details class="menu menu--chrono">
-          <summary class="chrono-pastille{% if c.en_marche %} chrono-pastille--marche{% endif %}" data-chrono data-secondes="{{ c.secondes }}" data-marche="{{ c.en_marche|yesno:'1,' }}" title="{% if c.en_marche %}{% translate 'Chrono en marche' %}{% else %}{% translate 'Chrono en pause' %}{% endif %} : {{ c.libelle }}" aria-label="{% translate 'Chronos' %}{% if mes_chronos|length > 1 %} ({{ mes_chronos|length }}){% endif %}">{% if c.en_marche %}{% icone 'chrono' 16 %}{% else %}{% icone 'pause' 14 %}{% endif %}<span data-chrono-temps>{{ c.duree_texte }}</span>{% if mes_chronos|length > 1 %}<span class="compte">{{ mes_chronos|length }}</span>{% endif %}</summary>
+          <summary class="chrono-pastille{% if c.en_marche %} chrono-pastille--marche{% endif %}" data-chrono data-secondes="{{ c.secondes }}" data-marche="{{ c.en_marche|yesno:'1,' }}" title="{% if c.en_marche %}{% translate 'Chrono en marche' %}{% else %}{% translate 'Chrono en pause' %}{% endif %} : {{ c.libelle }}" aria-label="{% translate 'Chronos' %}{% if mes_chronos|length > 1 %} ({{ mes_chronos|length }}){% endif %}">{% if c.en_marche %}{% icone 'chrono' 16 %}{% else %}{% icone 'pause' 14 %}{% endif %}<span data-chrono-temps>{{ c.duree_texte }}</span><span class="chrono-pastille-libelle masque-mobile">{{ c.libelle }}</span>{% if mes_chronos|length > 1 %}<span class="compte">{{ mes_chronos|length }}</span>{% endif %}</summary>
           <div class="menu-liste">
-            {% for x in mes_chronos %}<a href="{{ x.url }}" class="chrono-lien"><span class="chrono-lien-etat">{% if x.en_marche %}{% icone 'chrono' 15 %}{% else %}{% icone 'pause' 13 %}{% endif %}</span><span class="chrono-lien-texte">{{ x.libelle|truncatechars:48 }}</span><span class="chrono-lien-temps" data-chrono data-secondes="{{ x.secondes }}" data-marche="{{ x.en_marche|yesno:'1,' }}"><span data-chrono-temps>{{ x.duree_texte }}</span></span></a>{% endfor %}
+            {% for x in mes_chronos %}<a href="{{ x.url }}" class="chrono-lien" title="{{ x.libelle }}"><span class="chrono-lien-etat">{% if x.en_marche %}{% icone 'chrono' 15 %}{% else %}{% icone 'pause' 13 %}{% endif %}</span><span class="chrono-lien-texte">{{ x.libelle }}</span><span class="chrono-lien-temps" data-chrono data-secondes="{{ x.secondes }}" data-marche="{{ x.en_marche|yesno:'1,' }}"><span data-chrono-temps>{{ x.duree_texte }}</span></span></a>{% endfor %}
           </div>
         </details>{% endwith %}{% endif %}
         {% if 'support' in modules or 'commercial' in modules or 'relation_client' in modules %}<details class="menu">
@@ -169,6 +172,7 @@
       {% if 'projet' in modules %}<a href="{% url 'projets' %}">{% icone 'projet' 20 %}{% translate "Projets" %}</a>{% endif %}
       {% if 'produits' in modules %}<a href="{% url 'produits' %}">{% icone 'produits' 20 %}{% translate "Produits et services" %}</a>
       <a href="{% url 'deplacements' %}">{% icone 'deplacements' 20 %}{% translate "Déplacements" %}</a>{% endif %}
+      <a href="{% url 'securite' %}">{% icone 'cadenas' 20 %}{% translate "Sécurité du compte" %}</a>
       {% if 'achats' in modules %}<a href="{% url 'achats_commandes' %}">{% icone 'achats' 20 %}{% translate "Achats" %}</a>
       <a href="{% url 'achats_stock' %}">{% icone 'stock' 20 %}{% translate "Stock" %}</a>
       <a href="{% url 'achats_livraisons' %}">{% icone 'livraison' 20 %}{% translate "Bons de livraison" %}</a>{% endif %}

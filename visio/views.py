@@ -55,5 +55,5 @@ def visio_rdv(request, pk):
             messages.warning(request, (_("Visio %(nom)s créée. %(avertissement)s") % {"nom": connecteur.nom, "avertissement": avertissement}))
         else:
             messages.success(request, (_("Visio %(nom)s créée") % {"nom": connecteur.nom})
-                             + (_(" et ajoutée à l'événement de l'agenda Nextcloud.") if rdv.agenda_ok else "."))
+                             + (_(" et ajoutée à l'événement de l'agenda de l'entreprise.") if rdv.agenda_ok else "."))
     return redirect("bon_commande", pk=rdv.bon_commande_id)

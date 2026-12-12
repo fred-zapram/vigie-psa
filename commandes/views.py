@@ -65,6 +65,7 @@ def fiche(request, pk):
         "rendez_vous": bc.rendez_vous.all(),
         "lien_rdv": agenda.lien_reservation(bc),
         "agenda_configure": agenda.agenda_configure(),
+        "nom_agenda": agenda.nom_agenda(),
         "maintenant": timezone.now(),
         "fournisseurs": fournisseurs_actifs(bc),
         "achats": achats_du_bc(request, bc),
@@ -238,14 +239,14 @@ def planifier_rdv(request, pk):
         try:
             agenda.ecrire(rdv)
         except agenda.AgendaIndisponible as e:
-            messages.warning(request, (_("Rendez-vous noté dans le PSA, mais pas dans l'agenda Nextcloud : %(e)s") % {"e": e}))
+            messages.warning(request, (_("Rendez-vous noté dans le PSA, mais pas dans l'agenda de l'entreprise : %(e)s") % {"e": e}))
         else:
             rdv.agenda_ok = True
             rdv.save(update_fields=["agenda_ok"])
-            messages.success(request, _("Rendez-vous noté et ajouté au calendrier de travail Nextcloud."))
+            messages.success(request, (_("Rendez-vous noté et ajouté à l'agenda de l'entreprise (%(agenda)s).") % {"agenda": agenda.nom_agenda()}))
         return redirect("bon_commande", pk=pk)
     return render(request, "commandes/rdv_planifier.html", {
-        "bc": bc, "form": form, "agenda_configure": agenda.agenda_configure()})
+        "bc": bc, "form": form, "agenda_configure": agenda.agenda_configure(), "nom_agenda": agenda.nom_agenda()})
 
 
 @ecran

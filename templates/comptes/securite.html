@@ -1,0 +1,105 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Sécurité du compte" %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre">{% translate "Préférences" %}</div>
+  <h1>{% translate "Sécurité du compte" %}</h1>
+  <div class="sous">{{ user|personne }}{% if user.email %} · {{ user.email }}{% endif %}</div>
+</div></div>
+
+{% if not local %}
+<section class="panneau"><div class="panneau-corps securite-externe">
+  {% icone 'cadenas' 20 %}<p>{% translate "Votre compte passe par le fournisseur d'identité de l'entreprise : le mot de passe et la double authentification se gèrent chez lui." %}</p>
+</div></section>
+{% else %}
+
+{% if obligatoire %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' 18 %} {% translate "Activez la double authentification pour continuer : elle est obligatoire sur cette installation." %}</div>{% endif %}
+
+{% if codes %}
+<section class="panneau securite-codes" id="codes-secours">
+  <div class="panneau-tete"><h2>{% translate "Vos codes de secours" %}</h2><span class="petit discret">{% translate "affichés une seule fois" %}</span></div>
+  <div class="panneau-corps">
+    <p>{% translate "Chaque code remplace une fois le code du téléphone. Rangez-les dans votre gestionnaire de mots de passe, pas dans vos mails." %}</p>
+    <ol class="codes-liste">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ol>
+    <button type="button" class="bouton" data-copier="{% for c in codes %}{{ c }}&#10;{% endfor %}">{% icone 'copie' 16 %} <span>{% translate "Copier les codes" %}</span></button>
+  </div>
+</section>
+{% endif %}
+
+<div class="grille grille--2 securite-grille">
+<section class="panneau" id="double-authentification">
+  <div class="panneau-tete"><h2>{% translate "Double authentification" %}</h2>
+    {% if da %}<span class="pastille pastille--ok">{% translate "Active" %}</span>{% else %}<span class="pastille pastille--attention">{% translate "Inactive" %}</span>{% endif %}</div>
+  <div class="panneau-corps">
+  {% if da %}
+    <p>{% blocktranslate with date=da.activee_le|date:"DATE_FORMAT" n=da.codes_secours|length %}Activée le {{ date }}. Un code vous est demandé à chaque connexion. Codes de secours restants : {{ n }}.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'securite_mfa_codes' %}" class="securite-action">{% csrf_token %}
+      <label for="code-codes">{% translate "Code actuel de l'application" %}</label>
+      <div class="ligne-saisie"><input class="champ champ--code" id="code-codes" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        <button class="bouton">{% translate "Nouveaux codes de secours" %}</button></div>
+    </form>
+    {% if not mfa_imposee %}<form method="post" action="{% url 'securite_mfa_desactiver' %}" class="securite-action">{% csrf_token %}
+      <label for="code-desactiver">{% translate "Pour désactiver, saisissez un code" %}</label>
+      <div class="ligne-saisie"><input class="champ champ--code" id="code-desactiver" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        <button class="bouton bouton--danger">{% translate "Désactiver" %}</button></div>
+    </form>{% endif %}
+  {% else %}
+    <ol class="securite-etapes">
+      <li><b>{% translate "Installez une application d'authentification" %}</b>
+        <span>{% translate "1Password, Bitwarden, Mots de passe (iPhone, Mac), Google ou Microsoft Authenticator…" %}</span></li>
+      <li><b>{% translate "Scannez ce QR code" %}</b>
+        <div class="securite-qr" role="img" aria-label="{% translate 'QR code à scanner avec l’application' %}">{{ qr|safe }}</div>
+        <details class="securite-secret"><summary>{% translate "Impossible de scanner ?" %}</summary>
+          <p>{% translate "Saisissez cette clé dans l'application (type : basé sur le temps) :" %}</p>
+          <code>{{ secret }}</code>
+          <p><a href="{{ otpauth }}">{% translate "Ouvrir dans l'application de ce téléphone" %}</a></p></details></li>
+      <li><b>{% translate "Saisissez le code affiché" %}</b>
+        <form method="post" action="{% url 'securite_mfa_activer' %}">{% csrf_token %}
+          <div class="ligne-saisie"><input class="champ champ--code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-label="{% translate 'Code à 6 chiffres' %}" placeholder="123456">
+          <button class="bouton bouton--principal">{% translate "Activer" %}</button></div>
+        </form></li>
+    </ol>
+  {% endif %}
+  </div>
+</section>
+
+<section class="panneau" id="mot-de-passe">
+  <div class="panneau-tete"><h2>{% translate "Mot de passe" %}</h2></div>
+  <form method="post" class="panneau-corps">{% csrf_token %}<input type="hidden" name="action" value="mot_de_passe">
+    <input type="text" name="username" value="{{ user.get_username }}" autocomplete="username" hidden>
+    {% if form_mdp.errors %}<div class="form-erreurs" role="alert" style="margin:0 0 12px">{% for champ in form_mdp %}{% for e in champ.errors %}{{ e }} {% endfor %}{% endfor %}</div>{% endif %}
+    {% if mot_de_passe_utilisable %}<div class="zone"><label for="id_old_password">{% translate "Mot de passe actuel" %}</label>
+      <input class="champ" type="password" id="id_old_password" name="old_password" autocomplete="current-password" required></div>
+    {% else %}<p class="petit discret">{% translate "Ce compte n'a pas encore de mot de passe. Utilisez « Mot de passe oublié » sur la page de connexion pour en choisir un." %}</p>{% endif %}
+    {% if mot_de_passe_utilisable %}
+    <div class="zone"><label for="id_new_password1">{% translate "Nouveau mot de passe" %}</label>
+      <input class="champ" type="password" id="id_new_password1" name="new_password1" autocomplete="new-password" minlength="12" required>
+      <span class="aide">{% translate "Au moins 12 caractères ; une phrase de quelques mots convient très bien." %}</span></div>
+    <div class="zone"><label for="id_new_password2">{% translate "Encore une fois" %}</label>
+      <input class="champ" type="password" id="id_new_password2" name="new_password2" autocomplete="new-password" minlength="12" required></div>
+    <button class="bouton bouton--principal">{% translate "Changer le mot de passe" %}</button>
+    {% endif %}
+  </form>
+</section>
+</div>
+{% endif %}
+
+<section class="panneau" style="margin-top:18px">
+  <div class="panneau-tete"><h2>{% translate "Activité récente" %}</h2></div>
+  {% if journal %}<div class="tableau-cadre"><table class="tableau">
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Événement" %}</th><th>{% translate "Résultat" %}</th><th class="masque-mobile">{% translate "Adresse IP" %}</th></tr></thead>
+    <tbody>{% for e in journal %}<tr><td>{{ e.date|date:"SHORT_DATETIME_FORMAT" }}</td><td>{{ e.get_type_display|capfirst }}</td>
+      <td>{% if e.reussi %}<span class="pastille pastille--ok">{% translate "Réussi" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Refusé" %}</span>{% endif %}</td>
+      <td class="masque-mobile">{{ e.ip|default:"" }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="vide">{% translate "Rien à signaler pour l'instant." %}</div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll("[data-copier]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(b.dataset.copier.trim()).then(function () {
+      b.querySelector("span").textContent = "{{ _('Copiés')|escapejs }}";
+    });
+  });
+});
+</script>{% endblock %}

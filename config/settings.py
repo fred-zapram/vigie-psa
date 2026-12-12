@@ -1,4 +1,4 @@
-"""Réglages de Zapram PSA.
+"""Réglages de Vigie PSA.
 
 Tout ce qui change d'une installation à l'autre (société, domaines, adresses, fournisseur
 d'identité, intégrations) vient des variables d'environnement. Les valeurs par défaut sont
@@ -18,7 +18,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Seules les variables du PSA sont concernées (d'autres outils posent aussi des *_FILE).
 _PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_", "KDRIVE_", "DROPBOX_", "SMB_", "GOOGLE_DRIVE_",
                      "ONEDRIVE_",
-                     "INTEGRATION_", "ONEPASSWORD_", "CALDIY_", "PSA_")
+                     "INTEGRATION_", "ONEPASSWORD_", "CALDIY_", "PSA_", "AGENDA_")
 
 
 def _lire_dossier_secrets(dossier, origine):
@@ -95,7 +95,7 @@ PSA_ASSISTANT = env_bool("PSA_ASSISTANT", True)
 PSA_PORTAIL_PIED = os.environ.get("PSA_PORTAIL_PIED", "").strip()
 # Adresse du code source, proposée aux utilisateurs sur la page de connexion et le portail
 # (AGPL, article 13). Une version modifiée doit indiquer ici l'adresse de son propre code.
-PSA_SOURCE_URL = os.environ.get("PSA_SOURCE_URL", "").strip() or "https://github.com/fred-zapram/zapram-psa"
+PSA_SOURCE_URL = os.environ.get("PSA_SOURCE_URL", "").strip() or "https://github.com/fred-zapram/vigie-psa"
 # Options activées à l'installation (liste séparée par des virgules, vide = aucune) :
 # achats_stock, contrats_recurrents, controle_parc, reprise_dolibarr, pennylane.
 # Les tables existent toujours ; une option absente masque ses écrans, menus et tâches.
@@ -158,6 +158,7 @@ MIDDLEWARE = [
     "langues.middleware.LangueMiddleware",
     "support.middleware.PortailMiddleware",
     "chrono.middleware.PauseEnQuittantMiddleware",
+    "comptes.middleware.DoubleAuthentificationObligatoireMiddleware",
     "droits.middleware.ModulesMiddleware",
     "integrations.middleware.IntegrationsMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -278,7 +279,7 @@ OIDC_RP_SCOPES = os.environ.get("OIDC_RP_SCOPES") or "openid email profile"
 OIDC_CLAIM_GROUPES = os.environ.get("OIDC_CLAIM_GROUPES") or "groups"
 OIDC_STORE_ID_TOKEN = True
 OIDC_OP_LOGOUT_URL_METHOD = "comptes.oidc.url_deconnexion"
-# Groupes Authentik : accès à Zapram PSA et droits d'administration.
+# Groupes Authentik : accès à Vigie PSA et droits d'administration.
 # (Anciennes variables CRM_GROUPE_* encore lues si les nouvelles ne sont pas déclarées.)
 PSA_GROUPE_UTILISATEURS = os.environ.get("PSA_GROUPE_UTILISATEURS") or "PSA - utilisateurs"
 PSA_GROUPE_ADMINS = os.environ.get("PSA_GROUPE_ADMINS") or "PSA - administrateurs"
@@ -301,7 +302,9 @@ SUPPORT_OIDC_OP_USER_ENDPOINT = OIDC_OP_USER_ENDPOINT
 SUPPORT_OIDC_OP_JWKS_ENDPOINT = f"{_AK_SUPPORT}jwks/"
 SUPPORT_OIDC_OP_LOGOUT_ENDPOINT = f"{_AK_SUPPORT}end-session/"
 
-AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
+# Comptes locaux (sans fournisseur d'identité, ou compte de secours) : identifiant ou adresse mail
+# + mot de passe. Voir docs/connexion-locale.md.
+AUTHENTICATION_BACKENDS = ["comptes.connexion.BackendLocal"]
 if OIDC_ACTIVE:
     AUTHENTICATION_BACKENDS.insert(0, "comptes.oidc.AuthentikBackend")
 if SUPPORT_OIDC_ACTIVE:
@@ -312,6 +315,18 @@ LOGIN_REDIRECT_URL = "/"
 LOGIN_REDIRECT_URL_FAILURE = "/connexion/?refus=1"  # compte Authentik hors des groupes CRM
 # Inchangé : c'est l'adresse de retour déclarée côté Authentik ; elle renvoie vers /connexion/.
 LOGOUT_REDIRECT_URL = "/admin/login/"
+
+# --- Comptes locaux : mot de passe oublié, lien de connexion, double authentification ----------
+# Par défaut, seulement quand l'équipe ne passe pas par un fournisseur d'identité (OIDC) : avec un
+# fournisseur, c'est lui qui gère mots de passe et double authentification. Voir docs/connexion-locale.md.
+PSA_CONNEXION_PAR_MAIL = env_bool("PSA_CONNEXION_PAR_MAIL", not OIDC_ACTIVE)
+PSA_MFA_OBLIGATOIRE = env_bool("PSA_MFA_OBLIGATOIRE", not OIDC_ACTIVE)
+# Durées de validité : lien « mot de passe oublié » (secondes) et lien de connexion (minutes).
+PASSWORD_RESET_TIMEOUT = int(os.environ.get("PSA_LIEN_MOT_DE_PASSE_SECONDES", "3600") or 3600)
+PSA_LIEN_CONNEXION_MINUTES = int(os.environ.get("PSA_LIEN_CONNEXION_MINUTES", "15") or 15)
+# Essais refusés avant blocage temporaire (15 min) : par identifiant et par adresse IP.
+PSA_CONNEXION_ESSAIS_COMPTE = int(os.environ.get("PSA_CONNEXION_ESSAIS_COMPTE", "5") or 5)
+PSA_CONNEXION_ESSAIS_IP = int(os.environ.get("PSA_CONNEXION_ESSAIS_IP", "20") or 20)
 
 # --- Sécurité derrière Caddy (HTTPS terminé par Caddy, Traefik de Coolify) ----
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -338,7 +353,7 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False) and not EMAIL_USE_SSL
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get(
-    "DEFAULT_FROM_EMAIL", f"Zapram PSA <{EMAIL_HOST_USER}>" if "@" in EMAIL_HOST_USER else "webmaster@localhost")
+    "DEFAULT_FROM_EMAIL", f"Vigie PSA <{EMAIL_HOST_USER}>" if "@" in EMAIL_HOST_USER else "webmaster@localhost")
 # Serveur IMAP par défaut des boîtes relevées (support, copie des envois) : celui du SMTP.
 _IMAP_HOTE = os.environ.get("IMAP_HOTE", EMAIL_HOST)
 
@@ -443,6 +458,26 @@ CALDIY_WEBHOOK_SECRET = os.environ.get("CALDIY_WEBHOOK_SECRET", "")
 # de service, ex. « personal_shared_by_<utilisateur> » pour un agenda partagé).
 NEXTCLOUD_AGENDA = os.environ.get("NEXTCLOUD_AGENDA", "personal")
 RDV_DUREE_MINUTES = int(os.environ.get("RDV_DUREE_MINUTES", "120"))
+# Agenda de l'entreprise (étape « Agenda » de l'assistant) où le planning des projets écrit les
+# tâches et projets de chacun. Nextcloud reprend NEXTCLOUD_*. Infomaniak et autres serveurs CalDAV :
+# compte de service (mot de passe d'application) ; AGENDA_CALDAV_URL vide = sync.infomaniak.com.
+AGENDA_CALDAV_URL = os.environ.get("AGENDA_CALDAV_URL", "").strip()
+AGENDA_CALDAV_UTILISATEUR = os.environ.get("AGENDA_CALDAV_UTILISATEUR", "").strip()
+AGENDA_CALDAV_MOT_DE_PASSE = os.environ.get("AGENDA_CALDAV_MOT_DE_PASSE", "")
+# Microsoft 365 : application Entra ID, permission d'application Calendars.ReadWrite.
+AGENDA_M365_LOCATAIRE = os.environ.get("AGENDA_M365_LOCATAIRE", "").strip()
+AGENDA_M365_CLIENT_ID = os.environ.get("AGENDA_M365_CLIENT_ID", "").strip()
+AGENDA_M365_SECRET = os.environ.get("AGENDA_M365_SECRET", "").strip()
+# Google Agenda : clé JSON d'un compte de service avec délégation à l'échelle du domaine.
+AGENDA_GOOGLE_CLE_JSON = os.environ.get("AGENDA_GOOGLE_CLE_JSON", "").strip()
+# Interventions des bons de commande : agenda de l'entreprise où le PSA les écrit (chemin ou adresse
+# CalDAV de l'agenda partagé au compte de service, identifiant d'agenda Microsoft 365 / Google).
+# Vide avec Nextcloud : NEXTCLOUD_AGENDA. AGENDA_RDV_COMPTE : boîte Microsoft 365 / Google qui le porte.
+AGENDA_RDV = os.environ.get("AGENDA_RDV", "").strip()
+AGENDA_RDV_COMPTE = os.environ.get("AGENDA_RDV_COMPTE", "").strip()
+# Planning des projets : heures de travail prévues par jour et par personne (charge affichée en
+# alerte au-delà).
+PROJETS_HEURES_JOUR = float(os.environ.get("PROJETS_HEURES_JOUR", "7"))
 
 # --- Support -----------------------------------------------------------------
 # Portail client : servi par la même application, sous un autre nom d'hôte.
@@ -451,6 +486,10 @@ SUPPORT_HOTE_PORTAIL = os.environ.get("SUPPORT_HOTE_PORTAIL", "")
 # Adresse de l'équipe : par défaut le premier nom de DJANGO_ALLOWED_HOSTS.
 SUPPORT_CRM_URL = os.environ.get(
     "SUPPORT_CRM_URL", f"https://{_HOTES_PUBLICS[0]}" if _HOTES_PUBLICS else "http://localhost:8000")
+# Domaine des identifiants (UID) des rendez-vous et événements poussés dans les agendas. Vide = nom
+# d'hôte de SUPPORT_CRM_URL. À figer sur l'ancien nom quand l'adresse du PSA change : sinon les
+# événements déjà poussés ne sont plus reconnus et réapparaissent en double.
+AGENDA_UID_DOMAINE = os.environ.get("AGENDA_UID_DOMAINE", "").strip()
 SUPPORT_PORTAIL_URL = os.environ.get(
     "SUPPORT_PORTAIL_URL", f"https://{SUPPORT_HOTE_PORTAIL}" if SUPPORT_HOTE_PORTAIL else SUPPORT_CRM_URL)
 # Groupe Authentik des clients autorisés sur le portail (comptes externes).

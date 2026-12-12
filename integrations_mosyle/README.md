@@ -7,7 +7,7 @@ contact. Un appareil sans contact depuis 30 jours est signalé « Silencieux ».
 ## Mise en service
 
 1. Mosyle Business : Organisation › API Integration, activer l'API, créer un jeton d'accès.
-   Créer un administrateur dédié « Zapram PSA » (lecture seule) : l'API exige son e-mail et son mot de passe.
+   Créer un administrateur dédié « Vigie PSA » (lecture seule) : l'API exige son e-mail et son mot de passe.
 2. Ranger le jeton et le mot de passe dans votre coffre à secrets, puis les déclarer en variables
    d'environnement secrètes `INTEGRATION_MOSYLE_JETON` et `INTEGRATION_MOSYLE_MOT_DE_PASSE`, puis redéployer.
 3. Réglages › Intégrations › Mosyle : e-mail de l'administrateur, « Tester », puis activer.

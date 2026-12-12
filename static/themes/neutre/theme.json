@@ -1,7 +1,7 @@
 {
   "nom": "Neutre",
-  "couleurs": {"principale": "#157175", "nuit": "#0C3031", "ciel": "#85CED1", "pale": "#E1F3F4",
-               "accent_sombre": "#85CED1", "accent_fond_sombre": "#123436"},
+  "couleurs": {"principale": "#002395", "nuit": "#001A75", "ciel": "#7DA2FF", "pale": "#E6E9FF",
+               "accent_sombre": "#7DA2FF", "accent_fond_sombre": "#1B2550"},
   "symbole_blanc": "symbole-blanc.svg",
   "icone": "icone.png"
 }

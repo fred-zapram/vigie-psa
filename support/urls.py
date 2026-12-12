@@ -9,6 +9,7 @@ urlpatterns = [
     path("<int:numero>/", v.ticket, name="ticket"),
     path("<int:numero>/modifier/", v.ticket_modifier, name="ticket_modifier"),
     path("<int:numero>/proprietes/", v.ticket_proprietes, name="ticket_proprietes"),
+    path("<int:numero>/qualifier/", v.ticket_qualifier, name="ticket_qualifier"),
     path("<int:numero>/note-privee/", v.ticket_note_privee, name="ticket_note_privee"),
     path("<int:numero>/temps/", v.ticket_temps, name="ticket_temps"),
     path("<int:numero>/equipe/", v.ticket_intervenants, name="ticket_intervenants"),

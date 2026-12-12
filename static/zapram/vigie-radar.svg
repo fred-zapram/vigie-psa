@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800" preserveAspectRatio="xMaxYMid slice">
+  <!-- Vigie PSA : radar du panneau de connexion. Sert de masque (canal alpha seulement) : la couleur
+       vient du thème (couleur « ciel »), le dessin fait partie du logiciel et ne se remplace pas. -->
+  <defs>
+    <linearGradient id="balayage" x1="0" y1="1" x2="0.35" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5">
+    <circle cx="600" cy="400" r="200"/>
+    <circle cx="600" cy="400" r="300"/>
+    <circle cx="600" cy="400" r="400"/>
+    <circle cx="600" cy="400" r="500" stroke-dasharray="2 10"/>
+    <line x1="600" y1="-100" x2="600" y2="900"/>
+    <line x1="80" y1="400" x2="640" y2="400"/>
+    <line x1="232" y1="32" x2="640" y2="440"/>
+  </g>
+  <path d="M600 400 L100 400 A500 500 0 0 1 246 46 Z" fill="url(#balayage)"/>
+  <line x1="600" y1="400" x2="246" y2="46" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+  <g transform="translate(600 400)">
+    <path d="M-62 -78 A100 100 0 1 0 62 -78" fill="none" stroke="#fff" stroke-opacity=".30" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="0" cy="-118" r="20" fill="#fff" fill-opacity=".30"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="308" cy="260" r="5" fill-opacity=".7"/>
+    <circle cx="308" cy="260" r="14" fill="none" stroke="#fff" stroke-opacity=".3"/>
+    <circle cx="392" cy="130" r="3.5" fill-opacity=".45"/>
+    <circle cx="240" cy="340" r="3" fill-opacity=".3"/>
+    <circle cx="470" cy="470" r="3" fill-opacity=".22"/>
+  </g>
+</svg>

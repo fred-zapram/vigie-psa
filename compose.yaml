@@ -1,8 +1,8 @@
-# Zapram PSA avec Docker Compose : PSA + tâches planifiées + PostgreSQL (+ Caddy pour HTTPS).
+# Vigie PSA avec Docker Compose : PSA + tâches planifiées + PostgreSQL (+ Caddy pour HTTPS).
 # Guide complet : docs/installation/docker-compose.md
 #
 # Production : secrets chiffrés sur le disque (outils/psa-secrets) et compose lancé par le service
-# systemd/zapram-psa-compose.service, qui les déchiffre en mémoire. Voir docs/secrets.md.
+# systemd/vigie-psa-compose.service, qui les déchiffre en mémoire. Voir docs/secrets.md.
 #
 # Essai rapide, sans chiffrement (évaluation seulement) :
 #   cp .env.exemple .env          # commenter PSA_SECRETS_HOTE et COMPOSE_PROFILES
@@ -13,7 +13,7 @@
 #   docker compose up -d
 
 x-psa: &psa
-  image: ${PSA_IMAGE:-ghcr.io/fred-zapram/zapram-psa:latest}
+  image: ${PSA_IMAGE:-ghcr.io/fred-zapram/vigie-psa:latest}
   build: .
   restart: unless-stopped
   env_file: .env

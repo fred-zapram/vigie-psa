@@ -5,6 +5,7 @@ Un projet appartient à un client et naît le plus souvent d'un bon de commande
 (« Installation réseau UniFi », « Arrivée d'un utilisateur »…), des lignes du bon
 de commande, ou sont ajoutées à la main. Le temps passé se saisit sur chaque tâche.
 """
+import re
 from datetime import timedelta
 
 from django.conf import settings
@@ -14,6 +15,26 @@ from django.utils import timezone
 from clients.models import Client
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, gettext_lazy
+
+
+# Numéro de projet : PRJ + année et mois de création (AAMM) + compteur global sur 3 chiffres au moins,
+# qui ne repart jamais à zéro (comme le code client) : PRJ2612001, PRJ2612002, PRJ2701003…
+PREFIXE_PROJET = "PRJ"
+NUMERO_PROJET = re.compile(r"^PRJ(\d{2})(\d{2})(\d{3,})$")
+
+
+def former_numero_projet(date, rang):
+    return f"{PREFIXE_PROJET}{date:%y%m}{rang:03d}"
+
+
+def rang_projet(numero):
+    """« PRJ2612007 » → 7 ; None pour un autre format (ancien PRJ2026-001 compris)."""
+    m = NUMERO_PROJET.match(str(numero or "").strip().upper())
+    return int(m.group(3)) if m else None
+
+
+def dernier_rang_projet(modele):
+    return max((rang_projet(n) or 0 for n in modele.objects.values_list("numero", flat=True)), default=0)
 
 
 def duree_lisible(minutes):
@@ -98,6 +119,11 @@ class Projet(models.Model):
                                      related_name="projets", verbose_name=gettext_lazy("bon de commande"))
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="projets")
+    membres = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="projets_membre", verbose_name=gettext_lazy("équipe"),
+        help_text=gettext_lazy("Membres de l'organisation affectés au projet, en plus du responsable."))
+    ancien_numero = models.CharField(gettext_lazy("ancien numéro"), max_length=20, blank=True, editable=False,
+                                     help_text=gettext_lazy("Numéro d'avant le format PRJAAMMXXX, toujours reconnu par la recherche."))
     statut = models.CharField(max_length=12, choices=Statut.choices, default=Statut.A_DEMARRER)
     date_debut = models.DateField(gettext_lazy("début"), null=True, blank=True)
     date_fin_prevue = models.DateField(gettext_lazy("fin prévue"), null=True, blank=True)
@@ -117,12 +143,10 @@ class Projet(models.Model):
     def save(self, *args, **kwargs):
         if self.numero:
             return super().save(*args, **kwargs)
-        annee = timezone.localdate().year
+        # Deux créations simultanées peuvent viser le même numéro : la contrainte d'unicité
+        # tranche et la perdante reprend le suivant.
         for _x in range(5):
-            n = Projet.objects.filter(numero__startswith=f"PRJ{annee}-").count() + 1
-            while Projet.objects.filter(numero=f"PRJ{annee}-{n:03d}").exists():
-                n += 1
-            self.numero = f"PRJ{annee}-{n:03d}"
+            self.numero = former_numero_projet(timezone.localdate(), dernier_rang_projet(Projet) + 1)
             try:
                 with transaction.atomic():
                     return super().save(*args, **kwargs)
@@ -131,6 +155,19 @@ class Projet(models.Model):
                     raise
                 self.numero = ""
         raise IntegrityError(_("Impossible d'attribuer un numéro de projet unique."))
+
+    def equipe(self):
+        """Responsable, membres de l'équipe, puis personnes assignées à une tâche : sans doublon."""
+        gens = {}
+        if self.responsable_id:
+            gens[self.responsable_id] = self.responsable
+        if self.pk:
+            for u in self.membres.all():
+                gens.setdefault(u.pk, u)
+            for t in self.taches.all():
+                if t.assigne_id:
+                    gens.setdefault(t.assigne_id, t.assigne)
+        return list(gens.values())
 
     @property
     def ton(self):
@@ -224,6 +261,11 @@ class Tache(models.Model):
     priorite = models.CharField(gettext_lazy("priorité"), max_length=8, choices=Priorite.choices, default=Priorite.NORMALE)
     assigne = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name="taches_projet", verbose_name=gettext_lazy("assignée à"))
+    debut = models.DateField(gettext_lazy("début"), null=True, blank=True,
+                             help_text=gettext_lazy("Premier jour de travail prévu. Vide : le jour de l'échéance."))
+    heure = models.TimeField(gettext_lazy("heure"), null=True, blank=True,
+                             help_text=gettext_lazy("Avec une heure, la tâche occupe un créneau (durée = estimation) "
+                                                    "dans l'agenda ; sans heure, elle s'affiche sur la journée."))
     echeance = models.DateField(gettext_lazy("échéance"), null=True, blank=True)
     estimation_min = models.PositiveIntegerField(gettext_lazy("estimation (min)"), null=True, blank=True)
     ordre = models.PositiveIntegerField(default=0)
@@ -266,6 +308,19 @@ class Tache(models.Model):
     def temps_passe_min(self):
         return sum(s.duree_min for s in self.saisies_temps.all())
 
+    @property
+    def jour_debut(self):
+        return self.debut or self.echeance
+
+    @property
+    def jour_fin(self):
+        fin = self.echeance or self.debut
+        return max(fin, self.jour_debut) if fin and self.jour_debut else fin
+
+    @property
+    def planifiee(self):
+        return bool(self.jour_debut)
+
 
 class SaisieTempsTache(models.Model):
     """Temps passé sur une tâche de projet (saisi à la main ou par le chrono)."""
@@ -288,3 +343,55 @@ class SaisieTempsTache(models.Model):
     @property
     def duree_texte(self):
         return duree_lisible(self.duree_min)
+
+
+class AgendaPlanning(models.Model):
+    """Agenda d'un membre de l'équipe, chez le fournisseur choisi par l'entreprise (paquet ``agendas``),
+    où le PSA écrit ses tâches et ses projets.
+
+    Selon le fournisseur, le PSA crée lui-même l'agenda « Planning » de la personne (Nextcloud :
+    dans son compte de service, partagé en lecture ; Microsoft 365 et Google : dans le compte de la
+    personne), ou la personne lui partage un agenda en écriture et en donne l'adresse (Infomaniak,
+    autre serveur CalDAV).
+    """
+    utilisateur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                       related_name="agenda_planning")
+    identifiant = models.CharField(gettext_lazy("compte"), max_length=200, blank=True,
+                                   help_text=gettext_lazy("Identifiant ou adresse de la personne chez le fournisseur d'agenda."))
+    agenda = models.CharField(gettext_lazy("agenda"), max_length=500, blank=True)
+    fournisseur = models.CharField(gettext_lazy("fournisseur"), max_length=20, blank=True, editable=False)
+    cree_par_psa = models.BooleanField(gettext_lazy("créé par le PSA"), default=False, editable=False)
+    actif = models.BooleanField(gettext_lazy("synchronisation active"), default=True)
+    synchro_le = models.DateTimeField(gettext_lazy("dernière synchronisation"), null=True, blank=True, editable=False)
+    erreur = models.CharField(max_length=300, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = gettext_lazy("agenda de planning")
+        verbose_name_plural = gettext_lazy("agendas de planning")
+
+    def __str__(self):
+        return f"{self.utilisateur} · {self.agenda or '—'}"
+
+    @property
+    def pret(self):
+        return bool(self.actif and self.agenda)
+
+
+class EvenementAgenda(models.Model):
+    """Événement déjà écrit dans un agenda de planning : sert à ne réécrire que ce qui change."""
+    agenda = models.ForeignKey(AgendaPlanning, on_delete=models.CASCADE, related_name="evenements",
+                               verbose_name=gettext_lazy("agenda"))
+    cle = models.CharField(max_length=40)  # « tache:12 », « projet:3 »
+    projet = models.ForeignKey(Projet, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    uid = models.CharField(max_length=200)
+    ref = models.CharField(gettext_lazy("référence chez le fournisseur"), max_length=400, blank=True)
+    empreinte = models.CharField(max_length=64)
+    ecrit_le = models.DateTimeField(gettext_lazy("écrit le"), auto_now=True)
+
+    class Meta:
+        verbose_name = gettext_lazy("événement d'agenda")
+        verbose_name_plural = gettext_lazy("événements d'agenda")
+        constraints = [models.UniqueConstraint(fields=["agenda", "cle"], name="evenement_agenda_unique")]
+
+    def __str__(self):
+        return f"{self.agenda_id} · {self.cle}"

@@ -98,12 +98,12 @@ class ParcoursTests(TestCase):
         self.assertContains(self.client.get("/"), "/reglages/importation/")
 
     def test_import_de_clients_de_bout_en_bout(self):
-        Client.objects.create(nom="Menuiserie Duval", siren="123456789")
+        Client.objects.create(nom="Menuiserie Duval", siren="123456782")
         texte = ("Raison sociale;Type;SIRET;Ville;CP;Contact;Prénom contact;Mobile;Email;Ancien n°\n"
-                 "Boulangerie Martin;TPE;98765432100012;Vannes;56000;Martin;Paul;06 11 22 33 44;"
+                 "Boulangerie Martin;TPE;98765432400012;Vannes;56000;Martin;Paul;06 11 22 33 44;"
                  "contact@martin.fr;C001\n"
                  "DURAND;Particulier;;Valence;26000;;;;marie@exemple;C002\n"
-                 "Duval SARL;PME;123 456 789;;;;;;;C003\n"
+                 "Duval SARL;PME;123 456 782;;;;;;;C003\n"
                  "Mairie de Colmar;Collectivité;;Colmar;;;;;;C004\n"
                  ";TPE;;;;;;;;C005\n"
                  "Asso du Lac;Club sportif;;;;;;;;C006\n"
@@ -120,7 +120,7 @@ class ParcoursTests(TestCase):
         self.assertEqual(Correspondance.objects.get(type="clients", entete="ancien n").champ, "reference_externe")
 
         r = self.client.get(f"/reglages/importation/{imp.pk}/apercu/")
-        self.assertEqual(r.context["total"], {"creer": 3, "completer": 0, "maj": 0, "ignorer": 2, "erreur": 2,
+        self.assertEqual(r.context["total"], {"creer": 3, "completer": 0, "maj": 0, "rattacher": 0, "ignorer": 2, "erreur": 2,
                                               "avertissements": 1})
         self.assertContains(r, "même SIREN que")
         self.assertContains(r, "même nom que la ligne 2 du fichier")
@@ -133,7 +133,7 @@ class ParcoursTests(TestCase):
         self.assertRedirects(r, f"/reglages/importation/{imp.pk}/resultat/")
         martin = Client.objects.get(nom="Boulangerie Martin")
         self.assertEqual((martin.categorie, martin.statut, martin.siren, martin.reference_externe, martin.responsable),
-                         ("tpe", "prospect", "987654321", "C001", self.camille))
+                         ("tpe", "prospect", "987654324", "C001", self.camille))
         self.assertRegex(martin.code_client, r"^CU\d{4}-0002$")
         self.assertEqual(martin.sites.get().commune, "Vannes")
         self.assertEqual(str(martin.contacts.get()), "Paul Martin")
@@ -155,11 +155,21 @@ class ParcoursTests(TestCase):
                              f"/reglages/importation/{imp.pk}/resultat/")
 
     def test_particulier_prenom_et_siren(self):
-        imp = self.envoyer("Nom;Prénom;Type;SIREN\ndurand;Marie;particulier;\nPetit;Luc;Particulier;123456789\n")
+        imp = self.envoyer("Nom;Prénom;Type;SIREN\ndurand;Marie;particulier;\nPetit;Luc;Particulier;123456782\n")
         self.mapper(imp, ["nom", "prenom", "categorie", "siren"])
         lignes = moteur.analyser(Importation.objects.get(pk=imp.pk))
         self.assertEqual(lignes[0].valeurs["nom"], "DURAND Marie")
         self.assertEqual(lignes[1].erreurs, ["Un particulier n'a pas de SIREN"])
+
+    def test_cle_du_siren(self):
+        self.assertTrue(all(moteur.siren_valide(s) for s in ("123456782", "987654324", "356000000")))
+        self.assertFalse(any(moteur.siren_valide(s) for s in ("123456789", "123456728", "987654321")))
+        imp = self.envoyer("Nom;SIRET\nDuval;123 456 782 00012\nMartin;123 456 728\n")
+        self.mapper(imp, ["nom", "siren"])
+        lignes = moteur.analyser(Importation.objects.get(pk=imp.pk))
+        self.assertEqual((lignes[0].action, lignes[0].valeurs["siren"]), ("creer", "123456782"))
+        self.assertEqual(lignes[1].action, "erreur")
+        self.assertIn("clé de contrôle", lignes[1].erreurs[0])
 
     def test_mappage_incomplet_ou_en_double(self):
         imp = self.envoyer("Ville;Pays\nValence;France\n")

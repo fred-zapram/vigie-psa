@@ -1,0 +1,24 @@
+{% load static espace i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="same-origin">
+<title>{% block titre %}{% endblock %} · Vigie PSA</title>
+<link rel="stylesheet" href="{% static 'zapram/crm.css' %}">
+{% include "commun/theme.html" %}
+<script>try{var t=localStorage.getItem("zapram-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="acces">
+<main class="acces-boite">
+  <a class="acces-marque" href="{% url 'connexion' %}">{% if theme.icone %}<img src="{{ theme.icone }}" alt="" width="32" height="32">{% endif %}<span>{{ societe }}</span></a>
+  {% if messages %}<ul class="acces-messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block contenu %}{% endblock %}
+  <div class="acces-pied">
+    {% block retour %}<a href="{% url 'connexion' %}">{% icone 'retour' 15 %} {% translate "Retour à la connexion" %}</a>{% endblock %}
+    {% url 'langue_choisir' as action_langue %}{% include "langues/_selecteur.html" with action=action_langue id="acces" %}
+  </div>
+</main>
+</body>
+</html>

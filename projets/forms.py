@@ -1,9 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from espace.forms import Disposition
+from espace.forms import Disposition, nom_utilisateur
 
-from .models import ModeleProjet, ModeleTache, Projet, SaisieTempsTache, Tache
+from .models import AgendaPlanning, ModeleProjet, ModeleTache, Projet, SaisieTempsTache, Tache
 from django.utils.translation import gettext as _, gettext_lazy
 
 
@@ -20,15 +20,19 @@ class ProjetForm(Disposition, forms.ModelForm):
 
     class Meta:
         model = Projet
-        fields = ["nom", "client", "bon_commande", "responsable", "date_debut", "date_fin_prevue", "description"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+        fields = ["nom", "client", "bon_commande", "responsable", "membres", "date_debut", "date_fin_prevue",
+                  "description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 3}),
+                   "membres": forms.CheckboxSelectMultiple(attrs={"class": "case"})}
 
-    rangs = ["nom", ("client", "bon_commande"), ("responsable", "date_debut", "date_fin_prevue"), "description"]
+    rangs = ["nom", ("client", "bon_commande"), ("responsable", "date_debut", "date_fin_prevue"), "membres",
+             "description"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         from commandes.models import BonCommande
         self.fields["responsable"].queryset = equipe()
+        self.fields["membres"].queryset = equipe()
         bcs = BonCommande.objects.exclude(statut=BonCommande.Statut.ANNULE).select_related("client")
         client_id = self.initial.get("client") or (self.instance.client_id if self.instance.pk else None)
         if client_id:
@@ -58,6 +62,8 @@ class TacheRapideForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["assigne"].queryset = equipe()
+        # Prénom et nom, jamais l'identifiant du fournisseur d'identité (username = clé OIDC).
+        self.fields["assigne"].label_from_instance = nom_utilisateur
         self.fields["assigne"].empty_label = _("Personne")
         self.fields["echeance"].widget.input_type = "date"
         for nom, champ in self.fields.items():
@@ -71,15 +77,25 @@ class TacheRapideForm(forms.ModelForm):
 class TacheForm(Disposition, forms.ModelForm):
     class Meta:
         model = Tache
-        fields = ["titre", "etape", "statut", "priorite", "assigne", "echeance", "estimation_min", "description"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 5})}
+        fields = ["titre", "etape", "statut", "priorite", "assigne", "debut", "heure", "echeance", "estimation_min",
+                  "description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 5}),
+                   "heure": forms.TimeInput(format="%H:%M", attrs={"type": "time"})}
 
-    rangs = ["titre", ("etape", "statut", "priorite"), ("assigne", "echeance", "estimation_min"), "description"]
+    rangs = ["titre", ("etape", "statut", "priorite"), ("assigne", "estimation_min"), ("debut", "heure", "echeance"),
+             "description"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["assigne"].queryset = equipe()
         self.fields["etape"].widget.attrs["list"] = "etapes"
+
+    def clean(self):
+        donnees = super().clean()
+        debut, echeance = donnees.get("debut"), donnees.get("echeance")
+        if debut and echeance and echeance < debut:
+            self.add_error("echeance", _("L'échéance précède le début."))
+        return donnees
 
 
 class SaisieTempsForm(forms.ModelForm):
@@ -153,3 +169,39 @@ class ModeleTacheForm(forms.ModelForm):
 
 ModeleTachesFormSet = forms.inlineformset_factory(
     ModeleProjet, ModeleTache, form=ModeleTacheForm, extra=3, can_delete=True)
+
+
+class AgendaPlanningForm(Disposition, forms.ModelForm):
+    """Réglage de l'agenda d'une personne, selon le fournisseur d'agenda de l'entreprise."""
+    class Meta:
+        model = AgendaPlanning
+        fields = ["identifiant", "agenda", "actif"]
+
+    def __init__(self, *args, fournisseur=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fournisseur = fournisseur
+        f = fournisseur
+        if f is None or not f.libelle_identifiant:
+            del self.fields["identifiant"]
+        else:
+            self.fields["identifiant"].label = f.libelle_identifiant
+            if f.code == "nextcloud":
+                self.fields["identifiant"].help_text = _(
+                    "Identifiant de connexion à Nextcloud (pas l'adresse e-mail, sauf si c'est la même). "
+                    "Le PSA crée l'agenda « Planning » et vous le partage.")
+            else:
+                self.fields["identifiant"].help_text = _("Vide : l'adresse e-mail de votre compte PSA.")
+                self.fields["identifiant"].widget.attrs["placeholder"] = self.instance.utilisateur.email \
+                    if self.instance.utilisateur_id else ""
+        if f is not None:
+            self.fields["agenda"].help_text = f.aide_agenda
+            self.fields["agenda"].label = _("Adresse de l'agenda") if not f.prepare_seul else _("Agenda")
+        self.rangs = [tuple(n for n in ("identifiant", "agenda") if n in self.fields), "actif"]
+
+    def clean_agenda(self):
+        agenda = self.cleaned_data.get("agenda", "").strip()
+        f = self.fournisseur
+        if agenda and f is not None and not f.prepare_seul and f.code == "caldav" \
+                and not agenda.startswith(("https://", "http://")) and not getattr(f, "base", ""):
+            raise forms.ValidationError(_("Donner l'adresse complète de l'agenda (https://…)."))
+        return agenda

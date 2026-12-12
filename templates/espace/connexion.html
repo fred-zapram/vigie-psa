@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% translate "Connexion · Zapram PSA" %}</title>
+<title>{% translate "Connexion · Vigie PSA" %}</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zapram PSA">
+<meta name="apple-mobile-web-app-title" content="Vigie PSA">
 <link rel="stylesheet" href="{% static 'zapram/crm.css' %}">
 {% include "commun/theme.html" %}
 </head>
@@ -15,29 +15,34 @@
     {% if theme.en_ligne.logo_blanc_anime %}<div class="connexion-logo" role="img" aria-label="{{ societe }}">{{ theme.en_ligne.logo_blanc_anime }}</div>{% elif theme.logo_blanc %}<img src="{{ theme.logo_blanc }}" alt="{{ societe }}">{% else %}<div class="connexion-societe">{{ societe }}</div>{% endif %}
     <div>
       <h1>{% blocktranslate %}Le suivi commercial et client de {{ societe }}.{% endblocktranslate %}</h1>
-      <p>{% translate "Zapram PSA réunit pistes, affaires, devis, relances, fiches clients et tickets de support." %}</p>
+      <p>{% translate "Vigie PSA réunit pistes, affaires, devis, relances, fiches clients, tickets de support et projets." %}</p>
     </div>
   </div>
   <div class="connexion-form">
     <div class="boite">
       <h2>{% translate "Connexion" %}</h2>
       <p class="discret" style="margin-bottom:22px">{% blocktranslate %}Réservé à l'équipe {{ societe }}.{% endblocktranslate %}</p>
-      {% if request.GET.refus %}<div class="form-erreurs" role="alert" style="margin:0 0 16px">{% blocktranslate %}Ce compte n'a pas accès à Zapram PSA. Il doit faire partie du groupe « {{ groupe_utilisateurs }} ».{% endblocktranslate %}</div>{% endif %}
+      {% if request.GET.refus %}<div class="form-erreurs" role="alert" style="margin:0 0 16px">{% blocktranslate %}Ce compte n'a pas accès à Vigie PSA. Il doit faire partie du groupe « {{ groupe_utilisateurs }} ».{% endblocktranslate %}</div>{% endif %}
       {% if oidc_active %}
       <a class="bouton bouton--principal bouton--large" href="{% url 'oidc_authentication_init' %}?next={{ next|default:'/'|urlencode }}">{% blocktranslate %}Se connecter avec {{ societe }}{% endblocktranslate %}</a>
       <div class="separateur">{% translate "ou compte de secours" %}</div>
       {% endif %}
+      {% if messages %}<ul class="acces-messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       <form method="post" novalidate>{% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
-        {% if form.errors %}<div class="form-erreurs" role="alert" style="margin:0 0 14px">{% translate "Identifiant ou mot de passe incorrect." %}</div>{% endif %}
-        <div class="zone" style="margin-bottom:12px"><label for="id_username">{% translate "Identifiant" %}</label>
-          <input class="champ" id="id_username" name="username" autocomplete="username" autocapitalize="none" required {% if not oidc_active %}autofocus{% endif %}></div>
-        <div class="zone" style="margin-bottom:18px"><label for="id_password">{% translate "Mot de passe" %}</label>
+        {% if form.bloque %}<div class="form-erreurs" role="alert" style="margin:0 0 14px">{% translate "Trop d'essais. Réessayez dans 15 minutes." %}</div>
+        {% elif form.errors %}<div class="form-erreurs" role="alert" style="margin:0 0 14px">{% translate "Identifiant ou mot de passe incorrect." %}</div>{% endif %}
+        <div class="zone" style="margin-bottom:12px"><label for="id_username">{% if par_mail %}{% translate "Identifiant ou adresse mail" %}{% else %}{% translate "Identifiant" %}{% endif %}</label>
+          <input class="champ" id="id_username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" required {% if not oidc_active %}autofocus{% endif %}></div>
+        <div class="zone" style="margin-bottom:18px"><div class="connexion-libelle"><label for="id_password">{% translate "Mot de passe" %}</label>
+          {% if par_mail %}<a href="{% url 'mot_de_passe_oublie' %}">{% translate "Mot de passe oublié ?" %}</a>{% endif %}</div>
           <input class="champ" id="id_password" name="password" type="password" autocomplete="current-password" required></div>
         <button class="bouton bouton--large {% if not oidc_active %}bouton--principal{% endif %}">{% translate "Se connecter" %}</button>
       </form>
-      <p class="connexion-source">{% blocktranslate %}<a href="{{ source_url }}" rel="noopener">Zapram PSA</a>, logiciel libre sous licence AGPL.{% endblocktranslate %}</p>
+      {% if par_mail %}<a class="bouton bouton--large connexion-lien" href="{% url 'lien_connexion' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% icone 'mail' 17 %} {% translate "Recevoir un lien de connexion" %}</a>{% endif %}
+      <p class="connexion-source">{% blocktranslate %}<a href="{{ source_url }}" rel="noopener">Vigie PSA</a>, logiciel libre sous licence AGPL.{% endblocktranslate %}</p>
       <div class="connexion-langue">{% url 'langue_choisir' as action_langue %}{% include "langues/_selecteur.html" with action=action_langue id="connexion" %}</div>
+      {% if editeur %}{% include "commun/editeur.html" with classe="editeur--connexion" %}{% endif %}
     </div>
   </div>
 </div>

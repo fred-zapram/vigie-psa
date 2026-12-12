@@ -8,7 +8,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import user_passes_test
-from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Q
 from django.http import Http404, JsonResponse
@@ -45,11 +44,6 @@ def suivant(request, defaut):
 
 
 # --- Connexion ---------------------------------------------------------------
-
-class Connexion(LoginView):
-    template_name = "espace/connexion.html"
-    redirect_authenticated_user = True
-
 
 @require_POST
 def deconnexion(request):

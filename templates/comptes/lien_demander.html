@@ -1,0 +1,14 @@
+{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Connexion par lien" %}{% endblock %}
+{% block contenu %}
+<h1>{% translate "Connexion par lien" %}</h1>
+<p class="acces-texte">{% translate "Pas besoin de mot de passe : recevez par mail un lien de connexion à usage unique." %}</p>
+<form method="post" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.errors %}<div class="acces-erreur" role="alert">{% translate "Saisissez une adresse mail valide." %}</div>{% endif %}
+  <div class="zone"><label for="id_email">{% translate "Adresse mail" %}</label>
+    <input class="champ" type="email" id="id_email" name="email" value="{{ form.email.value|default:'' }}" autocomplete="email" autocapitalize="none" spellcheck="false" required autofocus></div>
+  <button class="bouton bouton--principal bouton--large">{% translate "Recevoir le lien" %}</button>
+</form>
+<p class="acces-alternative">{% translate "Si votre compte a la double authentification, le code vous sera demandé après le lien." %}</p>
+{% endblock %}

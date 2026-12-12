@@ -3,6 +3,7 @@ from django.conf import settings
 from django.test import TestCase, override_settings
 
 from config import theme
+from config.editeur import EDITEUR
 
 
 class ThemeTests(TestCase):
@@ -19,19 +20,29 @@ class ThemeTests(TestCase):
         self.assertIn("icone", t["fichiers"])
         page = self.client.get("/connexion/").content.decode()
         self.assertIn("Exemple SARL", page)
-        self.assertIn("--klein: #157175", page)
+        self.assertIn("--klein: #002395", page)
         self.assertNotIn("Zapram ·", page)
         self.assertNotIn("themes/zapram", page)
 
     def test_lien_vers_le_code_source(self):
         """AGPL, article 13 : chaque utilisateur peut obtenir le code, y compris d'une version modifiée."""
-        self.assertContains(self.client.get("/connexion/"), 'href="https://github.com/fred-zapram/zapram-psa"')
+        self.assertContains(self.client.get("/connexion/"), 'href="https://github.com/fred-zapram/vigie-psa"')
         with override_settings(PSA_SOURCE_URL="https://git.exemple.fr/psa-maison",
                                ALLOWED_HOSTS=["support.exemple.fr", "testserver"]):
             self.assertContains(self.client.get("/connexion/"), 'href="https://git.exemple.fr/psa-maison"')
             portail = self.client.get("/connexion/", HTTP_HOST="support.exemple.fr")
             self.assertContains(portail, 'href="https://git.exemple.fr/psa-maison"')
             self.assertContains(portail, "portail-pied")
+
+    def test_mention_de_l_editeur(self):
+        """« Développé par Zapram » sur la connexion et en bas du menu, sur toute installation, quel que soit le thème."""
+        page = self.client.get("/connexion/").content.decode()
+        self.assertIn("Développé par", page)
+        self.assertIn(f'href="{EDITEUR["site"]}"', page)
+        self.assertIn("editeur/zapram.svg", page)
+        with override_settings(PSA_THEME="neutre", PSA_SOCIETE_NOM="Exemple SARL"):
+            theme._lire.cache_clear()
+            self.assertContains(self.client.get("/connexion/"), "editeur/zapram.svg")
 
     def test_theme_maison_dans_un_dossier_externe(self):
         """Un thème rangé hors du code (PSA_THEMES_DOSSIER) : couleurs, logo, identité LaTeX."""
@@ -96,3 +107,16 @@ class ThemeTests(TestCase):
     @override_settings(PSA_THEME="inconnu")
     def test_theme_inconnu_retombe_sur_le_neutre(self):
         self.assertEqual(theme.theme_actif()["code"], "neutre")
+
+    def test_radar_vigie_dans_le_socle(self):
+        """Le radar de la connexion fait partie du logiciel : présent quel que soit le thème, teinté par
+        sa couleur ciel, et aucune clé de theme.json ne le remplace."""
+        from pathlib import Path
+        css = (Path(settings.BASE_DIR) / "static" / "zapram" / "crm.css").read_text(encoding="utf-8")
+        self.assertIn('mask: url("vigie-radar.svg")', css)
+        from xml.etree import ElementTree
+        ElementTree.parse(Path(settings.BASE_DIR) / "static" / "zapram" / "vigie-radar.svg")  # SVG valide
+        for nom in ("neutre", "zapram"):
+            with self.settings(PSA_THEME=nom):
+                theme._lire.cache_clear()
+                self.assertContains(self.client.get("/connexion/"), 'class="connexion-visuel"')

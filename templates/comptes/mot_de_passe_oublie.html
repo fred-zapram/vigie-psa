@@ -1,0 +1,13 @@
+{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Mot de passe oublié" %}{% endblock %}
+{% block contenu %}
+<h1>{% translate "Mot de passe oublié" %}</h1>
+<p class="acces-texte">{% translate "Indiquez l'adresse mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe." %}</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.errors %}<div class="acces-erreur" role="alert">{% translate "Saisissez une adresse mail valide." %}</div>{% endif %}
+  <div class="zone"><label for="id_email">{% translate "Adresse mail" %}</label>
+    <input class="champ" type="email" id="id_email" name="email" value="{{ form.email.value|default:'' }}" autocomplete="email" autocapitalize="none" spellcheck="false" required autofocus></div>
+  <button class="bouton bouton--principal bouton--large">{% translate "Recevoir le lien" %}</button>
+</form>
+<p class="acces-alternative">{% url 'lien_connexion' as url_lien %}{% blocktranslate %}Vous voulez juste entrer ? <a href="{{ url_lien }}">Recevez un lien de connexion</a> à la place.{% endblocktranslate %}</p>
+{% endblock %}

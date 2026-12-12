@@ -18,7 +18,7 @@ Module du PSA : **Produits/Services** (groupe Authentik « Office »). Catégori
 
 ## Mise en service
 
-1. developer.ingrammicro.com : créer l'application « Zapram PSA » sur le compte revendeur Ingram Micro
+1. developer.ingrammicro.com : créer l'application « Vigie PSA » sur le compte revendeur Ingram Micro
    France, abonnée à l'API Reseller v6. Elle donne un Client ID et un Client Secret (bac à sable d'abord,
    production après validation par Ingram).
 2. Ranger les deux valeurs dans votre coffre à secrets.

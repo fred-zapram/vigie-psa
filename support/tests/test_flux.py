@@ -47,10 +47,11 @@ class CourrielTests(TestCase):
         t = msg.ticket
         self.assertEqual((t.client, t.demandeur, t.canal), (self.pro, self.sophie, "mail"))
         self.assertEqual(msg.pieces_jointes.get().nom, "photo.png")
-        self.assertIn("Espace client/Support/ASK-0001/photo.png", msg.pieces_jointes.get().fichier.name)
+        self.assertIn(f"Espace client/Support/{msg.ticket.reference}/photo.png", msg.pieces_jointes.get().fichier.name)
         sujets = [e.subject for e in mail.outbox]
-        self.assertIn("[ASK-0001] Demande reçue : Imprimante en panne", sujets)
-        self.assertTrue(any(s.startswith("Nouveau ticket ASK-0001") for s in sujets))
+        self.assertIn(f"[{t.reference}] Demande reçue : Imprimante en panne", sujets)
+        self.assertTrue(any(s.startswith(f"Nouveau ticket {t.reference}") for s in sujets))
+        self.assertRegex(t.reference, r"^TKT\d{4}001$")
 
     def test_reponse_rattachee_par_reference_sans_citation_et_rouvre(self):
         t = services.creer_ticket(sujet="Wi-Fi", client=self.pro, demandeur=self.sophie, canal="mail",
@@ -66,7 +67,7 @@ class CourrielTests(TestCase):
     def test_ancien_prefixe_zap_toujours_rattache(self):
         t = services.creer_ticket(sujet="Wi-Fi", client=self.pro, demandeur=self.sophie, canal="mail",
                                   notifier=False)
-        self.assertTrue(t.reference.startswith("ASK-"))
+        self.assertRegex(t.reference, r"^TKT\d{4}001$")
         courriel.traiter(mail_brut(f"RE: [ZAP-{t.numero:04d}] Wi-Fi", "Toujours en panne").as_bytes())
         self.assertEqual(Ticket.objects.count(), 1)
         self.assertEqual(t.messages.last().texte, "Toujours en panne")
@@ -226,7 +227,7 @@ class EcransTests(TestCase):
     def test_pages(self):
         t = services.creer_ticket(sujet="Wi-Fi", client=self.pro, demandeur=self.sophie, notifier=False)
         Article.objects.create(titre="Guide", contenu="x")
-        for url in ["/support/", "/support/?vue=retard&q=ASK-1", "/support/?vue=tous&priorite=2",
+        for url in ["/support/", "/support/?vue=retard&q=TKT-1", "/support/?vue=tous&priorite=2",
                     "/support/nouveau/", f"/support/{t.numero}/", f"/support/{t.numero}/modifier/",
                     "/support/aide/", "/support/aide/nouveau/", "/support/rapports/?jours=90",
                     f"/clients/{self.pro.pk}/", "/"]:
@@ -275,10 +276,10 @@ class NextcloudTests(TestCase):
         from django.core.files.base import ContentFile
         s = NextcloudStorage(url="https://cloud.exemple.fr", utilisateur="crm", mot_de_passe="x")
         with mock.patch("fichiers.webdav.urlopen", faux_urlopen):
-            s._save("EXEMPLE/CLIENTS/DUVAL/Espace client/Support/ASK-0001/a b.png", ContentFile(b"x"))
+            s._save("EXEMPLE/CLIENTS/DUVAL/Espace client/Support/TKT-0001/a b.png", ContentFile(b"x"))
         self.assertEqual([m for m, _ in appels], ["MKCOL"] * 6 + ["PUT"])
         self.assertEqual(appels[-1][1], "https://cloud.exemple.fr/remote.php/dav/files/crm/"
-                                        "EXEMPLE/CLIENTS/DUVAL/Espace%20client/Support/ASK-0001/a%20b.png")
+                                        "EXEMPLE/CLIENTS/DUVAL/Espace%20client/Support/TKT-0001/a%20b.png")
 
 
     @override_settings(NEXTCLOUD_RACINE_COMPTE="CLIENTS")
@@ -290,10 +291,10 @@ class NextcloudTests(TestCase):
             return mock.MagicMock()
 
         from django.core.files.base import ContentFile
-        s = NextcloudStorage(url="https://cloud.exemple.fr", utilisateur="zapram-psa", mot_de_passe="x")
+        s = NextcloudStorage(url="https://cloud.exemple.fr", utilisateur="vigie-psa", mot_de_passe="x")
         with mock.patch("fichiers.webdav.urlopen", faux_urlopen):
-            s._save("EXEMPLE/CLIENTS/CU2701-0001/Espace client/Support/ASK-0001/a.png", ContentFile(b"x"))
-        base = "https://cloud.exemple.fr/remote.php/dav/files/zapram-psa/"
+            s._save("EXEMPLE/CLIENTS/CU2701-0001/Espace client/Support/TKT-0001/a.png", ContentFile(b"x"))
+        base = "https://cloud.exemple.fr/remote.php/dav/files/vigie-psa/"
         self.assertEqual(appels[0], ("MKCOL", base + "CLIENTS"))
-        self.assertEqual(appels[-1], ("PUT", base + "CLIENTS/CU2701-0001/Espace%20client/Support/ASK-0001/a.png"))
+        self.assertEqual(appels[-1], ("PUT", base + "CLIENTS/CU2701-0001/Espace%20client/Support/TKT-0001/a.png"))
         self.assertFalse(any("ZAPRAM" in u for _, u in appels))

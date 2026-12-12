@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Envoie les comptes Active Directory d'un client vers Zapram PSA (SCIM 2.0), en lecture seule sur l'AD.
+  Envoie les comptes Active Directory d'un client vers Vigie PSA (SCIM 2.0), en lecture seule sur l'AD.
 
 .DESCRIPTION
   À lancer par Datto RMM (composant « Script PowerShell », planifié toutes les heures) sur un contrôleur de
@@ -114,5 +114,5 @@ foreach ($r in $connus.Values) {
   }
 }
 
-Write-Output "Zapram PSA : $crees créé(s), $maj mis à jour, $partis parti(s), $erreurs erreur(s)."
+Write-Output "Vigie PSA : $crees créé(s), $maj mis à jour, $partis parti(s), $erreurs erreur(s)."
 if ($erreurs) { exit 1 }

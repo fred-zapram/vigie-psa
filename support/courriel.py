@@ -1,6 +1,6 @@
 """Relève de l'adresse du support (IMAP) : chaque mail crée un ticket ou complète le sien.
 
-Rattachement : [ASK-0001] (ou l'ancien [ZAP-0001]) dans l'objet, sinon l'en-tête In-Reply-To / References.
+Rattachement : [TKT2612001] (ou les anciens [TKT-0001], [ASK-0001], [ZAP-0001]) dans l'objet, sinon l'en-tête In-Reply-To / References.
 Les réponses automatiques (absences, robots) sont ignorées pour éviter les boucles.
 """
 import email
@@ -20,7 +20,7 @@ from .models import REF_TICKET, Message, Ticket
 from django.utils.translation import gettext as _
 
 log = logging.getLogger(__name__)
-REF = REF_TICKET  # [ASK-0001], et [ZAP-0001] pour les fils ouverts avant le changement
+REF = REF_TICKET  # [TKT2612001], et [TKT-0001], [ASK-0001] ou [ZAP-0001] pour les fils ouverts avant le changement
 CITATION = re.compile(r"^(Le .{5,120} a écrit\s*:|On .{5,120} wrote:|-{2,}\s*Original Message|De\s*:\s.+|From:\s.+)$",
                       re.M | re.I)
 

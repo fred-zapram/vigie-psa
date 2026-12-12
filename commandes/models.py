@@ -286,7 +286,10 @@ class RendezVous(models.Model):
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.CONFIRME)
     source = models.CharField(max_length=10, choices=Source.choices, default=Source.AGENDA)
     uid = models.CharField(gettext_lazy("identifiant de l'événement"), max_length=200, blank=True, db_index=True)
-    agenda_ok = models.BooleanField(gettext_lazy("inscrit dans l'agenda Nextcloud"), default=False)
+    agenda_ok = models.BooleanField(gettext_lazy("inscrit dans l'agenda de l'entreprise"), default=False)
+    agenda_ref = models.CharField(gettext_lazy("référence dans l'agenda"), max_length=300, blank=True,
+                                  help_text=gettext_lazy("Identifiant de l'événement chez le fournisseur d'agenda "
+                                                         "(UID en CalDAV, identifiant Microsoft 365 ou Google)."))
     participant = models.CharField(max_length=200, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 

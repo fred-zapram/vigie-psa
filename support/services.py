@@ -37,11 +37,18 @@ def joindre(message, fichiers):
         pj.save()
 
 
+CANAUX_A_QUALIFIER = (Ticket.Canal.PORTAIL, Ticket.Canal.MAIL)
+
+
 @transaction.atomic
 def creer_ticket(*, sujet, description="", client=None, demandeur=None, demandeur_email="",
-                 canal=Ticket.Canal.TELEPHONE, auteur=None, fichiers=(), message_id="", notifier=True, **champs):
+                 canal=Ticket.Canal.TELEPHONE, auteur=None, fichiers=(), message_id="", notifier=True,
+                 a_qualifier=None, **champs):
+    if a_qualifier is None:
+        # Déposé par le client lui-même : personne de l'équipe n'a encore vérifié le classement.
+        a_qualifier = canal in CANAUX_A_QUALIFIER
     ticket = Ticket(sujet=sujet[:200], description=description, client=client, demandeur=demandeur,
-                    demandeur_email=demandeur_email, canal=canal, **champs)
+                    demandeur_email=demandeur_email, canal=canal, a_qualifier=a_qualifier, **champs)
     if client and not ticket.site_id:
         ticket.site = client.sites.first()
     appliquer_regles(ticket)
@@ -129,7 +136,8 @@ def message_client(ticket, *, texte, contact=None, email="", fichiers=(), messag
         # Un ticket fermé ne se rouvre pas : on en ouvre un nouveau, lié.
         nouveau = creer_ticket(sujet=ticket.sujet, description=texte, client=ticket.client,
                                demandeur=ticket.demandeur, demandeur_email=ticket.demandeur_email,
-                               canal=ticket.canal, categorie=ticket.categorie, notifier=notifier)
+                               canal=ticket.canal, categorie=ticket.categorie, notifier=notifier,
+                               a_qualifier=not ticket.client_id)
         nouveau.lie_a.add(ticket)
         message.ticket = nouveau
         message.save(update_fields=["ticket"])
@@ -220,6 +228,33 @@ def assigner(ticket, utilisateur, auteur=None):
     if utilisateur:
         ticket.intervenants.remove(utilisateur)
     evenement(ticket, (_("Assigné à %(nom)s (au lieu de %(nom2)s).") % {"nom": nom(utilisateur), "nom2": nom(precedent)}), auteur)
+    return ticket
+
+
+@transaction.atomic
+def qualifier(ticket, *, client, demandeur, type, categorie, priorite, assigne, auteur=None):
+    """Classement confirmé par l'équipe : le bandeau « À qualifier » disparaît.
+
+    Un demandeur qui n'était pas encore rattaché au client choisi l'est désormais.
+    """
+    client_change = client.pk != ticket.client_id
+    ticket.client, ticket.demandeur, ticket.type = client, demandeur, type
+    ticket.categorie, ticket.priorite = categorie, priorite
+    if client_change:
+        ticket.site = client.sites.first()
+        ticket.calculer_sla()  # le type de client (particulier, PME…) peut changer la politique SLA
+    if demandeur and not demandeur.clients.filter(pk=client.pk).exists():
+        demandeur.clients.add(client)
+        evenement(ticket, _("%(contact)s rattaché au client %(client)s.") % {"contact": demandeur, "client": client.nom},
+                  auteur)
+    ticket.a_qualifier = False
+    ticket.qualifie_le = timezone.now()
+    ticket.qualifie_par = auteur
+    ticket.save()
+    assigner(ticket, assigne, auteur=auteur)
+    evenement(ticket, _("Ticket qualifié : %(client)s · %(type)s · %(categorie)s · priorité %(priorite)s.") % {
+        "client": client.nom, "type": ticket.get_type_display(), "categorie": categorie or _("sans catégorie"),
+        "priorite": ticket.get_priorite_display().lower()}, auteur)
     return ticket
 
 

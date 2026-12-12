@@ -18,7 +18,7 @@ class Mosyle(Connecteur):
     site = "https://mosyle.com"
     aide = (_("Dans Mosyle Business : Organisation › API Integration, activer l'API et créer un jeton d'accès. "
             "L'API exige aussi l'e-mail et le mot de passe d'un administrateur Mosyle (sans double "
-            "authentification) : créez un administrateur dédié « Zapram PSA » en lecture seule. "
+            "authentification) : créez un administrateur dédié « Vigie PSA » en lecture seule. "
             "Sur la fiche d'un client, « Relier à Mosyle » choisit entre ce compte de votre société (appareils "
             "étiquetés du code client) et un compte Mosyle propre au client (identifiants dans son coffre 1Password)."))
     module = "support"

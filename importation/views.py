@@ -36,6 +36,8 @@ def accueil(request):
                 imp = Importation(type=type_, nom_fichier=fichier.name[:200], entetes=entetes, lignes=lignes,
                                   separateur=separateur, encodage=encodage, cree_par=request.user)
                 imp.correspondances = {i: champ for i, (champ, _x) in moteur.proposer(type_, entetes).items()}
+                if type_ == Importation.Type.CONTACTS:  # même e-mail chez le même client : mise à jour
+                    imp.doublons = Importation.Doublons.METTRE_A_JOUR
                 imp.save()
                 return redirect("importation_mappage", pk=imp.pk)
     groupes = {}
@@ -104,14 +106,14 @@ def mappage(request, pk):
         "imp": imp, "colonnes": colonnes, "groupes": groupes, "problemes": problemes,
         "obligatoires": [c for c in cibles(imp.type) if c.obligatoire],
         "doublons": Importation.Doublons.choices, "defauts": _defauts(imp.type),
-        "defaut": imp.valeur_defaut or ("client" if imp.type == "clients" else "produit"),
+        "defaut": imp.valeur_defaut or {"clients": "client", "articles": "produit"}.get(imp.type, ""),
         "nom_type": moteur.nom_type(imp.type).lower()})
 
 
 def _defauts(type_):
     from catalogue.models import Article
     from clients.models import Client
-    return Client.Statut.choices if type_ == "clients" else Article.Type.choices
+    return {"clients": Client.Statut.choices, "articles": Article.Type.choices}.get(type_, [])
 
 
 @administrateur
@@ -125,18 +127,22 @@ def apercu(request, pk):
     total = moteur.compter(lignes)
     filtre = request.GET.get("voir", "")
     visibles = [ligne for ligne in lignes if not filtre or ligne.action == filtre
+                or (filtre == "existants" and ligne.action in EXISTANTS)
                 or (filtre == "avertissements" and ligne.avertissements and ligne.action != "erreur")]
     codes = par_code(imp.type)
+    # Le nom est le titre de la ligne ; pour un contact, le client trouvé s'affiche dessous.
     colonnes = [codes[c] for c in dict.fromkeys(ch for ch in imp.correspondances.values() if ch)
-                if c not in ("nom", "prenom", "libelle")][:5]
+                if c not in ("nom", "prenom", "libelle") and not c.startswith("client_")][:5]
     for ligne in visibles[:APERCU_MAX]:
         ligne.cellules = [_affiche(c.code, ligne.valeurs.get(c.code)) for c in colonnes]
-    a_ecrire = total["creer"] + total["completer"] + total["maj"]
+    a_ecrire = total["creer"] + total["completer"] + total["maj"] + total["rattacher"]
     return render(request, "importation/apercu.html", {
         "imp": imp, "lignes": visibles[:APERCU_MAX], "nb_visibles": len(visibles), "total": total,
         "a_ecrire": a_ecrire, "colonnes": colonnes, "filtre": filtre, "apercu_max": APERCU_MAX,
         "nom_type": moteur.nom_type(imp.type).lower()})
 
+
+EXISTANTS = ("completer", "maj", "rattacher")
 
 _LIBELLES_CHAMPS = ("categorie", "statut", "source", "type", "unite")
 
@@ -185,7 +191,8 @@ def resultat(request, pk):
     return render(request, "importation/resultat.html", {
         "imp": imp, "compte": imp.rapport.get("compte", {}), "filtre": filtre,
         "details": [d for d in details if not filtre or d["action"] == filtre
-                    or (filtre == "ecrits" and d["action"] in ("creer", "completer", "maj"))],
+                    or (filtre == "existants" and d["action"] in EXISTANTS)
+                    or (filtre == "ecrits" and d["action"] in ("creer",) + EXISTANTS)],
         "rejets": sum(1 for d in details if d["action"] in ("erreur", "ignorer"))})
 
 

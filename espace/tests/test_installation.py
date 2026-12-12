@@ -45,7 +45,8 @@ class PlanificateurTests(TestCase):
         with mock.patch.object(psa_planificateur, "call_command", side_effect=faux), \
                 mock.patch.dict(os.environ, {"PSA_TACHES_DESACTIVEES": "droits_synchroniser"}):
             call_command("psa_planificateur", "--une-fois", stdout=sortie, stderr=erreurs)
-        self.assertEqual(appels, ["support_relever_mails", "integrations_synchroniser", "support_automatismes"])
+        self.assertEqual(appels, ["support_relever_mails", "integrations_synchroniser", "support_automatismes",
+                                  "projets_synchroniser_agendas"])
         self.assertIn("support_automatismes : échec", erreurs.getvalue())
         self.assertIn("integrations_synchroniser : pas encore réglée", erreurs.getvalue())
 

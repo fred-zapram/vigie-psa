@@ -9,11 +9,13 @@ ENV = {
     "PSA_THEME": "neutre",
     # L'assistant de premier lancement a ses propres tests (installation/tests).
     "PSA_ASSISTANT": "0",
+    # Double authentification des comptes locaux : testée à part (comptes/tests/test_connexion_locale.py).
+    "PSA_MFA_OBLIGATOIRE": "0",
     "DJANGO_ALLOWED_HOSTS": "app.exemple.fr,support.exemple.fr",
     "OIDC_AUTHENTIK_URL": "https://idp.exemple.fr/application/o/crm/",
     "PSA_GROUPES_ANCIENS": "CRM - utilisateurs,CRM - administrateurs",
     "EMAIL_HOST": "mail.exemple.fr",
-    "DEFAULT_FROM_EMAIL": "Zapram PSA <commercial@exemple.fr>",
+    "DEFAULT_FROM_EMAIL": "Vigie PSA <commercial@exemple.fr>",
     "ENVOIS_EMAIL": "commercial@exemple.fr",
     "NEXTCLOUD_RACINE_CLIENTS": "EXEMPLE/CLIENTS",
     "NEXTCLOUD_AGENDA": "personal_shared_by_camille",

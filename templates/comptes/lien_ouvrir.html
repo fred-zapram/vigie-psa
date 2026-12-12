@@ -1,0 +1,18 @@
+{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Connexion par lien" %}{% endblock %}
+{% block contenu %}
+{% if invalide %}
+<span class="acces-icone acces-icone--alerte" aria-hidden="true">{% icone 'alerte' 22 %}</span>
+<h1>{% translate "Ce lien n'est plus valable" %}</h1>
+<p class="acces-texte">{% translate "Il a expiré, il a déjà servi, ou le compte a changé depuis. Demandez-en un nouveau." %}</p>
+<a class="bouton bouton--principal bouton--large" href="{% url 'lien_connexion' %}">{% translate "Demander un nouveau lien" %}</a>
+{% else %}
+<h1>{% translate "Se connecter" %}</h1>
+<p class="acces-texte">{% translate "Vous allez ouvrir une session avec ce compte :" %}</p>
+<div class="acces-compte"><span class="avatar">{{ compte|personne|initiales }}</span><span><b>{{ compte|personne }}</b><small>{{ compte.email }}</small></span></div>
+<form method="post">{% csrf_token %}
+  <button class="bouton bouton--principal bouton--large">{% translate "Se connecter" %}</button>
+</form>
+<p class="acces-alternative">{% translate "Vous n'avez rien demandé ? Fermez simplement cette page : sans clic, rien ne se passe." %}</p>
+{% endif %}
+{% endblock %}

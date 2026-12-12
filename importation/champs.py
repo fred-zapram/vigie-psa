@@ -1,4 +1,4 @@
-"""Champs que l'import sait remplir, pour les clients et pour les articles.
+"""Champs que l'import sait remplir, pour les clients, les articles et les contacts.
 
 Chaque champ cible porte ses synonymes : un en-tête de colonne qui correspond (accents, casse
 et ponctuation ignorés) est proposé automatiquement à l'étape de mappage.
@@ -52,7 +52,7 @@ CLIENTS = (
     Cible("siren", _("SIREN ou SIRET"), _("Client"), synonymes=("siret", "n siren", "n siret", "numero siren",
                                                           "numero siret", "siren siret"),
           aide=_("9 chiffres (SIREN) ; un SIRET de 14 chiffres est réduit à son SIREN."),
-          exemples=("123 456 789", "")),
+          exemples=("123 456 782", "")),
     Cible("duns", _("Numéro D-U-N-S"), _("Client"), synonymes=("d u n s", "dun s", "dunsnumber", "numero duns"),
           exemples=("", "")),
     Cible("compte_apple", _("N° de compte Apple (SAP)"), _("Client"),
@@ -148,9 +148,66 @@ ARTICLES = (
           aide=_("Oui ou non. Vide : actif."), exemples=("oui", "oui")),
 )
 
+CONTACTS = (
+    Cible("client_code", _("Code client"), _("Client de rattachement"),
+          synonymes=("code", "client code", "customer code", "code du client"),
+          aide=_("Code du PSA (CUAAMM-XXXX) : le repère le plus sûr. Visible sur la fiche du client."),
+          exemples=("CU2612-0042", "CU2612-0042")),
+    Cible("client_siren", _("SIREN ou SIRET du client"), _("Client de rattachement"),
+          synonymes=("siren", "siret", "n siren", "n siret", "siren client", "siret client", "numero siren",
+                     "numero siret"),
+          aide=_("Utilisé si le code client est absent. Un SIRET est réduit à son SIREN."),
+          exemples=("", "")),
+    Cible("client_reference", _("Ancien numéro client"), _("Client de rattachement"),
+          synonymes=("numero client", "n client", "ref client", "reference client", "id client", "compte client",
+                     "ancien numero", "ancien n client", "ancien n", "ancien code"),
+          aide=_("Numéro du client dans l'ancien outil, tel que gardé lors de l'import des clients."),
+          exemples=("", "")),
+    Cible("client_nom", _("Nom du client"), _("Client de rattachement"),
+          synonymes=("client", "raison sociale", "societe", "entreprise", "nom client", "company", "organisation",
+                     "organization", "denomination", "employeur", "account name"),
+          aide=_("Nom exact de la fiche client, en dernier recours (accents et casse ignorés)."),
+          exemples=("Menuiserie Duval", "Menuiserie Duval")),
+    Cible("prenom", _("Prénom"), _("Contact"), synonymes=("first name", "firstname", "given name"),
+          exemples=("Sophie", "Karim")),
+    Cible("nom", _("Nom"), _("Contact"), obligatoire=True,
+          synonymes=("nom de famille", "last name", "lastname", "surname", "family name", "name", "nom du contact",
+                     "contact"),
+          exemples=("Duval", "Benali")),
+    Cible("role", _("Fonction"), _("Contact"), synonymes=("role", "poste", "titre", "job title", "title"),
+          exemples=("Gérante", "Comptable")),
+    Cible("email", _("E-mail"), _("Contact"),
+          synonymes=("email", "mail", "courriel", "adresse mail", "adresse email", "adresse e mail", "email address"),
+          aide=_("Sert aussi à reconnaître un contact déjà présent chez ce client."),
+          exemples=("sophie@duval.example", "compta@duval.example")),
+    Cible("telephone", _("Téléphone"), _("Contact"),
+          synonymes=("tel", "telephone fixe", "fixe", "ligne directe", "phone", "telephone pro", "business phone"),
+          exemples=("04 00 00 00 00", "")),
+    Cible("mobile", _("Mobile"), _("Contact"),
+          synonymes=("portable", "gsm", "telephone portable", "tel portable", "cellulaire", "mobile phone", "cell"),
+          exemples=("06 00 00 00 00", "")),
+    Cible("cle", _("Contact clé"), _("Rôles chez le client"),
+          synonymes=("contact cle", "cle", "etoile", "favori", "contact principal", "principal", "key contact"),
+          aide=_("Oui ou non : épinglé (étoile) sur la vue d'ensemble de la fiche client."),
+          exemples=("oui", "non")),
+    Cible("contrat", _("Rôle Contrat"), _("Rôles chez le client"),
+          synonymes=("contrat", "contact contrat", "contrats", "signataire"),
+          aide=_("Oui ou non : interlocuteur pour la signature et le renouvellement des contrats."),
+          exemples=("oui", "non")),
+    Cible("facturation", _("Rôle Facturation"), _("Rôles chez le client"),
+          synonymes=("facturation", "contact facturation", "factures", "comptabilite", "compta", "billing"),
+          aide=_("Oui ou non : destinataire des factures."),
+          exemples=("non", "oui")),
+)
+
+# Pour les contacts, au moins une colonne doit désigner le client de rattachement.
+RATTACHEMENT = ("client_code", "client_siren", "client_reference", "client_nom")
+
 TYPES = {
     "clients": {"nom": _("Clients"), "cibles": CLIENTS, "fichier": "modele-import-clients.csv",
                 "texte": _("Fiches clients, avec leur site principal et un contact.")},
+    "contacts": {"nom": _("Contacts"), "cibles": CONTACTS, "fichier": "modele-import-contacts.csv",
+                 "texte": _("Interlocuteurs rattachés à des clients existants, avec leurs rôles.")},
     "articles": {"nom": _("Articles"), "cibles": ARTICLES, "fichier": "modele-import-articles.csv",
                  "texte": _("Produits et services du catalogue, avec leurs prix.")},
 }

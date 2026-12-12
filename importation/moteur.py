@@ -17,7 +17,7 @@ from django.utils import timezone
 from catalogue.models import Article
 from clients.models import Client, Contact, Site
 
-from .champs import TYPES, cibles, normaliser, par_code
+from .champs import RATTACHEMENT, TYPES, cibles, normaliser, par_code
 from .models import Correspondance, Importation
 from django.utils.translation import gettext as _
 
@@ -115,6 +115,9 @@ def verifier_mappage(type_, correspondances):
     for c in cibles(type_):
         if c.obligatoire and c.code not in vus:
             problemes.append((_("Choisissez la colonne qui donne « %(libelle)s » (obligatoire).") % {"libelle": c.libelle}))
+    if type_ == "contacts" and not any(code in vus for code in RATTACHEMENT):
+        problemes.append(_("Choisissez au moins une colonne qui désigne le client : code client, SIREN, "
+                           "ancien numéro ou nom du client."))
     return problemes
 
 
@@ -141,6 +144,16 @@ def _decimal(texte):
     if d < 0 or not d.is_finite():
         raise ValueError
     return d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def siren_valide(chiffres):
+    """Clé de Luhn du SIREN (9 chiffres) : un chiffre sur deux doublé en partant de la droite, la somme
+    doit être un multiple de 10. Repère la plupart des fautes de frappe (un chiffre faux, deux inversés)."""
+    total = 0
+    for rang, chiffre in enumerate(reversed(chiffres)):
+        n = int(chiffre) * (2 if rang % 2 else 1)
+        total += n - 9 if n > 9 else n
+    return total % 10 == 0
 
 
 OUI = {"oui", "o", "yes", "y", "1", "vrai", "true", "x", "actif", "active"}
@@ -202,13 +215,16 @@ class Ligne:
     valeurs: dict = field(default_factory=dict)
     erreurs: list = field(default_factory=list)
     avertissements: list = field(default_factory=list)
-    action: str = "creer"  # creer, completer, maj, ignorer, erreur
+    action: str = "creer"  # creer, completer, maj, rattacher, ignorer, erreur
     existant: object = None
     motif: str = ""
+    client: object = None  # contacts : le client de rattachement trouvé
 
     @property
     def titre(self):
         v = self.valeurs
+        if self.client is not None or any(k in v for k in RATTACHEMENT):
+            return f"{v.get('prenom', '')} {v.get('nom', '')}".strip()
         if "libelle" in v:
             return v["libelle"]
         if v.get("categorie") == "particulier" and v.get("prenom"):
@@ -218,6 +234,8 @@ class Ligne:
     @property
     def sous_titre(self):
         v = self.valeurs
+        if self.client is not None:
+            return f"{self.client.code_client} {self.client.nom}"  # l'e-mail a sa propre colonne
         morceaux = [v.get(k) for k in ("reference", "marque", "commune", "siren", "email") if v.get(k)]
         return " · ".join(str(m) for m in morceaux[:3])
 
@@ -258,6 +276,10 @@ def _convertir_client(ligne, brut_par_champ, defaut_statut):
                     chiffres = chiffres[:9]
                 if len(chiffres) != 9:
                     ligne.erreurs.append((_("SIREN « %(texte)s » : 9 chiffres attendus (ou un SIRET de 14)") % {"texte": texte}))
+                    continue
+                if not siren_valide(chiffres):
+                    ligne.erreurs.append(_("SIREN « %(texte)s » invalide : la clé de contrôle ne correspond pas "
+                                           "(faute de frappe ?)") % {"texte": texte})
                     continue
                 v[code] = chiffres
             elif code == "duns":
@@ -394,10 +416,204 @@ def _index_articles():
     return index
 
 
+# --- Analyse : contacts --------------------------------------------------------
+
+ROLES_CONTACT = {"cle": "contacts_cles", "contrat": "contacts_contrat", "facturation": "contacts_facturation"}
+
+
+def _convertir_contact(ligne, brut_par_champ, defaut=None):
+    v = ligne.valeurs
+    for code, texte in brut_par_champ.items():
+        if not texte:
+            continue
+        try:
+            if code == "client_code":
+                v[code] = re.sub(r"\s", "", texte).upper()
+            elif code == "client_siren":
+                chiffres = re.sub(r"\D", "", texte)
+                if len(chiffres) == 14:
+                    chiffres = chiffres[:9]
+                if len(chiffres) != 9:
+                    ligne.avertissements.append(
+                        _("SIREN du client « %(texte)s » ignoré : 9 chiffres attendus (ou un SIRET de 14)")
+                        % {"texte": texte})
+                    continue
+                if not siren_valide(chiffres):
+                    ligne.avertissements.append(
+                        _("SIREN du client « %(texte)s » ignoré : la clé de contrôle ne correspond pas "
+                          "(faute de frappe ?)") % {"texte": texte})
+                    continue
+                v[code] = chiffres
+            elif code in ("client_reference", "client_nom"):
+                v[code] = texte
+            elif code == "email":
+                try:
+                    validate_email(texte)
+                except ValidationError:
+                    ligne.avertissements.append((_("e-mail « %(texte)s » ignoré : adresse invalide") % {"texte": texte}))
+                    continue
+                v[code] = texte.lower()
+            elif code in ROLES_CONTACT:
+                v[code] = _booleen(texte)
+            else:
+                v[code] = _texte(ligne, Contact, code, texte)
+        except ValueError:
+            cible = par_code("contacts")[code]
+            ligne.avertissements.append(
+                _("%(libelle)s « %(texte)s » non reconnu (oui ou non attendu), ignoré")
+                % {"libelle": cible.libelle, "texte": texte})
+    if not v.get("nom"):
+        if v.get("prenom"):  # une seule colonne de nom remplie : on la garde comme nom
+            v["nom"] = v.pop("prenom")
+        else:
+            ligne.erreurs.append(_("Nom du contact vide"))
+    if not any(v.get(k) for k in RATTACHEMENT):
+        ligne.erreurs.append(_("Aucun client indiqué : code client, SIREN, ancien numéro ou nom du client"))
+
+
+def _index_rattachement():
+    """Clients repérables par code (unique), SIREN, ancien numéro et nom (plusieurs possibles)."""
+    index = {"client_code": {}, "client_siren": {}, "client_reference": {}, "client_nom": {}}
+    for c in Client.objects.only("pk", "nom", "siren", "reference_externe", "code_client"):
+        if c.code_client:
+            index["client_code"].setdefault(c.code_client.upper(), []).append(c)
+        if c.siren:
+            index["client_siren"].setdefault(c.siren, []).append(c)
+        if c.reference_externe:
+            index["client_reference"].setdefault(normaliser(c.reference_externe), []).append(c)
+        index["client_nom"].setdefault(normaliser(c.nom), []).append(c)
+    return index
+
+
+def _trouver_client(ligne, index):
+    """Le client désigné par la ligne, du repère le plus sûr (code) au moins sûr (nom exact)."""
+    v = ligne.valeurs
+    reperes = [("client_code", _("code client"), v.get("client_code", "")),
+               ("client_siren", "SIREN", v.get("client_siren", "")),
+               ("client_reference", _("ancien numéro"), normaliser(v.get("client_reference", ""))),
+               ("client_nom", _("nom"), normaliser(v.get("client_nom", "")))]
+    trouves, absents, ambigus = [], [], []
+    for cle, libelle, valeur in reperes:
+        if not valeur:
+            continue
+        clients = index[cle].get(valeur, [])
+        if len(clients) == 1:
+            trouves.append((libelle, clients[0]))
+        elif clients:
+            ambigus.append(libelle)
+        else:
+            absents.append((cle, libelle))
+    if v.get("client_code") and not index["client_code"].get(v["client_code"]):
+        ligne.erreurs.append(_("Aucun client avec le code « %(code)s »") % {"code": v["client_code"]})
+        return None
+    distincts = {c.pk: c for _x, c in trouves}
+    if len(distincts) > 1:
+        ligne.erreurs.append(_("Repères contradictoires : %(detail)s") % {"detail": ", ".join(
+            f"{libelle} → {c.code_client} {c.nom}" for libelle, c in trouves)})
+        return None
+    if not distincts:
+        if ambigus:
+            ligne.erreurs.append(_("Plusieurs clients correspondent (%(reperes)s) : ajoutez le code client")
+                                 % {"reperes": ", ".join(ambigus)})
+        else:
+            ligne.erreurs.append(_("Aucun client trouvé : créez d'abord le client ou corrigez la ligne"))
+        return None
+    for cle, libelle in absents:
+        ligne.avertissements.append(_("%(repere)s « %(valeur)s » différent de la fiche du client")
+                                    % {"repere": str(libelle).capitalize(), "valeur": v.get(cle)})
+    return next(iter(distincts.values()))
+
+
+def _index_contacts():
+    """Contacts par client (e-mail, puis prénom + nom) et par e-mail, tous clients confondus."""
+    par_client, par_email = {}, {}
+    for contact in Contact.objects.prefetch_related("clients").order_by("parti_le", "pk"):
+        email = contact.email.lower()
+        if email:
+            par_email.setdefault(email, contact)
+        cle_nom = (normaliser(contact.prenom), normaliser(contact.nom))
+        for client in contact.clients.all():
+            repertoire = par_client.setdefault(client.pk, {"email": {}, "nom": {}})
+            if email:
+                repertoire["email"].setdefault(email, contact)
+            repertoire["nom"].setdefault(cle_nom, contact)
+    return par_client, par_email
+
+
+def _analyser_contacts(imp):
+    index = _index_rattachement()
+    par_client, par_email = _index_contacts()
+    colonnes = {int(i): champ for i, champ in imp.correspondances.items() if champ}
+    vus_fichier = {}
+    resultat = []
+    for numero, valeurs in imp.lignes:
+        ligne = Ligne(numero, valeurs)
+        _convertir_contact(ligne, {champ: valeurs[i] for i, champ in colonnes.items() if i < len(valeurs)})
+        if not ligne.erreurs:
+            ligne.client = _trouver_client(ligne, index)
+        if ligne.erreurs:
+            ligne.action = "erreur"
+            resultat.append(ligne)
+            continue
+        v = ligne.valeurs
+        email = v.get("email", "")
+        cle_nom = (normaliser(v.get("prenom", "")), normaliser(v["nom"]))
+        cles = [("email", email)] if email else [("nom", cle_nom)]
+        deja = next((vus_fichier[(ligne.client.pk, k, c)] for k, c in cles
+                     if (ligne.client.pk, k, c) in vus_fichier), None)
+        if deja:
+            ligne.action = "ignorer"
+            ligne.motif = _("même contact que la ligne %(valeur)s du fichier pour ce client") % {"valeur": deja}
+        else:
+            repertoire = par_client.get(ligne.client.pk, {"email": {}, "nom": {}})
+            existant = repertoire["email"].get(email) if email else None
+            homonyme = repertoire["nom"].get(cle_nom)
+            if existant is None and homonyme is not None and (not email or not homonyme.email):
+                existant = homonyme  # même prénom et nom, sans e-mail connu : c'est la même personne
+            if existant is None and email and email in par_email:
+                ligne.existant, ligne.action = par_email[email], "rattacher"
+                ligne.motif = _("%(nom)s existe déjà chez un autre client : rattaché aussi à celui-ci") % {
+                    "nom": par_email[email]}
+            elif existant is not None:
+                ligne.existant = existant
+                ligne.action = imp.doublons
+                ligne.motif = _("déjà parmi les contacts de %(client)s") % {
+                    "client": f"{ligne.client.code_client} {ligne.client.nom}"}
+            for k, c in cles:
+                vus_fichier.setdefault((ligne.client.pk, k, c), numero)
+        resultat.append(ligne)
+    return resultat
+
+
+CHAMPS_CONTACT_SEUL = ("prenom", "nom", "role", "email", "telephone", "mobile")
+
+
+def _ecrire_contact(ligne, user):
+    v = ligne.valeurs
+    client = Client.objects.get(pk=ligne.client.pk)
+    valeurs = {k: v[k] for k in CHAMPS_CONTACT_SEUL if v.get(k)}
+    if ligne.existant is None:
+        contact = Contact.objects.create(**valeurs)
+    else:
+        contact = Contact.objects.get(pk=ligne.existant.pk)
+        # Un contact déjà connu ailleurs n'est que complété : ses autres clients le partagent.
+        if _affecter(contact, valeurs, "maj" if ligne.action == "maj" else "completer"):
+            contact.save()
+    contact.clients.add(client)
+    for code, relation in ROLES_CONTACT.items():
+        if v.get(code) is True:
+            getattr(client, relation).add(contact)
+        elif v.get(code) is False and ligne.action == "maj":
+            getattr(client, relation).remove(contact)
+    return contact
+
+
 # --- Analyse commune -------------------------------------------------------------
 
 def analyser(imp):
     """Toutes les lignes du fichier, converties et classées (créer, compléter, ignorer, erreur)."""
+    if imp.type == Importation.Type.CONTACTS:
+        return _analyser_contacts(imp)
     clients = imp.type == Importation.Type.CLIENTS
     index = _index_clients() if clients else _index_articles()
     cles = _cles_client if clients else _cles_article
@@ -440,7 +656,7 @@ def _nom_existant(obj):
 
 
 def compter(lignes):
-    total = {"creer": 0, "completer": 0, "maj": 0, "ignorer": 0, "erreur": 0}
+    total = {"creer": 0, "completer": 0, "maj": 0, "rattacher": 0, "ignorer": 0, "erreur": 0}
     for ligne in lignes:
         total[ligne.action] += 1
     total["avertissements"] = sum(1 for ligne in lignes if ligne.avertissements and ligne.action != "erreur")
@@ -534,7 +750,8 @@ def _ecrire_article(ligne, user):
 def executer(imp, user):
     """Écrit les lignes valides, chacune dans sa transaction ; renvoie et enregistre le rapport."""
     lignes = analyser(imp)
-    ecrire = _ecrire_client if imp.type == Importation.Type.CLIENTS else _ecrire_article
+    ecrire = {Importation.Type.CLIENTS: _ecrire_client, Importation.Type.CONTACTS: _ecrire_contact}.get(
+        imp.type, _ecrire_article)
     compte = {"crees": 0, "mis_a_jour": 0, "ignores": 0, "erreurs": 0}
     details, crees = [], []
     for ligne in lignes:
@@ -564,8 +781,11 @@ def executer(imp, user):
             compte["mis_a_jour"] += 1
         entree = {"ligne": ligne.numero, "action": "creer" if ligne.existant is None else ligne.action,
                   "titre": str(obj), "pk": obj.pk,
-                  "code": getattr(obj, "code_client", None) or getattr(obj, "reference", ""),
+                  "code": (ligne.client.code_client if ligne.client is not None
+                           else getattr(obj, "code_client", None) or getattr(obj, "reference", "")),
                   "message": ", ".join(ligne.avertissements)}
+        if ligne.client is not None:
+            entree["client"] = ligne.client.nom
         details.append(entree)
     imp.rapport = {"compte": compte, "details": details, "crees": crees}
     imp.etat = Importation.Etat.TERMINEE

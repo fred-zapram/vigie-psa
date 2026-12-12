@@ -45,3 +45,79 @@
   .saisie-temps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .saisie-temps input[name$="description"] { grid-column: 1 / -1; }
 }
+
+/* Planning : frise des projets et des ressources ------------------------------ */
+.plan-barre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.plan-nav { display: inline-flex; gap: 4px; }
+.plan-nav .bouton { min-width: 36px; justify-content: center; }
+.plan-personne { width: auto; min-width: 190px; margin-left: auto; }
+.plan { padding: 0; overflow: hidden; margin-bottom: 10px; }
+.plan-defile { overflow-x: auto; }
+.plan-grille { display: grid; grid-template-columns: 200px repeat(var(--jours), minmax(46px, 1fr));
+  grid-template-rows: repeat(var(--voies, 1), var(--haut-voie, 30px)) auto; row-gap: 4px; min-width: calc(200px + var(--jours) * 46px); }
+.plan-grille--tete { --voies: 1; grid-template-rows: auto; position: sticky; top: 0; z-index: 3; background: var(--surface);
+  border-bottom: 1px solid var(--trait); }
+.plan-jour { display: flex; flex-direction: column; align-items: center; padding: 8px 0 6px; font-size: 11.5px;
+  color: var(--texte-3); text-transform: capitalize; line-height: 1.2; position: relative; }
+.plan-jour b { font-size: 14px; color: var(--texte); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-jour { padding-top: 14px; }
+.plan-jour small { position: absolute; top: 2px; left: 6px; font-size: 10px; color: var(--accent); font-weight: 600; }
+.plan-jour--we { background: var(--surface-2); }
+.plan-jour--aujourdhui b { background: var(--accent); color: var(--accent-texte); border-radius: 999px; padding: 1px 7px; }
+.plan-titre { grid-column: 1; grid-row: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  position: sticky; left: 0; z-index: 2; background: var(--surface); border-right: 1px solid var(--trait); min-width: 0; }
+.plan-titre a { font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-titre small { max-width: 100%; color: var(--texte-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-ligne:not(.plan-ligne--personne) .plan-titre { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.plan-ligne--personne .plan-titre span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.plan-titre--coin { grid-row: 1; }
+.avatar--petit { width: 26px; height: 26px; border-radius: 8px; font-size: 11px; }
+.avatar--vide { background: var(--surface-2); color: var(--texte-3); border: 1px dashed var(--trait-fort); }
+.plan-ligne { border-bottom: 1px solid var(--trait); padding: 5px 0; }
+.plan-case { grid-row: 1 / -1; border-left: 1px solid var(--trait); margin: -5px 0; }
+.plan-case--we { background: var(--surface-2); }
+.plan-case--aujourdhui { background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: inset 2px 0 0 var(--accent); }
+.plan-section { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 14px 14px 8px;
+  border-bottom: 1px solid var(--trait); position: sticky; left: 0; max-width: 100vw; }
+.plan-section h2 { margin: 0; font-size: 15px; }
+.plan-vide { padding: 18px 14px; color: var(--texte-3); font-size: 13.5px; position: sticky; left: 0; }
+.plan-barre-objet { z-index: 1; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 2px; padding: 0 8px;
+  height: 30px; border-radius: var(--rayon-petit); font-size: 12.5px; text-decoration: none; color: var(--texte);
+  background: var(--surface-2); border: 1px solid var(--trait-fort); border-left-width: 3px; overflow: hidden; }
+.plan-barre-objet:hover { border-color: var(--accent); color: var(--texte); }
+.plan-barre-objet:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.plan-barre-texte { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-barre-texte b { font-weight: 600; color: var(--texte-2); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.plan-heure { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--accent); }
+.plan-ligne--personne { --haut-voie: 42px; }
+.plan-barre-objet--tache { height: 42px; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px;
+  padding: 0 7px; line-height: 1.25; }
+.plan-tache-haut { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--texte-3);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.plan-barre-objet--tache .plan-barre-texte { font-weight: 550; }
+.plan-barre-objet--projet { background: var(--accent-fond); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 550; }
+.plan-ton--info { border-left-color: var(--accent); }
+.plan-ton--attention { border-left-color: var(--attention); }
+.plan-ton--ok { border-left-color: var(--ok); opacity: .72; }
+.plan-ton--neutre { border-left-color: var(--trait-fort); }
+.plan-ton--ok .plan-barre-texte { text-decoration: line-through; text-decoration-color: var(--texte-3); }
+.plan-retard { box-shadow: inset 0 -2px 0 var(--alerte); }
+.plan-coupe-avant { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+.plan-coupe-apres { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+.plan-equipe { display: inline-flex; flex: none; }
+.plan-avatar { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; font-size: 9.5px;
+  font-weight: 650; background: var(--surface); color: var(--texte-2); border: 1.5px solid var(--accent-fond); margin-left: -5px; }
+.plan-charge { display: contents; }
+.plan-charge-jour { grid-row: -2 / -1; z-index: 1; text-align: center; font-size: 11px; color: var(--texte-3);
+  font-variant-numeric: tabular-nums; padding-top: 2px; }
+.plan-charge--ok { color: var(--ok); }
+.plan-charge--attention { color: var(--attention); font-weight: 600; }
+.plan-charge--alerte { color: var(--alerte); font-weight: 650; }
+
+.agenda-etat { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.agenda-etapes { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--texte-2); }
+
+@media (max-width: 860px) {
+  .plan-grille { grid-template-columns: 132px repeat(var(--jours), minmax(40px, 1fr)); min-width: calc(132px + var(--jours) * 40px); }
+  .plan-personne { margin-left: 0; width: 100%; }
+}

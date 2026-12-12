@@ -1,19 +1,19 @@
-# Zapram PSA sans conteneur : les tâches planifiées (docs/installation/vm-sans-conteneur.md).
+# Vigie PSA sans conteneur : les tâches planifiées (docs/installation/vm-sans-conteneur.md).
 [Unit]
-Description=Zapram PSA (tâches planifiées)
-After=network-online.target postgresql.service zapram-psa.service
+Description=Vigie PSA (tâches planifiées)
+After=network-online.target postgresql.service vigie-psa.service
 Wants=network-online.target
 
 [Service]
 User=psa
 Group=psa
-WorkingDirectory=/opt/zapram-psa
-EnvironmentFile=/etc/zapram-psa/psa.env
+WorkingDirectory=/opt/vigie-psa
+EnvironmentFile=/etc/vigie-psa/psa.env
 # Secrets chiffrés sur le disque, déchiffrés en mémoire pour ce seul service (psa-secrets).
 ImportCredential=psa.*
-Environment=XDG_CACHE_HOME=/var/cache/zapram-psa
-CacheDirectory=zapram-psa
-ExecStart=/opt/zapram-psa/.venv/bin/python manage.py psa_planificateur
+Environment=XDG_CACHE_HOME=/var/cache/vigie-psa
+CacheDirectory=vigie-psa
+ExecStart=/opt/vigie-psa/.venv/bin/python manage.py psa_planificateur
 Restart=on-failure
 # Durcissement
 NoNewPrivileges=yes
@@ -21,7 +21,7 @@ PrivateTmp=yes
 PrivateDevices=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=/var/lib/zapram-psa
+ReadWritePaths=/var/lib/vigie-psa
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

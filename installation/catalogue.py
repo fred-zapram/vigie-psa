@@ -95,6 +95,12 @@ def _rdv():
 
 
 def _agenda():
+    if getattr(settings, "AGENDA_M365_CLIENT_ID", ""):
+        return "microsoft365"
+    if getattr(settings, "AGENDA_GOOGLE_CLE_JSON", ""):
+        return "google"
+    if getattr(settings, "AGENDA_CALDAV_UTILISATEUR", ""):
+        return "caldav" if getattr(settings, "AGENDA_CALDAV_URL", "") else "infomaniak"
     return "nextcloud" if getattr(settings, "NEXTCLOUD_URL", "") and getattr(settings, "NEXTCLOUD_AGENDA", "") else ""
 
 
@@ -148,14 +154,27 @@ RDV = Question(
 )
 
 AGENDA = Question(
-    "agenda", _("Agenda de l'équipe"),
-    _("Où le PSA inscrit les interventions et rendez-vous."),
+    "agenda", _("Agenda de l'entreprise"),
+    _("L'agenda que l'entreprise utilise : le planning des projets y écrit les tâches et projets de chacun "
+      "(Projets › Planning › Mon agenda). Les interventions des bons de commande vont encore dans Nextcloud."),
     (
-        Choix("nextcloud", _("Nextcloud Agenda"), variables=("NEXTCLOUD_URL", "NEXTCLOUD_UTILISATEUR",
-                                                         "NEXTCLOUD_MOT_DE_PASSE", "NEXTCLOUD_AGENDA")),
-        Choix("infomaniak", "Infomaniak Calendar", statut="prevu"),
-        Choix("google", _("Google Agenda"), statut="prevu"),
-        Choix("microsoft365", "Microsoft 365 (Outlook)", statut="prevu"),
+        Choix("nextcloud", _("Nextcloud Agenda"), aide=_("Le compte de service crée l'agenda « Planning » de "
+                                                         "chacun et le lui partage."),
+              variables=("NEXTCLOUD_URL", "NEXTCLOUD_UTILISATEUR", "NEXTCLOUD_MOT_DE_PASSE", "NEXTCLOUD_AGENDA")),
+        Choix("infomaniak", "Infomaniak Calendar", aide=_("Compte de service Infomaniak (mot de passe "
+                                                          "d'application) ; chacun lui partage un agenda en "
+                                                          "écriture."),
+              variables=("AGENDA_CALDAV_UTILISATEUR", "AGENDA_CALDAV_MOT_DE_PASSE")),
+        Choix("microsoft365", "Microsoft 365 (Outlook)", aide=_("Application Entra ID, permission "
+                                                                "d'application Calendars.ReadWrite "
+                                                                "(consentement administrateur)."),
+              variables=("AGENDA_M365_LOCATAIRE", "AGENDA_M365_CLIENT_ID", "AGENDA_M365_SECRET")),
+        Choix("google", _("Google Agenda"), aide=_("Compte de service avec délégation à l'échelle du domaine, "
+                                                   "portée https://www.googleapis.com/auth/calendar."),
+              variables=("AGENDA_GOOGLE_CLE_JSON",)),
+        Choix("caldav", _("Autre serveur CalDAV"), aide=_("SOGo, Radicale, Baïkal… : compte de service et "
+                                                         "agendas partagés en écriture."),
+              variables=("AGENDA_CALDAV_URL", "AGENDA_CALDAV_UTILISATEUR", "AGENDA_CALDAV_MOT_DE_PASSE")),
         Choix("aucun", _("Aucun")),
     ),
     detecter=_agenda,

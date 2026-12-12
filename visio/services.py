@@ -25,7 +25,7 @@ def lancer(ticket, utilisateur, connecteur, *, envoyer=True):
 
 
 def pour_rendez_vous(rdv, utilisateur, connecteur):
-    """Crée la réunion du rendez-vous et remet l'événement à jour dans l'agenda Nextcloud.
+    """Crée la réunion du rendez-vous et remet l'événement à jour dans l'agenda de l'entreprise.
 
     Renvoie (visio, avertissement) : l'avertissement dit si l'agenda n'a pas pu être mis à jour.
     """
@@ -43,5 +43,5 @@ def pour_rendez_vous(rdv, utilisateur, connecteur):
         try:
             agenda.ecrire(rdv)
         except agenda.AgendaIndisponible as e:
-            avertissement = (_("Le lien n'a pas pu être ajouté à l'agenda Nextcloud : %(e)s") % {"e": e})
+            avertissement = (_("Le lien n'a pas pu être ajouté à l'agenda de l'entreprise : %(e)s") % {"e": e})
     return visio, avertissement
