@@ -31,7 +31,7 @@ l'équipe, les clients écrivant au support par e-mail.
    - type de client **Confidential**, redirection stricte `https://psa.example.com/oidc/callback/` ;
    - clé de signature : le certificat auto-signé d'Authentik (RS256) ;
    - scopes : `openid`, `email`, `profile` (le scope `profile` d'Authentik porte `groups`).
-2. *Applications › Create* : nom « Zapram PSA », slug `psa`, fournisseur ci-dessus, lien
+2. *Applications › Create* : nom « Vigie PSA », slug `psa`, fournisseur ci-dessus, lien
    `https://psa.example.com`.
 3. **Liaison de groupe obligatoire** sur l'application (*Policy / Group / User Bindings*) :
    `PSA - utilisateurs` et `PSA - administrateurs`. Une application Authentik sans liaison est
@@ -92,7 +92,7 @@ l'équipe, les clients écrivant au support par e-mail.
 Entra envoie les groupes sous forme d'identifiants, pas de noms : le PSA s'appuie donc sur les
 **rôles d'application**, dont la valeur est un texte choisi.
 
-1. *Entra ID › App registrations › New registration* : « Zapram PSA », comptes de ce seul
+1. *Entra ID › App registrations › New registration* : « Vigie PSA », comptes de ce seul
    annuaire, redirection **Web** `https://psa.example.com/oidc/callback/`. *Front-channel logout* :
    `https://psa.example.com/admin/login/`.
 2. *Certificates & secrets › New client secret* : la valeur s'enregistre par
@@ -100,7 +100,7 @@ Entra envoie les groupes sous forme d'identifiants, pas de noms : le PSA s'appui
 3. *App roles › Create app role* (membres : Users/Groups). Les valeurs n'acceptent pas d'espace :
    par exemple `PSA.Utilisateurs`, `PSA.Administrateurs`, `PSA.Commerce`, `PSA.Technique`.
 4. *Token configuration › Add optional claim › ID* : `email`.
-5. *Enterprise applications › Zapram PSA* : *Assignment required* = Oui, puis *Users and groups* :
+5. *Enterprise applications › Vigie PSA* : *Assignment required* = Oui, puis *Users and groups* :
    attribuer les rôles aux personnes ou aux groupes. La double authentification se règle par
    l'accès conditionnel.
 6. Réglages du PSA (`<locataire>` = identifiant de l'annuaire) :
@@ -119,6 +119,11 @@ Entra envoie les groupes sous forme d'identifiants, pas de noms : le PSA s'appui
 
    Les rôles et l'adresse ne figurent que dans le jeton d'identité : le PSA les y lit (après
    vérification de sa signature) quand l'userinfo ne les donne pas.
+
+## Sans fournisseur d'identité
+
+Le PSA fonctionne aussi avec ses propres comptes : mot de passe, lien de connexion par mail, mot
+de passe oublié et double authentification obligatoire. Voir [connexion-locale.md](connexion-locale.md).
 
 ## Compte de secours
 

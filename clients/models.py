@@ -1,4 +1,4 @@
-"""Données clients de Zapram PSA (lot 1 : le socle).
+"""Données clients de Vigie PSA (lot 1 : le socle).
 
 Un Client est un professionnel ou un particulier, du premier contact
 (suspect, prospect) à la fin de la relation (ancien client). Les modules

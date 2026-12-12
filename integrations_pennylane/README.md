@@ -46,7 +46,7 @@ manque, la synchro le note au journal sans rien effacer.
 ## Mise en service
 
 1. Pennylane, offre Essentiel ou plus : *Paramètres › Connectivité › Développeurs › Générer un jeton d'API*,
-   nom « Zapram PSA », API V2 « Read and write », durée illimitée (ou 12 mois, à renouveler).
+   nom « Vigie PSA », API V2 « Read and write », durée illimitée (ou 12 mois, à renouveler).
 2. Jeton rangé dans votre coffre à secrets, puis déclaré en variable d'environnement secrète
    `INTEGRATION_PENNYLANE_JETON`, et redémarrer le PSA.
 3. *Réglages › Intégrations › Pennylane* : *Tester la connexion*, activer, lancer *Clients* puis

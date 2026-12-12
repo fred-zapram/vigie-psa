@@ -19,10 +19,12 @@ class ProjetsConfig(AppConfig):
             "modele": '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
             "colonnes": '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/>'
                         '<rect x="17" y="4" width="4" height="16" rx="1.5"/>',
+            "planning": '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h6M10 17h7"/>',
             "liste": '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/>'
                      '<circle cx="4.5" cy="18" r="1"/>',
         })
         brancher_chrono()
+        from . import signaux  # noqa: F401 — synchronisation des agendas de planning
 
 
 def brancher_chrono():

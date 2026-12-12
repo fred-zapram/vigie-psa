@@ -1,4 +1,4 @@
-# Zapram PSA
+# Vigie PSA
 
 **🇫🇷 [Français](#-français)** · **🇺🇸 [English (US)](#-english-us)**
 
@@ -37,11 +37,11 @@ Interface en français et en anglais (britannique ou américain), au choix de ch
   </tr>
 </table>
 
-Captures prises avec le thème par défaut et des données fictives. Sa palette décline le Pantone
-14-4812 Aqua Splash, avec des contrastes WCAG AA en mode clair et sombre. Les couleurs, le logo et
+Captures prises avec le thème par défaut et des données fictives. Sa palette reprend la charte
+Zapram (Bleu Klein, Bleu nuit, Bleu ciel), avec des contrastes WCAG AA en mode clair et sombre. Les couleurs, le logo et
 l'identité des PDF se règlent par un thème ([docs/configuration.md](docs/configuration.md)).
 
-### Ce que fait Zapram PSA
+### Ce que fait Vigie PSA
 
 | Module | En bref |
 | --- | --- |
@@ -67,13 +67,13 @@ et des règles métier est dans [docs/fonctionnalites.md](docs/fonctionnalites.m
 En bref, avec Docker Compose sur une VM Ubuntu 24.04 dont le nom pointe déjà vers elle :
 
 ```sh
-git clone https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa && cd /opt/zapram-psa
+git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa && cd /opt/vigie-psa
 cp .env.exemple .env && nano .env                # société, domaines, connexion ; aucun mot de passe
 sudo install -m 755 outils/psa-secrets /usr/local/sbin/
 sudo psa-secrets generer DJANGO_SECRET_KEY       # secrets chiffrés sur le disque, jamais affichés
 sudo psa-secrets generer POSTGRES_PASSWORD 32
-sudo cp systemd/zapram-psa-compose.service /etc/systemd/system/zapram-psa.service
-sudo systemctl enable --now zapram-psa
+sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
+sudo systemctl enable --now vigie-psa
 ```
 
 Puis : [brancher le fournisseur d'identité](docs/identite.md), [régler l'installation](docs/configuration.md)
@@ -85,6 +85,7 @@ et [mettre en place les sauvegardes](docs/exploitation.md).
 - [Référence des réglages](docs/configuration.md)
 - [Secrets : chiffrés sur le disque, déchiffrés en mémoire](docs/secrets.md)
 - [Connexion : Authentik, Keycloak, Microsoft Entra ID](docs/identite.md)
+- [Sans fournisseur d'identité : comptes locaux, lien de connexion, double authentification](docs/connexion-locale.md)
 - [Exploitation : sauvegardes, restauration, mises à jour, supervision](docs/exploitation.md)
 - [Fonctionnalités et règles métier](docs/fonctionnalites.md)
 - [Développer et contribuer](docs/developpement.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -100,7 +101,7 @@ Signaler une faille : [SECURITY.md](SECURITY.md).
 
 ### Qui est derrière, et prestations
 
-Zapram PSA est conçu et développé par Fred Beurrier, société [Zapram](https://www.zapram.fr), avec l'aide de
+Vigie PSA est conçu et développé par Fred Beurrier, société [Zapram](https://www.zapram.fr), avec l'aide de
 Claude Code. Il est né d'un besoin réel : gérer une activité de services informatiques avec un
 seul outil.
 
@@ -113,12 +114,14 @@ l'infogérance de votre système d'information. Contact : [www.zapram.fr](https:
 
 ### Licence
 
-Zapram PSA est un logiciel libre distribué sous la licence
+Vigie PSA est un logiciel libre distribué sous la licence
 [GNU Affero General Public License, version 3 ou ultérieure](LICENSE). Si vous proposez une version
 modifiée à des utilisateurs à travers un réseau, vous devez leur donner accès à son code source.
-Composants tiers : voir [NOTICE](NOTICE).
+Condition supplémentaire (article 7 b) : la mention « Développé par Zapram » et son logo restent
+affichés dans l'interface ; couleurs, nom et logo de votre société sont libres. Détails et composants
+tiers : voir [NOTICE](NOTICE).
 
-[↑ Haut de page](#zapram-psa)
+[↑ Haut de page](#vigie-psa)
 
 ---
 
@@ -154,11 +157,11 @@ The interface is available in French and English (UK or US), chosen by each user
   </tr>
 </table>
 
-Screenshots taken with the default theme and sample data. Its palette is built around Pantone
-14-4812 Aqua Splash, with WCAG AA contrast in both light and dark mode. Colors, logo and PDF
+Screenshots taken with the default theme and sample data. Its palette follows the Zapram
+brand colors (Klein blue, night blue, sky blue), with WCAG AA contrast in both light and dark mode. Colors, logo and PDF
 branding are set through a theme ([docs/configuration.md](docs/configuration.md), in French).
 
-### What Zapram PSA does
+### What Vigie PSA does
 
 | Module | In short |
 | --- | --- |
@@ -184,13 +187,13 @@ are described in [docs/fonctionnalites.md](docs/fonctionnalites.md) (in French).
 In short, with Docker Compose on an Ubuntu 24.04 VM whose domain name already points to it:
 
 ```sh
-git clone https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa && cd /opt/zapram-psa
+git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa && cd /opt/vigie-psa
 cp .env.exemple .env && nano .env                # company, domains, sign-in; no passwords
 sudo install -m 755 outils/psa-secrets /usr/local/sbin/
 sudo psa-secrets generer DJANGO_SECRET_KEY       # secrets encrypted on disk, never displayed
 sudo psa-secrets generer POSTGRES_PASSWORD 32
-sudo cp systemd/zapram-psa-compose.service /etc/systemd/system/zapram-psa.service
-sudo systemctl enable --now zapram-psa
+sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
+sudo systemctl enable --now vigie-psa
 ```
 
 Then [connect your identity provider](docs/identite.md), [configure the installation](docs/configuration.md)
@@ -203,6 +206,7 @@ set `PSA_LANGUE=en-us`.
 - [Settings reference](docs/configuration.md)
 - [Secrets: encrypted on disk, decrypted in memory](docs/secrets.md)
 - [Sign-in: Authentik, Keycloak, Microsoft Entra ID](docs/identite.md)
+- [Without an identity provider: local accounts, sign-in link, two-factor authentication](docs/connexion-locale.md)
 - [Operations: backups, restore, updates, monitoring](docs/exploitation.md)
 - [Features and business rules](docs/fonctionnalites.md)
 - [Development and contributing](docs/developpement.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -218,7 +222,7 @@ To report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ### Who's behind it, and services
 
-Zapram PSA is designed and developed by Fred Beurrier, of [Zapram](https://www.zapram.fr), with
+Vigie PSA is designed and developed by Fred Beurrier, of [Zapram](https://www.zapram.fr), with
 help from Claude Code. It grew out of a real need: running an IT services business with a single
 tool.
 
@@ -231,9 +235,11 @@ business. Contact: [www.zapram.fr](https://www.zapram.fr).
 
 ### License
 
-Zapram PSA is free software distributed under the
+Vigie PSA is free software distributed under the
 [GNU Affero General Public License, version 3 or later](LICENSE). If you make a modified version
 available to users over a network, you must give them access to its source code.
-Third-party components: see [NOTICE](NOTICE).
+Additional term (section 7 b): the “Développé par Zapram” (“Developed by Zapram”) attribution and its
+logo must stay visible in the interface; your own company's colours, name and logo are yours to set.
+Details and third-party components: see [NOTICE](NOTICE).
 
-[↑ Back to top](#zapram-psa)
+[↑ Back to top](#vigie-psa)

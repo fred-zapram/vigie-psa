@@ -7,6 +7,50 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Ajouté
 
+- Agendas : variable `AGENDA_UID_DOMAINE` pour figer le domaine des identifiants des rendez-vous et
+  événements poussés dans les agendas. Changer l'adresse du PSA ne les fait plus réapparaître en double.
+- Mention discrète « Développé par Zapram », avec le logo de l'éditeur, sous le formulaire de connexion et
+  en bas du menu. Elle ne se désactive pas : sa conservation est une condition supplémentaire de la
+  licence (article 7 b de l'AGPL, voir NOTICE).
+- Connexion : radar « vigie » sur le panneau sombre, dessiné par le logiciel et teinté par la couleur
+  `ciel` du thème (aucun thème ne le remplace).
+- Thème par défaut : couleurs de la charte Zapram (Bleu Klein #002395, Bleu nuit #001A75,
+  Bleu ciel #7DA2FF), à la place des teintes Aqua Splash.
+- Connexion sans fournisseur d'identité : identifiant ou adresse mail, « Mot de passe oublié ? »
+  (lien d'une heure à usage unique, mail d'avis après le changement), lien de connexion par mail
+  (15 minutes, usage unique, confirmé par un clic), double authentification par application
+  (TOTP, QR code, 10 codes de secours, obligatoire par défaut), blocage après trop d'essais,
+  journal des connexions et page *Sécurité du compte*. Invitation d'un collègue depuis
+  l'administration (« Envoyer un lien pour choisir le mot de passe »). Rien ne change avec un
+  fournisseur d'identité. Voir `docs/connexion-locale.md`.
+
+- Support : un ticket déposé par le client (portail ou mail) arrive « à qualifier ». Sa fiche affiche
+  un bandeau pour confirmer le client, le demandeur, le type, la catégorie, la priorité et l'assigné ;
+  le bandeau disparaît une fois le ticket qualifié (date et auteur gardés, ligne dans l'historique).
+  Un demandeur pas encore rattaché au client choisi l'est à la validation. Les tickets déjà déposés,
+  encore nouveaux et sans assigné, sont marqués à qualifier par la migration.
+- Projets : écran **Planning** (menu Projet) : frise de 1, 2 ou 4 semaines avec les projets ouverts
+  sur leur durée prévue, puis une ligne par membre de l'équipe avec ses tâches planifiées et sa charge
+  du jour (estimations réparties sur les jours ouvrés, alerte au-delà de `PROJETS_HEURES_JOUR`).
+- Projets : plusieurs personnes par projet (champ « Équipe », en plus du responsable) ; « Les miens »
+  et le planning en tiennent compte.
+- Projets : une tâche a un début et une heure, en plus de l'échéance.
+- Projets : synchronisation du planning avec l'agenda de chacun (*Planning › Mon agenda*), dans l'agenda que
+  l'entreprise a choisi à l'installation (étape « Agenda de l'entreprise ») : Nextcloud, Infomaniak Calendar,
+  Microsoft 365, Google Agenda ou autre serveur CalDAV (variables `AGENDA_*`). Nextcloud, Microsoft 365 et
+  Google : le PSA crée lui-même l'agenda « Planning » de la personne ; Infomaniak et CalDAV : la personne
+  partage un agenda en écriture au compte de service du PSA et en colle l'adresse (aucun mot de passe
+  personnel). Tâches datées (journée, ou créneau si une heure est donnée) et projets dont elle fait partie ;
+  seules les modifications sont réécrites. Commande de rattrapage `projets_synchroniser_agendas` (toutes les
+  30 min dans `psa_planificateur`).
+- Import CSV de contacts (*Réglages › Importation*, onglet Contacts), avec modèle CSV à télécharger,
+  correspondances et aperçu avant validation. Chaque contact est rattaché à un client existant,
+  repéré par son code client, à défaut par son SIREN, son ancien numéro ou son nom exact ; aucun
+  client n'est créé et une ligne sans client trouvé est signalée. Un contact déjà présent chez le
+  client (même e-mail, ou même prénom et nom sans e-mail) est mis à jour ; un contact connu chez un
+  autre client y est rattaché sans doublon. Colonnes de rôles : contact clé, Contrat, Facturation.
+- Import CSV des clients et des contacts : la clé de contrôle du SIREN (ou des 9 premiers chiffres du
+  SIRET) est vérifiée. Clients : ligne en erreur ; contacts : colonne SIREN ignorée avec une remarque.
 - Note privée du ticket : une seule par ticket, toujours visible en tête de la colonne de droite
   (elle flotte en faisant défiler ; sur téléphone, un bouton de l'en-tête y mène). Insertions
   rapides datées et signées (Action, SAD avec le demandeur, Appel, Rappel), enregistrement sans
@@ -27,9 +71,44 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   consoles des clients. `INTEGRATION_UNIFI_CLE` devient facultatif et accepte aussi plusieurs clés.
 - Connecteurs : `bloc_reglages` et `urls_reglages` pour ajouter un bloc et des écrans d'administration à
   la fiche d'un connecteur.
+- Connecteur **1Password** (module Documentation) : à l'arrivée d'un client (création au statut Client,
+  ou passage de Prospect à Client), son coffre « `<code> - <nom>` » est créé par un compte de service
+  1Password, avec l'accès du groupe des techniciens, une note « Lisez-moi » et les mots de passe de
+  l'image disque et de la copie PDF générés. Un coffre existant est retrouvé et rattaché, jamais
+  dupliqué ; une panne laisse le coffre « en attente », repris par la synchronisation « Coffres » ou
+  le bouton de la fiche client. Option : lire les secrets par ce compte de service à la place de
+  1Password Connect, qui ne voit pas les coffres créés après son jeton. Page « Nomenclature »
+  (« Domaine - Objet - Rôle », 10 domaines, étiquettes `psa/<domaine>`). Nouvelle dépendance
+  `onepassword-sdk`. Mode d'emploi : `integrations_onepassword/README.md`.
 
 ### Modifié
 
+- Le logiciel s'appelle désormais **Vigie PSA** (anciennement Zapram PSA) : écrans, e-mails par défaut,
+  documentation. Le dépôt devient `vigie-psa`, l'image `ghcr.io/<propriétaire>/vigie-psa`, les services
+  systemd `vigie-psa*.service` et les dossiers d'une installation sans conteneur `/opt/vigie-psa`,
+  `/etc/vigie-psa`, `/var/lib/vigie-psa`. Une installation existante garde ses services et dossiers
+  actuels, rien à renommer. En Docker Compose, l'image par défaut devient `vigie-psa:latest` : elle n'existe
+  qu'à partir de la première version publiée sous ce nom ; d'ici là, fixer `PSA_IMAGE` sur l'ancienne
+  image `zapram-psa`, qui reste disponible. Restent sous
+  l'ancien nom, exprès : le contexte de chiffrement des clés d'intégration (sinon elles deviendraient
+  illisibles) et l'attribut `zapram_psa` des groupes clients Authentik.
+- Page de connexion : « Vigie PSA réunit pistes, affaires, devis, relances, fiches clients, tickets de
+  support et projets. »
+- Support : le menu Tickets ouvre la liste de tous les tickets ouverts (en attente compris), avec en
+  tête ceux à qualifier, sans client ou sans assigné, marqués d'un repère et annoncés par un bandeau.
+  L'onglet « À qualifier » les regroupe ; la pastille du menu passe en alerte tant qu'il en reste.
+- Support : les tickets s'appellent désormais TKT + année et mois de création + numéro, par exemple
+  TKT2612042 (le numéro reste le compteur global, qui ne repart jamais à zéro : les adresses
+  `/support/42/` ne changent pas). La migration renomme les tickets existants. Les références TKT-0042
+  et ASK-0042 (versions 1.0 et 1.1) restent reconnues partout (objet des mails, recherche,
+  rattachement), sans réglage ; `SUPPORT_PREFIXES_ANCIENS` sert toujours pour d'autres préfixes plus
+  anciens. Les pièces jointes déjà rangées restent où elles sont ; les nouvelles vont dans
+  `Support/TKT2612042/`.
+- Projets : numéros PRJ + année et mois de création + compteur global (PRJ2612001), qui ne repart
+  plus à zéro chaque année. La migration renomme les projets existants dans l'ordre de création et
+  garde l'ancien numéro (PRJ2026-001), toujours trouvé par la recherche de la liste des projets.
+- Chronos de l'en-tête : « TKT2612042 - CLIENT - Sujet du ticket » et « PRJ2612001 - CLIENT - Projet -
+  Tâche », libellé visible à côté du temps sur grand écran.
 - Thème neutre : l'Aqua Splash (couleur « ciel ») se voit aussi en mode clair, avec des titres de menu,
   un liseré et un fond sur l'entrée active et le symbole du logo en Aqua. Captures FR et EN refaites.
 - Réponses types de départ du support signées « L'équipe support » au lieu d'un prénom (nouvelles
@@ -37,6 +116,8 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Corrigé
 
+- Projets : l'ajout rapide d'une tâche proposait les personnes sous leur identifiant du fournisseur
+  d'identité au lieu de leur prénom et nom.
 - Achats et stock : la devise principale de l'installation remplace l'euro écrit en dur (devise
   par défaut des fournisseurs et des commandes, taux de change, valeur du stock, totaux convertis).
   Devise CAD ajoutée aux achats.

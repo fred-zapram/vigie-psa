@@ -9,14 +9,14 @@
   </div>
   <div class="boutons">
     {% if rejets %}<a class="bouton" href="{% url 'importation_rejets' imp.pk %}">{% icone 'importer' 16 %} {% translate "Lignes non importées (CSV)" %}</a>{% endif %}
-    <a class="bouton bouton--principal" href="{% if imp.type == 'clients' %}{% url 'clients' %}{% else %}{% url 'produits' %}{% endif %}">{% if imp.type == 'clients' %}{% translate "Voir les clients" %}{% else %}{% translate "Voir le catalogue" %}{% endif %}</a>
+    <a class="bouton bouton--principal" href="{% if imp.type == 'clients' %}{% url 'clients' %}{% elif imp.type == 'contacts' %}{% url 'contacts' %}{% else %}{% url 'produits' %}{% endif %}">{% if imp.type == 'clients' %}{% translate "Voir les clients" %}{% elif imp.type == 'contacts' %}{% translate "Voir les contacts" %}{% else %}{% translate "Voir le catalogue" %}{% endif %}</a>
   </div>
 </div>
 {% include "importation/_etapes.html" with etape=4 %}
 
 <div class="indicateurs">
   <a class="indicateur" href="?voir=creer" {% if filtre == 'creer' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Créés" %}</div><div class="valeur">{{ compte.crees }}</div></a>
-  <a class="indicateur" href="?voir={% if imp.doublons == 'maj' %}maj{% else %}completer{% endif %}" {% if filtre == 'completer' or filtre == 'maj' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Mis à jour" %}</div><div class="valeur">{{ compte.mis_a_jour }}</div></a>
+  <a class="indicateur" href="?voir=existants" {% if filtre == 'existants' or filtre == 'completer' or filtre == 'maj' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Mis à jour" %}</div><div class="valeur">{{ compte.mis_a_jour }}</div></a>
   <a class="indicateur" href="?voir=ignorer" {% if filtre == 'ignorer' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Ignorés" %}</div><div class="valeur">{{ compte.ignores }}</div><div class="detail">{% translate "doublons" %}</div></a>
   <a class="indicateur{% if compte.erreurs %} indicateur--alerte{% endif %}" href="?voir=erreur" {% if filtre == 'erreur' %}aria-current="true"{% endif %}><div class="libelle">{% translate "En erreur" %}</div><div class="valeur">{{ compte.erreurs }}</div></a>
 </div>
@@ -25,11 +25,11 @@
 <section class="panneau">
   <div class="panneau-tete"><h2>{% translate "Rapport ligne à ligne" %}{% if filtre %} · <a class="petit" href="?">{% translate "tout voir" %}</a>{% endif %}</h2></div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th class="nombre">{% translate "Ligne" %}</th><th>{% translate "Résultat" %}</th><th>{% if imp.type == 'clients' %}{% translate "Client" %}{% else %}{% translate "Article" %}{% endif %}</th><th>{% translate "Détail" %}</th></tr></thead>
+    <thead><tr><th class="nombre">{% translate "Ligne" %}</th><th>{% translate "Résultat" %}</th><th>{% if imp.type == 'clients' %}{% translate "Client" %}{% elif imp.type == 'contacts' %}{% translate "Contact et client" %}{% else %}{% translate "Article" %}{% endif %}</th><th>{% translate "Détail" %}</th></tr></thead>
     <tbody>{% for d in details %}<tr>
       <td class="nombre discret">{{ d.ligne }}</td>
-      <td>{% if d.action == 'creer' %}<span class="pastille pastille--ok">{% translate "Créé" %}</span>{% elif d.action == 'completer' %}<span class="pastille pastille--info">{% translate "Complété" %}</span>{% elif d.action == 'maj' %}<span class="pastille pastille--info">{% translate "Mis à jour" %}</span>{% elif d.action == 'ignorer' %}<span class="pastille pastille--attention">{% translate "Ignoré" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Erreur" %}</span>{% endif %}</td>
-      <td>{% if d.pk and imp.type == 'clients' %}<a href="{% url 'client' d.pk %}">{{ d.titre }}</a><div class="sous-ligne"><span class="code-client">{{ d.code }}</span></div>{% elif d.pk %}<b>{{ d.titre }}</b>{% else %}{{ d.titre|default:"—" }}{% endif %}</td>
+      <td>{% if d.action == 'creer' %}<span class="pastille pastille--ok">{% translate "Créé" %}</span>{% elif d.action == 'completer' %}<span class="pastille pastille--info">{% translate "Complété" %}</span>{% elif d.action == 'maj' %}<span class="pastille pastille--info">{% translate "Mis à jour" %}</span>{% elif d.action == 'rattacher' %}<span class="pastille pastille--info">{% translate "Rattaché" %}</span>{% elif d.action == 'ignorer' %}<span class="pastille pastille--attention">{% translate "Ignoré" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Erreur" %}</span>{% endif %}</td>
+      <td>{% if d.pk and imp.type == 'clients' %}<a href="{% url 'client' d.pk %}">{{ d.titre }}</a><div class="sous-ligne"><span class="code-client">{{ d.code }}</span></div>{% elif d.pk and imp.type == 'contacts' %}<a href="{% url 'contact_modifier' d.pk %}">{{ d.titre }}</a><div class="sous-ligne"><span class="code-client">{{ d.code }}</span>{% if d.client %} {{ d.client }}{% endif %}</div>{% elif d.pk %}<b>{{ d.titre }}</b>{% else %}{{ d.titre|default:"—" }}{% endif %}</td>
       <td class="petit{% if d.action == 'erreur' %}" style="color:var(--alerte){% else %} discret{% endif %}">{{ d.message|default:""|capfirst }}</td>
     </tr>{% empty %}<tr><td colspan="4" class="vide">{% translate "Rien dans cette catégorie." %}</td></tr>{% endfor %}</tbody>
   </table></div>

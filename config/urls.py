@@ -7,8 +7,8 @@ from comptes.views import sante
 from droits import views as droits_vues
 from installation import views as installation_vues
 
-admin.site.site_header = "Zapram PSA · administration"
-admin.site.site_title = "Zapram PSA"
+admin.site.site_header = "Vigie PSA · administration"
+admin.site.site_title = "Vigie PSA"
 admin.site.index_title = "Réglages et données brutes"
 admin.site.site_url = "/"
 
@@ -37,6 +37,7 @@ urlpatterns = [
     path("preferences/menu/replis/", droits_vues.menu_replis_enregistrer, name="menu_replis"),
     path("propositions/", include("annexes.urls")),
     path("propositions/", include("envois.urls_devis")),
+    path("", include("comptes.urls")),
     path("", include("parc.urls")),
     path("", include("espace.urls")),
 ]

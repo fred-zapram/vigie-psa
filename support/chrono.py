@@ -42,9 +42,14 @@ def consigner_probleme(probleme, utilisateur, minutes, donnees):
                                         description=donnees.get("description", "")[:300])
 
 
+def libelle(ticket):
+    """« TKT2612042 - CLIENT - Sujet du ticket », pour l'indicateur des chronos de l'en-tête."""
+    return " - ".join(x for x in (ticket.reference, ticket.client.nom if ticket.client_id else "", ticket.sujet) if x)
+
+
 def inscrire():
     from chrono import cibles
-    cibles.enregistrer(Ticket, libelle=lambda t: f"{t.reference} · {t.sujet}", url=lambda t: f"/support/{t.numero}/",
+    cibles.enregistrer(Ticket, libelle=libelle, url=lambda t: f"/support/{t.numero}/",
                        consigner=consigner, invitation=invitation, formulaire=ArretChronoForm,
                        designation=gettext_lazy("ce ticket"))
     cibles.enregistrer(Probleme, libelle=lambda p: f"{p.reference} · {p.titre}",

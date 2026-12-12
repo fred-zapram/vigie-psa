@@ -1,4 +1,4 @@
-"""Catalogue des modules de Zapram PSA et calcul de ce que chacun peut ouvrir.
+"""Catalogue des modules de Vigie PSA et calcul de ce que chacun peut ouvrir.
 
 Un module = un groupe de la barre latérale. Il est ouvert à tous les utilisateurs du PSA
 ou réservé à des groupes Authentik, réglés dans « Droits d'accès » (/reglages/droits/).

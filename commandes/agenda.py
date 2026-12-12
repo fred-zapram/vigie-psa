@@ -1,4 +1,4 @@
-"""Rendez-vous des bons de commande : cal.diy et l'agenda Nextcloud.
+"""Rendez-vous des bons de commande : cal.diy et l'agenda de l'entreprise.
 
 Deux façons de caler une intervention :
 
@@ -7,17 +7,14 @@ Deux façons de caler une intervention :
    disponibilités dans les agendas connectés, crée l'événement et prévient le PSA par
    un webhook signé (BOOKING_CREATED, BOOKING_RESCHEDULED, BOOKING_CANCELLED).
 2. L'équipe fixe la date avec le client (téléphone…) et la saisit dans le PSA : l'événement
-   est écrit par CalDAV dans le calendrier de travail Nextcloud, partagé au compte de
-   service du PSA.
+   est écrit dans l'agenda de l'entreprise (Nextcloud, Infomaniak, autre CalDAV, Microsoft 365
+   ou Google, choisi dans l'assistant d'installation), partagé au compte de service du PSA.
 """
-import base64
 import hashlib
 import hmac
 import json
 from datetime import datetime, timezone as tz
-from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.utils import timezone
@@ -26,8 +23,10 @@ from langues.services import en_langue_documents
 
 
 def domaine_uid():
-    """Domaine des identifiants (UID) des rendez-vous : celui de l'adresse de l'équipe."""
-    return urlsplit(settings.SUPPORT_CRM_URL).hostname or "localhost"
+    """Domaine des identifiants (UID) des rendez-vous : AGENDA_UID_DOMAINE, sinon celui de l'adresse
+    de l'équipe."""
+    return (getattr(settings, "AGENDA_UID_DOMAINE", "")
+            or urlsplit(settings.SUPPORT_CRM_URL).hostname or "localhost")
 
 
 # --- 1. Lien de réservation cal.diy ------------------------------------------
@@ -96,11 +95,49 @@ def lire_reservation(donnees):
     return infos
 
 
-# --- 2. Écriture dans l'agenda Nextcloud (CalDAV) -----------------------------
+# --- 2. Écriture dans l'agenda de l'entreprise -------------------------------------
+# Le fournisseur (Nextcloud, Infomaniak, autre CalDAV, Microsoft 365, Google) est celui choisi à
+# l'étape « Agenda » de l'assistant d'installation (paquet `agendas`). L'agenda des interventions :
+# AGENDA_RDV (chemin ou adresse CalDAV, identifiant d'agenda Graph/Google), à défaut NEXTCLOUD_AGENDA
+# pour Nextcloud ; AGENDA_RDV_COMPTE = boîte Microsoft 365 / Google qui le porte.
+
+class AgendaIndisponible(Exception):
+    pass
+
+
+def _fournisseur():
+    from agendas import fournisseur
+    f = fournisseur()
+    return f if f and f.configure() else None
+
+
+def agenda_rdv():
+    """Agenda où s'écrivent les interventions, "" s'il n'est pas réglé."""
+    f = _fournisseur()
+    if not f:
+        return ""
+    agenda = (settings.AGENDA_RDV or "").strip()
+    if not agenda and f.code == "nextcloud":
+        agenda = (settings.NEXTCLOUD_AGENDA or "").strip()
+    return agenda
+
 
 def agenda_configure():
-    return bool(settings.NEXTCLOUD_URL and settings.NEXTCLOUD_UTILISATEUR
-                and settings.NEXTCLOUD_MOT_DE_PASSE and settings.NEXTCLOUD_AGENDA)
+    return bool(agenda_rdv())
+
+
+def nom_agenda():
+    """Nom du fournisseur pour les messages (« Nextcloud », « Infomaniak Calendar »…)."""
+    f = _fournisseur()
+    return str(f.nom) if f else _("l'agenda")
+
+
+class _Reglage:
+    """Ce dont un fournisseur a besoin : l'agenda, et la boîte qui le porte (M365, Google)."""
+    def __init__(self, agenda):
+        self.agenda = agenda
+        self.identifiant = (settings.AGENDA_RDV_COMPTE or "").strip()
+        self.utilisateur = type("Boite", (), {"email": self.identifiant, "username": "", "pk": 0})()
 
 
 def _echapper(texte):
@@ -126,7 +163,9 @@ def _plier(ligne):
 
 
 @en_langue_documents
-def ics(rdv):
+def evenement(rdv):
+    """Le rendez-vous sous forme d'événement neutre (rendu ensuite par le fournisseur)."""
+    from agendas import Evenement
     bc = rdv.bon_commande
     resume = (_("Intervention %(nom)s · %(numero)s") % {"nom": bc.client.nom, "numero": bc.numero})
     description = [(_("Bon de commande %(numero)s : %(objet)s") % {"numero": bc.numero, "objet": bc.objet}).rstrip(" :")]
@@ -138,57 +177,51 @@ def ics(rdv):
     visio = rdv.visios.first() if rdv.pk else None
     if visio:
         description.append((_("Visio %(get_outil_display)s : %(lien)s") % {"get_outil_display": visio.get_outil_display(), "lien": visio.lien}))
-    description.append(f"{settings.SUPPORT_CRM_URL.rstrip('/')}/commandes/{bc.pk}/")
-    lignes = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zapram//Zapram PSA//FR", "CALSCALE:GREGORIAN",
-        "BEGIN:VEVENT", f"UID:{rdv.uid}", f"DTSTAMP:{_utc(timezone.now())}",
-        f"DTSTART:{_utc(rdv.debut)}", f"DTEND:{_utc(rdv.fin)}",
-        f"SUMMARY:{_echapper(resume)}", f"DESCRIPTION:{_echapper(chr(10).join(description))}",
-    ]
-    if rdv.lieu:
-        lignes.append(f"LOCATION:{_echapper(rdv.lieu)}")
-    lignes += ["STATUS:CONFIRMED", "END:VEVENT", "END:VCALENDAR"]
-    return ("\r\n".join(_plier(l) for l in lignes) + "\r\n").encode()
+    url = f"{settings.SUPPORT_CRM_URL.rstrip('/')}/commandes/{bc.pk}/"
+    description.append(url)
+    return Evenement(rdv.uid, resume, "\n".join(description), rdv.debut, rdv.fin, disponible=False,
+                     url=url, lieu=rdv.lieu or "")
 
 
-def _url_evenement(uid):
-    racine = settings.NEXTCLOUD_URL.rstrip("/")
-    return (f"{racine}/remote.php/dav/calendars/{quote(settings.NEXTCLOUD_UTILISATEUR)}/"
-            f"{quote(settings.NEXTCLOUD_AGENDA.strip('/'))}/{quote(uid)}.ics")
-
-
-def _requete(methode, uid, donnees=None, en_tetes=None):
-    jeton = base64.b64encode(
-        f"{settings.NEXTCLOUD_UTILISATEUR}:{settings.NEXTCLOUD_MOT_DE_PASSE}".encode()).decode()
-    req = Request(_url_evenement(uid), data=donnees, method=methode,
-                  headers={"Authorization": f"Basic {jeton}", **(en_tetes or {})})
-    return urlopen(req, timeout=20)  # noqa: S310 (URL fixée par les réglages)
-
-
-class AgendaIndisponible(Exception):
-    pass
+def ics(rdv):
+    from agendas.fournisseurs import ics as rendre
+    return rendre(evenement(rdv), timezone.now())
 
 
 def ecrire(rdv):
-    """Crée ou remplace l'événement dans l'agenda Nextcloud. Lève AgendaIndisponible."""
-    if not agenda_configure():
-        raise AgendaIndisponible(_("Agenda Nextcloud non réglé (NEXTCLOUD_URL, NEXTCLOUD_AGENDA…)."))
+    """Crée ou remplace l'événement dans l'agenda de l'entreprise. Lève AgendaIndisponible.
+
+    La référence distante (identifiant Graph/Google, UID en CalDAV) est gardée dans rdv.agenda_ref.
+    """
+    from agendas import AgendaIndisponible as Refus
+    agenda = agenda_rdv()
+    if not agenda:
+        raise AgendaIndisponible(_("Agenda de l'entreprise non réglé (assistant d'installation, étape « Agenda », "
+                                   "et AGENDA_RDV)."))
+    f = _fournisseur()
     try:
-        _requete("PUT", rdv.uid, ics(rdv), {"Content-Type": "text/calendar; charset=utf-8"}).close()
-    except (HTTPError, URLError, OSError) as e:
-        raise AgendaIndisponible((_("Nextcloud a refusé l'événement : %(e)s") % {"e": e})) from e
+        ref = f.ecrire(_Reglage(agenda), evenement(rdv), rdv.agenda_ref, timezone.now())
+    except Refus as e:
+        raise AgendaIndisponible((_("%(agenda)s a refusé l'événement : %(e)s") % {"agenda": f.nom, "e": e})) from e
+    if ref and ref != rdv.agenda_ref:
+        rdv.agenda_ref = ref
+        if rdv.pk:
+            rdv.save(update_fields=["agenda_ref"])
+    return ref
 
 
 def effacer(rdv):
-    if not agenda_configure() or not rdv.agenda_ok:
+    if not rdv.agenda_ok:
         return
+    from agendas import AgendaIndisponible as Refus
+    agenda = agenda_rdv()
+    if not agenda:
+        return
+    f = _fournisseur()
     try:
-        _requete("DELETE", rdv.uid).close()
-    except HTTPError as e:
-        if e.code != 404:
-            raise AgendaIndisponible((_("Nextcloud a refusé la suppression : %(e)s") % {"e": e})) from e
-    except (URLError, OSError) as e:
-        raise AgendaIndisponible((_("Nextcloud injoignable : %(e)s") % {"e": e})) from e
+        f.effacer(_Reglage(agenda), rdv.agenda_ref or rdv.uid)
+    except Refus as e:
+        raise AgendaIndisponible((_("%(agenda)s a refusé la suppression : %(e)s") % {"agenda": f.nom, "e": e})) from e
 
 
 def corps_json(request):

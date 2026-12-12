@@ -20,7 +20,7 @@ XeLaTeX (environ 1 Go) sert aux propositions commerciales et à la documentation
 ## 2. Base de données
 
 ```sh
-sudo useradd --system --home /opt/zapram-psa --shell /usr/sbin/nologin psa
+sudo useradd --system --home /opt/vigie-psa --shell /usr/sbin/nologin psa
 sudo -u postgres createuser psa
 sudo -u postgres createdb -O psa psa
 ```
@@ -32,12 +32,12 @@ renouveler. PostgreSQL n'écoute que sur `localhost` par défaut : n'y changez r
 ## 3. Code
 
 ```sh
-sudo git clone --branch v1.1.0 https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa
-sudo chown -R psa: /opt/zapram-psa
-cd /opt/zapram-psa
+sudo git clone --branch v1.1.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+sudo chown -R psa: /opt/vigie-psa
+cd /opt/vigie-psa
 sudo -u psa python3.12 -m venv .venv
 sudo -u psa .venv/bin/pip install -r requirements.txt
-sudo install -d -o psa -g psa -m 750 /var/lib/zapram-psa /var/lib/zapram-psa/media
+sudo install -d -o psa -g psa -m 750 /var/lib/vigie-psa /var/lib/vigie-psa/media
 sudo mkdir -p /usr/local/share/fonts/psa && sudo cp annexes/latex/polices/*.ttf /usr/local/share/fonts/psa/ && sudo fc-cache -f
 sudo install -m 755 outils/psa-secrets outils/psa-manage /usr/local/sbin/
 ```
@@ -45,9 +45,9 @@ sudo install -m 755 outils/psa-secrets outils/psa-manage /usr/local/sbin/
 ## 4. Réglages et secrets
 
 ```sh
-sudo install -d -m 755 /etc/zapram-psa
-sudo install -m 640 -g psa .env.exemple /etc/zapram-psa/psa.env
-sudo nano /etc/zapram-psa/psa.env
+sudo install -d -m 755 /etc/vigie-psa
+sudo install -m 640 -g psa .env.exemple /etc/vigie-psa/psa.env
+sudo nano /etc/vigie-psa/psa.env
 ```
 
 Compléter, en plus des réglages décrits dans [configuration.md](../configuration.md) :
@@ -56,7 +56,7 @@ Compléter, en plus des réglages décrits dans [configuration.md](../configurat
 POSTGRES_HOST=/var/run/postgresql
 POSTGRES_DB=psa
 POSTGRES_USER=psa
-DJANGO_MEDIA_ROOT=/var/lib/zapram-psa/media
+DJANGO_MEDIA_ROOT=/var/lib/vigie-psa/media
 ```
 
 > `psa.env` est lu par systemd (`EnvironmentFile`) : une ligne `NOM=valeur`, sans guillemets ni
@@ -90,14 +90,14 @@ fichiers en lecture seule, aucun privilège, appels système filtrés ; note
 `systemd-analyze security` : 1,3 « OK »).
 
 ```sh
-sudo cp systemd/zapram-psa.service systemd/zapram-psa-taches.service /etc/systemd/system/
+sudo cp systemd/vigie-psa.service systemd/vigie-psa-taches.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now zapram-psa zapram-psa-taches
-systemctl status zapram-psa zapram-psa-taches
+sudo systemctl enable --now vigie-psa vigie-psa-taches
+systemctl status vigie-psa vigie-psa-taches
 curl -fsS http://127.0.0.1:8000/sante/          # {"etat": "ok"}
 ```
 
-Nombre de processus web : `--workers` dans `ExecStart` (par un `systemctl edit zapram-psa`).
+Nombre de processus web : `--workers` dans `ExecStart` (par un `systemctl edit vigie-psa`).
 
 ## 6. HTTPS avec Caddy
 
@@ -125,14 +125,14 @@ psa.example.com, support.example.com {
 ## Mettre à jour
 
 ```sh
-cd /opt/zapram-psa
+cd /opt/vigie-psa
 sudo -u psa git fetch --tags && sudo -u psa git checkout v1.1.0        # lire CHANGELOG.md avant
 sudo -u psa .venv/bin/pip install -r requirements.txt
 sudo install -m 755 outils/psa-secrets outils/psa-manage /usr/local/sbin/
-sudo cp systemd/zapram-psa.service systemd/zapram-psa-taches.service /etc/systemd/system/ && sudo systemctl daemon-reload
+sudo cp systemd/vigie-psa.service systemd/vigie-psa-taches.service /etc/systemd/system/ && sudo systemctl daemon-reload
 sudo psa-manage migrate && sudo psa-manage collectstatic --noinput
-sudo systemctl restart zapram-psa zapram-psa-taches
+sudo systemctl restart vigie-psa vigie-psa-taches
 ```
 
-Journaux : `journalctl -u zapram-psa -u zapram-psa-taches -f`. Compte de secours :
+Journaux : `journalctl -u vigie-psa -u vigie-psa-taches -f`. Compte de secours :
 `sudo psa-manage createsuperuser`.

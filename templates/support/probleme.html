@@ -36,7 +36,7 @@
         <button class="bouton bouton--petit">{% translate "Rattacher la sélection" %}</button>
       </form>{% endif %}
       <form class="panneau-corps ligne-saisie" method="post" action="{% url 'probleme_rattacher' p.numero %}">{% csrf_token %}
-        <span class="grandit"><input class="champ" name="reference" placeholder="{% translate 'ASK-0042' %}" aria-label="{% translate 'Référence du ticket à rattacher' %}" required></span>
+        <span class="grandit"><input class="champ" name="reference" placeholder="{% translate 'TKT2612042' %}" aria-label="{% translate 'Référence du ticket à rattacher' %}" required></span>
         <button class="bouton bouton--petit">{% translate "Rattacher un ticket" %}</button>
       </form>
       {% endif %}

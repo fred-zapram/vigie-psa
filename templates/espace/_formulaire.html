@@ -6,7 +6,11 @@
   {% for rang in rangs %}
   <div class="rang">
     {% for champ in rang %}
-    {% if champ.field.widget.input_type == 'checkbox' %}
+    {% if champ.field.widget.allow_multiple_selected and champ.field.widget.input_type == 'checkbox' %}
+    <div class="zone zone--cases{% if champ.errors %} erreur{% endif %}" role="group" aria-labelledby="{{ champ.auto_id }}_titre">
+      <span class="zone-titre" id="{{ champ.auto_id }}_titre">{{ champ.label|capfirst }}{% if not champ.field.required %} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span>{% endif %}</span>
+      <div class="cases-choix">{% for c in champ %}<label class="case-choix">{{ c.tag }} <span>{{ c.choice_label }}</span></label>{% empty %}<span class="discret petit">{% translate "Aucun choix possible." %}</span>{% endfor %}</div>
+    {% elif champ.field.widget.input_type == 'checkbox' %}
     <div class="zone zone--case{% if champ.errors %} erreur{% endif %}">
       <label>{{ champ }} {{ champ.label|capfirst }}</label>
     {% else %}

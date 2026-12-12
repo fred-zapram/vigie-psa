@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% blocktranslate %}Voici votre lien pour vous connecter à Vigie PSA ({{ societe }}). Il est valable {{ minutes }} minutes et ne sert qu'une fois :{% endblocktranslate %}
+{{ lien }}
+
+{% translate "Si vous n'avez rien demandé, ignorez ce mail : sans clic sur le bouton de la page, personne n'entre." %}
+{% endautoescape %}

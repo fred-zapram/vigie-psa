@@ -62,9 +62,9 @@ votre proxy vers `127.0.0.1:8000` (ou réglez `PSA_PORT`) en transmettant `X-For
 ## 4. Récupérer le PSA
 
 ```sh
-sudo mkdir -p /opt/zapram-psa && sudo chown "$USER": /opt/zapram-psa
-git clone --branch v1.1.0 https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa    # une version précise, jamais main
-cd /opt/zapram-psa
+sudo mkdir -p /opt/vigie-psa && sudo chown "$USER": /opt/vigie-psa
+git clone --branch v1.1.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa    # une version précise, jamais main
+cd /opt/vigie-psa
 ```
 
 L'image publiée est utilisée par défaut (`PSA_IMAGE`). Pour la construire sur place :
@@ -112,7 +112,7 @@ se déchiffrent que sur cette machine.
 secrets déchiffrés, et Caddy pour le HTTPS (à retirer derrière un proxy existant) :
 
 ```ini
-PSA_SECRETS_HOTE=/run/zapram-psa/secrets
+PSA_SECRETS_HOTE=/run/vigie-psa/secrets
 COMPOSE_PROFILES=https
 ```
 
@@ -122,17 +122,17 @@ Le PSA est lancé par un service systemd, qui déchiffre les secrets puis démar
 chaque démarrage de la machine :
 
 ```sh
-sudo cp systemd/zapram-psa-compose.service /etc/systemd/system/zapram-psa.service
+sudo cp systemd/vigie-psa-compose.service /etc/systemd/system/vigie-psa.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now zapram-psa       # premier lancement : télécharge les images
+sudo systemctl enable --now vigie-psa       # premier lancement : télécharge les images
 docker compose ps                            # psa et db « healthy », taches et caddy « running »
 docker compose logs -f psa                   # migrations puis « Listening at: http://0.0.0.0:8000 »
 ```
 
 Derrière un proxy existant, retirer `COMPOSE_PROFILES=https` de `.env` (Caddy n'est pas lancé).
 
-Par la suite : `sudo systemctl restart zapram-psa` (après un changement de `.env` ou d'un secret),
-`sudo systemctl stop zapram-psa` (arrêt ; les secrets déchiffrés sont effacés de la mémoire).
+Par la suite : `sudo systemctl restart vigie-psa` (après un changement de `.env` ou d'un secret),
+`sudo systemctl stop vigie-psa` (arrêt ; les secrets déchiffrés sont effacés de la mémoire).
 
 > **Essai rapide sans chiffrement** (évaluation seulement) : commenter `PSA_SECRETS_HOTE` dans
 > `.env`, créer `secrets/DJANGO_SECRET_KEY.txt` et `secrets/POSTGRES_PASSWORD.txt` comme indiqué en tête de
@@ -172,11 +172,11 @@ docker compose exec -T db pg_dump -U psa -Fc psa > /var/backups/psa-$(date +%F).
 ## Mettre à jour
 
 ```sh
-cd /opt/zapram-psa
+cd /opt/vigie-psa
 /usr/local/sbin/psa-sauvegarde               # voir exploitation.md
 git fetch --tags && git checkout v1.1.0      # lire CHANGELOG.md avant
 docker compose pull
-sudo systemctl restart zapram-psa
+sudo systemctl restart vigie-psa
 docker compose logs --tail 50 psa            # migrations appliquées, puis gunicorn
 ```
 
@@ -188,8 +188,8 @@ changé (le CHANGELOG le signale), les recopier comme aux étapes 6 et 7.
 | Symptôme | Cause probable |
 | --- | --- |
 | `psa` redémarre en boucle, `psa.E001` dans les journaux | `DJANGO_ALLOWED_HOSTS` vide ou limité à `localhost` |
-| `zapram-psa.service` échoue, « aucun secret » | Aucun secret enregistré : `sudo psa-secrets lister`, puis étape 6 |
-| `DJANGO_SECRET_KEY doit être défini` | `PSA_SECRETS_HOTE` absent de `.env`, ou compose lancé à la main avant le service : `sudo systemctl restart zapram-psa` |
+| `vigie-psa.service` échoue, « aucun secret » | Aucun secret enregistré : `sudo psa-secrets lister`, puis étape 6 |
+| `DJANGO_SECRET_KEY doit être défini` | `PSA_SECRETS_HOTE` absent de `.env`, ou compose lancé à la main avant le service : `sudo systemctl restart vigie-psa` |
 | Pas de certificat, erreur TLS | DNS pas encore propagé ou port 80 fermé ; voir `docker compose logs caddy` |
 | Erreur 400 « Bad Request » | Nom absent de `DJANGO_ALLOWED_HOSTS` |
 | Erreur CSRF à l'envoi d'un formulaire | Proxy qui ne transmet pas `X-Forwarded-Proto: https`, ou `DJANGO_CSRF_TRUSTED_ORIGINS` incomplet |

@@ -7,7 +7,7 @@
     <div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a> <span>›</span> <a href="{% url 'client' projet.client.pk %}">{{ projet.client }}</a>{% if projet.bon_commande and 'commandes' in modules %} <span>›</span> <a href="{% url 'bon_commande' projet.bon_commande.pk %}">{{ projet.bon_commande.numero }}</a>{% endif %}</div>
     <h1>{{ projet.nom }} <span class="pastille pastille--{{ projet.ton }}">{{ projet.get_statut_display }}</span></h1>
     <div class="resume">
-      <span>{{ projet.numero }}</span>
+      <span>{{ projet.numero }}{% if projet.ancien_numero %} <span class="discret">({% blocktranslate with ancien=projet.ancien_numero %}ex-{{ ancien }}{% endblocktranslate %})</span>{% endif %}</span>
       <span><b>{{ projet.avancement }} %</b> {% blocktranslate with nb_faites=projet.nb_faites nb_taches=projet.nb_taches %}fait ({{ nb_faites }}/{{ nb_taches }}){% endblocktranslate %}</span>
       <span><b{% if depassement %} class="echeance--retard"{% endif %}>{{ temps_texte }}</b> {% translate "passées" %}{% if estimation_texte %} {% blocktranslate %}sur {{ estimation_texte }} estimées{% endblocktranslate %}{% endif %}</span>
       {% if projet.date_fin_prevue %}<span{% if projet.en_retard %} class="echeance--retard"{% endif %}>{% translate "fin prévue le" %} <b>{{ projet.date_fin_prevue|date:_("j F") }}</b></span>{% endif %}
@@ -106,6 +106,7 @@
         <dt>{% translate "Client" %}</dt><dd><a href="{% url 'client' projet.client.pk %}">{{ projet.client }}</a></dd>
         <dt>{% translate "Bon de commande" %}</dt><dd>{% if projet.bon_commande %}{% if 'commandes' in modules %}<a href="{% url 'bon_commande' projet.bon_commande.pk %}">{{ projet.bon_commande.numero }}</a>{% else %}{{ projet.bon_commande.numero }}{% endif %}{% if projet.bon_commande.objet %} · {{ projet.bon_commande.objet }}{% endif %}{% else %}—{% endif %}</dd>
         <dt>{% translate "Responsable" %}</dt><dd>{{ projet.responsable|personne }}</dd>
+        <dt>{% translate "Équipe" %}</dt><dd>{% for u in equipe %}{% if not forloop.first %}, {% endif %}{{ u|personne }}{% empty %}—{% endfor %}</dd>
         <dt>{% translate "Début" %}</dt><dd>{{ projet.date_debut|date:"DATE_FORMAT"|default:"—" }}</dd>
         <dt>{% translate "Fin prévue" %}</dt><dd>{{ projet.date_fin_prevue|date:"DATE_FORMAT"|default:"—" }}</dd>
         {% if projet.termine_le %}<dt>{% translate "Terminé le" %}</dt><dd>{{ projet.termine_le|date:"DATE_FORMAT" }}</dd>{% endif %}

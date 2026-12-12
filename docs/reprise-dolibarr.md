@@ -3,7 +3,7 @@
 Option `reprise_dolibarr`, à lancer une fois au moment de quitter Dolibarr. La reprise lit
 Dolibarr sans jamais y écrire.
 
-| Dolibarr | Zapram PSA |
+| Dolibarr | Vigie PSA |
 | --- | --- |
 | Produits et services | Catalogue des articles (référence, libellé, prix HT, TVA, EAN, actif) |
 | Tiers clients et prospects | Clients (statut, type, SIREN, e-mail, téléphone, notes) et leur site principal |

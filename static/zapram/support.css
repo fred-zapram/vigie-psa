@@ -18,7 +18,7 @@
 .ref { font: 600 12px/1 Inter, sans-serif; color: var(--texte-3); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 
 /* Tout ce qui est privé (note privée, notes internes du fil) a sa teinte, tirée de la couleur de la charte :
-   l'aqua d'Aqua Splash par défaut, la couleur principale du thème choisi sinon. Une installation peut la
+   la couleur d'accent du thème (Bleu Klein par défaut). Une installation peut la
    changer ici sans toucher au reste. */
 :root {
   --prive: var(--accent);
@@ -281,3 +281,19 @@ a.carte-action:hover { text-decoration: none; background: var(--surface-2); }
 .distance-saisie { display: flex; gap: 8px; }
 .distance-saisie select { width: auto; flex: none; }
 .distance-saisie input { flex: 1; min-width: 0; }
+
+/* Tickets à qualifier ou sans assigné : un trait d'attention en début de ligne, en tête de liste */
+.tableau tr.ligne-a-qualifier td:first-child { box-shadow: inset 3px 0 0 var(--attention); }
+.non-assigne { color: var(--attention); font-size: 12.5px; font-weight: 600; }
+
+/* Bandeau « À qualifier » de la fiche ticket */
+.qualifier { border: 1px solid color-mix(in srgb, var(--attention) 40%, var(--trait)); border-left: 4px solid var(--attention);
+  background: color-mix(in srgb, var(--attention-fond) 55%, var(--surface)); border-radius: var(--rayon);
+  padding: 16px 18px; margin-bottom: 18px; }
+.qualifier-tete { display: flex; gap: 10px; align-items: flex-start; color: var(--attention); }
+.qualifier-tete h2 { margin: 0; font-size: 16px; color: inherit; }
+.qualifier-tete p { margin: 4px 0 0; color: var(--texte-2); font-size: 13.5px; }
+.qualifier-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; margin-top: 14px; }
+.qualifier-champs label { display: block; font-size: 12.5px; font-weight: 600; color: var(--texte-2); margin-bottom: 4px; }
+.qualifier-pied { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.qualifier-pied .discret { font-size: 13px; }

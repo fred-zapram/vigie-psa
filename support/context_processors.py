@@ -16,5 +16,8 @@ def navigation(request):
     actifs = Ticket.objects.exclude(statut__in=Ticket.STATUTS_TERMINES).exclude(statut__in=Ticket.STATUTS_EN_PAUSE)
     return {"nav_tickets": actifs.count(),
             "nav_problemes": Probleme.objects.exclude(statut=Probleme.Statut.RESOLU).count(),
+            # Pastille en alerte : échéance dépassée, ou ticket nouveau pas encore qualifié ni assigné.
             "nav_tickets_retard": actifs.filter(Q(resolution_due__lt=maintenant) | Q(
-                premiere_reponse_le__isnull=True, premiere_reponse_due__lt=maintenant)).exists()}
+                premiere_reponse_le__isnull=True, premiere_reponse_due__lt=maintenant)).exists()
+            or Ticket.objects.exclude(statut__in=Ticket.STATUTS_TERMINES).filter(
+                Q(a_qualifier=True) | Q(client__isnull=True) | Q(assigne__isnull=True)).exists()}

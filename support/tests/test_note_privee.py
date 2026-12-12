@@ -105,8 +105,9 @@ class NotePriveeTests(TestCase):
 
 class RepriseDesNotesInternesTests(TransactionTestCase):
     """Migration 0010 : les notes internes déjà écrites forment la note privée, sans rien effacer du fil."""
-    avant = [("support", "0009_note_privee")]
-    apres = [("support", "0010_reprise_notes_internes")]
+    # Les deux branches du support (note privée ; tickets à qualifier et références) avancent ensemble.
+    avant = [("support", "0009_note_privee"), ("support", "0011_references_tickets_existants")]
+    apres = [("support", "0012_fusion_note_privee")]
 
     def test_reprise(self):
         executor = MigrationExecutor(connection)

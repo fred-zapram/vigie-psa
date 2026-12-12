@@ -1,6 +1,6 @@
-# Contribuer à Zapram PSA
+# Contribuer à Vigie PSA
 
-Merci de votre intérêt ! Zapram PSA est un logiciel libre sous licence AGPL-3.0 : en proposant une
+Merci de votre intérêt ! Vigie PSA est un logiciel libre sous licence AGPL-3.0 : en proposant une
 contribution, vous acceptez qu'elle soit publiée sous cette licence.
 
 ## Avant de commencer

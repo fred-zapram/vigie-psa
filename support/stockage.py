@@ -1,6 +1,6 @@
 """Stockage des pièces jointes du support dans le dossier du client, sur le serveur de fichiers.
 
-Chemin : <dossier du client>/Espace client/Support/ASK-0001/<fichier>, à part des documents
+Chemin : <dossier du client>/Espace client/Support/TKT2612001/<fichier>, à part des documents
 internes. Le serveur de fichiers (Nextcloud, kDrive… ou le dossier local pour les essais) se
 choisit à l'installation : voir le paquet `fichiers`.
 """

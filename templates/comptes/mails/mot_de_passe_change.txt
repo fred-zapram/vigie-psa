@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% blocktranslate with date=quand|date:"DATETIME_FORMAT" %}Le mot de passe de votre compte Vigie PSA ({{ societe }}) a été changé le {{ date }}.{% endblocktranslate %}
+
+{% translate "C'est bien vous ? Rien à faire. Sinon, prévenez tout de suite un administrateur : il fermera l'accès et vérifiera le journal des connexions." %}
+{% endautoescape %}

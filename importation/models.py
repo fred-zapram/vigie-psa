@@ -8,6 +8,7 @@ class Importation(models.Model):
     class Type(models.TextChoices):
         CLIENTS = "clients", _("Clients")
         ARTICLES = "articles", _("Articles")
+        CONTACTS = "contacts", _("Contacts")
 
     class Doublons(models.TextChoices):
         IGNORER = "ignorer", _("Ignorer la ligne")

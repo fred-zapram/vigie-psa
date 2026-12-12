@@ -162,7 +162,8 @@ class EcransReglagesEnAnglaisTests(TestCase):
 
         codes = [c.code for c in classes()]
         return (["/reglages/droits/", "/reglages/integrations/", "/reglages/integrations/?onglet=actifs",
-                 "/reglages/importation/", "/reglages/installation/", "/reglages/installation/fin/"]
+                 "/reglages/importation/", "/reglages/importation/?type=contacts",
+                 "/reglages/installation/", "/reglages/installation/fin/"]
                 + [f"/reglages/integrations/{code}/" for code in codes]
                 + [f"/reglages/installation/{e.code}/" for e in ETAPES])
 

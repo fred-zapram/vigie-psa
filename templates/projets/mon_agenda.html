@@ -1,0 +1,68 @@
+{% extends "espace/base.html" %}{% load static espace i18n %}
+{% block titre %}{% translate "Agenda de planning" %}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a> <span>›</span> <a href="{% url 'projets_planning' %}">{% translate "Planning" %}</a></div>
+  <h1>{% if personne == request.user %}{% translate "Mon agenda de planning" %}{% else %}{% blocktranslate with nom=personne|personne %}Agenda de planning de {{ nom }}{% endblocktranslate %}{% endif %}</h1>
+  <div class="sous">{% if fournisseur %}{% blocktranslate with agenda=fournisseur.nom %}Vos tâches datées et les projets dont vous faites partie arrivent dans votre agenda {{ agenda }}, et sur vos téléphones synchronisés.{% endblocktranslate %}{% else %}{% translate "Vos tâches datées et les projets dont vous faites partie arrivent dans l'agenda de l'entreprise, et sur vos téléphones synchronisés." %}{% endif %}</div>
+</div></div>
+
+<div class="grille grille--fiche">
+  <div class="pile">
+    <form method="post" class="panneau" novalidate>{% csrf_token %}
+      <div class="panneau-tete"><h2>{% translate "Réglage" %}</h2>
+        <div class="agenda-etat">
+          {% if not branche %}<span class="pastille pastille--neutre">{% translate "Hors service" %}</span>
+          {% elif reglage.pret and reglage.erreur %}<span class="pastille pastille--alerte">{% translate "En échec" %}</span>
+          {% elif reglage.pret %}<span class="pastille pastille--ok">{% translate "Synchronisé" %}</span>
+          {% else %}<span class="pastille pastille--neutre">{% translate "Pas encore réglé" %}</span>{% endif %}
+        </div>
+      </div>
+      <div class="panneau-corps">
+        {% if not fournisseur %}<div class="form-erreurs" role="status">{% translate "Aucun agenda d'entreprise n'est connecté : la synchronisation est impossible." %}{% if request.user.is_superuser %} <a href="{% url 'installation_etape' 'agenda' %}">{% translate "Choisir l'agenda de l'entreprise" %}</a>{% endif %}</div>
+        {% elif not branche %}<div class="form-erreurs" role="status">{% blocktranslate with agenda=fournisseur.nom %}{{ agenda }} est choisi, mais ses variables ne sont pas toutes déclarées : la synchronisation est impossible.{% endblocktranslate %}{% if request.user.is_superuser %} <a href="{% url 'installation_etape' 'agenda' %}">{% translate "Voir l'étape Agenda" %}</a>{% endif %}</div>{% endif %}
+        {% if reglage.erreur %}<div class="form-erreurs" role="alert">{{ reglage.erreur }}</div>{% endif %}
+        {% include "espace/_formulaire.html" %}
+        <div class="form-pied">
+          {% if not reglage.agenda and fournisseur.prepare_seul %}<button class="bouton bouton--principal" name="creer" value="1" {% if not branche %}disabled{% endif %}>{% icone 'plus' 16 %} {% translate "Créer mon agenda" %}</button>
+          <button class="bouton">{% translate "Enregistrer" %}</button>
+          {% else %}<button class="bouton bouton--principal">{% translate "Enregistrer et synchroniser" %}</button>{% endif %}
+          <a class="bouton bouton--discret" href="{% url 'projets_planning' %}">{% translate "Retour au planning" %}</a>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Comment ça marche" %}</h2></div>
+      <div class="panneau-corps">
+        <ol class="agenda-etapes">
+          {% if fournisseur.code == "nextcloud" %}
+          <li>{% translate "Indiquez votre identifiant Nextcloud, puis « Créer mon agenda »." %}</li>
+          <li>{% blocktranslate with compte=fournisseur.compte_service|default:"PSA" %}Le PSA crée l'agenda « Planning » dans son compte ({{ compte }}) et vous le partage en lecture : il apparaît tout seul dans Nextcloud Agenda.{% endblocktranslate %}</li>
+          {% elif fournisseur.code == "microsoft365" or fournisseur.code == "google" %}
+          <li>{% blocktranslate with agenda=fournisseur.nom %}Vérifiez votre adresse {{ agenda }} (vide : celle de votre compte PSA), puis « Créer mon agenda ».{% endblocktranslate %}</li>
+          <li>{% translate "Le PSA crée l'agenda « Planning » directement dans votre compte : il apparaît tout seul dans votre agenda, sur ordinateur comme sur téléphone." %}</li>
+          {% elif fournisseur %}
+          <li>{% blocktranslate with agenda=fournisseur.nom compte=fournisseur.compte_service|default:"PSA" %}Dans {{ agenda }}, créez un agenda « Planning » et partagez-le en écriture au compte du PSA ({{ compte }}).{% endblocktranslate %}</li>
+          <li>{% translate "Collez ici l'adresse CalDAV de cet agenda telle que la voit le compte du PSA, puis « Enregistrer et synchroniser ». Aucun mot de passe personnel n'est demandé." %}</li>
+          {% endif %}
+          <li>{% translate "Chaque tâche qui vous est assignée avec un début ou une échéance y est écrite ; avec une heure, elle occupe un créneau (durée = estimation)." %}</li>
+          <li>{% translate "Les projets dont vous êtes responsable ou membre y figurent sur toute leur durée, marqués « disponible » pour ne pas bloquer vos rendez-vous." %}</li>
+        </ol>
+        <p class="discret petit" style="margin:12px 0 0">{% translate "Le planning se modifie dans le PSA : un changement fait dans l'agenda serait écrasé à la synchronisation suivante." %}</p>
+        {% if reglage.synchro_le %}<p class="petit" style="margin:12px 0 0">{% blocktranslate with quand=reglage.synchro_le|date:"SHORT_DATETIME_FORMAT" n=nb_evenements %}Dernière synchronisation : {{ quand }} · {{ n }} événement(s).{% endblocktranslate %}</p>{% endif %}
+      </div>
+    </section>
+    {% if reglages %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Agendas de l'équipe" %}</h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for u, r in reglages %}<tr><td><a href="?personne={{ u.pk }}">{{ u|personne }}</a></td><td class="nombre">{% if r.pret and r.erreur %}<span class="pastille pastille--alerte">{% translate "En échec" %}</span>{% elif r.pret %}<span class="pastille pastille--ok">{% translate "Synchronisé" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Pas encore réglé" %}</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

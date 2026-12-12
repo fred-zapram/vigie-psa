@@ -1,5 +1,5 @@
 #!/bin/sh
-# Démarrage du conteneur Zapram PSA : migrations, thème maison éventuel, puis gunicorn.
+# Démarrage du conteneur Vigie PSA : migrations, thème maison éventuel, puis gunicorn.
 set -e
 python manage.py migrate --noinput
 # Un thème rangé hors de l'image (PSA_THEMES_DOSSIER) doit être collecté au démarrage.

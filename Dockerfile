@@ -1,7 +1,7 @@
-# Zapram PSA : image du conteneur (Docker Compose, Coolify, Kubernetes).
+# Vigie PSA : image du conteneur (Docker Compose, Coolify, Kubernetes).
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.title="Zapram PSA" \
+LABEL org.opencontainers.image.title="Vigie PSA" \
       org.opencontainers.image.description="PSA libre : CRM, devis, support, documentation clients et projets" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
 

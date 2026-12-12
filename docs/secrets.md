@@ -1,6 +1,6 @@
 # Secrets : chiffrés sur le disque, déchiffrés en mémoire
 
-Zapram PSA a besoin de quelques secrets pour fonctionner : clé de signature des sessions, mot de
+Vigie PSA a besoin de quelques secrets pour fonctionner : clé de signature des sessions, mot de
 passe de la base, secret OpenID Connect, mots de passe SMTP et IMAP, jetons des intégrations.
 Cette page décrit comment ils sont protégés et comment les gérer.
 
@@ -50,13 +50,13 @@ terminal ni par la liste des processus.
 Après un ajout ou un changement, redémarrer le service pour qu'il relise ses secrets :
 
 ```sh
-sudo systemctl restart zapram-psa            # et zapram-psa-taches sans conteneur
+sudo systemctl restart vigie-psa            # et vigie-psa-taches sans conteneur
 ```
 
 ### Comment le service les reçoit
 
-- **Docker Compose** : le service `zapram-psa` (fichier `systemd/zapram-psa-compose.service`)
-  demande à systemd de déchiffrer `psa.*`, dépose le résultat dans `/run/zapram-psa/secrets`
+- **Docker Compose** : le service `vigie-psa` (fichier `systemd/vigie-psa-compose.service`)
+  demande à systemd de déchiffrer `psa.*`, dépose le résultat dans `/run/vigie-psa/secrets`
   (mémoire vive, propriété du compte du conteneur, mode 400), puis lance le compose. Les conteneurs
   montent ce dossier en lecture seule. À l'arrêt, le dossier est effacé.
 - **Sans conteneur** : les services déclarent `ImportCredential=psa.*`. systemd déchiffre chaque

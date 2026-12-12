@@ -83,7 +83,7 @@ class CompilationTests(TestCase):
                 mock.patch.object(latex, "compiler") as compiler:
             r = self.client.post(f"/documentation/{self.ferme.pk}/pdf/", {"copie": "client"}, follow=True)
         compiler.assert_not_called()
-        self.assertContains(r, f"pdf_{self.doc.volume}")
+        self.assertContains(r, f"Zapram - PDF {self.doc.volume}")
 
     def test_lecture_get_refusee(self):
         self.assertEqual(self.client.get(f"/documentation/{self.ferme.pk}/pdf/").status_code, 405)

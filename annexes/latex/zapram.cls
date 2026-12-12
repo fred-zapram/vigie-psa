@@ -1,4 +1,4 @@
-\ProvidesClass{zapram}[2026/12/02 Classe Zapram PSA V1.2 - couleurs et identite fournies par le theme]
+\ProvidesClass{zapram}[2026/12/02 Classe Vigie PSA V1.2 - couleurs et identite fournies par le theme]
 \LoadClass[a4paper,10pt]{report}
 
 \RequirePackage{geometry} % Handle proper geometry with fancy headers
@@ -76,7 +76,7 @@
 
 \newcommand{\sourcevolumeforpassword}{\zapram@vault}
 % Dossier qui contient les volumes de secrets : /Volumes sur le Mac (image chiffrée montée).
-% Zapram PSA le change en écrivant \def\zapramsecretsroot{...} avant \documentclass.
+% Vigie PSA le change en écrivant \def\zapramsecretsroot{...} avant \documentclass.
 \providecommand{\zapramsecretsroot}{/Volumes}
 
 %% Traffic light commands

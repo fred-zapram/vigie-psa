@@ -198,21 +198,76 @@ class RendezVousTests(TestCase):
         page = self.client.get(f"/commandes/{self.bc.pk}/")
         self.assertContains(page, "Rendez-vous pris")
 
-    @override_settings(NEXTCLOUD_URL="https://cloud.exemple.fr", NEXTCLOUD_UTILISATEUR="zapram-psa",
+    def _planifier(self, heure=9):
+        debut = timezone.localtime(timezone.now() + timedelta(days=2)).replace(hour=heure, minute=0)
+        return self.client.post(f"/commandes/{self.bc.pk}/rdv/planifier/", {
+            "debut": debut.strftime("%Y-%m-%dT%H:%M"), "duree": 120, "lieu": "Valence"})
+
+    @override_settings(NEXTCLOUD_URL="https://cloud.exemple.fr", NEXTCLOUD_UTILISATEUR="vigie-psa",
                        NEXTCLOUD_MOT_DE_PASSE="x", NEXTCLOUD_AGENDA="personal_shared_by_camille")
     def test_planifier_ecrit_dans_nextcloud(self):
-        with mock.patch("commandes.agenda.urlopen") as ouvrir:
-            debut = timezone.localtime(timezone.now() + timedelta(days=2)).replace(hour=9, minute=0)
-            self.client.post(f"/commandes/{self.bc.pk}/rdv/planifier/", {
-                "debut": debut.strftime("%Y-%m-%dT%H:%M"), "duree": 120, "lieu": "Valence"})
-        req = ouvrir.call_args[0][0]
-        self.assertEqual(req.get_method(), "PUT")
-        self.assertIn("/remote.php/dav/calendars/zapram-psa/personal_shared_by_camille/psa-", req.full_url)
-        ics = req.data.decode()
+        with mock.patch("agendas.fournisseurs.http") as ouvrir:
+            self._planifier()
+        methode, url = ouvrir.call_args.args
+        self.assertEqual(methode, "PUT")
+        self.assertIn("/remote.php/dav/calendars/vigie-psa/personal_shared_by_camille/psa-", url)
+        ics = ouvrir.call_args.kwargs["corps"].decode()
         self.assertIn("BEGIN:VEVENT", ics)
         self.assertIn(f"SUMMARY:Intervention Garage des Alpes · {self.bc.numero}", ics)
+        self.assertIn("LOCATION:Valence", ics)
+        self.assertIn("TRANSP:OPAQUE", ics)
         self.assertTrue(all(len(l.encode()) <= 75 for l in ics.split("\r\n")))
-        self.assertTrue(RendezVous.objects.get().agenda_ok)
+        rdv = RendezVous.objects.get()
+        self.assertTrue(rdv.agenda_ok)
+        self.assertEqual(rdv.agenda_ref, rdv.uid)
+
+    @override_settings(AGENDA_CALDAV_UTILISATEUR="AB12345", AGENDA_CALDAV_MOT_DE_PASSE="mdp-app",
+                       AGENDA_RDV="https://sync.infomaniak.com/calendars/AB12345/0a1b2c/")
+    def test_planifier_ecrit_chez_infomaniak(self):
+        with mock.patch("agendas.code_choisi", return_value="infomaniak"), \
+                mock.patch("agendas.fournisseurs.http") as ouvrir:
+            page = self.client.get(f"/commandes/{self.bc.pk}/rdv/planifier/")
+            self.assertContains(page, "Infomaniak Calendar")
+            self._planifier()
+            rdv = RendezVous.objects.get()
+            self.assertTrue(rdv.agenda_ok)
+            methode, url = ouvrir.call_args.args
+            self.assertEqual(methode, "PUT")
+            self.assertTrue(url.startswith("https://sync.infomaniak.com/calendars/AB12345/0a1b2c/psa-"))
+            self.assertTrue(ouvrir.call_args.kwargs["entetes"]["Authorization"].startswith("Basic "))
+            self.client.post(f"/commandes/rdv/{rdv.pk}/annuler/")
+            methode, url = ouvrir.call_args.args
+            self.assertEqual(methode, "DELETE")
+            self.assertTrue(url.endswith(".ics"))
+
+    @override_settings(AGENDA_CALDAV_UTILISATEUR="AB12345", AGENDA_CALDAV_MOT_DE_PASSE="mdp-app", AGENDA_RDV="")
+    def test_infomaniak_sans_agenda_rdv(self):
+        with mock.patch("agendas.code_choisi", return_value="infomaniak"):
+            self.assertFalse(agenda.agenda_configure())
+            self._planifier()
+        self.assertFalse(RendezVous.objects.get().agenda_ok)
+
+    @override_settings(AGENDA_M365_LOCATAIRE="exemple.fr", AGENDA_M365_CLIENT_ID="id", AGENDA_M365_SECRET="s",
+                       AGENDA_RDV="AAMkAGI2", AGENDA_RDV_COMPTE="interventions@exemple.fr")
+    def test_planifier_microsoft365_garde_la_reference(self):
+        appels = []
+
+        def repondre(methode, url, **kw):
+            appels.append((methode, url, kw))
+            return {"access_token": "jeton", "expires_in": 3600} if "oauth2" in url else {"id": "evt-42"}
+
+        with mock.patch("agendas.code_choisi", return_value="microsoft365"), \
+                mock.patch("agendas.fournisseurs.http_json", side_effect=repondre):
+            self._planifier()
+            rdv = RendezVous.objects.get()
+            self.assertEqual(rdv.agenda_ref, "evt-42")
+            self.assertEqual(appels[-1][1], "https://graph.microsoft.com/v1.0/users/interventions%40exemple.fr"
+                                            "/calendars/AAMkAGI2/events")
+            self.assertEqual(appels[-1][2]["json_corps"]["location"], {"displayName": "Valence"})
+            self.assertEqual(appels[-1][2]["json_corps"]["showAs"], "busy")
+            self.client.post(f"/commandes/rdv/{rdv.pk}/annuler/")
+        self.assertEqual(appels[-1][:2], ("DELETE", "https://graph.microsoft.com/v1.0/users/interventions%40exemple.fr"
+                                                    "/events/evt-42"))
 
 
 class EcransTests(TestCase):
@@ -298,3 +353,15 @@ class DroitsTests(TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, f'href="/propositions/{p.pk}/"')
         self.assertContains(self.client.get("/commandes/"), "Bons de commande")
+
+
+class DomaineUidTests(TestCase):
+    """Changer l'adresse du PSA ne doit pas changer les UID des événements déjà poussés."""
+
+    @override_settings(SUPPORT_CRM_URL="https://vigiepsa.exemple.fr", AGENDA_UID_DOMAINE="")
+    def test_par_defaut_nom_d_hote_du_psa(self):
+        self.assertEqual(agenda.domaine_uid(), "vigiepsa.exemple.fr")
+
+    @override_settings(SUPPORT_CRM_URL="https://vigiepsa.exemple.fr", AGENDA_UID_DOMAINE="app.exemple.fr")
+    def test_domaine_fige(self):
+        self.assertEqual(agenda.domaine_uid(), "app.exemple.fr")

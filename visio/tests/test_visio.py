@@ -18,7 +18,7 @@ from support.tests.outils import donnees
 from visio import outils
 from visio.models import Visio
 
-NEXTCLOUD = {"NEXTCLOUD_URL": "https://cloud.exemple.fr/", "NEXTCLOUD_UTILISATEUR": "zapram-psa",
+NEXTCLOUD = {"NEXTCLOUD_URL": "https://cloud.exemple.fr/", "NEXTCLOUD_UTILISATEUR": "vigie-psa",
              "NEXTCLOUD_MOT_DE_PASSE": "mdp-app", "NEXTCLOUD_AGENDA": "personal_shared_by_camille"}
 
 
@@ -65,7 +65,7 @@ class TalkTests(Base):
         ok, message = tester(connecteur("talk"))
         self.assertTrue(ok, message)
         self.assertIn("cloud.exemple.fr", message)
-        self.assertEqual(self.appels[0][2]["auth_basique"], ("zapram-psa", "mdp-app"))
+        self.assertEqual(self.appels[0][2]["auth_basique"], ("vigie-psa", "mdp-app"))
 
     def test_talk_absent(self):
         with mock.patch.object(Connecteur, "requete", fausse_api([], talk=False)):
@@ -151,8 +151,8 @@ class ZoomTests(Base):
 
     def test_reunion_immediate_et_jeton_en_cache(self):
         c = connecteur("zoom")
-        self.assertEqual(c.creer_reunion("ASK-0001 · Outlook"), ("85512345678", "https://zoom.us/j/85512345678?pwd=abc"))
-        c.creer_reunion("ASK-0002")
+        self.assertEqual(c.creer_reunion("TKT-0001 · Outlook"), ("85512345678", "https://zoom.us/j/85512345678?pwd=abc"))
+        c.creer_reunion("TKT-0002")
         self.assertEqual(sum(1 for a in self.appels if a[1] == "https://zoom.us/oauth/token"), 1)
         methode, url, kw = self.appels[1]
         self.assertEqual(url, "https://api.zoom.us/v2/users/commercial@exemple.fr/meetings")
@@ -163,7 +163,7 @@ class ZoomTests(Base):
     def test_jeton_expire_un_seul_nouvel_essai(self):
         connecteur("zoom").jeton_acces()
         with mock.patch.object(Connecteur, "requete", fausse_api(self.appels, refus=[True])):
-            connecteur("zoom").creer_reunion("ASK-0001")
+            connecteur("zoom").creer_reunion("TKT-0001")
         self.assertEqual(sum(1 for a in self.appels if a[1] == "https://zoom.us/oauth/token"), 2)
 
     def test_secret_absent(self):
@@ -200,7 +200,7 @@ class RendezVousTests(Base):
 
     def test_bouton_puis_lien(self):
         self.assertContains(self.client.get(f"/commandes/{self.bc.pk}/"), "Ajouter une visio")
-        with mock.patch("commandes.agenda.urlopen") as ouvrir:
+        with mock.patch("agendas.fournisseurs.http") as ouvrir:
             r = self.client.post(f"/commandes/rdv/{self.rdv.pk}/visio/", {"outil": "zoom"})
         self.assertRedirects(r, f"/commandes/{self.bc.pk}/", fetch_redirect_response=False)
         corps = self.appels[-1][2]["json_corps"]
@@ -208,8 +208,8 @@ class RendezVousTests(Base):
         self.assertEqual(corps["start_time"], self.rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ"))
         v = Visio.objects.get()
         self.assertEqual((v.rendez_vous, v.ticket), (self.rdv, None))
-        # L'événement de l'agenda Nextcloud est réécrit avec le lien.
-        ics = ouvrir.call_args[0][0].data.decode().replace("\r\n ", "")
+        # L'événement de l'agenda de l'entreprise est réécrit avec le lien.
+        ics = ouvrir.call_args.kwargs["corps"].decode().replace("\r\n ", "")
         self.assertIn("Visio Zoom : https://zoom.us/j/85512345678?pwd=abc", ics)
         page = self.client.get(f"/commandes/{self.bc.pk}/")
         self.assertContains(page, "Visio Zoom")
@@ -217,7 +217,7 @@ class RendezVousTests(Base):
 
     def test_rdv_de_caldiy_pas_reecrit(self):
         RendezVous.objects.filter(pk=self.rdv.pk).update(agenda_ok=False, source="caldiy")
-        with mock.patch("commandes.agenda.urlopen") as ouvrir:
+        with mock.patch("agendas.fournisseurs.http") as ouvrir:
             self.client.post(f"/commandes/rdv/{self.rdv.pk}/visio/", {"outil": "zoom"})
         ouvrir.assert_not_called()
         self.assertTrue(Visio.objects.exists())

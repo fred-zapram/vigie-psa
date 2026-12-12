@@ -33,8 +33,10 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.utils.safestring import mark_safe
 
-COULEURS_NEUTRES = {"principale": "#157175", "nuit": "#0C3031", "ciel": "#85CED1", "pale": "#E1F3F4",
-                    "accent_sombre": "#85CED1", "accent_fond_sombre": "#123436"}
+from config.editeur import EDITEUR
+
+COULEURS_NEUTRES = {"principale": "#002395", "nuit": "#001A75", "ciel": "#7DA2FF", "pale": "#E6E9FF",
+                    "accent_sombre": "#7DA2FF", "accent_fond_sombre": "#1B2550"}
 FICHIERS = ("logo", "logo_blanc", "symbole_blanc", "icone")
 ANIMES = ("symbole_anime", "logo_blanc_anime")
 
@@ -157,7 +159,7 @@ def preambule_latex():
 
 
 def contexte(request):
-    """Variables `theme`, `societe` et `source_url` des gabarits."""
+    """Variables `theme`, `societe`, `source_url` et `editeur` des gabarits."""
     i = _installation()
     t = theme_actif(i)
     nom = societe_nom(i)
@@ -167,6 +169,7 @@ def contexte(request):
         "societe": nom,
         "portail_pied": settings.PSA_PORTAIL_PIED,
         "source_url": settings.PSA_SOURCE_URL,
+        "editeur": EDITEUR,
         "groupe_utilisateurs": settings.PSA_GROUPE_UTILISATEURS,
         "theme": {**t, **urls, "sigle": t["sigle"] or nom.upper()},
     }

@@ -1,0 +1,78 @@
+{% extends "espace/base.html" %}{% load static espace projets i18n %}
+{% block titre %}{% translate "Planning" %}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a></div>
+    <h1>{% translate "Planning" %}</h1>
+    <div class="sous">{% blocktranslate with debut=debut|date:_("j F") fin=fin|date:_("j F Y") %}Du {{ debut }} au {{ fin }}{% endblocktranslate %} · {% blocktranslate count n=nb_taches %}{{ n }} tâche planifiée{% plural %}{{ n }} tâches planifiées{% endblocktranslate %}</div>
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="{% url 'projets_mon_agenda' %}">{% icone 'rdv' 16 %} {% if mon_agenda.pret %}{% translate "Mon agenda synchronisé" %}{% else %}{% translate "Synchroniser mon agenda" %}{% endif %}</a>
+    <a class="bouton bouton--principal" href="{% url 'projet_nouveau' %}">{% icone 'plus' 16 %} {% translate "Nouveau projet" %}</a>
+  </div>
+</div>
+
+<form method="get" class="plan-barre">
+  <div class="plan-nav" role="group" aria-label="{% translate 'Période' %}">
+    <a class="bouton bouton--petit" href="?du={{ avant|date:'Y-m-d' }}&duree={{ duree }}{% if seulement %}&personne={{ seulement }}{% endif %}" aria-label="{% translate 'Période précédente' %}">‹</a>
+    <a class="bouton bouton--petit" href="?du={{ aujourdhui|date:'Y-m-d' }}&duree={{ duree }}{% if seulement %}&personne={{ seulement }}{% endif %}">{% translate "Aujourd'hui" %}</a>
+    <a class="bouton bouton--petit" href="?du={{ apres|date:'Y-m-d' }}&duree={{ duree }}{% if seulement %}&personne={{ seulement }}{% endif %}" aria-label="{% translate 'Période suivante' %}">›</a>
+  </div>
+  <div class="onglets" role="tablist">
+    {% for d in durees %}<a href="?du={{ debut|date:'Y-m-d' }}&duree={{ d }}{% if seulement %}&personne={{ seulement }}{% endif %}" {% if d == duree %}aria-current="true"{% endif %}>{% if d == 7 %}{% translate "1 semaine" %}{% elif d == 14 %}{% translate "2 semaines" %}{% else %}{% translate "4 semaines" %}{% endif %}</a>{% endfor %}
+  </div>
+  <input type="hidden" name="du" value="{{ debut|date:'Y-m-d' }}"><input type="hidden" name="duree" value="{{ duree }}">
+  <select name="personne" class="champ plan-personne" aria-label="{% translate 'Personne' %}" onchange="this.form.submit()">
+    <option value="">{% translate "Toute l'équipe" %}</option>
+    {% for u in personnes %}<option value="{{ u.pk }}" {% if u.pk == seulement %}selected{% endif %}>{{ u|personne }}</option>{% endfor %}
+  </select>
+  <noscript><button class="bouton bouton--petit">{% translate "Afficher" %}</button></noscript>
+</form>
+
+<div class="panneau plan" style="--jours: {{ jours|length }}">
+  <div class="plan-defile">
+    <div class="plan-grille plan-grille--tete">
+      <div class="plan-titre plan-titre--coin"></div>
+      {% for j in jours %}<div class="plan-jour{% if j.weekday >= 5 %} plan-jour--we{% endif %}{% if j == aujourdhui %} plan-jour--aujourdhui{% endif %}"><span>{{ j|date:"D"|slice:":2" }}</span><b>{{ j|date:"j" }}</b>{% if j.day == 1 or forloop.first %}<small>{{ j|date:"M" }}</small>{% endif %}</div>{% endfor %}
+    </div>
+
+    <div class="plan-section"><h2>{% translate "Projets" %} <span class="compteur">{{ projets|length }}</span></h2>{% if sans_dates %}<a class="discret petit" href="{% url 'projets' %}">{% blocktranslate count n=sans_dates %}{{ n }} projet ouvert sans date de début{% plural %}{{ n }} projets ouverts sans date de début{% endblocktranslate %}</a>{% endif %}</div>
+    {% for l in projets %}{% with b=l.barres.0 %}{% with p=b.objet %}
+    <div class="plan-grille plan-ligne" style="--voies: 1">
+      <div class="plan-titre"><a href="{% url 'projet' p.pk %}">{{ p.numero }}</a><small>{{ p.client.nom }}</small></div>
+      {% for j in jours %}<div class="plan-case{% if j.weekday >= 5 %} plan-case--we{% endif %}{% if j == aujourdhui %} plan-case--aujourdhui{% endif %}" style="grid-column:{{ forloop.counter|add:1 }}"></div>{% endfor %}
+      <a class="plan-barre-objet plan-barre-objet--projet plan-ton--{{ p.ton }}{% if b.coupe_avant %} plan-coupe-avant{% endif %}{% if b.coupe_apres %} plan-coupe-apres{% endif %}{% if p.en_retard %} plan-retard{% endif %}"
+         style="grid-column:{{ b.col|add:1 }} / span {{ b.span }};grid-row:1" href="{% url 'projet' p.pk %}"
+         title="{{ p.numero }} - {{ p.client.nom }} - {{ p.nom }} · {{ p.date_debut|date:'SHORT_DATE_FORMAT' }} → {{ p.date_fin_prevue|date:'SHORT_DATE_FORMAT'|default:'?' }}">
+        <span class="plan-barre-texte">{{ p.nom }}</span>
+        <span class="plan-equipe">{% for u in p.equipe|slice:":4" %}<span class="plan-avatar" title="{{ u|personne }}">{{ u|personne|initiales }}</span>{% endfor %}</span>
+      </a>
+    </div>
+    {% endwith %}{% endwith %}{% empty %}
+    <div class="plan-vide">{% translate "Aucun projet daté sur cette période. Renseignez le début et la fin prévue d'un projet pour le voir ici." %}</div>
+    {% endfor %}
+
+    <div class="plan-section"><h2>{% translate "Équipe" %} <span class="compteur">{{ ressources|length }}</span></h2><span class="discret petit">{% blocktranslate %}Charge du jour : estimations des tâches réparties sur leurs jours ouvrés, sur {{ capacite }} h par jour.{% endblocktranslate %}</span></div>
+    {% for l in ressources %}
+    <div class="plan-grille plan-ligne plan-ligne--personne" style="--voies: {{ l.voies }}">
+      <div class="plan-titre">{% if l.personne %}<span class="avatar avatar--petit">{{ l.titre|initiales }}</span><span>{{ l.titre }}</span>{% else %}<span class="avatar avatar--petit avatar--vide">?</span><span class="discret">{% translate "Non assignées" %}</span>{% endif %}</div>
+      {% for j in jours %}<div class="plan-case{% if j.weekday >= 5 %} plan-case--we{% endif %}{% if j == aujourdhui %} plan-case--aujourdhui{% endif %}" style="grid-column:{{ forloop.counter|add:1 }}"></div>{% endfor %}
+      {% for b in l.barres %}{% with t=b.objet %}
+      <a class="plan-barre-objet plan-barre-objet--tache plan-ton--{{ t.ton }}{% if b.coupe_avant %} plan-coupe-avant{% endif %}{% if b.coupe_apres %} plan-coupe-apres{% endif %}{% if t.en_retard %} plan-retard{% endif %}"
+         style="grid-column:{{ b.col|add:1 }} / span {{ b.span }};grid-row:{{ b.voie }}" href="{% url 'projet_tache' t.pk %}"
+         title="{{ t.projet.numero }} - {{ t.projet.client.nom }} - {{ t.projet.nom }} - {{ t.titre }}{% if t.heure %} · {{ t.heure|time:'H:i' }}{% endif %}{% if t.estimation_min %} · {{ t.estimation_min|duree }}{% endif %}">
+        <span class="plan-tache-haut">{% if t.statut == 'faite' %}{% icone 'coche' 11 %}{% endif %}{% if t.heure %}<span class="plan-heure">{{ t.heure|time:"H:i" }}</span>{% endif %}<span>{{ t.projet.numero }}</span></span>
+        <span class="plan-barre-texte">{{ t.titre }}</span>
+      </a>
+      {% endwith %}{% endfor %}
+      {% if l.charge %}<div class="plan-charge">{% for m, ton in l.charge %}<span class="plan-charge-jour{% if ton %} plan-charge--{{ ton }}{% endif %}" style="grid-column:{{ forloop.counter|add:1 }}">{% if m %}{{ m|duree }}{% endif %}</span>{% endfor %}</div>{% endif %}
+    </div>
+    {% empty %}
+    <div class="plan-vide">{% translate "Personne dans l'équipe." %}</div>
+    {% endfor %}
+  </div>
+</div>
+<p class="discret petit">{% translate "Une tâche apparaît ici quand elle a un début ou une échéance ; avec une heure, elle occupe un créneau dans l'agenda de la personne assignée." %}</p>
+{% endblock %}

@@ -22,7 +22,7 @@ def tex(doc, finale=False, garder_vides=True, racine_secrets=None):
     options = doc.tlp + (",final" if finale else "")
     racine = racine_secrets or "/Volumes"
     lignes = [
-        f"%% Généré par Zapram PSA le {timezone.localtime():%d/%m/%Y à %H:%M}",
+        f"%% Généré par Vigie PSA le {timezone.localtime():%d/%m/%Y à %H:%M}",
         f"%% Aucun secret dans ce fichier : \\importpassword lit {racine}/{doc.volume}/<clé>.txt",
     ]
     if racine_secrets:
@@ -76,9 +76,10 @@ NC_ROOT="${{NC_ROOT:-$HOME/Nextcloud}}"
 DMG="$NC_ROOT/{dossier}/Documentation permanente/{vol}.dmg"
 VOL="/Volumes/{vol}"
 OPVAULT="{doc.coffre}"
-DMG_PASS="op://$OPVAULT/dmg_{vol}/password"   # mot de passe de l'image, dans le même coffre
+DMG_PASS="op://$OPVAULT/Zapram - DMG {vol}/password"   # mot de passe de l'image, dans le même coffre
 
 op vault get "$OPVAULT" >/dev/null             # Touch ID + vérification du coffre
+op read "$DMG_PASS" >/dev/null 2>&1 || DMG_PASS="op://$OPVAULT/dmg_{vol}/password"   # ancien nom
 if [ ! -f "$DMG" ]; then
   mkdir -p "${{DMG:h}}"
   op read --no-newline "$DMG_PASS" | hdiutil create -size 20m -fs APFS \\

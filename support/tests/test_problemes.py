@@ -69,7 +69,7 @@ class ProblemesTests(TestCase):
         ts = [self.incident(s) for s in ("Imprimante muette", "Imprimante en panne", "Imprimante muette ici")]
         ids = ",".join(str(t.pk) for t in ts)
         page = self.client.get(f"/support/problemes/nouveau/?tickets={ids}")
-        self.assertContains(page, "ASK-0001 · Imprimante muette")
+        self.assertContains(page, f"{ts[0].reference} · Imprimante muette")
         r = self.client.post("/support/problemes/nouveau/", {
             "titre": "Pilote d'impression cassé", "symptome": "", "priorite": 3, "responsable": self.camille.pk,
             "candidats": ids, "tickets": [ts[0].pk, ts[2].pk]})
@@ -111,7 +111,7 @@ class ProblemesTests(TestCase):
         self.client.post(f"/support/{t.numero}/probleme/", {"action": "detacher"})
         t.refresh_from_db()
         self.assertIsNone(t.probleme)
-        self.client.post(f"/support/problemes/{p.numero}/rattacher/", {"reference": ["ASK-0001"]})
+        self.client.post(f"/support/problemes/{p.numero}/rattacher/", {"reference": ["TKT-0001"]})
         t.refresh_from_db()
         self.assertEqual(t.probleme, p)
 

@@ -30,13 +30,15 @@
 
   <div class="import-options">
     <fieldset>
-      <legend>{% if imp.type == 'clients' %}{% translate "Si le client existe déjà" %}{% else %}{% translate "Si l'article existe déjà" %}{% endif %}</legend>
+      <legend>{% if imp.type == 'clients' %}{% translate "Si le client existe déjà" %}{% elif imp.type == 'contacts' %}{% translate "Si le contact existe déjà chez ce client" %}{% else %}{% translate "Si l'article existe déjà" %}{% endif %}</legend>
       {% for k, v in doublons %}<label class="choix-ligne"><input type="radio" name="doublons" value="{{ k }}"{% if k == imp.doublons %} checked{% endif %}> {{ v }}</label>{% endfor %}
-      <div class="petit discret">{% if imp.type == 'clients' %}{% translate "Repéré par l'ancien numéro, le SIREN, l'e-mail ou le nom." %}{% else %}{% translate "Repéré par la référence, la référence fabricant, l'EAN ou le libellé." %}{% endif %}</div>
+      <div class="petit discret">{% if imp.type == 'clients' %}{% translate "Repéré par l'ancien numéro, le SIREN, l'e-mail ou le nom." %}{% elif imp.type == 'contacts' %}{% translate "Repéré par l'e-mail, ou par le prénom et le nom s'il n'a pas d'e-mail. Un contact connu chez un autre client est rattaché aussi à celui-ci, sans doublon." %}{% else %}{% translate "Repéré par la référence, la référence fabricant, l'EAN ou le libellé." %}{% endif %}</div>
     </fieldset>
     <fieldset>
-      <legend>{% if imp.type == 'clients' %}{% translate "Statut d'un client sans statut" %}{% else %}{% translate "Type d'un article sans type" %}{% endif %}</legend>
+      {% if defauts %}<legend>{% if imp.type == 'clients' %}{% translate "Statut d'un client sans statut" %}{% else %}{% translate "Type d'un article sans type" %}{% endif %}</legend>
       <select class="champ" name="valeur_defaut">{% for k, v in defauts %}<option value="{{ k }}"{% if k == defaut %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      {% else %}<legend>{% translate "Client de rattachement" %}</legend>
+      <div class="petit discret">{% translate "Cherché d'abord par le code client, puis par le SIREN, l'ancien numéro et enfin le nom exact. Aucun client n'est créé." %}</div>{% endif %}
       <label class="choix-ligne" style="margin-top:14px"><input type="checkbox" name="memoriser" value="1" checked> {% translate "Mémoriser ces correspondances pour les prochains fichiers" %}</label>
     </fieldset>
   </div>

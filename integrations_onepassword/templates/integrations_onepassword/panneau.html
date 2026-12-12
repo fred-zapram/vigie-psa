@@ -1,0 +1,17 @@
+{% load espace i18n %}<section class="panneau" id="coffre-1password">
+  <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Coffre 1Password" %}</h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'onepassword_nomenclature' %}">{% translate "Nomenclature" %}</a></div>
+  <div class="panneau-corps">
+  {% if lien and not en_attente %}
+    <div><b>{{ lien.libelle }}</b></div>
+    <div class="petit discret">{% if lien.donnees.etat == 'cree' %}{% translate "Créé par le PSA" %}{% else %}{% translate "Coffre existant, rattaché" %}{% endif %}{% if lien.vu_le %} · {{ lien.vu_le|relatif }}{% endif %}</div>
+    {% if avertissements %}<ul class="petit" style="margin:6px 0 0">{% for a in avertissements %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+  {% else %}
+    {% if en_attente %}<p class="petit" style="margin:0 0 6px"><b>{% translate "Coffre en attente de création." %}</b> {{ lien.donnees.motif }}</p>
+    {% elif concerne %}<p class="petit discret" style="margin:0 0 6px">{% translate "Pas encore de coffre pour ce client." %}</p>
+    {% else %}<p class="petit discret" style="margin:0 0 6px">{% translate "Le coffre sera créé quand ce client passera au statut Client." %}</p>{% endif %}
+    {% if client.code_client %}<form method="post" action="{% url 'onepassword_creer_coffre' client.pk %}" class="pas-imprimer" style="margin:0">{% csrf_token %}
+      <button class="bouton bouton--petit">{% translate "Créer le coffre" %}</button></form>{% endif %}
+  {% endif %}
+  </div>
+</section>

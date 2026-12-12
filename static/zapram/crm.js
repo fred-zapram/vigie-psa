@@ -1,4 +1,4 @@
-/* Zapram PSA : comportements légers, sans dépendance. */
+/* Vigie PSA : comportements légers, sans dépendance. */
 /* Textes traduits posés par le serveur (json_script « psa-textes ») ; le français sert de clé. */
 window.psaTexte = window.psaTexte || function (texte, valeurs) {
   var t = texte;

@@ -156,6 +156,39 @@ class ProprietesForm(_ChampsEquipe, Disposition, forms.ModelForm):
         return contrat
 
 
+class QualificationForm(Disposition, forms.ModelForm):
+    """Bandeau « À qualifier » de la fiche ticket : l'équipe confirme le classement d'un ticket déposé
+    par le client (portail, mail) avant de le traiter."""
+    assigne = forms.ModelChoiceField(queryset=User.objects.none(), label=gettext_lazy("Assigné à"), required=True)
+
+    class Meta:
+        model = Ticket
+        fields = ["client", "demandeur", "type", "categorie", "priorite"]
+
+    def __init__(self, *args, utilisateur=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        t = self.instance
+        self.fields["client"].required = True
+        self.fields["client"].queryset = Client.objects.order_by("nom")
+        self.fields["client"].help_text = ""
+        self.fields["categorie"].queryset = Categorie.objects.select_related("parent")
+        self.fields["assigne"].queryset = equipe_par_niveau()
+        self.fields["assigne"].label_from_instance = nom_agent
+        self.fields["assigne"].initial = t.assigne_id or (utilisateur.pk if utilisateur else None)
+        # Demandeur : contacts du client, plus celui qui a écrit s'il n'y est pas (rattaché à la validation).
+        contacts = Contact.objects.filter(clients=t.client_id) if t.client_id else Contact.objects.none()
+        if t.demandeur_id:
+            contacts = contacts | Contact.objects.filter(pk=t.demandeur_id)
+        self.fields["demandeur"].queryset = contacts.distinct().order_by("nom", "prenom")
+        self.fields["demandeur"].empty_label = (t.demandeur_email or _("Personne")) if not t.demandeur_id else "—"
+
+    def clean_categorie(self):
+        categorie = self.cleaned_data.get("categorie")
+        if not categorie and Categorie.objects.exists():
+            raise forms.ValidationError(_("Choisissez une catégorie."))
+        return categorie
+
+
 class AssignationForm(forms.Form):
     """Responsable du ticket, choisi dans le panneau Équipe."""
     assigne = forms.ModelChoiceField(queryset=User.objects.none(), label=gettext_lazy("Assigné à"), required=False,

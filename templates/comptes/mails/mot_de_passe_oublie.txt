@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% if invitation %}{% blocktranslate %}Un compte Vigie PSA ({{ societe }}) vous attend. Choisissez votre mot de passe avec ce lien, valable {{ minutes }} minutes et utilisable une fois :{% endblocktranslate %}{% else %}{% blocktranslate %}Quelqu'un (vous, sans doute) a demandé à changer le mot de passe de votre compte Vigie PSA ({{ societe }}). Choisissez-en un nouveau avec ce lien, valable {{ minutes }} minutes et utilisable une fois :{% endblocktranslate %}{% endif %}
+{{ lien }}
+
+{% blocktranslate with identifiant=user.get_username %}Votre identifiant : {{ identifiant }}{% endblocktranslate %}
+
+{% translate "Si vous n'avez rien demandé, ignorez ce mail : votre mot de passe actuel reste valable." %}
+{% endautoescape %}

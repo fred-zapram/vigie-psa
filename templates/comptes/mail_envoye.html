@@ -1,0 +1,9 @@
+{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Regardez vos mails" %}{% endblock %}
+{% block contenu %}
+<span class="acces-icone" aria-hidden="true">{% icone 'mail' 22 %}</span>
+<h1>{% translate "Regardez vos mails" %}</h1>
+<p class="acces-texte">{% if email %}{% blocktranslate %}Si un compte correspond à <b>{{ email }}</b>, un mail vient de partir.{% endblocktranslate %}{% else %}{% translate "Si un compte correspond à cette adresse, un mail vient de partir." %}{% endif %}
+  {% if quoi == "lien" %}{% blocktranslate %}Le lien de connexion est valable {{ minutes }} minutes et ne sert qu'une fois.{% endblocktranslate %}{% else %}{% blocktranslate %}Le lien pour choisir un nouveau mot de passe est valable {{ minutes }} minutes et ne sert qu'une fois.{% endblocktranslate %}{% endif %}</p>
+<p class="acces-alternative">{% translate "Rien reçu après quelques minutes ? Regardez dans les indésirables, vérifiez l'adresse, puis recommencez. Le mail part seulement vers l'adresse enregistrée sur le compte." %}</p>
+{% endblock %}

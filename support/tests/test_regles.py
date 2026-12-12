@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 
 from clients.models import Contrat, creer_grille_exemple
 from support import heures_ouvrees as ho
@@ -65,7 +66,9 @@ class SLATests(TestCase):
     def test_numerotation_et_changement_de_priorite(self):
         a = Ticket.objects.create(sujet="a", priorite=1)
         b = Ticket.objects.create(sujet="b", priorite=1)
-        self.assertEqual((a.reference, b.reference), ("ASK-0001", "ASK-0002"))
+        aamm = timezone.localtime(a.cree_le).strftime("%y%m")
+        self.assertEqual((a.reference, b.reference), (f"TKT{aamm}001", f"TKT{aamm}002"))
+        self.assertEqual(Ticket.objects.get(pk=a.pk).ref, f"TKT{aamm}001")
         avant = b.resolution_due
         b.priorite = 4
         b.save()
@@ -141,6 +144,7 @@ class NumeroDeReferenceTests(SimpleTestCase):
         from support.models import numero_de_reference
         self.assertEqual(numero_de_reference("ASK-0042"), 42)
         self.assertEqual(numero_de_reference("zap-42"), 42)
+        self.assertEqual(numero_de_reference("TKT-0042"), 42)
         self.assertEqual(numero_de_reference(" 42 "), 42)
-        self.assertIsNone(numero_de_reference("ASK-"))
+        self.assertIsNone(numero_de_reference("TKT-"))
         self.assertIsNone(numero_de_reference("Imprimante"))

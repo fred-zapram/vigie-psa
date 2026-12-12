@@ -1,4 +1,4 @@
-"""Échanges entre Zapram PSA et Pennylane.
+"""Échanges entre Vigie PSA et Pennylane.
 
 Règle de correspondance : le code client du PSA (CUAAMM-XXXX) est l'« external_reference » du client
 Pennylane. Un client créé dans Pennylane à la main est rattaché par cette référence, sinon par son

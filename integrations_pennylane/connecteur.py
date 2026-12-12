@@ -26,7 +26,7 @@ class Pennylane(Connecteur):
     icone = "facture"
     site = "https://www.pennylane.com"
     aide = (gettext_lazy("Jeton à créer dans Pennylane : Paramètres › Connectivité › Développeurs › « Générer un jeton "
-            "d'API », nommé « Zapram PSA », API V2 en « Read and write ». Offre Essentiel ou plus, rôle "
+            "d'API », nommé « Vigie PSA », API V2 en « Read and write ». Offre Essentiel ou plus, rôle "
             "dirigeant ou expert-comptable. Il n'est montré qu'une fois. Pour essayer sans risque : menu du "
             "profil › « Environnement de test », qui a son propre jeton."))
     module = "commercial"

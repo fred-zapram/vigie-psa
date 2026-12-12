@@ -28,7 +28,7 @@ class Ingram(Connecteur):
     icone = "colis"
     site = "https://developer.ingrammicro.com/reseller"
     aide = (gettext_lazy("Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer une application "
-            "« Zapram PSA » liée à l'API Reseller v6 : elle donne un identifiant client (Client ID) et un "
+            "« Vigie PSA » liée à l'API Reseller v6 : elle donne un identifiant client (Client ID) et un "
             "secret (Client Secret), d'abord pour le bac à sable puis pour la production après validation "
             "par Ingram. Ranger chacun dans votre coffre à secrets, le déclarer en "
             "variable d'environnement secrète puis redémarrer le PSA. Pour rattacher une commande à un client, mettre son code client "

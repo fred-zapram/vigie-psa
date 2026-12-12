@@ -1,4 +1,4 @@
-# Développer Zapram PSA
+# Développer Vigie PSA
 
 ## Poste de développement
 
@@ -71,5 +71,5 @@ Un test ne dépend jamais d'une vraie adresse, d'un vrai nom ou d'un vrai client
 
 1. Mettre à jour `CHANGELOG.md` (section « Non publié » renommée en numéro de version).
 2. Étiqueter : `git tag -s v1.2.0 && git push origin v1.2.0`.
-3. Le workflow `image.yml` publie `ghcr.io/fred-zapram/zapram-psa:1.2.0`, `1.2` et `latest`,
+3. Le workflow `image.yml` publie `ghcr.io/fred-zapram/vigie-psa:1.2.0`, `1.2` et `latest`,
    avec provenance et liste des composants (SBOM).

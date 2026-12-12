@@ -5,19 +5,24 @@
 <div class="entete">
   <div><h1>{% translate "Projets" %}</h1><div class="sous">{% translate "Ce qui se réalise chez les clients après un bon de commande : tâches, échéances, temps passé." %}</div></div>
   <div class="boutons">
+    <a class="bouton" href="{% url 'projets_planning' %}">{% icone 'planning' 16 %} {% translate "Planning" %}</a>
     <a class="bouton" href="{% url 'projets_mes_taches' %}">{% icone 'tache' 16 %} {% translate "Mes tâches" %}</a>
     <a class="bouton" href="{% url 'projets_modeles' %}">{% icone 'modele' 16 %} {% translate "Modèles de tâches" %}</a>
     <a class="bouton bouton--principal" href="{% url 'projet_nouveau' %}">{% icone 'plus' 16 %} {% translate "Nouveau projet" %}</a>
   </div>
 </div>
-<div class="filtres">{% include "espace/_onglets.html" with param="filtre" actif=filtre %}</div>
+<form class="filtres" method="get">
+  {% include "espace/_onglets.html" with param="filtre" actif=filtre reste="&q="|add:q %}
+  <input type="hidden" name="filtre" value="{{ filtre }}">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'PRJ2612001, projet, client…' %}" aria-label="{% translate 'Filtrer les projets' %}">
+</form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
     <thead><tr><th>{% translate "Projet" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th>{% translate "Avancement" %}</th><th class="masque-mobile">{% translate "Fin prévue" %}</th><th class="masque-mobile">{% translate "Responsable" %}</th></tr></thead>
     <tbody>
     {% for p in projets %}
       <tr>
-        <td><a class="lien-ligne" href="{% url 'projet' p.pk %}">{{ p.nom }}</a><div class="sous-ligne">{{ p.numero }}{% if p.bon_commande %} · {{ p.bon_commande.numero }}{% endif %}</div></td>
+        <td><a class="lien-ligne" href="{% url 'projet' p.pk %}">{{ p.nom }}</a><div class="sous-ligne">{{ p.numero }}{% if p.bon_commande %} · {{ p.bon_commande.numero }}{% endif %}{% if p.membres.all %} · {% blocktranslate count n=p.membres.all|length %}{{ n }} membre{% plural %}{{ n }} membres{% endblocktranslate %}{% endif %}</div></td>
         <td><a href="{% url 'client' p.client.pk %}">{{ p.client }}</a></td>
         <td><span class="pastille pastille--{{ p.ton }}">{{ p.get_statut_display }}</span></td>
         <td class="avancement-cellule">{% if p.nb_taches %}<div class="avancement" title="{% blocktranslate count n=p.nb_faites with total=p.nb_taches %}{{ n }} tâche faite sur {{ total }}{% plural %}{{ n }} tâches faites sur {{ total }}{% endblocktranslate %}"><div class="avancement-jauge"><i style="width:{{ p.avancement }}%"></i></div><span>{{ p.nb_faites }}/{{ p.nb_taches }}</span></div>{% else %}<span class="discret">{% translate "Aucune tâche" %}</span>{% endif %}</td>

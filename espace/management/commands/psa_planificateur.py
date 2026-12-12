@@ -24,6 +24,7 @@ TACHES = (
     ("integrations_synchroniser", 5 * 60),
     ("support_automatismes", 15 * 60),
     ("droits_synchroniser", 60 * 60),
+    ("projets_synchroniser_agendas", 30 * 60),
 )
 
 

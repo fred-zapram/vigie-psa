@@ -1,5 +1,5 @@
-Zapram PSA
-Copyright (C) 2026 Zapram et les contributeurs de Zapram PSA
+Vigie PSA
+Copyright (C) 2026 Zapram et les contributeurs de Vigie PSA
 
 Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les
 termes de la GNU Affero General Public License publiée par la Free Software Foundation, version 3
@@ -8,11 +8,23 @@ de la licence ou (à votre choix) toute version ultérieure. Texte complet : fic
 Si vous proposez ce programme modifié à des utilisateurs à travers un réseau, la licence vous
 oblige à leur donner accès au code source de votre version (article 13 de l'AGPL).
 
-Nom
----
-Le nom « Zapram » identifie la société Zapram et la version d'origine du logiciel. La licence du
-code ne concède aucun droit sur lui (article 7 de l'AGPL) : une version modifiée et redistribuée
-doit se présenter sous un autre nom ou indiquer clairement qu'elle n'est pas la version d'origine.
+Noms et logos
+-------------
+Les noms « Vigie PSA » et « Zapram » ainsi que le logo de Zapram (static/editeur/) identifient la
+société Zapram, éditeur du logiciel, et la version d'origine. La licence du code ne concède aucun
+droit sur eux (article 7 de l'AGPL) : une version modifiée et redistribuée doit se présenter sous
+un autre nom ou indiquer clairement qu'elle n'est pas la version d'origine. La mention
+« Développé par Zapram » relève des conditions supplémentaires ci-dessous.
+
+Conditions supplémentaires (article 7, alinéa b, de l'AGPL)
+------------------------------------------------------------
+En complément de la licence, toute copie et toute version modifiée de ce programme qui présente
+une interface utilisateur doit conserver, lisible et sans la masquer, la mention d'auteur
+« Développé par Zapram » accompagnée du logo de Zapram, telle qu'affichée par la version d'origine
+sur la page de connexion et dans le menu de l'application, avec son lien vers le site de Zapram.
+Cette mention fait partie des « Appropriate Legal Notices » au sens de l'article 0 de la licence.
+Les couleurs, le nom et le logo de la société qui exploite l'installation restent librement
+personnalisables.
 
 Composants tiers distribués avec le programme
 ---------------------------------------------

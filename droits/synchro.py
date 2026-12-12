@@ -1,4 +1,4 @@
-"""Groupes Authentik dans Zapram PSA : à la connexion (claims) et par l'API (bouton « Synchroniser »).
+"""Groupes Authentik dans Vigie PSA : à la connexion (claims) et par l'API (bouton « Synchroniser »).
 
 L'API est lue avec le jeton du compte de service déjà utilisé pour les invitations au portail
 (SUPPORT_AUTHENTIK_JETON, secret du serveur). Lecture seule : rien n'est écrit dans Authentik.

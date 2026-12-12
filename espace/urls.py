@@ -7,7 +7,6 @@ from . import views as v
 
 urlpatterns = [
     path("", v.tableau_de_bord, name="accueil"),
-    path("connexion/", v.Connexion.as_view(), name="connexion"),
     path("deconnexion/", v.deconnexion, name="deconnexion"),
     path("recherche/", v.recherche, name="recherche"),
     # Clients

@@ -1,19 +1,21 @@
 """Écrans des projets, de leurs tâches et des modèles de tâches."""
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Max, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from espace.views import ecran, suivant
 
-from .forms import (ModeleProjetForm, ModeleTachesFormSet, ProjetForm, SaisieTempsForm, TacheForm,
+from .forms import (AgendaPlanningForm, ModeleProjetForm, ModeleTachesFormSet, ProjetForm, SaisieTempsForm, TacheForm,
                     TacheRapideForm)
-from .models import ModeleProjet, Projet, SaisieTempsTache, Tache, duree_lisible
+from .models import AgendaPlanning, ModeleProjet, Projet, SaisieTempsTache, Tache, duree_lisible
 from django.utils.translation import gettext as _, ngettext
 
 OUVERTS = [Projet.Statut.A_DEMARRER, Projet.Statut.EN_COURS, Projet.Statut.EN_PAUSE]
@@ -31,12 +33,17 @@ def etapes_connues():
 @ecran
 def liste(request):
     filtre = request.GET.get("filtre", "ouverts")
+    q = request.GET.get("q", "").strip()
     base = (Projet.objects.select_related("client", "bon_commande", "responsable")
-            .prefetch_related("taches"))
+            .prefetch_related("taches", "membres"))
+    if q:
+        base = base.filter(Q(numero__icontains=q) | Q(ancien_numero__icontains=q) | Q(nom__icontains=q)
+                           | Q(client__nom__icontains=q) | Q(client__code_client__icontains=q))
     aujourdhui = timezone.localdate()
     filtres = {
         "ouverts": base.filter(statut__in=OUVERTS),
-        "miens": base.filter(statut__in=OUVERTS).filter(Q(responsable=request.user) | Q(taches__assigne=request.user)).distinct(),
+        "miens": base.filter(statut__in=OUVERTS).filter(Q(responsable=request.user) | Q(membres=request.user)
+                                                        | Q(taches__assigne=request.user)).distinct(),
         "retard": base.filter(statut__in=OUVERTS, date_fin_prevue__lt=aujourdhui),
         "termines": base.filter(statut=Projet.Statut.TERMINE),
         "tous": base,
@@ -44,7 +51,7 @@ def liste(request):
     noms = {"ouverts": _("En cours"), "miens": _("Les miens"), "retard": _("En retard"), "termines": _("Terminés"), "tous": _("Tous")}
     onglets = [(k, noms[k], q.count()) for k, q in filtres.items()]
     return render(request, "projets/liste.html", {
-        "projets": filtres.get(filtre, filtres["ouverts"]), "onglets": onglets, "filtre": filtre})
+        "projets": filtres.get(filtre, filtres["ouverts"]), "onglets": onglets, "filtre": filtre, "q": q})
 
 
 @ecran
@@ -75,7 +82,8 @@ def nouveau(request):
 
 @ecran
 def fiche(request, pk):
-    projet = get_object_or_404(Projet.objects.select_related("client", "bon_commande", "responsable"), pk=pk)
+    projet = get_object_or_404(Projet.objects.select_related("client", "bon_commande", "responsable")
+                               .prefetch_related("membres"), pk=pk)
     taches = list(projet.taches.select_related("assigne").prefetch_related("saisies_temps"))
     vue = request.GET.get("vue") or request.COOKIES.get("projet_vue") or "tableau"
     colonnes = [{"statut": s, "nom": Tache.Statut(s).label, "taches": [t for t in taches if t.statut == s]}
@@ -88,7 +96,7 @@ def fiche(request, pk):
     temps = projet.temps_passe_min
     reponse = render(request, "projets/fiche.html", {
         "projet": projet, "taches": taches, "colonnes": colonnes, "etapes": etapes, "vue": vue,
-        "form_tache": TacheRapideForm(), "etapes_connues": etapes_connues(),
+        "form_tache": TacheRapideForm(), "equipe": projet.equipe(), "etapes_connues": etapes_connues(),
         "modeles": ModeleProjet.objects.filter(actif=True).prefetch_related("taches"),
         "temps": temps, "temps_texte": duree_lisible(temps),
         "estimation_texte": duree_lisible(projet.estimation_min) if projet.estimation_min else "",
@@ -299,3 +307,73 @@ def modele(request, pk=None):
         return redirect("projets_modeles")
     return render(request, "projets/modele.html", {
         "form": form, "taches": taches, "modele": instance, "etapes_connues": etapes_connues()})
+
+
+# --- Planning ------------------------------------------------------------------
+
+@ecran
+def planning(request):
+    from datetime import date
+
+    from .forms import equipe
+    from .planning import DUREES, planning as calculer
+    try:
+        du = date.fromisoformat(request.GET.get("du", ""))
+    except ValueError:
+        du = timezone.localdate()
+    duree = int(request.GET["duree"]) if request.GET.get("duree", "").isdigit() and int(request.GET["duree"]) in DUREES else 14
+    personnes = list(equipe())
+    seulement = request.GET.get("personne", "")
+    seulement = int(seulement) if seulement.isdigit() and int(seulement) in [u.pk for u in personnes] else None
+    donnees = calculer(du, duree, personnes, seulement)
+    from datetime import timedelta
+    pas = timedelta(days=7 if duree == 7 else duree // 2)
+    reglage = AgendaPlanning.objects.filter(utilisateur=request.user).first()
+    return render(request, "projets/planning.html", {
+        **donnees, "duree": duree, "durees": DUREES, "personnes": personnes, "seulement": seulement,
+        "avant": donnees["debut"] - pas, "apres": donnees["debut"] + pas, "aujourdhui": timezone.localdate(),
+        "mon_agenda": reglage, "capacite": f"{settings.PROJETS_HEURES_JOUR:g}"})
+
+
+@ecran
+def mon_agenda(request):
+    from django.contrib.auth import get_user_model
+
+    from .agenda import AgendaIndisponible, fournisseur, preparer, synchroniser
+    personne = request.user
+    if request.user.is_superuser and request.GET.get("personne", "").isdigit():
+        personne = get_object_or_404(get_user_model(), pk=request.GET["personne"], is_staff=True)
+    reglage, _cree = AgendaPlanning.objects.get_or_create(utilisateur=personne)
+    f = fournisseur()
+    branche = bool(f and f.configure())
+    form = AgendaPlanningForm(request.POST or None, instance=reglage, fournisseur=f)
+    if request.method == "POST" and form.is_valid():
+        change = bool({"agenda", "identifiant"} & set(form.changed_data))
+        reglage = form.save()
+        if change:  # autre agenda : tout y réécrire
+            reglage.evenements.all().delete()
+        try:
+            if branche and ("creer" in request.POST or (reglage.agenda and reglage.fournisseur != f.code)):
+                preparer(reglage)
+                if "creer" in request.POST:
+                    messages.success(request, _("Agenda « Planning » prêt dans %(agenda)s.") % {"agenda": f.nom})
+            if branche and reglage.pret:
+                ecrits, effaces = synchroniser(reglage)
+                messages.success(request, _("Agenda synchronisé : %(ecrits)s événement(s) écrit(s), %(effaces)s effacé(s).")
+                                 % {"ecrits": ecrits, "effaces": effaces})
+            else:
+                messages.success(request, _("Réglage enregistré."))
+        except AgendaIndisponible as e:
+            messages.error(request, str(e))
+        suite = f"?personne={personne.pk}" if personne != request.user else ""
+        return redirect(reverse("projets_mon_agenda") + suite)
+    return render(request, "projets/mon_agenda.html", {
+        "form": form, "reglage": reglage, "personne": personne, "fournisseur": f, "branche": branche,
+        "nb_evenements": reglage.evenements.count() if reglage.pk else 0,
+        "reglages": _agendas_equipe() if request.user.is_superuser else None})
+
+
+def _agendas_equipe():
+    from .forms import equipe
+    par_personne = {r.utilisateur_id: r for r in AgendaPlanning.objects.all()}
+    return [(u, par_personne.get(u.pk)) for u in equipe()]

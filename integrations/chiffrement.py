@@ -10,6 +10,7 @@ import hashlib
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from django.conf import settings
 
+# Ancien nom du logiciel gardé exprès : le changer rendrait illisibles les clés déjà chiffrées.
 CONTEXTE = b"zapram-psa/integrations/cles-api:"
 
 

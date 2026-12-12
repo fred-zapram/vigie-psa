@@ -71,7 +71,7 @@ def scim(vue):
         except ErreurScim as e:
             reponse = _erreur(e.statut, e.detail, e.scim_type)
             if e.statut == 401:
-                reponse["WWW-Authenticate"] = 'Bearer realm="Zapram PSA"'
+                reponse["WWW-Authenticate"] = 'Bearer realm="Vigie PSA"'
             return reponse
     enveloppe.__name__ = vue.__name__
     return enveloppe
@@ -300,7 +300,7 @@ def configuration(request):
         "filter": {"supported": True, "maxResults": MAX}, "changePassword": {"supported": False},
         "sort": {"supported": False}, "etag": {"supported": False},
         "authenticationSchemes": [{"type": "oauthbearertoken", "name": _("Jeton du client"),
-                                   "description": _("Jeton propre au client, généré sur sa fiche dans Zapram PSA.")}],
+                                   "description": _("Jeton propre au client, généré sur sa fiche dans Vigie PSA.")}],
     })
 
 
@@ -314,6 +314,6 @@ def types_ressources(request):
 @csrf_exempt
 def schemas(request):
     return _reponse({"schemas": [SCHEMA_LISTE], "totalResults": 1, "Resources": [{
-        "id": SCHEMA_USER, "name": "User", "description": _("Contact du client dans Zapram PSA"),
+        "id": SCHEMA_USER, "name": "User", "description": _("Contact du client dans Vigie PSA"),
         "attributes": [{"name": n, "type": "string", "multiValued": False, "required": n == "userName"}
                        for n in ("userName", "externalId", "title", "displayName")]}]})

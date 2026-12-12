@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:39+0100\n"
+"POT-Creation-Date: 2026-12-12 18:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,72 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "serveur CalDAV"
+msgstr "CalDAV server"
+
+msgid ""
+"Adresse CalDAV de l'agenda que vous avez partagé en écriture au compte du "
+"PSA."
+msgstr ""
+"CalDAV address of the calendar you shared with write access to the PSA "
+"account."
+
+msgid "Indiquer l'adresse de l'agenda partagé au compte du PSA."
+msgstr "Enter the address of the calendar shared with the PSA account."
+
+msgid ""
+"Adresse CalDAV de l'agenda partagé en écriture au compte du PSA (Infomaniak "
+"Calendar › agenda › Partager, puis « Synchroniser » pour l'adresse)."
+msgstr ""
+"CalDAV address of the calendar shared with write access to the PSA account "
+"(Infomaniak Calendar › calendar › Share, then “Synchronize” for the address)."
+
+msgid "Identifiant Nextcloud"
+msgstr "Nextcloud username"
+
+msgid ""
+"Rempli par le PSA. Ou le nom d'un de vos agendas déjà partagé en écriture au "
+"compte du PSA (ex. « planning_shared_by_vous »)."
+msgstr ""
+"Filled in by the PSA. Or the name of one of your calendars already shared "
+"with write access to the PSA account (e.g. “planning_shared_by_you”)."
+
+msgid "Indiquer l'identifiant Nextcloud de la personne."
+msgstr "Enter the person's Nextcloud username."
+
+#, python-format
+msgid "Nextcloud a refusé la création de l'agenda : %(e)s"
+msgstr "Nextcloud refused to create the calendar: %(e)s"
+
+#, python-format
+msgid ""
+"Agenda créé, mais Nextcloud a refusé de le partager à « %(ident)s » : %(e)s"
+msgstr ""
+"Calendar created, but Nextcloud refused to share it with “%(ident)s”: %(e)s"
+
+msgid "Adresse Microsoft 365"
+msgstr "Microsoft 365 address"
+
+msgid ""
+"Rempli par le PSA : identifiant de l'agenda « Planning » dans votre boîte."
+msgstr "Filled in by the PSA: ID of the “Planning” calendar in your mailbox."
+
+msgid "Indiquer l'adresse Microsoft 365 de la personne."
+msgstr "Enter the person's Microsoft 365 address."
+
+msgid "Adresse Google Workspace"
+msgstr "Google Workspace address"
+
+msgid ""
+"Rempli par le PSA : identifiant de l'agenda « Planning » de votre compte."
+msgstr "Filled in by the PSA: ID of the “Planning” calendar in your account."
+
+msgid "AGENDA_GOOGLE_CLE_JSON n'est pas une clé JSON de compte de service."
+msgstr "AGENDA_GOOGLE_CLE_JSON is not a service account JSON key."
+
+msgid "Indiquer l'adresse Google Workspace de la personne."
+msgstr "Enter the person's Google Workspace address."
 
 msgid "Annexes des devis"
 msgstr "Quote attachments"
@@ -717,6 +783,9 @@ msgstr "The %(PSA_SOCIETE_NOM)s domain cannot identify a client."
 msgid "Bon de commande %(numero)s · %(objet)s"
 msgstr "Sales order %(numero)s · %(objet)s"
 
+msgid "l'agenda"
+msgstr "the calendar"
+
 #, python-format
 msgid "Intervention %(nom)s · %(numero)s"
 msgstr "Visit %(nom)s · %(numero)s"
@@ -737,20 +806,20 @@ msgstr "Contact: %(prenom)s %(nom)s %(valeur)s"
 msgid "Visio %(get_outil_display)s : %(lien)s"
 msgstr "%(get_outil_display)s video call: %(lien)s"
 
-msgid "Agenda Nextcloud non réglé (NEXTCLOUD_URL, NEXTCLOUD_AGENDA…)."
-msgstr "Nextcloud calendar not configured (NEXTCLOUD_URL, NEXTCLOUD_AGENDA…)."
+msgid ""
+"Agenda de l'entreprise non réglé (assistant d'installation, étape « Agenda "
+"», et AGENDA_RDV)."
+msgstr ""
+"Company calendar not configured (setup assistant, Calendar step, and "
+"AGENDA_RDV)."
 
 #, python-format
-msgid "Nextcloud a refusé l'événement : %(e)s"
-msgstr "Nextcloud refused the event: %(e)s"
+msgid "%(agenda)s a refusé l'événement : %(e)s"
+msgstr "%(agenda)s refused the event: %(e)s"
 
 #, python-format
-msgid "Nextcloud a refusé la suppression : %(e)s"
-msgstr "Nextcloud refused the deletion: %(e)s"
-
-#, python-format
-msgid "Nextcloud injoignable : %(e)s"
-msgstr "Nextcloud unreachable: %(e)s"
+msgid "%(agenda)s a refusé la suppression : %(e)s"
+msgstr "%(agenda)s refused the deletion: %(e)s"
 
 msgid "Bons de commande"
 msgstr "Sales orders"
@@ -878,8 +947,18 @@ msgstr "Scheduled in the PSA"
 msgid "identifiant de l'événement"
 msgstr "event identifier"
 
-msgid "inscrit dans l'agenda Nextcloud"
-msgstr "added to the Nextcloud calendar"
+msgid "inscrit dans l'agenda de l'entreprise"
+msgstr "in the company calendar"
+
+msgid "référence dans l'agenda"
+msgstr "calendar reference"
+
+msgid ""
+"Identifiant de l'événement chez le fournisseur d'agenda (UID en CalDAV, "
+"identifiant Microsoft 365 ou Google)."
+msgstr ""
+"Event identifier at the calendar provider (UID for CalDAV, Microsoft 365 or "
+"Google ID)."
 
 msgid "RDV à prendre"
 msgstr "Appointment to book"
@@ -1002,12 +1081,14 @@ msgstr ""
 "the client picks it."
 
 #, python-format
-msgid "Rendez-vous noté dans le PSA, mais pas dans l'agenda Nextcloud : %(e)s"
+msgid ""
+"Rendez-vous noté dans le PSA, mais pas dans l'agenda de l'entreprise : %(e)s"
 msgstr ""
-"Appointment recorded in the PSA, but not in the Nextcloud calendar: %(e)s"
+"Appointment recorded in the PSA, but not in the company calendar: %(e)s"
 
-msgid "Rendez-vous noté et ajouté au calendrier de travail Nextcloud."
-msgstr "Appointment recorded and added to the Nextcloud work calendar."
+#, python-format
+msgid "Rendez-vous noté et ajouté à l'agenda de l'entreprise (%(agenda)s)."
+msgstr "Appointment recorded and added to the company calendar (%(agenda)s)."
 
 #, python-format
 msgid ""
@@ -1311,6 +1392,24 @@ msgstr "Quote: %(lower)s."
 msgid "Version %(version)s créée en brouillon."
 msgstr "Version %(version)s created as a draft."
 
+msgid "Envoyer un lien pour choisir le mot de passe"
+msgstr "Send a link to choose the password"
+
+msgid "Choisissez votre mot de passe"
+msgstr "Choose your password"
+
+#, python-format
+msgid "Lien envoyé à %(n)s compte(s)."
+msgstr "Link sent to %(n)s account(s)."
+
+#, python-format
+msgid ""
+"%(n)s compte(s) ignoré(s) : sans adresse mail, inactif, hors de l'équipe ou "
+"géré par le fournisseur d'identité."
+msgstr ""
+"%(n)s account(s) skipped: no email address, inactive, not on the team, or "
+"managed by the identity provider."
+
 msgid "Comptes"
 msgstr "Accounts"
 
@@ -1343,8 +1442,136 @@ msgstr "Environment variables to declare for a production installation: "
 msgid "Voir .env.exemple."
 msgstr "See .env.exemple."
 
+msgid "Identifiant ou adresse mail"
+msgstr "Username or email address"
+
+msgid "Trop d'essais. Réessayez dans 15 minutes."
+msgstr "Too many attempts. Try again in 15 minutes."
+
+msgid "Adresse mail"
+msgstr "Email address"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "secret chiffré"
+msgstr "encrypted secret"
+
+msgid "active"
+msgstr "on"
+
+msgid "activée le"
+msgstr "turned on"
+
+msgid "dernier pas accepté"
+msgstr "last accepted time step"
+
+msgid "codes de secours"
+msgstr "backup codes"
+
+msgid "double authentification"
+msgstr "two-factor authentication"
+
+msgid "doubles authentifications"
+msgstr "two-factor authentications"
+
+msgid "mot de passe"
+msgstr "password"
+
+msgid "lien de connexion demandé"
+msgstr "sign-in link requested"
+
+msgid "lien de connexion utilisé"
+msgstr "sign-in link used"
+
+msgid "mot de passe oublié"
+msgstr "forgotten password"
+
+msgid "mot de passe changé"
+msgstr "password changed"
+
+msgid "code de double authentification"
+msgstr "two-factor code"
+
+msgid "double authentification activée"
+msgstr "two-factor authentication turned on"
+
+msgid "double authentification désactivée"
+msgstr "two-factor authentication turned off"
+
+msgid "date"
+msgstr "date"
+
+msgid "type"
+msgstr "type"
+
+msgid "réussi"
+msgstr "successful"
+
+msgid "identifiant saisi"
+msgstr "username entered"
+
+msgid "adresse IP"
+msgstr "IP address"
+
+msgid "événement de connexion"
+msgstr "sign-in event"
+
+msgid "journal des connexions"
+msgstr "sign-in log"
+
 msgid "base injoignable"
 msgstr "database unreachable"
+
+msgid "Session expirée : reconnectez-vous."
+msgstr "Session expired: please sign in again."
+
+#, python-format
+msgid ""
+"Code de secours utilisé : il vous en reste %(n)s. Pensez à en générer de "
+"nouveaux dans Sécurité du compte."
+msgstr ""
+"Backup code used: %(n)s left. Remember to generate new ones in Account "
+"security."
+
+msgid "Trop de codes incorrects : reconnectez-vous."
+msgstr "Too many incorrect codes: please sign in again."
+
+msgid "Code incorrect ou déjà utilisé."
+msgstr "Incorrect or already used code."
+
+msgid "Choisir un nouveau mot de passe"
+msgstr "Choose a new password"
+
+msgid "Mot de passe enregistré. Connectez-vous avec le nouveau."
+msgstr "Password saved. Sign in with the new one."
+
+msgid "Votre mot de passe a été changé"
+msgstr "Your password has been changed"
+
+msgid "Votre lien de connexion"
+msgstr "Your sign-in link"
+
+msgid "Mot de passe changé. Vos autres sessions sont fermées."
+msgstr "Password changed. Your other sessions have been signed out."
+
+msgid ""
+"Code incorrect : vérifiez l'heure du téléphone et saisissez le code affiché "
+"maintenant."
+msgstr ""
+"Incorrect code: check your phone's clock and enter the code shown right now."
+
+msgid "Double authentification activée."
+msgstr "Two-factor authentication turned on."
+
+msgid "Code incorrect."
+msgstr "Incorrect code."
+
+msgid "La double authentification est obligatoire sur cette installation."
+msgstr "Two-factor authentication is required on this installation."
+
+msgid "Double authentification désactivée."
+msgstr "Two-factor authentication turned off."
 
 msgid "Documentation clients"
 msgstr "Client documentation"
@@ -2858,8 +3085,87 @@ msgstr "Active"
 msgid "Oui ou non. Vide : actif."
 msgstr "Yes or no. Empty: active."
 
+msgid "Code client"
+msgstr "Client code"
+
+msgid "Client de rattachement"
+msgstr "Linked client"
+
+msgid ""
+"Code du PSA (CUAAMM-XXXX) : le repère le plus sûr. Visible sur la fiche du "
+"client."
+msgstr ""
+"PSA code (CUAAMM-XXXX): the most reliable match. Shown on the client record."
+
+msgid "SIREN ou SIRET du client"
+msgstr "Client SIREN or SIRET"
+
+msgid "Utilisé si le code client est absent. Un SIRET est réduit à son SIREN."
+msgstr "Used when the client code is missing. A SIRET is reduced to its SIREN."
+
+msgid ""
+"Numéro du client dans l'ancien outil, tel que gardé lors de l'import des "
+"clients."
+msgstr ""
+"Client number in the previous tool, as kept when the clients were imported."
+
+msgid "Nom du client"
+msgstr "Client name"
+
+msgid ""
+"Nom exact de la fiche client, en dernier recours (accents et casse ignorés)."
+msgstr ""
+"Exact name on the client record, as a last resort (accents and case ignored)."
+
+msgid "Prénom"
+msgstr "First name"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Nom"
+msgstr "Last name"
+
+msgid "Fonction"
+msgstr "Job title"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Sert aussi à reconnaître un contact déjà présent chez ce client."
+msgstr "Also used to recognize a contact already listed for this client."
+
+msgid "Mobile"
+msgstr "Mobile"
+
+msgid "Contact clé"
+msgstr "Key contact"
+
+msgid "Rôles chez le client"
+msgstr "Roles at the client"
+
+msgid "Oui ou non : épinglé (étoile) sur la vue d'ensemble de la fiche client."
+msgstr "Yes or no: pinned (star) on the client record overview."
+
+msgid "Rôle Contrat"
+msgstr "Contract role"
+
+msgid ""
+"Oui ou non : interlocuteur pour la signature et le renouvellement des "
+"contrats."
+msgstr "Yes or no: contact for signing and renewing contracts."
+
+msgid "Rôle Facturation"
+msgstr "Billing role"
+
+msgid "Oui ou non : destinataire des factures."
+msgstr "Yes or no: receives the invoices."
+
 msgid "Fiches clients, avec leur site principal et un contact."
 msgstr "Client records, with their main site and one contact."
+
+msgid "Interlocuteurs rattachés à des clients existants, avec leurs rôles."
+msgstr "Contacts linked to existing clients, with their roles."
 
 msgid "Articles"
 msgstr "Items"
@@ -2933,6 +3239,13 @@ msgstr "“%(libelle)s” is selected for two columns."
 msgid "Choisissez la colonne qui donne « %(libelle)s » (obligatoire)."
 msgstr "Choose the column that provides “%(libelle)s” (required)."
 
+msgid ""
+"Choisissez au moins une colonne qui désigne le client : code client, SIREN, "
+"ancien numéro ou nom du client."
+msgstr ""
+"Choose at least one column that identifies the client: client code, SIREN, "
+"previous number or client name."
+
 #, python-format
 msgid "%(champ)s tronqué à %(longueur)s caractères"
 msgstr "%(champ)s truncated to %(longueur)s characters"
@@ -2940,6 +3253,12 @@ msgstr "%(champ)s truncated to %(longueur)s characters"
 #, python-format
 msgid "SIREN « %(texte)s » : 9 chiffres attendus (ou un SIRET de 14)"
 msgstr "SIREN “%(texte)s”: 9 digits expected (or a 14-digit SIRET)"
+
+#, python-format
+msgid ""
+"SIREN « %(texte)s » invalide : la clé de contrôle ne correspond pas (faute "
+"de frappe ?)"
+msgstr "Invalid SIREN “%(texte)s”: the check digit does not match (typo?)"
 
 #, python-format
 msgid "D-U-N-S « %(texte)s » ignoré : 9 chiffres attendus"
@@ -2975,6 +3294,65 @@ msgstr "EAN “%(texte)s” ignored: 8, 12, 13 or 14 digits expected"
 
 msgid "Libellé vide"
 msgstr "Label is empty"
+
+#, python-format
+msgid ""
+"SIREN du client « %(texte)s » ignoré : 9 chiffres attendus (ou un SIRET de "
+"14)"
+msgstr ""
+"Client SIREN “%(texte)s” ignored: 9 digits expected (or a 14-digit SIRET)"
+
+#, python-format
+msgid ""
+"SIREN du client « %(texte)s » ignoré : la clé de contrôle ne correspond pas "
+"(faute de frappe ?)"
+msgstr ""
+"Client SIREN “%(texte)s” ignored: the check digit does not match (typo?)"
+
+#, python-format
+msgid "%(libelle)s « %(texte)s » non reconnu (oui ou non attendu), ignoré"
+msgstr "%(libelle)s “%(texte)s” not recognized (yes or no expected), ignored"
+
+msgid "Nom du contact vide"
+msgstr "Contact last name is empty"
+
+msgid ""
+"Aucun client indiqué : code client, SIREN, ancien numéro ou nom du client"
+msgstr "No client given: client code, SIREN, previous number or client name"
+
+msgid "nom"
+msgstr "name"
+
+#, python-format
+msgid "Aucun client avec le code « %(code)s »"
+msgstr "No client with code “%(code)s”"
+
+#, python-format
+msgid "Repères contradictoires : %(detail)s"
+msgstr "Conflicting matches: %(detail)s"
+
+#, python-format
+msgid "Plusieurs clients correspondent (%(reperes)s) : ajoutez le code client"
+msgstr "Several clients match (%(reperes)s): add the client code"
+
+msgid "Aucun client trouvé : créez d'abord le client ou corrigez la ligne"
+msgstr "No client found: create the client first or correct the row"
+
+#, python-format
+msgid "%(repere)s « %(valeur)s » différent de la fiche du client"
+msgstr "%(repere)s “%(valeur)s” differs from the client record"
+
+#, python-format
+msgid "même contact que la ligne %(valeur)s du fichier pour ce client"
+msgstr "same contact as row %(valeur)s of the file for this client"
+
+#, python-format
+msgid "%(nom)s existe déjà chez un autre client : rattaché aussi à celui-ci"
+msgstr "%(nom)s already exists at another client: also linked to this one"
+
+#, python-format
+msgid "déjà parmi les contacts de %(client)s"
+msgstr "already among the contacts of %(client)s"
 
 #, python-format
 msgid "même %(libelle)s que la ligne %(valeur)s du fichier"
@@ -3066,17 +3444,59 @@ msgstr "Clients book a slot for an on-site visit or a sales meeting."
 msgid "Aucune"
 msgstr "None"
 
-msgid "Agenda de l'équipe"
-msgstr "Team calendar"
+msgid "Agenda de l'entreprise"
+msgstr "Company calendar"
 
-msgid "Où le PSA inscrit les interventions et rendez-vous."
-msgstr "Where the PSA records on-site visits and appointments."
+msgid ""
+"L'agenda que l'entreprise utilise : le planning des projets y écrit les "
+"tâches et projets de chacun (Projets › Planning › Mon agenda). Les "
+"interventions des bons de commande vont encore dans Nextcloud."
+msgstr ""
+"The calendar your company uses: project planning writes each person's tasks "
+"and projects to it (Projects › Planning › My planning calendar). Purchase "
+"order appointments still go to Nextcloud."
 
 msgid "Nextcloud Agenda"
 msgstr "Nextcloud Calendar"
 
+msgid ""
+"Le compte de service crée l'agenda « Planning » de chacun et le lui partage."
+msgstr ""
+"The service account creates each person’s “Planning” calendar and shares it "
+"with them."
+
+msgid ""
+"Compte de service Infomaniak (mot de passe d'application) ; chacun lui "
+"partage un agenda en écriture."
+msgstr ""
+"Infomaniak service account (app password); each person shares a calendar "
+"with it, with write access."
+
+msgid ""
+"Application Entra ID, permission d'application Calendars.ReadWrite "
+"(consentement administrateur)."
+msgstr ""
+"Entra ID app registration with the Calendars.ReadWrite application "
+"permission (admin consent)."
+
 msgid "Google Agenda"
 msgstr "Google Calendar"
+
+msgid ""
+"Compte de service avec délégation à l'échelle du domaine, portée https://www."
+"googleapis.com/auth/calendar."
+msgstr ""
+"Service account with domain-wide delegation, scope https://www.googleapis."
+"com/auth/calendar."
+
+msgid "Autre serveur CalDAV"
+msgstr "Other CalDAV server"
+
+msgid ""
+"SOGo, Radicale, Baïkal… : compte de service et agendas partagés en écriture."
+msgstr ""
+"SOGo, Radicale, Baïkal…: service account and calendars shared with write "
+"access."
 
 msgid "Aucun"
 msgstr "None"
@@ -3934,11 +4354,11 @@ msgstr ""
 msgid "Jeton du client"
 msgstr "Client token"
 
-msgid "Jeton propre au client, généré sur sa fiche dans Zapram PSA."
-msgstr "Client-specific token, generated on its record in Zapram PSA."
+msgid "Jeton propre au client, généré sur sa fiche dans Vigie PSA."
+msgstr "Client-specific token, generated on its record in Vigie PSA."
 
-msgid "Contact du client dans Zapram PSA"
-msgstr "Client contact in Zapram PSA"
+msgid "Contact du client dans Vigie PSA"
+msgstr "Client contact in Vigie PSA"
 
 msgid "Jeton de l'annuaire"
 msgstr "Directory token"
@@ -5512,7 +5932,7 @@ msgstr ""
 
 msgid ""
 "Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer "
-"une application « Zapram PSA » liée à l'API Reseller v6 : elle donne un "
+"une application « Vigie PSA » liée à l'API Reseller v6 : elle donne un "
 "identifiant client (Client ID) et un secret (Client Secret), d'abord pour le "
 "bac à sable puis pour la production après validation par Ingram. Ranger "
 "chacun dans votre coffre à secrets, le déclarer en variable d'environnement "
@@ -5520,7 +5940,7 @@ msgid ""
 "mettre son code client (CUAAMM-XXXX) dans la référence de commande."
 msgstr ""
 "On developer.ingrammicro.com (Ingram Micro France reseller account), create "
-"a “Zapram PSA” application linked to the Reseller API v6: it provides a "
+"a “Vigie PSA” application linked to the Reseller API v6: it provides a "
 "Client ID and a Client Secret, first for the sandbox, then for production "
 "once Ingram has approved it. Store each one in your secrets vault, declare "
 "it as a secret environment variable, then restart the PSA. To link an order "
@@ -6258,7 +6678,7 @@ msgid ""
 "Dans Mosyle Business : Organisation › API Integration, activer l'API et "
 "créer un jeton d'accès. L'API exige aussi l'e-mail et le mot de passe d'un "
 "administrateur Mosyle (sans double authentification) : créez un "
-"administrateur dédié « Zapram PSA » en lecture seule. Sur la fiche d'un "
+"administrateur dédié « Vigie PSA » en lecture seule. Sur la fiche d'un "
 "client, « Relier à Mosyle » choisit entre ce compte de votre société "
 "(appareils étiquetés du code client) et un compte Mosyle propre au client "
 "(identifiants dans son coffre 1Password)."
@@ -6266,10 +6686,10 @@ msgstr ""
 "In Mosyle Business: Organization › API Integration, enable the API and "
 "create an access token. The API also requires the email and password of a "
 "Mosyle administrator (without two-factor authentication): create a dedicated "
-"read-only “Zapram PSA” administrator. On a client record, “Connect to "
-"Mosyle” lets you choose between your company's account (devices tagged with "
-"the client code) and a Mosyle account belonging to the client (credentials "
-"in its 1Password vault)."
+"read-only “Vigie PSA” administrator. On a client record, “Connect to Mosyle” "
+"lets you choose between your company's account (devices tagged with the "
+"client code) and a Mosyle account belonging to the client (credentials in "
+"its 1Password vault)."
 
 msgid ""
 "Mosyle Business. Pour Mosyle Manager (écoles) : https://managerapi.mosyle."
@@ -6468,6 +6888,331 @@ msgstr "Mosyle link removed, devices cleared from the record."
 
 msgid "Lien Mosyle non enregistré : vérifiez les champs."
 msgstr "Mosyle link not saved: check the fields."
+
+msgid "Intégration 1Password"
+msgstr "1Password integration"
+
+#, python-format
+msgid "Client %(code)s, coffre créé par le PSA le %(date)s."
+msgstr "Client %(code)s, vault created by the PSA on %(date)s."
+
+#, python-format
+msgid "Accès du groupe non donné : %(m)s"
+msgstr "Group access not granted: %(m)s"
+
+#, python-format
+msgid "« %(t)s » non créé : %(m)s"
+msgstr "\"%(t)s\" not created: %(m)s"
+
+msgid "Secrets"
+msgstr "Secrets"
+
+msgid ""
+"Un coffre 1Password par client, créé automatiquement à son arrivée, avec "
+"l'accès de vos techniciens et une nomenclature commune."
+msgstr ""
+"One 1Password vault per client, created automatically when the client "
+"arrives, with access for your technicians and a shared naming convention."
+
+msgid ""
+"Dans 1Password (compte administrateur) : Developer › Service accounts › New "
+"service account. Cochez « Can create vaults » et donnez la lecture des "
+"coffres clients existants : ces droits ne se changent plus ensuite. Le jeton "
+"(ops_…) va dans le coffre puis dans les secrets du serveur, jamais ici. "
+"L'identifiant du groupe des techniciens se lit avec « op group get "
+"\"Techniciens\" » ou dans l'adresse de la page du groupe sur 1password.com."
+msgstr ""
+"In 1Password (administrator account): Developer › Service accounts › New "
+"service account. Tick \"Can create vaults\" and grant read access to the "
+"existing client vaults: these permissions cannot be changed afterwards. The "
+"token (ops_…) goes into the vault, then into the server secrets, never here. "
+"The technicians' group ID is shown by \"op group get <group name>\" or in "
+"the address of the group page on 1password.com."
+
+msgid "Identifiant du groupe des techniciens"
+msgstr "Technicians' group ID"
+
+msgid ""
+"Groupe 1Password qui reçoit l'accès à chaque nouveau coffre. Vide : personne "
+"d'autre que le compte de service (et les administrateurs si la case est "
+"cochée)."
+msgstr ""
+"1Password group given access to each new vault. Empty: nobody but the "
+"service account (and administrators if the box is ticked)."
+
+msgid "Droits du groupe sur les nouveaux coffres"
+msgstr "Group permissions on new vaults"
+
+msgid "Voir et copier"
+msgstr "View and copy"
+
+msgid "Voir, créer et modifier (sans supprimer)"
+msgstr "View, create and edit (no deletion)"
+
+msgid "Tout, suppression comprise"
+msgstr "Everything, including deletion"
+
+msgid "Les administrateurs 1Password voient les nouveaux coffres"
+msgstr "1Password administrators can see new vaults"
+
+msgid ""
+"Poser la note « Lisez-moi » et générer les mots de passe de l'image disque "
+"et de la copie PDF"
+msgstr ""
+"Add the \"Read me\" note and generate the passwords for the disk image and "
+"the PDF copy"
+
+msgid "Créer le coffre dès le statut Prospect (sinon : au statut Client)"
+msgstr "Create the vault from Prospect status (otherwise: at Client status)"
+
+msgid "Créer aussi les coffres des clients déjà présents dans le PSA"
+msgstr "Also create vaults for clients already in the PSA"
+
+msgid ""
+"La synchronisation retrouve d'abord les coffres existants par leur nom : "
+"aucun doublon si le compte de service peut les lire."
+msgstr ""
+"The sync first looks for existing vaults by name: no duplicates if the "
+"service account can read them."
+
+msgid "Lire les secrets par le compte de service (à la place de Connect)"
+msgstr "Read secrets with the service account (instead of Connect)"
+
+msgid "Jeton du compte de service"
+msgstr "Service account token"
+
+msgid "Coffres"
+msgstr "Vaults"
+
+msgid "Crée les coffres restés en attente, retrouve ceux qui existent déjà."
+msgstr "Creates pending vaults and links the ones that already exist."
+
+msgid "Nomenclature"
+msgstr "Naming convention"
+
+#, python-format
+msgid "Connecté : %(n)s coffre(s) visibles par le compte de service."
+msgstr "Connected: %(n)s vault(s) visible to the service account."
+
+#, python-format
+msgid "Limite de %(n)s coffres par passage atteinte : la suite au prochain."
+msgstr "Limit of %(n)s vaults per run reached: the rest on the next run."
+
+#, python-format
+msgid ""
+"Coffre 1Password « %(nom)s » introuvable ou non autorisé pour le compte de "
+"service."
+msgstr ""
+"1Password vault \"%(nom)s\" not found or not allowed for the service account."
+
+msgid "PC, Mac, tablettes : admin local, BitLocker, FileVault, BIOS"
+msgstr "PCs, Macs, tablets: local admin, BitLocker, FileVault, BIOS"
+
+msgid "Connexion"
+msgstr "Sign in"
+
+msgid "Serveurs, NAS, hyperviseurs, iDRAC ou iLO"
+msgstr "Servers, NAS, hypervisors, iDRAC or iLO"
+
+msgid "Serveur"
+msgstr "Server"
+
+msgid "Box, pare-feu, switchs, bornes, Wi-Fi, VPN"
+msgstr "Internet boxes, firewalls, switches, access points, Wi-Fi, VPN"
+
+msgid "Routeur sans fil (Wi-Fi), Connexion (le reste)"
+msgstr "Wireless Router (Wi-Fi), Login (the rest)"
+
+msgid "Microsoft 365, Entra ID, Intune, Exchange"
+msgstr "Microsoft 365, Entra ID, Intune, Exchange"
+
+msgid "Apple Business Manager, comptes Apple gérés, certificat APNs"
+msgstr "Apple Business Manager, Managed Apple Accounts, APNs certificate"
+
+msgid "Nom de domaine, hébergeur, sauvegarde en ligne, logiciels en ligne"
+msgstr "Domain names, hosting, online backup, online software"
+
+msgid "Licences, logiciels métier installés sur place"
+msgstr "Licences, on-premises business software"
+
+msgid "Licence logicielle"
+msgstr "Software License"
+
+msgid "Clés lues par les connecteurs du PSA (Mosyle, Datto…)"
+msgstr "Keys read by the PSA connectors (Mosyle, Datto…)"
+
+msgid "Identifiant API"
+msgstr "API Credential"
+
+msgid ""
+"Éléments gérés par le PSA : mots de passe de l'image disque et de la copie "
+"PDF"
+msgstr "Items managed by the PSA: disk image and PDF copy passwords"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Admin local"
+msgstr "Local admin"
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Récupération"
+msgstr "Recovery"
+
+msgid "Licence"
+msgstr "Licence"
+
+msgid "La bibliothèque onepassword-sdk n'est pas installée sur ce serveur."
+msgstr "The onepassword-sdk library is not installed on this server."
+
+msgid ""
+"1Password limite le nombre de requêtes : réessayez dans quelques minutes."
+msgstr "1Password is rate limiting requests: try again in a few minutes."
+
+msgid ""
+"Jeton du compte de service 1Password refusé : vérifiez la variable du "
+"serveur."
+msgstr "1Password service account token rejected: check the server variable."
+
+msgid ""
+"Le compte de service 1Password n'a pas ce droit (création de coffres, accès "
+"au groupe ou au coffre)."
+msgstr ""
+"The 1Password service account lacks this permission (vault creation, group "
+"or vault access)."
+
+msgid "Coffre, élément ou groupe introuvable dans 1Password."
+msgstr "Vault, item or group not found in 1Password."
+
+#, python-format
+msgid "1Password a refusé ou ne répond pas : %(detail)s"
+msgstr "1Password refused or is not responding: %(detail)s"
+
+msgid "Jeton du compte de service 1Password absent."
+msgstr "1Password service account token missing."
+
+msgid "1Password ne répond pas."
+msgstr "1Password is not responding."
+
+msgid "Nomenclature 1Password"
+msgstr "1Password naming convention"
+
+msgid "Documentation · 1Password"
+msgstr "Documentation · 1Password"
+
+msgid "Nomenclature des coffres clients"
+msgstr "Client vault naming convention"
+
+msgid ""
+"Un coffre par client, nommé « code - nom ». Chaque élément s'appelle « "
+"Domaine - Objet - Rôle » : ce titre est aussi la clé citée dans la "
+"Documentation permanente."
+msgstr ""
+"One vault per client, named \"code - name\". Each item is called \"Domain - "
+"Object - Role\": this title is also the key quoted in the Permanent "
+"documentation."
+
+msgid "Ce qu'on y range"
+msgstr "What goes there"
+
+msgid "Catégorie 1Password"
+msgstr "1Password category"
+
+msgid "Étiquette"
+msgstr "Tag"
+
+msgid "Exemple de titre"
+msgstr "Example title"
+
+msgid "Règles"
+msgstr "Rules"
+
+msgid ""
+"Le domaine vient de la liste ci-dessus, écrit tel quel (pas de « Wifi » ni "
+"de « Reseau »)."
+msgstr ""
+"The domain comes from the list above, written exactly as shown (no \"Wifi\" "
+"or \"Reseau\")."
+
+msgid ""
+"L'objet est le nom de l'appareil ou du service tel qu'il figure dans le parc "
+"(nom d'hôte en majuscules)."
+msgstr ""
+"The object is the name of the device or service as it appears in the fleet "
+"(hostname in capitals)."
+
+msgid "Le rôle est omis quand il n'y en a qu'un. Rôles conseillés :"
+msgstr "The role is left out when there is only one. Suggested roles:"
+
+msgid ""
+"Le nom du client n'apparaît jamais dans un titre : le coffre le porte déjà."
+msgstr ""
+"The client's name never appears in a title: the vault already carries it."
+
+msgid "Dans la Documentation permanente :"
+msgstr "In the Permanent documentation:"
+
+msgid "Posé par le PSA dans chaque nouveau coffre"
+msgstr "Added by the PSA to every new vault"
+
+msgid "rappel de ces règles."
+msgstr "a reminder of these rules."
+
+msgid "mot de passe de l'image disque chiffrée du client."
+msgstr "password of the client's encrypted disk image."
+
+msgid "mot de passe de la copie PDF remise au client."
+msgstr "password of the PDF copy given to the client."
+
+msgid ""
+"Les anciens noms (dmg_<code>-IDs, pdf_<code>-IDs, « Mosyle API ») restent "
+"reconnus : renommez-les au fil de l'eau, avec leur référence dans la "
+"documentation."
+msgstr ""
+"Old names (dmg_<code>-IDs, pdf_<code>-IDs, \"Mosyle API\") are still "
+"recognised: rename them as you go, together with their reference in the "
+"documentation."
+
+msgid "Coffre 1Password"
+msgstr "1Password vault"
+
+msgid "Créé par le PSA"
+msgstr "Created by the PSA"
+
+msgid "Coffre existant, rattaché"
+msgstr "Existing vault, linked"
+
+msgid "Coffre en attente de création."
+msgstr "Vault waiting to be created."
+
+msgid "Pas encore de coffre pour ce client."
+msgstr "No vault for this client yet."
+
+msgid "Le coffre sera créé quand ce client passera au statut Client."
+msgstr "The vault will be created when this client moves to Client status."
+
+msgid "Créer le coffre"
+msgstr "Create the vault"
+
+msgid "Ce client n'a pas encore de code client."
+msgstr "This client has no client code yet."
+
+#, python-format
+msgid "Coffre non créé : %(m)s"
+msgstr "Vault not created: %(m)s"
+
+#, python-format
+msgid "Coffre « %(t)s » créé dans 1Password."
+msgstr "Vault \"%(t)s\" created in 1Password."
+
+#, python-format
+msgid "Coffre « %(t)s » retrouvé dans 1Password et rattaché."
+msgstr "Vault \"%(t)s\" found in 1Password and linked."
 
 msgid "Intégration Pax8"
 msgstr "Pax8 integration"
@@ -6812,13 +7557,13 @@ msgstr ""
 
 msgid ""
 "Jeton à créer dans Pennylane : Paramètres › Connectivité › Développeurs › « "
-"Générer un jeton d'API », nommé « Zapram PSA », API V2 en « Read and write "
-"». Offre Essentiel ou plus, rôle dirigeant ou expert-comptable. Il n'est "
-"montré qu'une fois. Pour essayer sans risque : menu du profil › « "
-"Environnement de test », qui a son propre jeton."
+"Générer un jeton d'API », nommé « Vigie PSA », API V2 en « Read and write ». "
+"Offre Essentiel ou plus, rôle dirigeant ou expert-comptable. Il n'est montré "
+"qu'une fois. Pour essayer sans risque : menu du profil › « Environnement de "
+"test », qui a son propre jeton."
 msgstr ""
 "Create the token in Pennylane: Settings › Connectivity › Developers › "
-"“Generate an API token”, named “Zapram PSA”, API V2 set to “Read and write”. "
+"“Generate an API token”, named “Vigie PSA”, API V2 set to “Read and write”. "
 "Essential plan or higher, executive or chartered accountant role. It is "
 "shown only once. To try it out safely: profile menu › “Test environment”, "
 "which has its own token."
@@ -8611,9 +9356,6 @@ msgstr "created by"
 msgid "crees"
 msgstr "created"
 
-msgid "date"
-msgstr "date"
-
 msgid "de"
 msgstr "from"
 
@@ -9022,9 +9764,6 @@ msgstr "nature"
 msgid "niveau"
 msgstr "tier"
 
-msgid "nom"
-msgstr "name"
-
 msgid "nom fichier"
 msgstr "file name"
 
@@ -9358,9 +10097,6 @@ msgstr "Pennylane transactions"
 msgid "TVA"
 msgstr "VAT"
 
-msgid "type"
-msgstr "type"
-
 msgid "type mime"
 msgstr "MIME type"
 
@@ -9474,9 +10210,6 @@ msgstr "Computer"
 
 msgid "Tablette"
 msgstr "Tablet"
-
-msgid "Serveur"
-msgstr "Server"
 
 msgid "Imprimante"
 msgstr "Printer"
@@ -9634,9 +10367,6 @@ msgstr "even though the client has an active MSP contract."
 
 msgid "Voir le périmètre"
 msgstr "View scope"
-
-msgid "Utilisateur"
-msgstr "User"
 
 msgid "Source"
 msgstr "Source"
@@ -10272,6 +11002,41 @@ msgstr "Computer %(poste)s removed from the list."
 msgid "Ce logiciel de prise en main n'est pas activé."
 msgstr "This remote control software is not enabled."
 
+#, python-format
+msgid "Planning %(societe)s · %(personne)s"
+msgstr "%(societe)s planning · %(personne)s"
+
+msgid ""
+"Aucun agenda d'entreprise n'est connecté : le choisir dans l'assistant "
+"d'installation (étape Agenda) et déclarer ses variables."
+msgstr ""
+"No company calendar is connected: choose one in the setup assistant "
+"(Calendar step) and declare its variables."
+
+#, python-format
+msgid "Étape : %(etape)s"
+msgstr "Stage: %(etape)s"
+
+#, python-format
+msgid "Statut : %(statut)s"
+msgstr "Status: %(statut)s"
+
+#, python-format
+msgid "Estimation : %(minutes)s min"
+msgstr "Estimate: %(minutes)s min"
+
+#, python-format
+msgid "Projet %(statut)s"
+msgstr "Project %(statut)s"
+
+#, python-format
+msgid "Équipe : %(equipe)s"
+msgstr "Team: %(equipe)s"
+
+#, python-format
+msgid "%(agenda)s a refusé la mise à jour de l'agenda : %(e)s"
+msgstr "%(agenda)s refused the calendar update: %(e)s"
+
 msgid "Projets"
 msgstr "Projects"
 
@@ -10302,6 +11067,9 @@ msgstr "New task…"
 msgid "Étape"
 msgstr "Stage"
 
+msgid "L'échéance précède le début."
+msgstr "The due date is before the start."
+
 msgid "Durée"
 msgstr "Duration"
 
@@ -10313,6 +11081,25 @@ msgstr "Unreadable duration: enter 45, 45 min, 1h30 or 1.5 h."
 
 msgid "Plus de 24 heures sur une seule saisie : la découper par jour."
 msgstr "More than 24 hours in one entry: split it by day."
+
+msgid ""
+"Identifiant de connexion à Nextcloud (pas l'adresse e-mail, sauf si c'est la "
+"même). Le PSA crée l'agenda « Planning » et vous le partage."
+msgstr ""
+"Your Nextcloud login (not your email address, unless it is the same). The "
+"PSA creates the “Planning” calendar and shares it with you."
+
+msgid "Vide : l'adresse e-mail de votre compte PSA."
+msgstr "Empty: the email address of your PSA account."
+
+msgid "Adresse de l'agenda"
+msgstr "Calendar address"
+
+msgid "Agenda"
+msgstr "Calendar"
+
+msgid "Donner l'adresse complète de l'agenda (https://…)."
+msgstr "Give the calendar's full address (https://…)."
 
 msgid "modèle de tâches"
 msgstr "task template"
@@ -10344,6 +11131,17 @@ msgstr "Not started"
 msgid "En pause"
 msgstr "Paused"
 
+msgid "équipe"
+msgstr "team"
+
+msgid "Membres de l'organisation affectés au projet, en plus du responsable."
+msgstr ""
+"Members of the organization assigned to the project, in addition to the "
+"project lead."
+
+msgid "Numéro d'avant le format PRJAAMMXXX, toujours reconnu par la recherche."
+msgstr "Number used before the PRJYYMMXXX format, still recognized by search."
+
 msgid "fin prévue"
 msgstr "planned end"
 
@@ -10371,6 +11169,19 @@ msgstr "Normal"
 msgid "assignée à"
 msgstr "assigned to"
 
+msgid "Premier jour de travail prévu. Vide : le jour de l'échéance."
+msgstr "First planned working day. Empty: the due date."
+
+msgid "heure"
+msgstr "time"
+
+msgid ""
+"Avec une heure, la tâche occupe un créneau (durée = estimation) dans "
+"l'agenda ; sans heure, elle s'affiche sur la journée."
+msgstr ""
+"With a time, the task takes a time slot in the calendar (duration = "
+"estimate); without one, it shows as an all-day item."
+
 msgid "ligne du bon de commande"
 msgstr "sales order line"
 
@@ -10395,6 +11206,33 @@ msgstr "time spent on tasks"
 #, python-format
 msgid "%(tache)s · %(duree_min)s min (%(date)s)"
 msgstr "%(tache)s · %(duree_min)s min (%(date)s)"
+
+msgid "Identifiant ou adresse de la personne chez le fournisseur d'agenda."
+msgstr "The person's username or address with the calendar provider."
+
+msgid "agenda"
+msgstr "calendar"
+
+msgid "créé par le PSA"
+msgstr "created by the PSA"
+
+msgid "agenda de planning"
+msgstr "planning calendar"
+
+msgid "agendas de planning"
+msgstr "planning calendars"
+
+msgid "référence chez le fournisseur"
+msgstr "provider reference"
+
+msgid "écrit le"
+msgstr "written on"
+
+msgid "événement d'agenda"
+msgstr "calendar event"
+
+msgid "événements d'agenda"
+msgstr "calendar events"
 
 msgid "Formation"
 msgstr "Training"
@@ -10466,6 +11304,18 @@ msgstr "Time entry deleted."
 #, python-format
 msgid "Modèle « %(nom)s » enregistré."
 msgstr "Template “%(nom)s” saved."
+
+#, python-format
+msgid "Agenda « Planning » prêt dans %(agenda)s."
+msgstr "“Planning” calendar ready in %(agenda)s."
+
+#, python-format
+msgid ""
+"Agenda synchronisé : %(ecrits)s événement(s) écrit(s), %(effaces)s effacé(s)."
+msgstr "Calendar synced: %(ecrits)s event(s) written, %(effaces)s deleted."
+
+msgid "Réglage enregistré."
+msgstr "Setting saved."
 
 msgid "Si (conditions remplies, toutes vraies)"
 msgstr "If (conditions met, all true)"
@@ -10557,6 +11407,9 @@ msgstr "This contract belongs to another client."
 
 msgid "Assigné à"
 msgstr "Assigned to"
+
+msgid "Choisissez une catégorie."
+msgstr "Choose a category."
 
 msgid "Ajouter un intervenant"
 msgstr "Add a collaborator"
@@ -10684,12 +11537,6 @@ msgstr "%(MAX_FICHIERS)s files maximum without signing in."
 
 msgid "Votre adresse mail professionnelle"
 msgstr "Your work email address"
-
-msgid "Prénom"
-msgstr "First name"
-
-msgid "Nom"
-msgstr "Last name"
 
 msgid "Votre message"
 msgstr "Your message"
@@ -10938,9 +11785,6 @@ msgstr "Resolved"
 msgid "Fermé"
 msgstr "Closed"
 
-msgid "E-mail"
-msgstr "Email"
-
 msgid "Portail client"
 msgstr "Client portal"
 
@@ -10968,6 +11812,9 @@ msgstr "OK"
 msgid "Ravi"
 msgstr "Delighted"
 
+msgid "TKT + AAMM de création + numéro (TKT2612042)."
+msgstr "TKT + creation YYMM + number (TKT2612042)."
+
 msgid "Vide pour un mail d'un expéditeur inconnu, à qualifier."
 msgstr "Empty for an email from an unknown sender, to be qualified."
 
@@ -10992,6 +11839,15 @@ msgstr ""
 
 msgid "escaladé le"
 msgstr "escalated on"
+
+msgid "à qualifier"
+msgstr "to triage"
+
+msgid "qualifié le"
+msgstr "triaged on"
+
+msgid "qualifié par"
+msgstr "triaged by"
 
 msgid "Pour une demande de changement : le devis qui la couvre."
 msgstr "For a change request: the quote that covers it."
@@ -11523,6 +12379,21 @@ msgid "Assigné à %(nom)s (au lieu de %(nom2)s)."
 msgstr "Assigned to %(nom)s (instead of %(nom2)s)."
 
 #, python-format
+msgid "%(contact)s rattaché au client %(client)s."
+msgstr "%(contact)s linked to client %(client)s."
+
+#, python-format
+msgid ""
+"Ticket qualifié : %(client)s · %(type)s · %(categorie)s · priorité "
+"%(priorite)s."
+msgstr ""
+"Ticket triaged: %(client)s · %(type)s · %(categorie)s · %(priorite)s "
+"priority."
+
+msgid "sans catégorie"
+msgstr "uncategorized"
+
+#, python-format
 msgid "Escaladé au niveau 2, assigné à %(nom)s."
 msgstr "Escalated to tier 2, assigned to %(nom)s."
 
@@ -11844,8 +12715,11 @@ msgstr "First response due %(date)s"
 msgid "Résolution attendue le %(date)s"
 msgstr "Resolution due %(date)s"
 
+msgid "Ouverts"
+msgstr "Open"
+
 msgid "À qualifier"
-msgstr "To qualify"
+msgstr "To triage"
 
 msgid "Résolus"
 msgstr "Resolved"
@@ -11912,6 +12786,13 @@ msgstr "Ticket updated."
 
 msgid "Modification refusée : "
 msgstr "Change refused: "
+
+#, python-format
+msgid "Ticket qualifié et assigné à %(nom)s."
+msgstr "Ticket triaged and assigned to %(nom)s."
+
+msgid "Qualification incomplète : "
+msgstr "Triage incomplete: "
 
 #, python-format
 msgid "Ticket assigné à %(nom)s."
@@ -12464,17 +13345,17 @@ msgstr "Link sent %(rdv_propose_le_relatif)s"
 msgid ""
 "%(n)s intervention sur place. Laissez le client choisir son créneau sur la "
 "page de prise de rendez-vous, ou fixez la date vous-même : elle s'inscrit "
-"dans le calendrier de travail Nextcloud."
+"dans l'agenda de l'entreprise."
 msgid_plural ""
 "%(n)s interventions sur place. Laissez le client choisir son créneau sur la "
 "page de prise de rendez-vous, ou fixez la date vous-même : elle s'inscrit "
-"dans le calendrier de travail Nextcloud."
+"dans l'agenda de l'entreprise."
 msgstr[0] ""
 "%(n)s on-site visit. Let the client choose a time slot on the booking page, "
-"or set the date yourself: it goes into the Nextcloud work calendar."
+"or set the date yourself: it goes into the company calendar."
 msgstr[1] ""
 "%(n)s on-site visits. Let the client choose a time slot on the booking page, "
-"or set the date yourself: it goes into the Nextcloud work calendar."
+"or set the date yourself: it goes into the company calendar."
 
 msgid "Lien de réservation"
 msgstr "Booking link"
@@ -12537,9 +13418,6 @@ msgstr ""
 msgid "Le bon de commande"
 msgstr "The sales order"
 
-msgid "Contact"
-msgstr "Contact"
-
 msgid "Responsable"
 msgstr "Owner"
 
@@ -12552,11 +13430,11 @@ msgstr "Confirmed on"
 msgid "D j M Y, H:i"
 msgstr "D, M j, Y, g:i A"
 
-msgid "dans l'agenda Nextcloud"
-msgstr "in the Nextcloud calendar"
+msgid "dans l'agenda de l'entreprise"
+msgstr "in the company calendar"
 
-msgid "absent de l'agenda Nextcloud"
-msgstr "missing from the Nextcloud calendar"
+msgid "absent de l'agenda de l'entreprise"
+msgstr "not in the company calendar"
 
 msgid "Annuler ce rendez-vous ?"
 msgstr "Cancel this appointment?"
@@ -12678,19 +13556,20 @@ msgstr "Schedule the visit at %(client)s"
 msgid "Date convenue avec le client (téléphone, e-mail…)."
 msgstr "Date agreed with the client (phone, email…)."
 
+#, python-format
 msgid ""
-"Le rendez-vous sera écrit dans le calendrier de travail Nextcloud. Le client "
-"n'est pas prévenu automatiquement."
+"Le rendez-vous sera écrit dans l'agenda de l'entreprise (%(agenda)s). Le "
+"client n'est pas prévenu automatiquement."
 msgstr ""
-"The appointment will be written to the Nextcloud work calendar. The client "
-"is not notified automatically."
+"The appointment will be written to the company calendar (%(agenda)s). The "
+"client is not notified automatically."
 
 msgid ""
-"L'agenda Nextcloud n'est pas réglé sur ce serveur : le rendez-vous sera "
-"seulement noté dans le PSA."
+"L'agenda de l'entreprise n'est pas réglé sur ce serveur : le rendez-vous "
+"sera seulement noté dans le PSA."
 msgstr ""
-"The Nextcloud calendar is not configured on this server: the appointment "
-"will only be recorded in the PSA."
+"The company calendar is not configured on this server: the appointment will "
+"only be recorded in the PSA."
 
 msgid "Enregistrer le rendez-vous"
 msgstr "Save the appointment"
@@ -13046,6 +13925,382 @@ msgstr "Recently done"
 msgid "Les relances cochées apparaîtront ici."
 msgstr "Ticked follow-ups will appear here."
 
+msgid "Développé par"
+msgstr "Developed by"
+
+msgid "Retour à la connexion"
+msgstr "Back to sign-in"
+
+msgid "Connexion par lien"
+msgstr "Sign in with a link"
+
+msgid ""
+"Pas besoin de mot de passe : recevez par mail un lien de connexion à usage "
+"unique."
+msgstr "No password needed: get a one-time sign-in link by email."
+
+msgid "Saisissez une adresse mail valide."
+msgstr "Enter a valid email address."
+
+msgid "Recevoir le lien"
+msgstr "Get the link"
+
+msgid ""
+"Si votre compte a la double authentification, le code vous sera demandé "
+"après le lien."
+msgstr ""
+"If your account has two-factor authentication, you'll be asked for the code "
+"after the link."
+
+msgid "Ce lien n'est plus valable"
+msgstr "This link is no longer valid"
+
+msgid ""
+"Il a expiré, il a déjà servi, ou le compte a changé depuis. Demandez-en un "
+"nouveau."
+msgstr ""
+"It has expired, it has already been used, or the account has changed since. "
+"Ask for a new one."
+
+msgid "Demander un nouveau lien"
+msgstr "Ask for a new link"
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Vous allez ouvrir une session avec ce compte :"
+msgstr "You are about to sign in with this account:"
+
+msgid ""
+"Vous n'avez rien demandé ? Fermez simplement cette page : sans clic, rien ne "
+"se passe."
+msgstr ""
+"Didn't ask for this? Just close this page: nothing happens without a click."
+
+msgid "Regardez vos mails"
+msgstr "Check your email"
+
+#, python-format
+msgid "Si un compte correspond à <b>%(email)s</b>, un mail vient de partir."
+msgstr "If an account matches <b>%(email)s</b>, an email is on its way."
+
+msgid "Si un compte correspond à cette adresse, un mail vient de partir."
+msgstr "If an account matches this address, an email is on its way."
+
+#, python-format
+msgid ""
+"Le lien de connexion est valable %(minutes)s minutes et ne sert qu'une fois."
+msgstr "The sign-in link is valid for %(minutes)s minutes and works only once."
+
+#, python-format
+msgid ""
+"Le lien pour choisir un nouveau mot de passe est valable %(minutes)s minutes "
+"et ne sert qu'une fois."
+msgstr ""
+"The link to choose a new password is valid for %(minutes)s minutes and works "
+"only once."
+
+msgid ""
+"Rien reçu après quelques minutes ? Regardez dans les indésirables, vérifiez "
+"l'adresse, puis recommencez. Le mail part seulement vers l'adresse "
+"enregistrée sur le compte."
+msgstr ""
+"Nothing after a few minutes? Check your spam folder, check the address, then "
+"try again. The email only goes to the address saved on the account."
+
+msgid ""
+"Mail automatique de Vigie PSA. Ne le transférez à personne : le lien ouvre "
+"votre compte."
+msgstr ""
+"Automatic email from Vigie PSA. Don't forward it to anyone: the link opens "
+"your account."
+
+#, python-format
+msgid ""
+"Voici votre lien pour vous connecter à Vigie PSA. Il est valable %(minutes)s "
+"minutes et ne sert qu'une fois."
+msgstr ""
+"Here is your link to sign in to Vigie PSA. It is valid for %(minutes)s "
+"minutes and works only once."
+
+msgid ""
+"Si vous n'avez rien demandé, ignorez ce mail : sans clic sur le bouton de la "
+"page, personne n'entre."
+msgstr ""
+"If you didn't ask for this, ignore this email: without a click on the page's "
+"button, nobody gets in."
+
+#, python-format
+msgid ""
+"Voici votre lien pour vous connecter à Vigie PSA (%(societe)s). Il est "
+"valable %(minutes)s minutes et ne sert qu'une fois :"
+msgstr ""
+"Here is your link to sign in to Vigie PSA (%(societe)s). It is valid for "
+"%(minutes)s minutes and works only once:"
+
+#, python-format
+msgid ""
+"Le mot de passe de votre compte Vigie PSA (%(societe)s) a été changé le "
+"%(date)s."
+msgstr ""
+"The password of your Vigie PSA account (%(societe)s) was changed on %(date)s."
+
+msgid ""
+"C'est bien vous ? Rien à faire. Sinon, prévenez tout de suite un "
+"administrateur : il fermera l'accès et vérifiera le journal des connexions."
+msgstr ""
+"Was it you? Nothing to do. If not, tell an administrator right away: they "
+"will close access and check the sign-in log."
+
+#, python-format
+msgid ""
+"Un compte Vigie PSA vous attend. Choisissez votre mot de passe avec ce lien, "
+"valable %(minutes)s minutes et utilisable une fois."
+msgstr ""
+"A Vigie PSA account is waiting for you. Choose your password with this link, "
+"valid for %(minutes)s minutes and usable once."
+
+#, python-format
+msgid ""
+"Quelqu'un (vous, sans doute) a demandé à changer le mot de passe de votre "
+"compte Vigie PSA. Choisissez-en un nouveau avec ce lien, valable %(minutes)s "
+"minutes et utilisable une fois."
+msgstr ""
+"Someone (probably you) asked to change the password of your Vigie PSA "
+"account. Choose a new one with this link, valid for %(minutes)s minutes and "
+"usable once."
+
+msgid "Choisir mon mot de passe"
+msgstr "Choose my password"
+
+#, python-format
+msgid "Votre identifiant : %(identifiant)s"
+msgstr "Your username: %(identifiant)s"
+
+msgid ""
+"Si vous n'avez rien demandé, ignorez ce mail : votre mot de passe actuel "
+"reste valable."
+msgstr ""
+"If you didn't ask for this, ignore this email: your current password still "
+"works."
+
+#, python-format
+msgid ""
+"Un compte Vigie PSA (%(societe)s) vous attend. Choisissez votre mot de passe "
+"avec ce lien, valable %(minutes)s minutes et utilisable une fois :"
+msgstr ""
+"A Vigie PSA account (%(societe)s) is waiting for you. Choose your password "
+"with this link, valid for %(minutes)s minutes and usable once:"
+
+#, python-format
+msgid ""
+"Quelqu'un (vous, sans doute) a demandé à changer le mot de passe de votre "
+"compte Vigie PSA (%(societe)s). Choisissez-en un nouveau avec ce lien, "
+"valable %(minutes)s minutes et utilisable une fois :"
+msgstr ""
+"Someone (probably you) asked to change the password of your Vigie PSA "
+"account (%(societe)s). Choose a new one with this link, valid for "
+"%(minutes)s minutes and usable once:"
+
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+msgid ""
+"Au moins 12 caractères. Une phrase de quelques mots est plus sûre et plus "
+"facile à retenir qu'un mot compliqué."
+msgstr ""
+"At least 12 characters. A phrase of a few words is safer and easier to "
+"remember than a complicated word."
+
+msgid "Encore une fois"
+msgstr "Once more"
+
+msgid "Enregistrer le mot de passe"
+msgstr "Save password"
+
+msgid ""
+"Il a expiré, il a déjà servi, ou le mot de passe a changé depuis. Demandez-"
+"en un nouveau."
+msgstr ""
+"It has expired, it has already been used, or the password has changed since. "
+"Ask for a new one."
+
+msgid "Mot de passe oublié"
+msgstr "Forgot password"
+
+msgid ""
+"Indiquez l'adresse mail de votre compte. Nous vous envoyons un lien pour "
+"choisir un nouveau mot de passe."
+msgstr ""
+"Enter your account's email address. We'll send you a link to choose a new "
+"password."
+
+#, python-format
+msgid ""
+"Vous voulez juste entrer ? <a href=\"%(url_lien)s\">Recevez un lien de "
+"connexion</a> à la place."
+msgstr ""
+"Just want to get in? <a href=\"%(url_lien)s\">Get a sign-in link</a> instead."
+
+msgid "Sécurité du compte"
+msgstr "Account security"
+
+msgid "Préférences"
+msgstr "Preferences"
+
+msgid ""
+"Votre compte passe par le fournisseur d'identité de l'entreprise : le mot de "
+"passe et la double authentification se gèrent chez lui."
+msgstr ""
+"Your account goes through your company's identity provider: password and two-"
+"factor authentication are managed there."
+
+msgid ""
+"Activez la double authentification pour continuer : elle est obligatoire sur "
+"cette installation."
+msgstr ""
+"Turn on two-factor authentication to continue: it is required on this "
+"installation."
+
+msgid "Vos codes de secours"
+msgstr "Your backup codes"
+
+msgid "affichés une seule fois"
+msgstr "shown only once"
+
+msgid ""
+"Chaque code remplace une fois le code du téléphone. Rangez-les dans votre "
+"gestionnaire de mots de passe, pas dans vos mails."
+msgstr ""
+"Each code replaces your phone's code once. Keep them in your password "
+"manager, not in your email."
+
+msgid "Copier les codes"
+msgstr "Copy the codes"
+
+msgid "Double authentification"
+msgstr "Two-factor authentication"
+
+msgid "Active"
+msgstr "On"
+
+msgid "Inactive"
+msgstr "Off"
+
+#, python-format
+msgid ""
+"Activée le %(date)s. Un code vous est demandé à chaque connexion. Codes de "
+"secours restants : %(n)s."
+msgstr ""
+"Turned on %(date)s. A code is asked at every sign-in. Backup codes left: "
+"%(n)s."
+
+msgid "Code actuel de l'application"
+msgstr "Current code from the app"
+
+msgid "Nouveaux codes de secours"
+msgstr "New backup codes"
+
+msgid "Pour désactiver, saisissez un code"
+msgstr "To turn it off, enter a code"
+
+msgid "Désactiver"
+msgstr "Turn off"
+
+msgid "Installez une application d'authentification"
+msgstr "Install an authenticator app"
+
+msgid ""
+"1Password, Bitwarden, Mots de passe (iPhone, Mac), Google ou Microsoft "
+"Authenticator…"
+msgstr ""
+"1Password, Bitwarden, Passwords (iPhone, Mac), Google or Microsoft "
+"Authenticator…"
+
+msgid "Scannez ce QR code"
+msgstr "Scan this QR code"
+
+msgid "QR code à scanner avec l’application"
+msgstr "QR code to scan with the app"
+
+msgid "Impossible de scanner ?"
+msgstr "Can't scan?"
+
+msgid "Saisissez cette clé dans l'application (type : basé sur le temps) :"
+msgstr "Enter this key in the app (type: time-based):"
+
+msgid "Ouvrir dans l'application de ce téléphone"
+msgstr "Open in this phone's app"
+
+msgid "Saisissez le code affiché"
+msgstr "Enter the code shown"
+
+msgid "Code à 6 chiffres"
+msgstr "6-digit code"
+
+msgid "Activer"
+msgstr "Turn on"
+
+msgid "Mot de passe actuel"
+msgstr "Current password"
+
+msgid ""
+"Ce compte n'a pas encore de mot de passe. Utilisez « Mot de passe oublié » "
+"sur la page de connexion pour en choisir un."
+msgstr ""
+"This account has no password yet. Use “Forgot password” on the sign-in page "
+"to choose one."
+
+msgid ""
+"Au moins 12 caractères ; une phrase de quelques mots convient très bien."
+msgstr "At least 12 characters; a phrase of a few words works very well."
+
+msgid "Changer le mot de passe"
+msgstr "Change password"
+
+msgid "Activité récente"
+msgstr "Recent activity"
+
+msgid "Résultat"
+msgstr "Result"
+
+msgid "Adresse IP"
+msgstr "IP address"
+
+msgid "Réussi"
+msgstr "Successful"
+
+msgid "Rien à signaler pour l'instant."
+msgstr "Nothing to report yet."
+
+msgid "Copiés"
+msgstr "Copied"
+
+msgid "Vérification en deux étapes"
+msgstr "Two-step verification"
+
+msgid ""
+"Saisissez le code à 6 chiffres affiché par votre application "
+"d'authentification."
+msgstr "Enter the 6-digit code shown by your authenticator app."
+
+msgid "Je n'ai pas mon téléphone"
+msgstr "I don't have my phone"
+
+msgid ""
+"Saisissez dans le même champ l'un de vos codes de secours (10 caractères, "
+"par exemple abcde-23456). Chacun ne sert qu'une fois."
+msgstr ""
+"Enter one of your backup codes in the same field (10 characters, for example "
+"abcde-23456). Each works only once."
+
+msgid ""
+"Plus de code de secours ? Un administrateur peut retirer votre double "
+"authentification ; vous la reconfigurerez à la connexion suivante."
+msgstr ""
+"No backup codes left? An administrator can remove your two-factor "
+"authentication; you'll set it up again at your next sign-in."
+
 msgid "Documentation permanente"
 msgstr "Permanent documentation"
 
@@ -13112,9 +14367,6 @@ msgstr "Empty section"
 
 msgid "Gras"
 msgstr "Bold"
-
-msgid "Code"
-msgstr "Code"
 
 msgid "Tableau"
 msgstr "Table"
@@ -13532,8 +14784,8 @@ msgstr ""
 "Your account does not belong to any group that opens this module. If you "
 "need it, ask an administrator to add you to the right group in Authentik."
 
-msgid "Cette page sert aux réglages de Zapram PSA."
-msgstr "This page is for Zapram PSA settings."
+msgid "Cette page sert aux réglages de Vigie PSA."
+msgstr "This page is for Vigie PSA settings."
 
 #, python-format
 msgid "à %(destinataires)s"
@@ -13584,6 +14836,9 @@ msgstr "Follow-up"
 msgid "(facultatif)"
 msgstr "(optional)"
 
+msgid "Aucun choix possible."
+msgstr "No choices available."
+
 #, python-format
 msgid "Page %(number)s sur %(num_pages)s"
 msgstr "Page %(number)s of %(num_pages)s"
@@ -13594,8 +14849,8 @@ msgstr "Module in preparation."
 msgid "Menu"
 msgstr "Menu"
 
-msgid "Zapram PSA, tableau de bord"
-msgstr "Zapram PSA, dashboard"
+msgid "Vigie PSA, tableau de bord"
+msgstr "Vigie PSA, dashboard"
 
 msgid "Navigation principale"
 msgstr "Main navigation"
@@ -13628,6 +14883,9 @@ msgid ""
 "Projet : Entrée pour replier ou déplier, flèches haut et bas pour changer "
 "l'ordre"
 msgstr "Projects: Enter to collapse or expand, up and down arrows to reorder"
+
+msgid "Planning"
+msgstr "Planning"
 
 msgid "Mes tâches"
 msgstr "My tasks"
@@ -13760,9 +15018,6 @@ msgstr "No contact attached."
 msgid "Tous les contacts (%(contacts)s)"
 msgstr "All contacts (%(contacts)s)"
 
-msgid "Code client"
-msgstr "Client code"
-
 msgid "Secteur, effectif et siège depuis l'annuaire officiel des entreprises"
 msgstr "Sector, headcount and head office from the official company directory"
 
@@ -13835,9 +15090,6 @@ msgstr "Revoked"
 
 msgid "Inviter la sélection"
 msgstr "Invite the selection"
-
-msgid "Contact clé"
-msgstr "Key contact"
 
 msgid "Relation"
 msgstr "Relationship"
@@ -14021,22 +15273,19 @@ msgstr "No client yet."
 msgid "Créer le premier"
 msgstr "Create the first one"
 
-msgid "Connexion · Zapram PSA"
-msgstr "Sign in · Zapram PSA"
+msgid "Connexion · Vigie PSA"
+msgstr "Sign in · Vigie PSA"
 
 #, python-format
 msgid "Le suivi commercial et client de %(societe)s."
 msgstr "Sales and client follow-up for %(societe)s."
 
 msgid ""
-"Zapram PSA réunit pistes, affaires, devis, relances, fiches clients et "
-"tickets de support."
+"Vigie PSA réunit pistes, affaires, devis, relances, fiches clients, tickets "
+"de support et projets."
 msgstr ""
-"Zapram PSA brings together leads, deals, quotes, follow-ups, client records "
-"and support tickets."
-
-msgid "Connexion"
-msgstr "Sign in"
+"Vigie PSA brings together leads, deals, quotes, follow-ups, client records, "
+"support tickets and projects."
 
 #, python-format
 msgid "Réservé à l'équipe %(societe)s."
@@ -14044,10 +15293,10 @@ msgstr "For the %(societe)s team only."
 
 #, python-format
 msgid ""
-"Ce compte n'a pas accès à Zapram PSA. Il doit faire partie du groupe « "
+"Ce compte n'a pas accès à Vigie PSA. Il doit faire partie du groupe « "
 "%(groupe_utilisateurs)s »."
 msgstr ""
-"This account has no access to Zapram PSA. It must belong to the "
+"This account has no access to Vigie PSA. It must belong to the "
 "“%(groupe_utilisateurs)s” group."
 
 #, python-format
@@ -14063,18 +15312,18 @@ msgstr "Incorrect username or password."
 msgid "Identifiant"
 msgstr "Username"
 
-msgid "Mot de passe"
-msgstr "Password"
+msgid "Mot de passe oublié ?"
+msgstr "Forgot password?"
 
-msgid "Se connecter"
-msgstr "Sign in"
+msgid "Recevoir un lien de connexion"
+msgstr "Get a sign-in link"
 
 #, python-format
 msgid ""
-"<a href=\"%(source_url)s\" rel=\"noopener\">Zapram PSA</a>, logiciel libre "
+"<a href=\"%(source_url)s\" rel=\"noopener\">Vigie PSA</a>, logiciel libre "
 "sous licence AGPL."
 msgstr ""
-"<a href=\"%(source_url)s\" rel=\"noopener\">Zapram PSA</a>, free software "
+"<a href=\"%(source_url)s\" rel=\"noopener\">Vigie PSA</a>, free software "
 "under the AGPL license."
 
 msgid "Les personnes, rattachées à un ou plusieurs clients."
@@ -14741,15 +15990,12 @@ msgstr "File"
 msgid "Correspondances"
 msgstr "Mapping"
 
-msgid "Résultat"
-msgstr "Result"
-
 msgid ""
-"Reprendre des clients ou des articles depuis un fichier CSV. Rien n'est "
-"écrit avant votre validation, après un aperçu ligne à ligne."
+"Reprendre des clients, des contacts ou des articles depuis un fichier CSV. "
+"Rien n'est écrit avant votre validation, après un aperçu ligne à ligne."
 msgstr ""
-"Bring in clients or items from a CSV file. Nothing is written until you "
-"confirm, after a row-by-row preview."
+"Bring in clients, contacts or items from a CSV file. Nothing is written "
+"until you confirm, after a row-by-row preview."
 
 #, python-format
 msgid "Importer des %(nom)s"
@@ -14792,6 +16038,18 @@ msgstr ""
 "Each client created gets the next client code (CUAAMM-XXXX, month of the "
 "import), just like a manual creation. The previous number can be kept in "
 "“Previous client number”."
+
+msgid ""
+"Chaque contact est rattaché à un client existant, repéré par son code "
+"client, à défaut par son SIREN, son ancien numéro ou son nom exact. Aucun "
+"client n'est créé : une ligne dont le client est introuvable est signalée et "
+"laissée de côté. Un contact déjà présent chez ce client (même e-mail) est "
+"mis à jour."
+msgstr ""
+"Each contact is linked to an existing client, found by its client code, "
+"otherwise by its SIREN, previous number or exact name. No client is created: "
+"a row whose client cannot be found is flagged and set aside. A contact "
+"already listed for that client (same email) is updated."
 
 #, python-format
 msgid ""
@@ -14873,6 +16131,9 @@ msgstr "first %(apercu_max)s shown"
 msgid "Ligne"
 msgstr "Row"
 
+msgid "Contact et client"
+msgstr "Contact and client"
+
 msgid "Remarques"
 msgstr "Notes"
 
@@ -14893,6 +16154,12 @@ msgid "Importer %(n)s client"
 msgid_plural "Importer %(n)s clients"
 msgstr[0] "Import %(n)s client"
 msgstr[1] "Import %(n)s clients"
+
+#, python-format
+msgid "Importer %(n)s contact"
+msgid_plural "Importer %(n)s contacts"
+msgstr[0] "Import %(n)s contact"
+msgstr[1] "Import %(n)s contacts"
 
 #, python-format
 msgid "Importer %(n)s article"
@@ -14958,11 +16225,23 @@ msgstr "Do not import"
 msgid "Si le client existe déjà"
 msgstr "If the client already exists"
 
+msgid "Si le contact existe déjà chez ce client"
+msgstr "If the contact already exists for this client"
+
 msgid "Si l'article existe déjà"
 msgstr "If the item already exists"
 
 msgid "Repéré par l'ancien numéro, le SIREN, l'e-mail ou le nom."
 msgstr "Matched by previous number, SIREN, email or name."
+
+msgid ""
+"Repéré par l'e-mail, ou par le prénom et le nom s'il n'a pas d'e-mail. Un "
+"contact connu chez un autre client est rattaché aussi à celui-ci, sans "
+"doublon."
+msgstr ""
+"Matched by email, or by first and last name when there is no email. A "
+"contact known at another client is also linked to this one, without a "
+"duplicate."
 
 msgid "Repéré par la référence, la référence fabricant, l'EAN ou le libellé."
 msgstr "Matched by reference, manufacturer part number, EAN or label."
@@ -14972,6 +16251,13 @@ msgstr "Status for a client without one"
 
 msgid "Type d'un article sans type"
 msgstr "Type for an item without one"
+
+msgid ""
+"Cherché d'abord par le code client, puis par le SIREN, l'ancien numéro et "
+"enfin le nom exact. Aucun client n'est créé."
+msgstr ""
+"Looked up by client code first, then by SIREN, previous number and finally "
+"exact name. No client is created."
 
 msgid "Mémoriser ces correspondances pour les prochains fichiers"
 msgstr "Remember this mapping for future files"
@@ -14997,6 +16283,9 @@ msgstr "Rows not imported (CSV)"
 
 msgid "Voir les clients"
 msgstr "View clients"
+
+msgid "Voir les contacts"
+msgstr "See contacts"
 
 msgid "Voir le catalogue"
 msgstr "View catalog"
@@ -15038,6 +16327,9 @@ msgstr "Created"
 
 msgid "Complété"
 msgstr "Completed"
+
+msgid "Rattaché"
+msgstr "Linked"
 
 msgid "Ignoré"
 msgstr "Ignored"
@@ -15338,11 +16630,11 @@ msgid "Retour à %(nom)s"
 msgstr "Back to %(nom)s"
 
 msgid ""
-"Les logiciels branchés à Zapram PSA. Un interrupteur suffit pour activer ou "
+"Les logiciels branchés à Vigie PSA. Un interrupteur suffit pour activer ou "
 "couper un connecteur ; ses clés restent dans le coffre et dans les secrets "
 "du serveur, jamais ici."
 msgstr ""
-"The software connected to Zapram PSA. A single switch enables or disables a "
+"The software connected to Vigie PSA. A single switch enables or disables a "
 "connector; its keys stay in the vault and in the server secrets, never here."
 
 #, python-format
@@ -15389,6 +16681,10 @@ msgstr "Language"
 
 msgid "Changer"
 msgstr "Change"
+
+#, python-format
+msgid "ex-%(ancien)s"
+msgstr "formerly %(ancien)s"
 
 #, python-format
 msgid "fait (%(nb_faites)s/%(nb_taches)s)"
@@ -15546,6 +16842,18 @@ msgstr ""
 "What gets delivered at the client's after a sales order: tasks, due dates, "
 "time spent."
 
+msgid "PRJ2612001, projet, client…"
+msgstr "PRJ2612001, project, client…"
+
+msgid "Filtrer les projets"
+msgstr "Filter projects"
+
+#, python-format
+msgid "%(n)s membre"
+msgid_plural "%(n)s membres"
+msgstr[0] "%(n)s member"
+msgstr[1] "%(n)s members"
+
 #, python-format
 msgid "%(n)s tâche faite sur %(total)s"
 msgid_plural "%(n)s tâches faites sur %(total)s"
@@ -15624,6 +16932,217 @@ msgid ""
 "Aucun modèle. Commencez par le type de projet que vous faites le plus "
 "souvent."
 msgstr "No templates. Start with the type of project you do most often."
+
+msgid "Agenda de planning"
+msgstr "Planning calendar"
+
+msgid "Mon agenda de planning"
+msgstr "My planning calendar"
+
+#, python-format
+msgid "Agenda de planning de %(nom)s"
+msgstr "%(nom)s's planning calendar"
+
+#, python-format
+msgid ""
+"Vos tâches datées et les projets dont vous faites partie arrivent dans votre "
+"agenda %(agenda)s, et sur vos téléphones synchronisés."
+msgstr ""
+"Your dated tasks and the projects you are part of appear in your %(agenda)s "
+"calendar, and on your synced phones."
+
+msgid ""
+"Vos tâches datées et les projets dont vous faites partie arrivent dans "
+"l'agenda de l'entreprise, et sur vos téléphones synchronisés."
+msgstr ""
+"Your dated tasks and the projects you are part of appear in the company "
+"calendar, and on your synced phones."
+
+msgid "Réglage"
+msgstr "Setting"
+
+msgid "Hors service"
+msgstr "Unavailable"
+
+msgid "En échec"
+msgstr "Failing"
+
+msgid "Synchronisé"
+msgstr "Synced"
+
+msgid "Pas encore réglé"
+msgstr "Not set up yet"
+
+msgid ""
+"Aucun agenda d'entreprise n'est connecté : la synchronisation est impossible."
+msgstr "No company calendar is connected: syncing is not possible."
+
+msgid "Choisir l'agenda de l'entreprise"
+msgstr "Choose the company calendar"
+
+#, python-format
+msgid ""
+"%(agenda)s est choisi, mais ses variables ne sont pas toutes déclarées : la "
+"synchronisation est impossible."
+msgstr ""
+"%(agenda)s is selected, but not all of its variables are declared: syncing "
+"is not possible."
+
+msgid "Voir l'étape Agenda"
+msgstr "See the Calendar step"
+
+msgid "Créer mon agenda"
+msgstr "Create my calendar"
+
+msgid "Retour au planning"
+msgstr "Back to planning"
+
+msgid "Comment ça marche"
+msgstr "How it works"
+
+msgid "Indiquez votre identifiant Nextcloud, puis « Créer mon agenda »."
+msgstr "Enter your Nextcloud username, then click “Create my calendar”."
+
+#, python-format
+msgid ""
+"Le PSA crée l'agenda « Planning » dans son compte (%(compte)s) et vous le "
+"partage en lecture : il apparaît tout seul dans Nextcloud Agenda."
+msgstr ""
+"The PSA creates the “Planning” calendar in its own account (%(compte)s) and "
+"shares it with you read-only: it shows up on its own in Nextcloud Calendar."
+
+#, python-format
+msgid ""
+"Vérifiez votre adresse %(agenda)s (vide : celle de votre compte PSA), puis « "
+"Créer mon agenda »."
+msgstr ""
+"Check your %(agenda)s address (empty: the one of your PSA account), then "
+"click “Create my calendar”."
+
+msgid ""
+"Le PSA crée l'agenda « Planning » directement dans votre compte : il "
+"apparaît tout seul dans votre agenda, sur ordinateur comme sur téléphone."
+msgstr ""
+"The PSA creates the “Planning” calendar directly in your account: it shows "
+"up on its own in your calendar, on computer and phone alike."
+
+#, python-format
+msgid ""
+"Dans %(agenda)s, créez un agenda « Planning » et partagez-le en écriture au "
+"compte du PSA (%(compte)s)."
+msgstr ""
+"In %(agenda)s, create a “Planning” calendar and share it with write access "
+"to the PSA account (%(compte)s)."
+
+msgid ""
+"Collez ici l'adresse CalDAV de cet agenda telle que la voit le compte du "
+"PSA, puis « Enregistrer et synchroniser ». Aucun mot de passe personnel "
+"n'est demandé."
+msgstr ""
+"Paste here the CalDAV address of that calendar as the PSA account sees it, "
+"then click “Save and sync”. No personal password is required."
+
+msgid ""
+"Chaque tâche qui vous est assignée avec un début ou une échéance y est "
+"écrite ; avec une heure, elle occupe un créneau (durée = estimation)."
+msgstr ""
+"Every task assigned to you with a start or due date is written there; with a "
+"time, it takes a time slot (duration = estimate)."
+
+msgid ""
+"Les projets dont vous êtes responsable ou membre y figurent sur toute leur "
+"durée, marqués « disponible » pour ne pas bloquer vos rendez-vous."
+msgstr ""
+"Projects you lead or belong to appear for their whole duration, marked "
+"“free” so they don't block your appointments."
+
+msgid ""
+"Le planning se modifie dans le PSA : un changement fait dans l'agenda serait "
+"écrasé à la synchronisation suivante."
+msgstr ""
+"The planning is edited in the PSA: a change made in the calendar would be "
+"overwritten at the next sync."
+
+#, python-format
+msgid "Dernière synchronisation : %(quand)s · %(n)s événement(s)."
+msgstr "Last sync: %(quand)s · %(n)s event(s)."
+
+msgid "Agendas de l'équipe"
+msgstr "Team calendars"
+
+msgid "j F Y"
+msgstr "F j, Y"
+
+#, python-format
+msgid "Du %(debut)s au %(fin)s"
+msgstr "From %(debut)s to %(fin)s"
+
+#, python-format
+msgid "%(n)s tâche planifiée"
+msgid_plural "%(n)s tâches planifiées"
+msgstr[0] "%(n)s scheduled task"
+msgstr[1] "%(n)s scheduled tasks"
+
+msgid "Mon agenda synchronisé"
+msgstr "My calendar is synced"
+
+msgid "Synchroniser mon agenda"
+msgstr "Sync my calendar"
+
+msgid "Période précédente"
+msgstr "Previous period"
+
+msgid "Période suivante"
+msgstr "Next period"
+
+msgid "1 semaine"
+msgstr "1 week"
+
+msgid "2 semaines"
+msgstr "2 weeks"
+
+msgid "4 semaines"
+msgstr "4 weeks"
+
+msgid "Toute l'équipe"
+msgstr "Whole team"
+
+msgid "Afficher"
+msgstr "Show"
+
+#, python-format
+msgid "%(n)s projet ouvert sans date de début"
+msgid_plural "%(n)s projets ouverts sans date de début"
+msgstr[0] "%(n)s open project without a start date"
+msgstr[1] "%(n)s open projects without a start date"
+
+msgid ""
+"Aucun projet daté sur cette période. Renseignez le début et la fin prévue "
+"d'un projet pour le voir ici."
+msgstr ""
+"No dated project in this period. Fill in a project's start and planned end "
+"to see it here."
+
+#, python-format
+msgid ""
+"Charge du jour : estimations des tâches réparties sur leurs jours ouvrés, "
+"sur %(capacite)s h par jour."
+msgstr ""
+"Daily workload: task estimates spread over their working days, out of "
+"%(capacite)s h per day."
+
+msgid "Non assignées"
+msgstr "Unassigned"
+
+msgid "Personne dans l'équipe."
+msgstr "Nobody on the team."
+
+msgid ""
+"Une tâche apparaît ici quand elle a un début ou une échéance ; avec une "
+"heure, elle occupe un créneau dans l'agenda de la personne assignée."
+msgstr ""
+"A task appears here once it has a start or due date; with a time, it takes a "
+"time slot in the assignee's calendar."
 
 #, python-format
 msgid "sur %(estimation_min_duree)s estimées"
@@ -15988,8 +17507,8 @@ msgstr "%(societe)s Support, home"
 msgid "Nouvelle demande"
 msgstr "New request"
 
-msgid "Zapram PSA, logiciel libre"
-msgstr "Zapram PSA, open-source software"
+msgid "Vigie PSA, logiciel libre"
+msgstr "Vigie PSA, open-source software"
 
 msgid "Envoyer la demande"
 msgstr "Send request"
@@ -16108,9 +17627,6 @@ msgstr "You choose your password."
 msgid "Vous activez la double authentification, avec votre téléphone."
 msgstr "You set up two-factor authentication with your phone."
 
-msgid "Recevoir le lien"
-msgstr "Get the link"
-
 #, python-format
 msgid ""
 "La création de compte n'est pas encore ouverte. Vous pouvez dès maintenant "
@@ -16137,9 +17653,6 @@ msgid ""
 msgstr ""
 "This address can't create an account by itself. Reply to the email we sent "
 "you, or call us: we'll set it up for you."
-
-msgid "Choisir un nouveau mot de passe"
-msgstr "Choose a new password"
 
 msgid "Dernière étape"
 msgstr "Last step"
@@ -16338,8 +17851,8 @@ msgstr "No linked incidents yet."
 msgid "Incidents récents qui ressemblent à ce problème"
 msgstr "Recent incidents that look like this problem"
 
-msgid "ASK-0042"
-msgstr "ASK-0042"
+msgid "TKT2612042"
+msgstr "TKT2612042"
 
 msgid "Référence du ticket à rattacher"
 msgstr "Reference of the ticket to link"
@@ -16463,9 +17976,6 @@ msgid ""
 "Sur les %(jours)s derniers jours, sauf les tickets ouverts (en ce moment)."
 msgstr "Over the last %(jours)s days, except open tickets (current)."
 
-msgid "Ouverts"
-msgstr "Open"
-
 #, python-format
 msgid "%(n)s reçu"
 msgid_plural "%(n)s reçus"
@@ -16547,6 +18057,43 @@ msgstr "Escalated on"
 
 msgid "Fusionné dans"
 msgstr "Merged into"
+
+msgid "Ticket à qualifier"
+msgstr "Ticket to triage"
+
+msgid ""
+"Déposé par le client sur le portail : personne de l'équipe ne l'a encore "
+"vérifié."
+msgstr ""
+"Submitted by the client on the portal: nobody on the team has checked it yet."
+
+msgid "Reçu par mail : personne de l'équipe ne l'a encore vérifié."
+msgstr "Received by email: nobody on the team has checked it yet."
+
+#, python-format
+msgid ""
+"Confirmez le client (%(client)s), puis le type, la catégorie et la priorité, "
+"et assignez-le."
+msgstr ""
+"Confirm the client (%(client)s), then the type, category and priority, and "
+"assign it."
+
+msgid ""
+"Aucun client n'a été reconnu : rattachez-le à un client, puis confirmez le "
+"type, la catégorie et la priorité, et assignez-le."
+msgstr ""
+"No client was recognized: link it to a client, then confirm the type, "
+"category and priority, and assign it."
+
+msgid "Valider la qualification"
+msgstr "Confirm triage"
+
+msgid ""
+"Le demandeur est rattaché au client s'il ne l'est pas encore. Ce bandeau "
+"disparaît une fois le ticket qualifié."
+msgstr ""
+"The requester is linked to the client if not already. This banner disappears "
+"once the ticket is triaged."
 
 msgid "Réponse"
 msgstr "Reply"
@@ -16809,8 +18356,8 @@ msgid ""
 "Demandes de support de tous les canaux : mail, portail, téléphone, sur place."
 msgstr "Support requests from every channel: email, portal, phone, in person."
 
-msgid "ASK-0042, sujet, client, étiquette…"
-msgstr "ASK-0042, subject, client, tag…"
+msgid "TKT2612042, sujet, client, étiquette…"
+msgstr "TKT2612042, subject, client, tag…"
 
 msgid "Filtrer les tickets"
 msgstr "Filter tickets"
@@ -16827,14 +18374,29 @@ msgstr "All categories"
 msgid "Intervenant"
 msgstr "Collaborator"
 
-msgid "Toute l'équipe"
-msgstr "Whole team"
-
 msgid "Non assignés"
 msgstr "Unassigned"
 
+#, python-format
+msgid ""
+"%(n)s ticket attend d'être qualifié ou assigné : il est en tête de liste."
+msgid_plural ""
+"%(n)s tickets attendent d'être qualifiés ou assignés : ils sont en tête de "
+"liste."
+msgstr[0] ""
+"%(n)s ticket waits to be triaged or assigned: it is at the top of the list."
+msgstr[1] ""
+"%(n)s tickets wait to be triaged or assigned: they are at the top of the "
+"list."
+
+msgid "Ne voir que ceux-là"
+msgstr "Show only these"
+
 msgid "Assigné"
 msgstr "Assigned"
+
+msgid "Non assigné"
+msgstr "Unassigned"
 
 msgid "Escaladé au niveau 2"
 msgstr "Escalated to tier 2"
@@ -16846,13 +18408,16 @@ msgid "Rattaché au problème"
 msgstr "Linked to problem"
 
 msgid "Client à qualifier"
-msgstr "Client to be qualified"
+msgstr "Client to triage"
 
 msgid "Aucun ticket ne correspond à ces filtres."
 msgstr "No tickets match these filters."
 
 msgid "Rien à traiter. Tout est à jour."
 msgstr "Nothing to handle. Everything is up to date."
+
+msgid "Tous les tickets ouverts sont qualifiés et assignés."
+msgstr "All open tickets are triaged and assigned."
 
 msgid "Aucun ticket ici."
 msgstr "No tickets here."
@@ -16884,8 +18449,8 @@ msgid " et envoyée au client"
 msgstr " and sent to the client"
 
 #, python-format
-msgid "Le lien n'a pas pu être ajouté à l'agenda Nextcloud : %(e)s"
-msgstr "The link could not be added to the Nextcloud calendar: %(e)s"
+msgid "Le lien n'a pas pu être ajouté à l'agenda de l'entreprise : %(e)s"
+msgstr "The link could not be added to the company calendar: %(e)s"
 
 #, python-format
 msgid "Visio %(get_outil_display)s"
@@ -16949,5 +18514,5 @@ msgstr " and sent to %(email_contact)s."
 msgid "Visio %(nom)s créée. %(avertissement)s"
 msgstr "%(nom)s video call created. %(avertissement)s"
 
-msgid " et ajoutée à l'événement de l'agenda Nextcloud."
-msgstr " and added to the Nextcloud calendar event."
+msgid " et ajoutée à l'événement de l'agenda de l'entreprise."
+msgstr " and added to the company calendar event."

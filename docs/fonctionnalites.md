@@ -1,6 +1,6 @@
 # Fonctionnalités et règles métier
 
-Ce document décrit les écrans et les règles codées dans Zapram PSA. Pour installer, voir le
+Ce document décrit les écrans et les règles codées dans Vigie PSA. Pour installer, voir le
 [README](../README.md).
 
 ## Écrans
@@ -29,6 +29,25 @@ sur place, sur le forfait du client. Une réponse au client peut aussi « compte
 
 Pour une autre fiche (tâche de projet…) : `chrono.cibles.enregistrer(Modele, libelle=…, url=…, consigner=…)` dans
 le `ready()` de l'app, puis `{% load chrono %}{% chrono_panneau objet %}` dans le gabarit.
+
+## Projets
+
+Projets PRJ2612001 (PRJ + année et mois de création + compteur global), créés depuis un bon de commande ou
+à la main, avec un responsable et une équipe (plusieurs membres), des tâches (étape, assignée, début, heure,
+échéance, estimation) en tableau ou en liste, des modèles de tâches et le temps passé (saisi ou par le chrono,
+libellé « PRJ2612001 - CLIENT - Projet - Tâche »).
+
+- **Planning** (`/projets/planning/`) : frise de 1, 2 ou 4 semaines. En haut, les projets ouverts sur leur durée
+  prévue ; en bas, une ligne par membre de l'équipe avec ses tâches et sa charge du jour (estimation répartie sur
+  les jours ouvrés de la tâche, alerte au-delà de `PROJETS_HEURES_JOUR`). Filtre par personne.
+- **Agenda de chacun** (*Planning › Mon agenda*) : le PSA écrit, dans l'agenda que l'entreprise a choisi à
+  l'installation (Nextcloud, Infomaniak Calendar, Microsoft 365, Google Agenda ou autre serveur CalDAV), les
+  tâches datées assignées à la personne (sur la journée, ou en créneau si une heure est donnée) et les projets
+  dont elle est responsable ou membre (en « disponible »). Nextcloud : l'agenda « Planning » est créé dans le
+  compte de service et partagé en lecture à la personne. Microsoft 365 et Google : il est créé directement dans
+  le compte de la personne. Infomaniak et CalDAV : la personne partage un agenda en écriture au compte de service
+  et en colle l'adresse CalDAV. Synchronisation à chaque enregistrement, rattrapage par
+  `projets_synchroniser_agendas`.
 
 ## Facturation (le PSA prépare, Pennylane émet)
 
@@ -103,10 +122,10 @@ Activé par `PSA_OPTIONS=achats_stock`. Module « Achats et stock » (`/achats/`
 choisie selon le nom d'hôte). Un seul fichier clients : chaque ticket pointe vers la société
 et le contact du CRM, les forfaits sont les contrats « Forfait d'heures prépayé ».
 
-- **Tickets ASK-0001** : mail (relève IMAP, `support_relever_mails`), portail, téléphone, sur place. Types, catégories sur deux niveaux, priorités, statuts dont « en attente du client » et « en attente d'un tiers », étiquettes, tickets liés, fusion des doublons.
-- **Mails** : accusé de réception, réponses envoyées au client avec ses pièces jointes, `[ASK-0001]` dans l'objet pour rattacher les réponses (ou `In-Reply-To`), historique cité retiré, réponses automatiques ignorées. Un message sur un ticket fermé ouvre un nouveau ticket lié.
+- **Tickets TKT2612001** (TKT + année et mois de création + numéro global ; anciennes références TKT-0001 et ASK-0001 toujours reconnues) : mail (relève IMAP, `support_relever_mails`), portail, téléphone, sur place. Types, catégories sur deux niveaux, priorités, statuts dont « en attente du client » et « en attente d'un tiers », étiquettes, tickets liés, fusion des doublons.
+- **Mails** : accusé de réception, réponses envoyées au client avec ses pièces jointes, `[TKT2612001]` dans l'objet pour rattacher les réponses (ou `In-Reply-To`), historique cité retiré, réponses automatiques ignorées. Un message sur un ticket fermé ouvre un nouveau ticket lié.
 - **SLA** (*Politiques SLA* dans l'admin) : première réponse et résolution par priorité, et par type de client si besoin ; heures ouvrées lun.–ven. 9 h–18 h hors jours fériés (`SUPPORT_HORAIRES`) ; le délai s'arrête pendant l'attente du client ou d'un tiers. Alerte par mail 2 h avant l'échéance.
-- **Conversation** : réponses au client, notes internes, réponses types (variables `{prenom}`, `{client}`, `{ticket}`, `{sujet}`, `{portail}`), pièces jointes dans `<dossier client>/Espace client/Support/ASK-xxxx/` sur Nextcloud.
+- **Conversation** : réponses au client, notes internes, réponses types (variables `{prenom}`, `{client}`, `{ticket}`, `{sujet}`, `{portail}`), pièces jointes dans `<dossier client>/Espace client/Support/TKT2612001/` sur Nextcloud.
 - **Temps passé** : au quart d'heure entamé à distance, une heure minimum sur place ; décompté du forfait prépayé en cours (valable un an, le plus ancien d'abord) ; frais de déplacement repris de la grille selon le site du ticket.
 - **Automatisations** : règles à la création (si canal, type de client, mots, client → priorité, catégorie, type, étiquette, assignation), relance du client après 3 jours d'attente, résolution sans réponse 7 jours après, fermeture 5 jours après résolution (`support_automatismes`).
 - **Base de connaissances** : articles publics ou internes, suggérés pendant la saisie d'une demande sur le portail, votes « utile ».

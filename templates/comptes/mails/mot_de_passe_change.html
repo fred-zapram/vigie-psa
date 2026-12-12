@@ -1,0 +1,4 @@
+{% extends "comptes/mails/_cadre.html" %}{% load i18n %}
+{% block corps %}<p style="margin:0 0 12px">{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0 0 12px">{% blocktranslate with date=quand|date:"DATETIME_FORMAT" %}Le mot de passe de votre compte Vigie PSA ({{ societe }}) a été changé le {{ date }}.{% endblocktranslate %}</p>
+<p style="margin:0">{% translate "C'est bien vous ? Rien à faire. Sinon, prévenez tout de suite un administrateur : il fermera l'accès et vérifiera le journal des connexions." %}</p>{% endblock %}

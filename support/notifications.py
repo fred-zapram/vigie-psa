@@ -1,4 +1,4 @@
-"""Mails envoyés par le support. Le n° [ASK-0001] dans l'objet rattache les réponses au ticket."""
+"""Mails envoyés par le support. La référence [TKT2612001] dans l'objet rattache les réponses au ticket."""
 import logging
 from email.utils import make_msgid
 

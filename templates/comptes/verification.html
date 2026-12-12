@@ -1,0 +1,19 @@
+{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Vérification en deux étapes" %}{% endblock %}
+{% block contenu %}
+<span class="acces-icone" aria-hidden="true">{% icone 'cadenas' 22 %}</span>
+<h1>{% translate "Vérification en deux étapes" %}</h1>
+<p class="acces-texte">{% translate "Saisissez le code à 6 chiffres affiché par votre application d'authentification." %}</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% if erreur %}<div class="acces-erreur" role="alert">{{ erreur }}</div>{% endif %}
+  <div class="zone"><label for="id_code">{% translate "Code" %}</label>
+    <input class="champ champ--code" id="id_code" name="code" inputmode="numeric" autocomplete="one-time-code"
+      autocapitalize="none" spellcheck="false" maxlength="20" required autofocus aria-describedby="aide-code"{% if erreur %} aria-invalid="true"{% endif %}></div>
+  <button class="bouton bouton--principal bouton--large">{% translate "Vérifier" %}</button>
+</form>
+<details class="acces-details" id="aide-code">
+  <summary>{% translate "Je n'ai pas mon téléphone" %}</summary>
+  <p>{% translate "Saisissez dans le même champ l'un de vos codes de secours (10 caractères, par exemple abcde-23456). Chacun ne sert qu'une fois." %}</p>
+  <p>{% translate "Plus de code de secours ? Un administrateur peut retirer votre double authentification ; vous la reconfigurerez à la connexion suivante." %}</p>
+</details>
+{% endblock %}

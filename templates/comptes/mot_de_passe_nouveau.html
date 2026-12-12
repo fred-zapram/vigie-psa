@@ -1,0 +1,22 @@
+{% extends "comptes/base_acces.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Nouveau mot de passe" %}{% endblock %}
+{% block contenu %}
+{% if validlink %}
+<h1>{% translate "Nouveau mot de passe" %}</h1>
+<p class="acces-texte">{% translate "Au moins 12 caractères. Une phrase de quelques mots est plus sûre et plus facile à retenir qu'un mot compliqué." %}</p>
+<form method="post" novalidate>{% csrf_token %}
+  <input type="text" name="username" value="{{ form.user.get_username }}" autocomplete="username" hidden>
+  {% if form.errors %}<div class="acces-erreur" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}{% for champ in form %}{% for e in champ.errors %}{{ e }} {% endfor %}{% endfor %}</div>{% endif %}
+  <div class="zone"><label for="id_new_password1">{% translate "Nouveau mot de passe" %}</label>
+    <input class="champ" type="password" id="id_new_password1" name="new_password1" autocomplete="new-password" minlength="12" required autofocus></div>
+  <div class="zone"><label for="id_new_password2">{% translate "Encore une fois" %}</label>
+    <input class="champ" type="password" id="id_new_password2" name="new_password2" autocomplete="new-password" minlength="12" required></div>
+  <button class="bouton bouton--principal bouton--large">{% translate "Enregistrer le mot de passe" %}</button>
+</form>
+{% else %}
+<span class="acces-icone acces-icone--alerte" aria-hidden="true">{% icone 'alerte' 22 %}</span>
+<h1>{% translate "Ce lien n'est plus valable" %}</h1>
+<p class="acces-texte">{% translate "Il a expiré, il a déjà servi, ou le mot de passe a changé depuis. Demandez-en un nouveau." %}</p>
+<a class="bouton bouton--principal bouton--large" href="{% url 'mot_de_passe_oublie' %}">{% translate "Demander un nouveau lien" %}</a>
+{% endif %}
+{% endblock %}
