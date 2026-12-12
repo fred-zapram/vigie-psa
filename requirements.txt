@@ -1,4 +1,4 @@
-Django==5.2.20
+Django==6.1.4
 mozilla-django-oidc==5.0.2
 cryptography==51.0.1
 whitenoise==6.12.0
