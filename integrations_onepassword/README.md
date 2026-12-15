@@ -2,7 +2,7 @@
 
 Mémo pas à pas. À l'arrivée d'un client (création au statut Client, ou passage de Prospect à Client),
 le PSA crée son coffre 1Password « `<code client> - <nom>` », donne l'accès au groupe des techniciens,
-y pose une note « Zapram - Lisez-moi » et génère les mots de passe de l'image disque et de la copie PDF.
+y pose une note « Vigie PSA - Lisez-moi » et génère les mots de passe de l'image disque et de la copie PDF.
 Il peut aussi lire les secrets à la place de 1Password Connect.
 
 ## Pourquoi un compte de service, et pas Connect
@@ -68,7 +68,7 @@ Puis **Tester** (« Connecté : N coffre(s) visibles ») et **activer** l'interr
 - **Client renommé** : le coffre garde son nom ; le PSA le retrouve par le code.
 - **Nomenclature** : page *Intégrations › 1Password › Nomenclature*, à suivre par toute l'équipe.
   Titre d'un élément = « Domaine - Objet - Rôle », domaine pris dans la liste (Poste, Serveur, Réseau,
-  M365, Google, Apple, Cloud, Logiciel, API, Zapram), étiquette `psa/<domaine>`. Le titre est la clé
+  M365, Google, Apple, Cloud, Logiciel, API, Vigie PSA), étiquette `psa/<domaine>`. Le titre est la clé
   citée dans la Documentation permanente : `{{secret:Réseau - Wi-Fi Bureau}}`.
 - **Journal** : chaque création, rattachement ou erreur apparaît dans le journal du connecteur.
 

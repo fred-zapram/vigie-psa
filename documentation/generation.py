@@ -76,10 +76,13 @@ NC_ROOT="${{NC_ROOT:-$HOME/Nextcloud}}"
 DMG="$NC_ROOT/{dossier}/Documentation permanente/{vol}.dmg"
 VOL="/Volumes/{vol}"
 OPVAULT="{doc.coffre}"
-DMG_PASS="op://$OPVAULT/Zapram - DMG {vol}/password"   # mot de passe de l'image, dans le même coffre
+DMG_PASS="op://$OPVAULT/Vigie PSA - DMG {vol}/password"   # mot de passe de l'image, dans le même coffre
 
 op vault get "$OPVAULT" >/dev/null             # Touch ID + vérification du coffre
-op read "$DMG_PASS" >/dev/null 2>&1 || DMG_PASS="op://$OPVAULT/dmg_{vol}/password"   # ancien nom
+for ancien in "Zapram - DMG {vol}" "dmg_{vol}"; do   # anciens noms
+  op read "$DMG_PASS" >/dev/null 2>&1 && break
+  DMG_PASS="op://$OPVAULT/$ancien/password"
+done
 if [ ! -f "$DMG" ]; then
   mkdir -p "${{DMG:h}}"
   op read --no-newline "$DMG_PASS" | hdiutil create -size 20m -fs APFS \\

@@ -5,6 +5,13 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Modifié
+
+- 1Password : les éléments posés par le PSA dans un nouveau coffre client s'appellent « Vigie PSA -
+  Lisez-moi », « Vigie PSA - DMG … » et « Vigie PSA - PDF … » (étiquette `psa/vigie-psa`). Les
+  anciens titres « Zapram - … » restent reconnus pour l'image disque et la copie PDF : on peut les
+  renommer dans 1Password à son rythme.
+
 ## [2.0.0] - 2026-12-12
 
 Version majeure : le logiciel s'appelle désormais **Vigie PSA**. Avant de mettre à jour une
