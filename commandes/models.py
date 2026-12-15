@@ -97,6 +97,15 @@ class BonCommande(models.Model):
     def total_mensuel(self):
         return sum((l.total for l in self.lignes.all() if l.recurrent), Decimal("0"))
 
+    @property
+    def quantites_ajustees(self):
+        """Une quantité réalisée est saisie (à la main ou par un bon de livraison validé)."""
+        return any(l.quantite_realisee is not None for l in self.lignes.all() if not l.recurrent)
+
+    @property
+    def total_ponctuel_realise(self):
+        return sum((l.total_facturable for l in self.lignes.all() if not l.recurrent), Decimal("0"))
+
     # --- Ce qu'il reste à faire --------------------------------------------
 
     @property
@@ -220,6 +229,11 @@ class LigneBonCommande(models.Model):
     reference_fournisseur = models.CharField(gettext_lazy("référence fournisseur"), max_length=80, blank=True)
     commande_fournisseur = models.CharField(gettext_lazy("n° de commande fournisseur"), max_length=60, blank=True)
     commande_le = models.DateField(gettext_lazy("commandé le"), null=True, blank=True)
+    quantite_realisee = models.DecimalField(
+        gettext_lazy("quantité réalisée"), max_digits=8, decimal_places=2, null=True, blank=True,
+        help_text=gettext_lazy("Livrée ou posée pour de vrai. Vide : la quantité commandée. "
+                               "Renseignée, la facture de solde suit le bon de commande."))
+    ajoutee = models.BooleanField(gettext_lazy("ajoutée à la livraison"), default=False)
 
     class Meta:
         ordering = ["id"]
@@ -234,6 +248,28 @@ class LigneBonCommande(models.Model):
         if self.remise:
             brut = brut * (Decimal("100") - self.remise) / Decimal("100")
         return brut.quantize(Decimal("0.01"))
+
+    @property
+    def quantite_facturable(self):
+        return self.quantite if self.quantite_realisee is None else self.quantite_realisee
+
+    @property
+    def prix_remise(self):
+        if not self.remise:
+            return self.prix_unitaire
+        return (self.prix_unitaire * (Decimal("100") - self.remise) / Decimal("100")).quantize(Decimal("0.01"))
+
+    @property
+    def total_facturable(self):
+        """Ce que la facture de solde reprend : quantité réalisée × prix remisé (arrondi comme le devis)."""
+        return (Decimal(self.quantite_facturable) * self.prix_remise).quantize(Decimal("0.01"))
+
+    @property
+    def ecart(self):
+        """Réalisé − commandé (None si rien de saisi)."""
+        if self.quantite_realisee is None:
+            return None
+        return self.quantite_realisee - self.quantite
 
     @property
     def ton_appro(self):
@@ -251,7 +287,8 @@ class LigneBonCommande(models.Model):
             "prix_unitaire": ligne.prix_unitaire, "recurrent": ligne.recurrent,
             "remise": getattr(ligne, "remise", None) or Decimal("0"),
         }
-        article = (Article.objects.filter(libelle__iexact=ligne.libelle.strip(), actif=True).first()
+        article = (getattr(ligne, "article", None)
+                   or Article.objects.filter(libelle__iexact=ligne.libelle.strip(), actif=True).first()
                    or Article.objects.filter(reference__iexact=ligne.libelle.strip()).first())
         valeurs["article"] = article
         if ligne.recurrent:

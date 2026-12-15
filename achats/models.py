@@ -20,7 +20,7 @@ from django.db import IntegrityError, models, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from catalogue.models import Article
+from catalogue.models import Article, PrixAchat
 from clients.models import Client, Site
 from commandes.models import BonCommande, LigneBonCommande
 from langues.devises import devise_principale
@@ -115,6 +115,22 @@ class ArticleFournisseur(models.Model):
 
     def __str__(self):
         return f"{self.article} · {self.fournisseur} : {self.prix_achat} {self.devise}"
+
+    def save(self, *args, **kwargs):
+        ancien = None
+        if self.pk:
+            ancien = (ArticleFournisseur.objects.filter(pk=self.pk)
+                      .values_list("prix_achat", "devise").first())
+        change = (self.prix_achat, self.devise) != ancien
+        if change and ancien is not None:
+            self.mis_a_jour_le = timezone.localdate()
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if change:
+                PrixAchat.objects.create(article=self.article, prix=self.prix_achat, devise=self.devise,
+                                         fournisseur=self.fournisseur.nom[:100],
+                                         source=getattr(self, "_source_prix", PrixAchat.Source.FOURNISSEUR),
+                                         libelle=self.reference[:200])
 
 
 class Entrepot(models.Model):
@@ -439,6 +455,11 @@ def receptionner(commande, quantites, *, entrepot, series=None, recue_le=None, b
                     article=ligne.article, entrepot=entrepot, quantite=q, type=MouvementStock.Type.RECEPTION,
                     cout_unitaire=ligne.cout_unitaire_principal, ligne_reception=lr, par=par,
                     date=reception.recue_le, libelle=f"Réception {commande.numero}")
+            if ligne.article:
+                PrixAchat.objects.create(article=ligne.article, prix=ligne.prix_unitaire, devise=commande.devise,
+                                         fournisseur=commande.fournisseur.nom[:100], par=par,
+                                         source=PrixAchat.Source.RECEPTION,
+                                         libelle=f"{commande.numero} · {q:g} reçu(s)"[:200])
             for numero in s:
                 NumeroSerie.objects.create(article=ligne.article, numero=numero, entrepot=entrepot,
                                            ligne_reception=lr)
@@ -664,6 +685,30 @@ class BonLivraison(models.Model):
                         libelle=f"Livraison {self.numero} · {self.client.nom}"[:200])
                 NumeroSerie.objects.filter(pk__in=[p.pk for p in pieces_par_ligne[l.pk]]).update(
                     statut=NumeroSerie.Statut.LIVRE, client=self.client, entrepot=None, ligne_livraison=l)
+            self.reporter_sur_bon_commande()
+
+    def reporter_sur_bon_commande(self):
+        """Les quantités réellement livrées deviennent les quantités réalisées du bon de commande.
+
+        Une ligne du BL sans ligne de BC (matériel ajouté pendant l'installation) devient une ligne
+        « ajoutée à la livraison » du BC, au prix de vente du catalogue : la facture de solde la reprend.
+        """
+        bc = self.bon_commande
+        if bc is None or self.statut != self.Statut.LIVRE:
+            return
+        for l in self.lignes.select_related("article").filter(ligne_client__isnull=True):
+            if not l.quantite:
+                continue
+            prix = (l.article.prix_vente_ht if l.article else None) or Decimal("0")
+            l.ligne_client = LigneBonCommande.objects.create(
+                bon_commande=bc, article=l.article, libelle=l.libelle[:200], quantite=0, prix_unitaire=prix,
+                type=LigneBonCommande.Type.PRODUIT, ajoutee=True)
+            l.save(update_fields=["ligne_client"])
+        livre = (LigneLivraison.objects.filter(bon_livraison__bon_commande=bc,
+                                               bon_livraison__statut=self.Statut.LIVRE, ligne_client__isnull=False)
+                 .values("ligne_client").annotate(q=Sum("quantite")))
+        for ligne in livre:
+            LigneBonCommande.objects.filter(pk=ligne["ligne_client"]).update(quantite_realisee=ligne["q"])
 
 
 class LigneLivraison(models.Model):

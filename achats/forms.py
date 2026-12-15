@@ -40,6 +40,38 @@ TarifsFormSet = forms.inlineformset_factory(Fournisseur, ArticleFournisseur, for
                                             can_delete=True)
 
 
+class TarifArticleForm(Disposition, forms.ModelForm):
+    """Une ligne « fournisseur » de la fiche article."""
+    class Meta:
+        model = ArticleFournisseur
+        fields = ["fournisseur", "reference", "prix_achat", "devise", "principal"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["fournisseur"].queryset = Fournisseur.objects.filter(actif=True)
+        self.fields["prix_achat"].widget.attrs["class"] = "champ champ--nombre"
+        self.fields["prix_achat"].required = False
+
+    def clean(self):
+        d = super().clean()
+        if d.get("fournisseur") and d.get("prix_achat") is None and not d.get("DELETE"):
+            self.add_error("prix_achat", "Indiquez le prix d'achat chez ce fournisseur.")
+        return d
+
+
+class _TarifsArticle(forms.BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        habituels = [f for f in self.forms if f.cleaned_data.get("principal") and not f.cleaned_data.get("DELETE")
+                     and f.cleaned_data.get("fournisseur")]
+        if len(habituels) > 1:
+            raise forms.ValidationError("Un seul fournisseur habituel par article.")
+
+
+TarifsArticleFormSet = forms.inlineformset_factory(Article, ArticleFournisseur, form=TarifArticleForm,
+                                                   formset=_TarifsArticle, extra=1, can_delete=True)
+
+
 class CommandeFournisseurForm(Disposition, forms.ModelForm):
     class Meta:
         model = CommandeFournisseur

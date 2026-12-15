@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 16:55+0100\n"
+"POT-Creation-Date: 2026-12-15 19:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -395,6 +395,104 @@ msgstr "Commercial proposal removed from the quote."
 msgid "Produits et services"
 msgstr "Products and services"
 
+msgid "Ce n'est pas le même article : l'enregistrer quand même"
+msgstr "It is not the same item: save it anyway"
+
+msgid "Ubiquiti, Apple, Lenovo…"
+msgstr "Ubiquiti, Apple, Lenovo…"
+
+msgid "Prix de référence. Chaque changement est gardé dans l'historique."
+msgstr "Reference price. Every change is kept in the history."
+
+msgid "Tel qu'indiqué sur la fiche fabricant, colis compris si possible."
+msgstr ""
+"As stated on the manufacturer's data sheet, packaging included if possible."
+
+msgid "Les marques déjà saisies sont proposées ; leur écriture est reprise."
+msgstr "Brands already entered are suggested, with their spelling."
+
+msgid "Suivi par numéro de série"
+msgstr "Track serial numbers"
+
+msgid ""
+"Chaque pièce reçue ou livrée porte son numéro (matériel, onduleurs, bornes…)."
+msgstr ""
+"Each unit received or delivered carries its number (hardware, UPS, access "
+"points…)."
+
+msgid ""
+"Le devis calcule le prix de la ligne d'après la quantité. Le client ne voit "
+"que le résultat."
+msgstr ""
+"The quote computes the line price from the quantity. The customer only sees "
+"the result."
+
+msgid "Article"
+msgstr "Item"
+
+msgid "Fabricant"
+msgstr "Manufacturer"
+
+msgid "Prix"
+msgstr "Price"
+
+msgid "Tarif selon la quantité (visible par l'équipe seulement)"
+msgstr "Quantity-based pricing (visible to the team only)"
+
+msgid "Dimensions et poids"
+msgstr "Dimensions and weight"
+
+msgid "Bilan carbone"
+msgstr "Carbon footprint"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Stock"
+msgstr "Stock"
+
+msgid "Doublon possible"
+msgstr "Possible duplicate"
+
+msgid "Un code EAN compte 8, 12, 13 ou 14 chiffres."
+msgstr "An EAN code has 8, 12, 13 or 14 digits."
+
+msgid "Nécessaire pour un forfait plancher."
+msgstr "Required for a minimum package."
+
+msgid "Cet article semble déjà exister :"
+msgstr "This item seems to exist already:"
+
+msgid "par appareil"
+msgstr "per device"
+
+msgid "par kg (poids de l'article)"
+msgstr "per kg (item weight)"
+
+msgid "facteur (kg CO2e)"
+msgstr "factor (kg CO2e)"
+
+msgid "base de calcul"
+msgstr "calculation basis"
+
+msgid "catégorie carbone"
+msgstr "carbon category"
+
+msgid "catégories carbone"
+msgstr "carbon categories"
+
+msgid "Prix unitaire fixe"
+msgstr "Fixed unit price"
+
+msgid "Prix unitaire selon la quantité (dégressif)"
+msgstr "Unit price by quantity (volume discount)"
+
+msgid "Prix total selon la quantité (table de correspondance)"
+msgstr "Total price by quantity (lookup table)"
+
+msgid "Forfait plancher, puis prix par unité en plus"
+msgstr "Minimum package, then a price per extra unit"
+
 msgid "Produit"
 msgstr "Product"
 
@@ -446,6 +544,40 @@ msgstr "recurring"
 msgid "Facturé chaque mois ou chaque année."
 msgstr "Billed every month or every year."
 
+msgid "tarif"
+msgstr "pricing"
+
+msgid "forfait plancher HT"
+msgstr "minimum package excl. VAT"
+
+msgid "unités incluses"
+msgstr "included units"
+
+msgid "prix par unité en plus HT"
+msgstr "price per extra unit excl. VAT"
+
+msgid "empreinte du fabricant (kg CO2e)"
+msgstr "manufacturer's footprint (kg CO2e)"
+
+msgid ""
+"Fiche environnementale du fabricant (PCF), cycle de vie complet. Prioritaire "
+"sur la catégorie."
+msgstr ""
+"Manufacturer's product carbon footprint (PCF), full life cycle. Takes "
+"priority over the category."
+
+msgid "longueur (cm)"
+msgstr "length (cm)"
+
+msgid "largeur (cm)"
+msgstr "width (cm)"
+
+msgid "hauteur (cm)"
+msgstr "height (cm)"
+
+msgid "poids (kg)"
+msgstr "weight (kg)"
+
 msgid "créé le"
 msgstr "created on"
 
@@ -455,11 +587,86 @@ msgstr "modified on"
 msgid "catalogue des articles"
 msgstr "item catalog"
 
+msgid "Quantité positive attendue."
+msgstr "A positive quantity is expected."
+
+msgid "Pas de prix de vente sur l'article."
+msgstr "The item has no selling price."
+
+msgid "Tarif plancher incomplet sur l'article."
+msgstr "The item's minimum package is incomplete."
+
+#, python-format
+msgid "Forfait %(forfait)s € pour %(inclus)s %(unite)s"
+msgstr "Package %(forfait)s € for %(inclus)s %(unite)s"
+
+#, python-format
+msgid "%(sup)s × %(prix)s € au-delà"
+msgstr "%(sup)s × %(prix)s € beyond"
+
+msgid "Aucun palier de prix sur l'article."
+msgstr "The item has no price tiers."
+
+#, python-format
+msgid "%(q)s × %(prix)s € (palier à partir de %(seuil)s)"
+msgstr "%(q)s × %(prix)s € (tier from %(seuil)s)"
+
+#, python-format
+msgid "Au-delà du dernier palier (%(seuil)s) : prix sur devis."
+msgstr "Beyond the last tier (%(seuil)s): price on request."
+
+#, python-format
+msgid "Palier jusqu'à %(seuil)s %(unite)s : %(prix)s €"
+msgstr "Tier up to %(seuil)s %(unite)s: %(prix)s €"
+
 msgid "Impossible d'attribuer une référence d'article unique."
 msgstr "Could not assign a unique item reference."
 
+msgid "quantité"
+msgstr "quantity"
+
+msgid "prix HT"
+msgstr "price excl. VAT"
+
+msgid "palier de prix"
+msgstr "price tier"
+
+msgid "paliers de prix"
+msgstr "price tiers"
+
+msgid "Fiche article"
+msgstr "Item record"
+
+msgid "Prix fournisseur"
+msgstr "Supplier price"
+
+msgid "Réception"
+msgstr "Receipt"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Synchronisation"
+msgstr "Synchronisation"
+
+msgid "prix d'achat HT"
+msgstr "purchase price excl. VAT"
+
+msgid "détail"
+msgstr "detail"
+
+msgid "prix d'achat"
+msgstr "purchase price"
+
+msgid "historique des prix d'achat"
+msgstr "purchase price history"
+
 msgid "Tous"
 msgstr "All"
+
+#, python-format
+msgid "Article %(ref)s enregistré."
+msgstr "Item %(ref)s saved."
 
 msgid "Chrono"
 msgstr "Timer"
@@ -646,6 +853,17 @@ msgstr "Nextcloud folder"
 
 msgid "Chemin du dossier client, nommé par le code client."
 msgstr "Path of the client folder, named after the client code."
+
+msgid "montrer l'empreinte carbone du matériel sur le portail"
+msgstr "show the hardware carbon footprint on the portal"
+
+msgid ""
+"Les responsables du client voient, dans « Devis et factures », l'empreinte "
+"carbone estimée du matériel fourni (facteurs ADEME ou valeur du fabricant)."
+msgstr ""
+"The client's managers see, under “Quotes and invoices”, the estimated carbon "
+"footprint of the hardware supplied (ADEME factors or the manufacturer's "
+"value)."
 
 msgid "note privée"
 msgstr "private note"
@@ -865,6 +1083,9 @@ msgstr "%(agenda)s refused the deletion: %(e)s"
 msgid "Bons de commande"
 msgstr "Sales orders"
 
+msgid "idem"
+msgstr "same"
+
 msgid "Fournisseur"
 msgstr "Supplier"
 
@@ -972,9 +1193,6 @@ msgstr "Received"
 msgid "article du catalogue"
 msgstr "catalog item"
 
-msgid "quantité"
-msgstr "quantity"
-
 msgid "prix unitaire HT"
 msgstr "unit price excl. VAT"
 
@@ -989,6 +1207,19 @@ msgstr "supplier order no."
 
 msgid "commandé le"
 msgstr "ordered on"
+
+msgid "quantité réalisée"
+msgstr "actual quantity"
+
+msgid ""
+"Livrée ou posée pour de vrai. Vide : la quantité commandée. Renseignée, la "
+"facture de solde suit le bon de commande."
+msgstr ""
+"Actually delivered or installed. Empty: the ordered quantity. Once filled "
+"in, the final invoice follows the sales order."
+
+msgid "ajoutée à la livraison"
+msgstr "added on delivery"
 
 msgid "ligne de bon de commande"
 msgstr "sales order line"
@@ -1301,6 +1532,9 @@ msgstr "terms, remarks"
 #, python-format
 msgid "Relancer la proposition %(numero)s"
 msgstr "Follow up on proposal %(numero)s"
+
+msgid "calcul du prix (interne)"
+msgstr "price calculation (internal)"
 
 msgid "Rendez-vous"
 msgstr "Appointment"
@@ -2463,8 +2697,11 @@ msgstr ""
 "Taken from quote %(numero)s (v%(version)s). To change them, edit the quote "
 "or create a new version."
 
-msgid "Saisie libre"
-msgstr "Custom line"
+msgid "Article…"
+msgstr "Item…"
+
+msgid "Prestation…"
+msgstr "Service…"
 
 msgid "Choisir une prestation ou saisir un libellé."
 msgstr "Choose a service or enter a label."
@@ -2870,6 +3107,14 @@ msgstr "Final invoice for quote no. %(numero)s. Deposits deducted: "
 #, python-format
 msgid "n° %(numero)s du %(date)s"
 msgstr "no. %(numero)s dated %(date)s"
+
+#, python-format
+msgid "Quantités réalisées selon le bon de commande %(numero)s"
+msgstr "Actual quantities per sales order %(numero)s"
+
+#, python-format
+msgid "(livraison %(numeros)s)"
+msgstr "(delivery %(numeros)s)"
 
 #, python-format
 msgid "Devis %(numero)s"
@@ -3331,9 +3576,6 @@ msgstr "Contact mobile"
 msgid "Libellé"
 msgstr "Label"
 
-msgid "Article"
-msgstr "Item"
-
 msgid "Type"
 msgstr "Type"
 
@@ -3350,9 +3592,6 @@ msgstr "Internal reference"
 msgid "Vide : attribuée automatiquement (ART-00001)."
 msgstr "Empty: assigned automatically (ART-00001)."
 
-msgid "Description"
-msgstr "Description"
-
 msgid "Marque"
 msgstr "Brand"
 
@@ -3364,9 +3603,6 @@ msgstr "EAN code"
 
 msgid "Prix d'achat HT"
 msgstr "Purchase price excl. VAT"
-
-msgid "Prix"
-msgstr "Price"
 
 msgid "Prix de vente HT"
 msgstr "Sale price excl. VAT"
@@ -3403,6 +3639,21 @@ msgstr "Active"
 
 msgid "Oui ou non. Vide : actif."
 msgstr "Yes or no. Empty: active."
+
+msgid "Longueur (cm)"
+msgstr "Length (cm)"
+
+msgid "Largeur (cm)"
+msgstr "Width (cm)"
+
+msgid "Hauteur (cm)"
+msgstr "Height (cm)"
+
+msgid "Poids (kg)"
+msgstr "Weight (kg)"
+
+msgid "En kilos, colis compris si la fiche fabricant le donne."
+msgstr "In kilograms, packaging included if the data sheet gives it."
 
 msgid "Code client"
 msgstr "Client code"
@@ -6462,14 +6713,8 @@ msgstr "Search the Ingram Micro catalog"
 msgid "Chercher"
 msgstr "Search"
 
-msgid "Fabricant"
-msgstr "Manufacturer"
-
 msgid "Prix public"
 msgstr "List price"
-
-msgid "Stock"
-msgstr "Stock"
 
 #, python-format
 msgid "Réf. fabricant %(ref_fabricant_default)s · Ingram %(reference)s"
@@ -9230,6 +9475,9 @@ msgstr "copy"
 msgid "Lettres, chiffres, _ . - uniquement."
 msgstr "Letters, digits, _ . - only."
 
+msgid "En stock"
+msgstr "In stock"
+
 msgid "Euro"
 msgstr "Euro"
 
@@ -10241,9 +10489,6 @@ msgstr "service"
 
 msgid "prix"
 msgstr "price"
-
-msgid "prix d'achat HT"
-msgstr "purchase price excl. VAT"
 
 msgid "prix du"
 msgstr "price from"
@@ -13663,6 +13908,210 @@ msgstr ""
 msgid "Retirer la proposition commerciale du devis"
 msgstr "Remove the commercial proposal from the quote"
 
+msgid "Bilan carbone du matériel"
+msgstr "Hardware carbon footprint"
+
+msgid ""
+"Matériel des bons de commande confirmés (quantités réalisées) × empreinte de "
+"l'article : valeur du fabricant, sinon facteur ADEME de sa catégorie."
+msgstr ""
+"Hardware on confirmed purchase orders (delivered quantities) × item "
+"footprint: the manufacturer's value, otherwise the ADEME factor of its "
+"category."
+
+msgid "Catégories et facteurs"
+msgstr "Categories and factors"
+
+msgid "Année"
+msgstr "Year"
+
+msgid "Toutes les années"
+msgstr "All years"
+
+msgid "Empreinte totale"
+msgstr "Total footprint"
+
+msgid "Appareils comptés"
+msgstr "Devices counted"
+
+msgid "avec une empreinte connue"
+msgstr "with a known footprint"
+
+msgid "Articles sans donnée"
+msgstr "Items without data"
+
+msgid "à compléter"
+msgstr "to complete"
+
+msgid "Par client"
+msgstr "By client"
+
+msgid "partagé sur le portail"
+msgstr "shared on the portal"
+
+msgid "Aucun matériel compté."
+msgstr "No hardware counted."
+
+msgid "catégorie au kg : poids manquant"
+msgstr "per-kg category: weight missing"
+
+msgid "ni catégorie ni valeur du fabricant"
+msgstr "no category and no manufacturer's value"
+
+msgid "Tout le matériel a une empreinte."
+msgstr "All hardware has a footprint."
+
+msgid "Par article"
+msgstr "By item"
+
+msgid "Facteurs d'émission"
+msgstr "Emission factors"
+
+#, python-format
+msgid "%(n)s article"
+msgid_plural "%(n)s articles"
+msgstr[0] "%(n)s item"
+msgstr[1] "%(n)s items"
+
+msgid "Inactif"
+msgstr "Inactive"
+
+msgid "Stock et inventaire"
+msgstr "Stock and inventory"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Vente HT"
+msgstr "Sale excl. VAT"
+
+msgid "TTC"
+msgstr "incl. VAT"
+
+msgid "Marge"
+msgstr "Margin"
+
+#, python-format
+msgid "taux de marque %(t)s %%"
+msgstr "markup rate %(t)s %%"
+
+msgid "Tarif"
+msgstr "Pricing"
+
+#, python-format
+msgid "%(f)s pour %(n)s %(u)s, puis %(p)s par %(u)s en plus."
+msgstr "%(f)s for %(n)s %(u)s, then %(p)s per extra %(u)s."
+
+msgid "À partir de"
+msgstr "From"
+
+msgid "Jusqu'à"
+msgstr "Up to"
+
+msgid "Prix total HT"
+msgstr "Total price excl. VAT"
+
+msgid "Réf. fabricant"
+msgstr "Manufacturer ref."
+
+msgid "EAN"
+msgstr "EAN"
+
+msgid "Dimensions"
+msgstr "Dimensions"
+
+msgid "Poids"
+msgstr "Weight"
+
+msgid "Empreinte"
+msgstr "Footprint"
+
+msgid "N° de série"
+msgstr "Serial numbers"
+
+#, python-format
+msgid "Suivis · %(n)s pièce en stock"
+msgid_plural "Suivis · %(n)s pièces en stock"
+msgstr[0] "Tracked · %(n)s unit in stock"
+msgstr[1] "Tracked · %(n)s units in stock"
+
+msgid "Non suivis"
+msgstr "Not tracked"
+
+msgid "Fournisseurs"
+msgstr "Suppliers"
+
+msgid "habituel"
+msgstr "usual"
+
+#, python-format
+msgid "prix du %(d)s"
+msgstr "price of %(d)s"
+
+msgid "Aucun fournisseur. Ajoutez-les dans « Modifier »."
+msgstr "No supplier. Add them under “Edit”."
+
+msgid "Historique des prix d'achat"
+msgstr "Purchase price history"
+
+msgid "Prix HT"
+msgstr "Price excl. VAT"
+
+msgid "Aucun prix d'achat enregistré."
+msgstr "No purchase price recorded."
+
+#, python-format
+msgid "Modifier %(nom)s"
+msgstr "Edit %(nom)s"
+
+msgid "Paliers de prix"
+msgstr "Price tiers"
+
+msgid ""
+"Prix unitaire dégressif : « à partir de » telle quantité, tel prix unitaire. "
+"Table de correspondance : « jusqu'à » telle quantité, tel prix total (ex. "
+"sauvegarde : jusqu'à 1 To, 2 To, 5 To…)."
+msgstr ""
+"Volume discount: “from” a quantity, a unit price. Lookup table: “up to” a "
+"quantity, a total price (e.g. backup: up to 1 TB, 2 TB, 5 TB…)."
+
+msgid "Quantité (à partir de / jusqu'à)"
+msgstr "Quantity (from / up to)"
+
+msgid "Fournisseurs et prix d'achat"
+msgstr "Suppliers and purchase prices"
+
+msgid ""
+"Autant de fournisseurs que nécessaire. Le fournisseur habituel préremplit "
+"les commandes ; chaque changement de prix est gardé dans l'historique."
+msgstr ""
+"As many suppliers as needed. The usual supplier pre-fills purchase orders; "
+"every price change is kept in the history."
+
+msgid "Réf. fournisseur"
+msgstr "Supplier ref."
+
+msgid "Devise"
+msgstr "Currency"
+
+msgid "Habituel"
+msgstr "Usual"
+
+msgid "Fournisseur absent de la liste ?"
+msgstr "Supplier not in the list?"
+
+msgid "Le créer"
+msgstr "Create it"
+
+msgid "puis recharger cette page."
+msgstr "then reload this page."
+
+msgid "Cet article existe peut-être déjà"
+msgstr "This item may already exist"
+
+msgid "Ouvrir"
+msgstr "Open"
+
 msgid ""
 "Les produits et services que vous vendez, avec leurs prix d'achat et de "
 "vente."
@@ -13680,9 +14129,6 @@ msgstr "Filter the catalog"
 
 msgid "Marque, fournisseur"
 msgstr "Brand, supplier"
-
-msgid "Vente HT"
-msgstr "Sale excl. VAT"
 
 msgid "inactif"
 msgstr "inactive"
@@ -13772,9 +14218,6 @@ msgstr "appointment to book"
 msgid "matériel à commander"
 msgstr "equipment to order"
 
-msgid "Ouvrir"
-msgstr "Open"
-
 #, python-format
 msgid "Devis accepté : bon de commande %(numero)s (%(get_statut_display)s)."
 msgstr "Quote accepted: sales order %(numero)s (%(get_statut_display)s)."
@@ -13806,9 +14249,6 @@ msgstr "+ %(total_mensuel_euros)s / month"
 
 msgid "Imprimer"
 msgstr "Print"
-
-msgid "Modifier"
-msgstr "Edit"
 
 msgid "Confirmer"
 msgstr "Confirm"
@@ -13960,8 +14400,14 @@ msgstr "Create the project"
 msgid "Désignation"
 msgstr "Description"
 
+msgid "Réalisé"
+msgstr "Actual"
+
 msgid "PU HT"
 msgstr "Unit price excl. VAT"
+
+msgid "Ajoutée à la livraison"
+msgstr "Added on delivery"
 
 #, python-format
 msgid "remise %(remise_nombre)s %%"
@@ -13979,6 +14425,9 @@ msgstr "No lines."
 
 msgid "Total ponctuel HT"
 msgstr "One-off total excl. VAT"
+
+msgid "Total réalisé HT, repris par la facture de solde"
+msgstr "Actual total excl. VAT, used by the final invoice"
 
 msgid "Total récurrent HT"
 msgstr "Recurring total excl. VAT"
@@ -14003,6 +14452,9 @@ msgstr ""
 "“On-site visit” triggers appointment booking; “To order” lists the line in "
 "supplier orders. A supplier order number switches the line to “Ordered”."
 
+msgid "Livrée ou posée pour de vrai. Vide : la quantité commandée."
+msgstr "Actually delivered or installed. Empty: the ordered quantity."
+
 #, python-format
 msgid "Remise %%"
 msgstr "Discount %%"
@@ -14025,6 +14477,13 @@ msgid ""
 "La dernière ligne vide sert à en ajouter une ; enregistrez pour en avoir une "
 "autre."
 msgstr "The last empty line is for adding one; save to get another."
+
+msgid ""
+"« Réalisé » : la quantité livrée ou posée pour de vrai. Dès qu'elle est "
+"renseignée, la facture de solde suit le bon de commande au lieu du devis."
+msgstr ""
+"“Actual”: the quantity actually delivered or installed. Once filled in, the "
+"final invoice follows the sales order instead of the quote."
 
 msgid ""
 "Créés en brouillon dès qu'un devis est signé. Ils disent ce qu'il reste à "
@@ -14381,6 +14840,28 @@ msgstr "Service"
 msgid "Ajouter des prestations"
 msgstr "Add services"
 
+msgid "Aide à la décision"
+msgstr "Decision support"
+
+msgid "interne"
+msgstr "internal"
+
+msgid ""
+"Calcul des tarifs, marges et stocks : visible par l'équipe seulement, jamais "
+"sur le PDF ni le portail."
+msgstr ""
+"Pricing, margins and stock: visible to the team only, never on the PDF or "
+"the portal."
+
+msgid "Calcul du prix"
+msgstr "Price calculation"
+
+msgid "Chez nous"
+msgstr "In house"
+
+msgid "indisponible"
+msgstr "unavailable"
+
 msgid "Nouveau devis"
 msgstr "New quote"
 
@@ -14393,6 +14874,13 @@ msgid ""
 msgstr ""
 "The totals of the latest non-declined quote become the deal amount in the "
 "pipeline."
+
+msgid ""
+"Les notes en italique (calcul du prix, stocks) restent internes : le client "
+"ne les voit jamais."
+msgstr ""
+"Notes in italics (price calculation, stock) stay internal: the customer "
+"never sees them."
 
 msgid "Ajouter une ligne"
 msgstr "Add a line"
@@ -18630,6 +19118,21 @@ msgstr "%(reste)s outstanding"
 
 msgid "Aucune facture pour le moment."
 msgstr "No invoices at the moment."
+
+msgid "Empreinte carbone du matériel fourni"
+msgstr "Carbon footprint of the hardware supplied"
+
+msgid "Matériel"
+msgstr "Hardware"
+
+msgid ""
+"Estimation sur tout le cycle de vie (fabrication, transport, usage, fin de "
+"vie) : fiche environnementale du fabricant si elle existe, sinon facteurs de "
+"l'ADEME (Impact CO2, Base Empreinte)."
+msgstr ""
+"Estimate over the whole life cycle (manufacturing, transport, use, end of "
+"life): the manufacturer's environmental sheet when there is one, otherwise "
+"ADEME factors (Impact CO2, Base Empreinte)."
 
 msgid ""
 "Pour suivre vos demandes en ligne. Il suffit d'une adresse de votre "

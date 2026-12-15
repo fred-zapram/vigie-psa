@@ -266,8 +266,14 @@ def documents(request):
     for d in devis:
         d.signature_en_cours = signatures.get(d.pk)
     factures = request.acces.factures().select_related("client").order_by("-date", "-pennylane_id")[:100]
+    partages = [c for c in _clients(request.acces) if c.carbone_portail]
+    carbone = None
+    if partages:
+        from catalogue.carbone import bilan
+        carbone = bilan(clients=partages)
     return render(request, "support/portail/documents.html", {
-        "devis": devis, "factures": factures, "plusieurs": _clients(request.acces).count() > 1})
+        "devis": devis, "factures": factures, "plusieurs": _clients(request.acces).count() > 1,
+        "carbone": carbone})
 
 
 @client_portail

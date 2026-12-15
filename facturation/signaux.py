@@ -22,5 +22,5 @@ def preparer_apres_acceptation(pk):
     if proposition is None or Echeancier.objects.filter(proposition=proposition).exists():
         return
     echeancier, cree = services.ouvrir_echeancier(proposition)
-    if cree and echeancier.acompte_pourcentage > 0 and echeancier.total_ponctuel > 0:
+    if cree and echeancier.acompte_pourcentage > 0 and echeancier.total_ponctuel_devis > 0:
         services.preparer_acompte(echeancier)

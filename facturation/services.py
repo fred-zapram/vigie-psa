@@ -90,9 +90,10 @@ def _nouvelle_facture(echeancier, genre, suffixe, lignes, utilisateur=None, clie
 
 def _ligne_devis(echeancier, l, suffixe_libelle=""):
     """Ligne du devis → (libellé, quantité, prix unitaire net HT, unité, taux)."""
-    quantite = l.quantite or Decimal("1")
+    quantite = getattr(l, "quantite_facturable", l.quantite) or Decimal("1")
+    total = getattr(l, "total_facturable", l.total)
     brut = arrondi(quantite * l.prix_unitaire)
-    prix = l.prix_unitaire if l.total == brut else arrondi(l.total / quantite)
+    prix = l.prix_unitaire if total == brut else arrondi(total / quantite)
     libelle = l.libelle
     remise = getattr(l, "remise", None)
     if remise:
@@ -111,13 +112,13 @@ def preparer_acompte(echeancier, pourcentage=None, utilisateur=None):
         raise ValidationError(_("Le pourcentage d'acompte va de 0 à 100 %."))
     if echeancier.facture_finale:
         raise ValidationError(_("La facture de solde existe déjà : plus d'acompte possible."))
-    if echeancier.total_ponctuel <= 0:
+    if echeancier.total_ponctuel_devis <= 0:
         raise ValidationError(_("Le devis n'a pas de montant ponctuel : rien à facturer en acompte."))
     deja = echeancier.pourcentage_acomptes
     if deja + pourcentage > 100:
         raise ValidationError((_("Les acomptes dépasseraient le devis (%(deja)s %% déjà facturés).") % {"deja": format(deja, 'g')}))
     prop = echeancier.proposition
-    montant = arrondi(echeancier.total_ponctuel * pourcentage / CENT)
+    montant = arrondi(echeancier.total_ponctuel_devis * pourcentage / CENT)
     texte_pct = f"{pourcentage:g}".replace(".", ",")
     libelle = (_("Acompte de %(texte_pct)s %% sur le devis %(numero)s") % {"texte_pct": texte_pct, "numero": prop.numero})
     if prop.objet:
@@ -125,7 +126,7 @@ def preparer_acompte(echeancier, pourcentage=None, utilisateur=None):
     return _nouvelle_facture(
         echeancier, Facture.Genre.ACOMPTE, "AC{n}", [(libelle, Decimal("1"), montant, "", echeancier.taux_tva)],
         utilisateur, pourcentage=pourcentage, objet=(_("Acompte, devis %(numero)s") % {"numero": prop.numero}),
-        mentions=((_("Facture d'acompte de %(texte_pct)s %% sur le devis n° %(numero)s du %(date)s, montant total HT %(euros)s.") % {"texte_pct": texte_pct, "numero": prop.numero, "date": _date(timezone.localtime(prop.cree_le).date()), "euros": _euros(echeancier.total_ponctuel)})))
+        mentions=((_("Facture d'acompte de %(texte_pct)s %% sur le devis n° %(numero)s du %(date)s, montant total HT %(euros)s.") % {"texte_pct": texte_pct, "numero": prop.numero, "date": _date(timezone.localtime(prop.cree_le).date()), "euros": _euros(echeancier.total_ponctuel_devis)})))
 
 
 def _euros(montant):
@@ -160,6 +161,14 @@ def preparer_solde(echeancier, utilisateur=None):
         mentions = ((_("Facture de solde du devis n° %(numero)s. Acomptes déduits : ") % {"numero": prop.numero})
                     + ", ".join(_("n° %(numero)s du %(date)s") % {"numero": a.numero, "date": _date(a.date)}
                                 for a in acomptes) + ".")
+    bc = echeancier.bon_commande_ajuste
+    if bc:
+        livraisons = [bl.numero for bl in bc.bons_livraison.filter(statut="livre")] \
+            if hasattr(bc, "bons_livraison") else []
+        mentions += " " + (_("Quantités réalisées selon le bon de commande %(numero)s") % {"numero": bc.numero})
+        if livraisons:
+            mentions += " " + (_("(livraison %(numeros)s)") % {"numeros": ", ".join(livraisons)})
+        mentions += "."
     facture = _nouvelle_facture(echeancier, genre, "SOL" if acomptes else "FAC", lignes, utilisateur,
                                 objet=prop.objet or (_("Devis %(numero)s") % {"numero": prop.numero}), mentions=mentions)
     if facture.total_ht < 0:

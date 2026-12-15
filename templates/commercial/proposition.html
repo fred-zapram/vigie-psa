@@ -41,7 +41,41 @@
   </div>
   {% if prop.conditions %}<div class="panneau-corps" style="border-top:1px solid var(--trait);white-space:pre-line">{{ prop.conditions }}</div>{% endif %}
 </section>
+{% with lignes_articles=prop.lignes_articles %}{% if lignes_articles %}
+<section class="panneau" style="max-width:920px" data-aide-decision data-url-dispo="{% url 'devis_article_dispo' 0 %}">
+  <div class="panneau-tete"><h2>{% translate "Aide à la décision" %} <span class="pastille pastille--neutre">{% translate "interne" %}</span></h2></div>
+  <p class="discret petit" style="margin:0;padding:0 22px 10px">{% translate "Calcul des tarifs, marges et stocks : visible par l'équipe seulement, jamais sur le PDF ni le portail." %}</p>
+  <div class="tableau-cadre"><table class="tableau">
+    <thead><tr><th>{% translate "Article" %}</th><th>{% translate "Calcul du prix" %}</th><th class="nombre">{% translate "Marge" %}</th><th>{% translate "Stock" %}</th></tr></thead>
+    <tbody>{% for l in lignes_articles %}<tr>
+      <td><a href="{% url 'produit' l.article.pk %}">{{ l.libelle }}</a><div class="sous-ligne">{{ l.article.reference }}{% if l.article.reference_fabricant %} · {{ l.article.reference_fabricant }}{% endif %}</div></td>
+      <td class="petit">{{ l.detail_calcul|default:"—" }}</td>
+      <td class="nombre">{% if l.marge is not None %}{{ l.marge|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
+      <td class="petit" data-dispo-article="{{ l.article.pk }}"><span class="discret">…</span></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}{% endwith %}
 {% facturation_devis prop %}
 {% envois_de prop %}
 {% include "annexes/_bloc_devis.html" with devis=prop %}
 {% endblock %}
+{% block scripts %}<script>
+(function () {
+  var bloc = document.querySelector("[data-aide-decision]"); if (!bloc) return;
+  var modele = bloc.dataset.urlDispo;
+  bloc.querySelectorAll("[data-dispo-article]").forEach(function (td) {
+    fetch(modele.replace(/\/0\//, "/" + td.dataset.dispoArticle + "/"), { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { td.textContent = "—"; return; }
+        var m = [];
+        if (d.interne) m.push("{{ _('Chez nous')|escapejs }} : " + d.interne.stock);
+        (d.fournisseurs || []).forEach(function (f) {
+          m.push(f.fournisseur + " : " + (f.erreur ? "{{ _('indisponible')|escapejs }}" : (f.stock === null || f.stock === undefined ? "—" : f.stock)));
+        });
+        td.textContent = m.length ? m.join(" · ") : "—";
+      }).catch(function () { td.textContent = "—"; });
+  });
+})();
+</script>{% endblock %}

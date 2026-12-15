@@ -156,14 +156,67 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
       document.querySelector("[data-total-ponctuel]").textContent = fr(ponctuel);
       document.querySelector("[data-total-mensuel]").textContent = fr(mensuel) + " / mois";
     };
+    /* Article du catalogue : prix selon la quantité (tarif dégressif) et stocks, en interne seulement */
+    var urlPrix = lignes.dataset.urlPrix, urlDispo = lignes.dataset.urlDispo;
+    var url = function (modele, pk) { return modele.replace(/\/0\//, "/" + pk + "/"); };
+    var montrerDispo = function (tr, pk) {
+      var zone = tr.querySelector("[data-dispo]"), aide = tr.querySelector("[data-aide-interne]");
+      if (!zone || !urlDispo || !pk) { if (zone) zone.textContent = ""; return; }
+      fetch(url(urlDispo, pk), { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return;
+          var morceaux = [];
+          if (d.interne) morceaux.push(psaTexte("En stock") + " : " + d.interne.stock);
+          (d.fournisseurs || []).forEach(function (f) {
+            morceaux.push(f.fournisseur + " : " + (f.erreur ? "?" : (f.stock === null || f.stock === undefined ? "—" : f.stock)));
+          });
+          zone.textContent = morceaux.join(" · ");
+          if (morceaux.length) aide.hidden = false;
+        }).catch(function () {});
+    };
+    var appliquerArticle = function (tr, depuisArticle) {
+      var sel = tr.querySelector('[name$="-article"]'); if (!sel || !sel.value || !urlPrix) return;
+      var q = tr.querySelector('[name$="-quantite"]'), prix = tr.querySelector('[name$="-prix_unitaire"]');
+      var lib = tr.querySelector('[name$="-libelle"]'), calc = tr.querySelector('[name$="-detail_calcul"]');
+      var aide = tr.querySelector("[data-aide-interne]");
+      var quantite = tr.dataset.quantiteTarif || q.value || "1";
+      fetch(url(urlPrix, sel.value) + "?quantite=" + encodeURIComponent(quantite), { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.erreur) { tr.querySelector("[data-calcul]").textContent = d.erreur; aide.hidden = false; return; }
+          if (depuisArticle || !lib.value || lib.dataset.auto === "1") { lib.value = d.libelle; lib.dataset.auto = "1"; }
+          prix.value = d.prix_unitaire;
+          if (d.quantite !== quantite) { tr.dataset.quantiteTarif = quantite; q.value = d.quantite; }
+          else { delete tr.dataset.quantiteTarif; }
+          if (depuisArticle) tr.querySelector('[name$="-recurrent"]').checked = d.recurrent;
+          calc.value = d.degressif ? d.detail : "";
+          tr.querySelector("[data-calcul]").textContent = d.degressif ? d.detail + " " : "";
+          aide.hidden = !d.degressif && !tr.querySelector("[data-dispo]").textContent;
+          totaux();
+        }).catch(function () {});
+    };
     var brancher = function (tr) {
       tr.querySelector('[name$="-prestation"]').addEventListener("change", function (e) {
         var p = catalogue[e.target.value]; if (!p) return;
+        var a = tr.querySelector('[name$="-article"]'); if (a) a.value = "";
         tr.querySelector('[name$="-libelle"]').value = p.libelle;
         tr.querySelector('[name$="-prix_unitaire"]').value = p.prix;
         tr.querySelector('[name$="-recurrent"]').checked = p.recurrent;
         totaux();
       });
+      var art = tr.querySelector('[name$="-article"]');
+      if (art) {
+        art.addEventListener("change", function () {
+          var pr = tr.querySelector('[name$="-prestation"]'); if (pr) pr.value = "";
+          delete tr.dataset.quantiteTarif;
+          appliquerArticle(tr, true); montrerDispo(tr, art.value);
+        });
+        tr.querySelector('[name$="-quantite"]').addEventListener("change", function () {
+          delete tr.dataset.quantiteTarif;
+          if (art.value) appliquerArticle(tr, false);
+        });
+        if (art.value) montrerDispo(tr, art.value);
+      }
       tr.addEventListener("input", totaux); tr.addEventListener("change", totaux);
     };
     lignes.querySelectorAll("tr[data-ligne]").forEach(brancher);

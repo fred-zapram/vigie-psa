@@ -12,7 +12,7 @@
     {{ lignes.management_form }}
     {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
     <div class="tableau-cadre">
-    <table class="tableau" data-lignes>
+    <table class="tableau" data-lignes data-url-prix="{% url 'devis_article_prix' 0 %}" data-url-dispo="{% url 'devis_article_dispo' 0 %}">
       <thead><tr><th>{% translate "Du catalogue" %}</th><th>{% translate "Libellé" %}</th><th>{% translate "Quantité" %}</th><th>{% translate "Prix unitaire HT" %}</th><th>{% translate "Remise %" %}</th><th>{% translate "Mensuel" %}</th><th class="nombre">{% translate "Total HT" %}</th><th>{% translate "Retirer" %}</th></tr></thead>
       <tbody>{% for f in lignes %}{% include "commercial/_ligne.html" %}{% endfor %}</tbody>
       <tfoot>
@@ -21,9 +21,9 @@
       </tfoot>
     </table>
     </div>
-    <p class="discret petit" style="padding:10px 22px 0;margin:0">{% translate "Les totaux du dernier devis non refusé deviennent le montant de l'affaire dans le pipeline." %}</p>
+    <p class="discret petit" style="padding:10px 22px 0;margin:0">{% translate "Les totaux du dernier devis non refusé deviennent le montant de l'affaire dans le pipeline." %} {% translate "Les notes en italique (calcul du prix, stocks) restent internes : le client ne les voit jamais." %}</p>
     <div style="padding:12px 22px 4px"><button type="button" class="bouton bouton--petit" data-ajouter-ligne>{% icone 'plus' 15 %} {% translate "Ajouter une ligne" %}</button>
-      {% if not catalogue %}<span class="discret petit" style="margin-left:10px">{% translate "Le catalogue est vide :" %} {% if user.is_superuser %}<a href="/admin/commercial/prestation/">{% translate "ajouter des prestations" %}</a>{% else %}{% translate "saisir les lignes à la main" %}{% endif %}.</span>{% endif %}</div>
+      {% if not catalogue and not lignes.empty_form.article.field.queryset.exists %}<span class="discret petit" style="margin-left:10px">{% translate "Le catalogue est vide :" %} {% if user.is_superuser %}<a href="/admin/commercial/prestation/">{% translate "ajouter des prestations" %}</a>{% else %}{% translate "saisir les lignes à la main" %}{% endif %}.</span>{% endif %}</div>
   </div>
   <div class="form-pied">
     <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>

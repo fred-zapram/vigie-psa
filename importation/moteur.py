@@ -14,7 +14,7 @@ from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
 
-from catalogue.models import Article
+from catalogue.models import Article, PrixAchat
 from clients.models import Client, Contact, Site
 
 from .champs import RATTACHEMENT, TYPES, cibles, normaliser, par_code
@@ -377,6 +377,12 @@ def _convertir_article(ligne, brut_par_champ, defaut_type):
                 v[code] = d
             elif code in ("recurrent", "actif"):
                 v[code] = _booleen(texte)
+            elif code in ("longueur_cm", "largeur_cm", "hauteur_cm", "poids_kg"):
+                t = re.sub(r"\s*(cm|kg)\s*$", "", texte, flags=re.I)
+                d = _decimal(t)
+                if d < 0:
+                    raise ValueError
+                v[code] = d.quantize(Decimal("0.001" if code == "poids_kg" else "0.1"), rounding=ROUND_HALF_UP)
             elif code == "ean":
                 chiffres = re.sub(r"\D", "", texte)
                 if len(chiffres) not in (8, 12, 13, 14):
@@ -729,7 +735,8 @@ def _ecrire_client(ligne, user):
 
 
 CHAMPS_ARTICLE = ("type", "reference", "libelle", "description", "marque", "reference_fabricant", "ean",
-                  "fournisseur", "prix_achat_ht", "prix_vente_ht", "taux_tva", "unite", "recurrent", "actif")
+                  "fournisseur", "prix_achat_ht", "prix_vente_ht", "taux_tva", "unite", "recurrent", "actif",
+                  "longueur_cm", "largeur_cm", "hauteur_cm", "poids_kg")
 
 
 def _ecrire_article(ligne, user):
@@ -743,6 +750,7 @@ def _ecrire_article(ligne, user):
             for booleen in ("recurrent", "actif"):  # jamais « vides » : on ne les touche pas
                 valeurs.pop(booleen, None)
         _affecter(article, valeurs, ligne.action)
+    article._source_prix, article._par = PrixAchat.Source.IMPORT, user
     article.save()
     return article
 

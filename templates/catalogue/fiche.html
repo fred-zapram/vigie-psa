@@ -1,0 +1,77 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ a.libelle }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'produits' %}">{% translate "Catalogue" %}</a></div>
+    <h1>{{ a.libelle }}{% if not a.actif %} <span class="pastille pastille--neutre">{% translate "Inactif" %}</span>{% endif %}</h1>
+    <div class="sous"><span class="code-client">{{ a.reference }}</span>{% if a.type == 'service' %}<span>{% translate "Service" %}</span>{% else %}<span>{% translate "Produit" %}</span>{% endif %}{% if a.marque %}<span>{{ a.marque }}</span>{% endif %}{% if a.reference_fabricant %}<span>{{ a.reference_fabricant }}</span>{% endif %}</div>
+  </div>
+  <div class="boutons">
+    {% if achats and a.type == 'produit' %}<a class="bouton" href="{% url 'achats_stock_article' a.pk %}">{% icone 'achats' 16 %} {% translate "Stock et inventaire" %}</a>{% endif %}
+    <a class="bouton bouton--principal" href="{% url 'produit_modifier' a.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>
+  </div>
+</div>
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Prix" %}</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>{% translate "Achat HT" %}</dt><dd>{{ a.prix_achat_ht|euros:2 }}</dd>
+        <dt>{% translate "Vente HT" %}</dt><dd>{{ a.prix_vente_ht|euros:2 }} <span class="discret">· {{ a.prix_vente_ttc|euros:2 }} {% translate "TTC" %}</span></dd>
+        <dt>{% translate "Marge" %}</dt><dd>{% if a.marge is not None %}{{ a.marge|euros:2 }}{% if a.taux_marque is not None %} <span class="discret">· {% blocktranslate with t=a.taux_marque %}taux de marque {{ t }} %{% endblocktranslate %}</span>{% endif %}{% else %}—{% endif %}</dd>
+        <dt>{% translate "TVA" %}</dt><dd>{{ a.taux_tva|nombre }} %</dd>
+        <dt>{% translate "Unité" %}</dt><dd>{{ a.get_unite_display }}{% if a.recurrent %} · {% translate "récurrent" %}{% endif %}</dd>
+        <dt>{% translate "Tarif" %}</dt><dd>{{ a.get_mode_tarif_display }}</dd>
+      </dl>
+      {% if a.mode_tarif == 'plancher' %}<p class="petit" style="margin:12px 0 0">{% blocktranslate with f=a.forfait_plancher|euros:2 n=a.unites_incluses|nombre u=a.get_unite_display p=a.prix_unite_sup|euros:2 %}{{ f }} pour {{ n }} {{ u }}, puis {{ p }} par {{ u }} en plus.{% endblocktranslate %}</p>{% endif %}
+      {% if paliers and a.mode_tarif != 'unitaire' and a.mode_tarif != 'plancher' %}<div class="tableau-cadre" style="margin-top:12px"><table class="tableau"><thead><tr><th>{% if a.mode_tarif == 'paliers_unitaire' %}{% translate "À partir de" %}{% else %}{% translate "Jusqu'à" %}{% endif %}</th><th class="nombre">{% if a.mode_tarif == 'paliers_unitaire' %}{% translate "Prix unitaire HT" %}{% else %}{% translate "Prix total HT" %}{% endif %}</th></tr></thead>
+        <tbody>{% for p in paliers %}<tr><td>{{ p.seuil|nombre }} {{ a.get_unite_display }}</td><td class="nombre">{{ p.prix|euros:2 }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+      </div>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Fabricant" %}</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>{% translate "Marque" %}</dt><dd>{{ a.marque|default:"—" }}</dd>
+        <dt>{% translate "Réf. fabricant" %}</dt><dd>{{ a.reference_fabricant|default:"—" }}</dd>
+        <dt>{% translate "EAN" %}</dt><dd>{{ a.ean|default:"—" }}</dd>
+        {% if a.type == 'produit' %}
+        <dt>{% translate "Dimensions" %}</dt><dd>{{ a.dimensions|default:"—" }}{% if a.volume_dm3 %} <span class="discret">· {{ a.volume_dm3|nombre }} dm³</span>{% endif %}</dd>
+        <dt>{% translate "Poids" %}</dt><dd>{% if a.poids_kg is not None %}{{ a.poids_kg|nombre }} kg{% else %}—{% endif %}</dd>
+        <dt>{% translate "Empreinte" %}</dt><dd>{% if a.empreinte_kgco2e is not None %}{{ a.empreinte_kgco2e|floatformat:"-1" }} kg CO2e <span class="discret">· {{ a.source_empreinte }}</span>{% else %}—{% endif %}</dd>
+        {% endif %}
+      </dl>{% if a.description %}<p style="margin:14px 0 0;white-space:pre-line">{{ a.description }}</p>{% endif %}</div>
+    </section>
+    {% if achats and a.type == 'produit' %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Stock" %}</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>{% translate "En stock" %}</dt><dd><b>{{ en_stock|nombre }}</b></dd>
+        <dt>{% translate "N° de série" %}</dt><dd>{% if suivi_serie %}{% blocktranslate count n=series_en_stock %}Suivis · {{ n }} pièce en stock{% plural %}Suivis · {{ n }} pièces en stock{% endblocktranslate %}{% else %}{% translate "Non suivis" %}{% endif %}</dd>
+      </dl></div>
+    </section>
+    {% endif %}
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Fournisseurs" %}{% if achats %} <span class="compteur">{{ tarifs|length }}</span>{% endif %}</h2></div>
+      {% if achats %}
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for t in tarifs %}<tr><td><a href="{% url 'achats_fournisseur' t.fournisseur.pk %}">{{ t.fournisseur }}</a><div class="sous-ligne">{{ t.reference|default:"—" }}{% if t.principal %} · {% translate "habituel" %}{% endif %} · {% blocktranslate with d=t.mis_a_jour_le|date:"d/m/Y" %}prix du {{ d }}{% endblocktranslate %}</div></td><td class="nombre">{{ t.prix_achat|floatformat:2 }} {{ t.devise }}</td></tr>
+        {% empty %}<tr><td class="vide">{% translate "Aucun fournisseur. Ajoutez-les dans « Modifier »." %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% else %}
+      <div class="panneau-corps">{{ a.fournisseur|default:"—" }}</div>
+      {% endif %}
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Historique des prix d'achat" %}</h2></div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Origine" %}</th><th class="nombre">{% translate "Prix HT" %}</th></tr></thead>
+        <tbody>{% for p in historique %}<tr><td>{{ p.date|date:"d/m/Y" }}</td><td>{{ p.get_source_display }}{% if p.fournisseur or p.libelle or p.par %}<div class="sous-ligne">{{ p.fournisseur }}{% if p.fournisseur and p.libelle %} · {% endif %}{{ p.libelle }}{% if p.par %} · {{ p.par|personne }}{% endif %}</div>{% endif %}</td><td class="nombre">{{ p.prix|floatformat:2 }} {{ p.devise }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="vide">{% translate "Aucun prix d'achat enregistré." %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

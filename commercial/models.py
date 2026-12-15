@@ -299,6 +299,11 @@ class Proposition(models.Model):
     def total_mensuel(self):
         return sum((l.total for l in self.lignes.all() if l.recurrent), Decimal("0"))
 
+    @property
+    def lignes_articles(self):
+        """Lignes reliées au catalogue (aide à la décision, écran interne)."""
+        return [l for l in self.lignes.select_related("article") if l.article_id]
+
     def marquer(self, statut):
         """Change le statut et déclenche les suites prévues."""
         self.statut = statut
@@ -316,6 +321,9 @@ class Proposition(models.Model):
 class LigneProposition(models.Model):
     proposition = models.ForeignKey(Proposition, on_delete=models.CASCADE, related_name="lignes")
     prestation = models.ForeignKey(Prestation, on_delete=models.SET_NULL, null=True, blank=True)
+    article = models.ForeignKey("catalogue.Article", on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="lignes_devis", verbose_name=gettext_lazy("article du catalogue"))
+    detail_calcul = models.CharField(gettext_lazy("calcul du prix (interne)"), max_length=300, blank=True)
     libelle = models.CharField(gettext_lazy("libellé"), max_length=200)
     quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=8, decimal_places=2, default=1)
     prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=10, decimal_places=2)
@@ -338,6 +346,14 @@ class LigneProposition(models.Model):
     @property
     def total(self):
         return (Decimal(self.quantite) * self.prix_remise).quantize(Decimal("0.01"))
+
+    @property
+    def marge(self):
+        """Marge HT de la ligne d'après le prix d'achat du catalogue (articles à l'unité seulement)."""
+        a = self.article
+        if a is None or a.prix_achat_ht is None or a.mode_tarif != a.ModeTarif.UNITAIRE:
+            return None
+        return (self.total - Decimal(self.quantite) * a.prix_achat_ht).quantize(Decimal("0.01"))
 
 
 def synchroniser_affaire(opportunite_id):

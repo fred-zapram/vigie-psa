@@ -1,0 +1,54 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Bilan carbone du matériel" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'produits' %}">{% translate "Catalogue" %}</a></div><h1>{% translate "Bilan carbone du matériel" %}</h1>
+    <div class="sous">{% translate "Matériel des bons de commande confirmés (quantités réalisées) × empreinte de l'article : valeur du fabricant, sinon facteur ADEME de sa catégorie." %}</div></div>
+  {% if user.is_superuser %}<div class="boutons"><a class="bouton" href="/admin/catalogue/categoriecarbone/">{% icone 'crayon' 16 %} {% translate "Catégories et facteurs" %}</a></div>{% endif %}
+</div>
+<form class="filtres" method="get">
+  <select class="champ" name="annee" onchange="this.form.submit()" aria-label="{% translate 'Année' %}" style="max-width:200px">
+    <option value="">{% translate "Toutes les années" %}</option>
+    {% for a in annees %}<option value="{{ a }}"{% if a == annee %} selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+</form>
+<div class="indicateurs indicateurs--3">
+  <div class="indicateur"><div class="libelle">{% translate "Empreinte totale" %}</div><div class="valeur">{{ b.total|floatformat:"0g" }} kg</div><div class="detail">CO2e</div></div>
+  <div class="indicateur"><div class="libelle">{% translate "Appareils comptés" %}</div><div class="valeur">{{ b.quantite|nombre }}</div><div class="detail">{% translate "avec une empreinte connue" %}</div></div>
+  <div class="indicateur"><div class="libelle">{% translate "Articles sans donnée" %}</div><div class="valeur">{{ b.sans_donnee|length }}</div><div class="detail">{% translate "à compléter" %}</div></div>
+</div>
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Par client" %}</h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for c, kg in b.par_client %}<tr><td><a href="{% url 'client' c.pk %}">{{ c.nom }}</a>{% if c.carbone_portail %}<div class="sous-ligne">{% translate "partagé sur le portail" %}</div>{% endif %}</td><td class="nombre">{{ kg|floatformat:"1g" }} kg</td></tr>
+        {% empty %}<tr><td class="vide">{% translate "Aucun matériel compté." %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Articles sans donnée" %}</h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for a in b.sans_donnee %}<tr><td><a href="{% url 'produit_modifier' a.pk %}">{{ a.libelle }}</a><div class="sous-ligne">{% if a.categorie_carbone %}{% translate "catégorie au kg : poids manquant" %}{% else %}{% translate "ni catégorie ni valeur du fabricant" %}{% endif %}</div></td></tr>
+        {% empty %}<tr><td class="vide">{% translate "Tout le matériel a une empreinte." %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Par article" %}</h2></div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>{% translate "Article" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre">kg CO2e</th></tr></thead>
+        <tbody>{% for l in b.par_article %}<tr><td><a href="{% url 'produit' l.article.pk %}">{{ l.article.libelle }}</a><div class="sous-ligne">{{ l.article.empreinte_kgco2e|floatformat:"1g" }} kg / u · {{ l.article.source_empreinte }}</div></td><td class="nombre">{{ l.quantite|nombre }}</td><td class="nombre">{{ l.kg|floatformat:"1g" }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="vide">{% translate "Aucun matériel compté." %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{% translate "Facteurs d'émission" %}</h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for c in categories %}<tr><td>{{ c.nom }}<div class="sous-ligne">{{ c.source }}{% if c.n %} · {% blocktranslate count n=c.n %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}{% endif %}</div></td><td class="nombre">{{ c.facteur|floatformat:"-1" }} kg {{ c.get_base_display }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

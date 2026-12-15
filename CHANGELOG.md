@@ -7,6 +7,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [2.1.0] - 2026-12-15
 
+Nouvelles migrations (catalogue, clients, commandes, commercial), appliquées au démarrage. Aucune
+nouvelle variable ni dépendance.
+
 ### Ajouté
 
 - Fiche ticket : bouton **Exporter** pour télécharger le ticket entier en PDF (mis en page sur le
@@ -14,6 +17,24 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   *Récapitulatif client* (échanges visibles du client seulement) ou *Version complète* (notes
   internes, événements, note privée, temps passé), marquée « usage interne ».
 - Fiche ticket : le bouton **Envoyer** a une flèche qui propose « Envoyer et passer en <statut> ».
+- Fiche article dans Vigie (`/produits/<id>/`) : création et modification sans passer par l'admin.
+- Marques apprises : les marques déjà saisies sont proposées et leur écriture est reprise.
+- Contrôle des doublons par référence fabricant (à la marque près) et par EAN, en direct pendant la saisie.
+- Dimensions (cm) et poids (kg) des articles, aussi à l'import CSV.
+- Historique des prix d'achat (fiche, prix fournisseurs, réceptions, import).
+- Quantités réalisées sur le bon de commande (colonne « Réalisé ») : saisies à la main, ou reprises du bon de
+  livraison validé, dont le matériel ajouté pendant l'installation (ligne « Ajoutée à la livraison » au prix
+  du catalogue). Dès qu'une quantité réalisée existe, la facture de solde reprend les lignes du bon de commande
+  au lieu de celles du devis ; les acomptes restent calculés sur le devis signé.
+- Tarif selon la quantité sur l'article : prix unitaire dégressif par paliers, table de correspondance (prix total
+  « jusqu'à » telle quantité) ou forfait plancher puis prix par unité en plus. Le calcul reste interne.
+- Devis relié au catalogue des articles : prix calculé selon la quantité, notes internes (calcul, stock) sous la
+  ligne, panneau « Aide à la décision » (calcul, marge, stock interne et Ingram) sur la fiche du devis, jamais sur
+  le PDF ni le portail. Le bon de commande reprend l'article de la ligne au lieu de le deviner par le libellé.
+- Bilan carbone du matériel (`/produits/carbone/`) : empreinte par article (valeur du fabricant, sinon facteur
+  ADEME de sa catégorie, par appareil ou au kg), totaux par client et par article sur les bons de commande
+  confirmés. Partage facultatif dans « Devis et factures » du portail, client par client.
+- Avec l'option `achats_stock` : plusieurs fournisseurs et le suivi par n° de série se règlent sur la fiche article.
 
 ### Modifié
 

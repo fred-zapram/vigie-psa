@@ -163,7 +163,7 @@ def echeancier(request, pk):
     return render(request, "facturation/echeancier.html", {
         "e": e, "prop": e.proposition, "o": e.proposition.opportunite, "form": form, "factures": factures,
         "periodes": e.periodes_a_facturer(), "pennylane": pennylane(),
-        "acompte_possible": e.total_ponctuel > 0 and not e.facture_finale and e.pourcentage_acomptes < 100,
+        "acompte_possible": e.total_ponctuel_devis > 0 and not e.facture_finale and e.pourcentage_acomptes < 100,
         "solde_possible": bool(e.lignes_ponctuelles) and not e.facture_finale,
         "acomptes_non_emis": e.acomptes.exclude(statut=Facture.Statut.EMISE).exists(),
         "pourcentage_propose": min(e.acompte_pourcentage or Decimal("30"), 100 - e.pourcentage_acomptes),
