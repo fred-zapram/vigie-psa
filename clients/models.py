@@ -101,6 +101,10 @@ class Client(models.Model):
         gettext_lazy("dossier Nextcloud"), max_length=300, blank=True,
         help_text=gettext_lazy("Chemin du dossier client, nommé par le code client."))
     notes = models.TextField(blank=True)
+    carbone_portail = models.BooleanField(
+        gettext_lazy("montrer l'empreinte carbone du matériel sur le portail"), default=False,
+        help_text=gettext_lazy("Les responsables du client voient, dans « Devis et factures », l'empreinte carbone "
+                               "estimée du matériel fourni (facteurs ADEME ou valeur du fabricant)."))
     note_privee = models.TextField(
         gettext_lazy("note privée"), blank=True,
         help_text=gettext_lazy("Réservée à votre équipe : jamais reprise dans la Documentation permanente."))

@@ -89,8 +89,17 @@ class Echeancier(models.Model):
 
     # --- Montants du devis ----------------------------------------------------------------------
     @property
+    def bon_commande_ajuste(self):
+        """Bon de commande du devis dont les quantités réalisées ont été saisies (BL validé ou à la main)."""
+        bc = getattr(self.proposition, "bon_commande", None)
+        return bc if bc is not None and bc.quantites_ajustees else None
+
+    @property
     def lignes_ponctuelles(self):
-        return [l for l in self.proposition.lignes.all() if not l.recurrent]
+        """Lignes du solde : celles du bon de commande si ses quantités sont ajustées, sinon celles du devis."""
+        bc = self.bon_commande_ajuste
+        source = bc.lignes.all() if bc else self.proposition.lignes.all()
+        return [l for l in source if not l.recurrent and (not bc or l.quantite_facturable)]
 
     @property
     def lignes_mensuelles(self):
@@ -98,6 +107,12 @@ class Echeancier(models.Model):
 
     @property
     def total_ponctuel(self):
+        bc = self.bon_commande_ajuste
+        return bc.total_ponctuel_realise if bc else self.proposition.total_ponctuel
+
+    @property
+    def total_ponctuel_devis(self):
+        """Ponctuel signé au devis : base des acomptes."""
         return self.proposition.total_ponctuel
 
     @property

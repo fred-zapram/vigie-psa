@@ -35,4 +35,16 @@
     </tbody>
   </table>
 </div>
+
+{% if carbone and carbone.par_article %}
+<h2 class="titre-section" style="margin-top:24px">{% translate "Empreinte carbone du matériel fourni" %}</h2>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>{% translate "Matériel" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="nombre">kg CO2e</th></tr></thead>
+    <tbody>{% for l in carbone.par_article %}<tr><td>{{ l.article.libelle }}</td><td class="nombre">{{ l.quantite|nombre }}</td><td class="nombre">{{ l.kg|floatformat:"1g" }}</td></tr>{% endfor %}
+    <tr class="total-ligne"><td colspan="2">{% translate "Total" %}</td><td class="nombre">{{ carbone.total|floatformat:"1g" }}</td></tr></tbody>
+  </table>
+</div>
+<p class="discret petit">{% translate "Estimation sur tout le cycle de vie (fabrication, transport, usage, fin de vie) : fiche environnementale du fabricant si elle existe, sinon facteurs de l'ADEME (Impact CO2, Base Empreinte)." %}</p>
+{% endif %}
 {% endblock %}

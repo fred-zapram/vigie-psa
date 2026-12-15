@@ -4,10 +4,11 @@
 <div class="entete">
   <div><div class="surtitre">{% translate "Produits et services" %}</div><h1>{% translate "Catalogue" %}</h1>
     <div class="sous">{% translate "Les produits et services que vous vendez, avec leurs prix d'achat et de vente." %}</div></div>
-  {% if user.is_superuser %}<div class="boutons">
-    <a class="bouton" href="{% url 'importation' %}?type=articles">{% icone 'importer' 16 %} {% translate "Importer un CSV" %}</a>
-    <a class="bouton bouton--principal" href="/admin/catalogue/article/add/">{% icone 'plus' 17 %} {% translate "Nouvel article" %}</a>
-  </div>{% endif %}
+  <div class="boutons">
+    <a class="bouton" href="{% url 'produits_carbone' %}">{% translate "Bilan carbone" %}</a>
+    {% if user.is_superuser %}<a class="bouton" href="{% url 'importation' %}?type=articles">{% icone 'importer' 16 %} {% translate "Importer un CSV" %}</a>{% endif %}
+    <a class="bouton bouton--principal" href="{% url 'produit_nouveau' %}{% if type %}?type={{ type }}{% endif %}">{% icone 'plus' 17 %} {% translate "Nouvel article" %}</a>
+  </div>
 </div>
 <form class="filtres" method="get">
   {% with reste="&q="|add:q %}{% include "espace/_onglets.html" with param="type" actif=type %}{% endwith %}
@@ -20,7 +21,7 @@
     <tbody>
     {% for a in page %}
       <tr>
-        <td><b>{{ a.libelle }}</b><div class="sous-ligne"><span class="code-client">{{ a.reference }}</span>{% if a.reference_fabricant %} · {{ a.reference_fabricant }}{% endif %}{% if not a.actif %} · {% translate "inactif" %}{% endif %}</div></td>
+        <td><a href="{% url 'produit' a.pk %}"><b>{{ a.libelle }}</b></a><div class="sous-ligne"><span class="code-client">{{ a.reference }}</span>{% if a.reference_fabricant %} · {{ a.reference_fabricant }}{% endif %}{% if not a.actif %} · {% translate "inactif" %}{% endif %}</div></td>
         <td class="masque-mobile">{{ a.marque|default:"—" }}{% if a.fournisseur %}<div class="sous-ligne">{{ a.fournisseur }}</div>{% endif %}</td>
         <td>{% if a.type == 'service' %}<span class="pastille pastille--ciel">{% translate "Service" %}</span>{% else %}<span class="pastille pastille--marque">{% translate "Produit" %}</span>{% endif %}</td>
         <td class="nombre masque-mobile">{{ a.prix_achat_ht|euros:2 }}</td>

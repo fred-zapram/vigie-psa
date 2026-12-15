@@ -46,6 +46,9 @@ urlpatterns = [
     path("pistes/<int:pk>/modifier/", c.piste_formulaire, name="piste_modifier"),
     path("pistes/<int:pk>/convertir/", c.piste_convertir, name="piste_convertir"),
     path("propositions/", c.propositions_liste, name="propositions"),
+    # Prix et stock d'un article pour la saisie du devis (droits du module Commerce, pas du catalogue)
+    path("propositions/article/<int:pk>/prix/", catalogue.prix, name="devis_article_prix"),
+    path("propositions/article/<int:pk>/disponibilite/", catalogue.disponibilite, name="devis_article_dispo"),
     path("propositions/<int:pk>/", c.proposition_fiche, name="proposition"),
     path("propositions/<int:pk>/modifier/", c.proposition_formulaire, name="proposition_modifier"),
     path("propositions/<int:pk>/statut/", c.proposition_statut, name="proposition_statut"),
@@ -57,4 +60,11 @@ urlpatterns = [
     path("relances/<int:pk>/", c.action_formulaire, name="action_modifier"),
     path("relances/<int:pk>/basculer/", c.action_basculer, name="action_basculer"),
     path("produits/", catalogue.catalogue, name="produits"),
+    path("produits/nouveau/", catalogue.produit_modifier, name="produit_nouveau"),
+    path("produits/doublons/", catalogue.doublons, name="produits_doublons"),
+    path("produits/carbone/", catalogue.carbone, name="produits_carbone"),
+    path("produits/<int:pk>/", catalogue.produit, name="produit"),
+    path("produits/<int:pk>/modifier/", catalogue.produit_modifier, name="produit_modifier"),
+    path("produits/<int:pk>/prix/", catalogue.prix, name="produit_prix"),
+    path("produits/<int:pk>/disponibilite/", catalogue.disponibilite, name="produit_disponibilite"),
 ]

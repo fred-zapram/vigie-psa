@@ -9,6 +9,7 @@
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-left:0;padding-right:0">
     <h2 style="padding:0 22px">Articles livrés</h2>
+    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">Ajustez les quantités à ce qui a vraiment été livré ou posé, et ajoutez le matériel en plus. À la validation, le bon de commande reprend ces quantités et la facture de solde les suit.</p>
     {{ lignes.management_form }}
     {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
     <div class="tableau-cadre"><table class="tableau">

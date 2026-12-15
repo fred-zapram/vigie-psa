@@ -1,0 +1,95 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% if a %}{% blocktranslate with nom=a.libelle %}Modifier {{ nom }}{% endblocktranslate %}{% else %}{% translate "Nouvel article" %}{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'produits' %}">{% translate "Catalogue" %}</a>{% if a %} <span>›</span> <a href="{% url 'produit' a.pk %}">{{ a.reference }}</a>{% endif %}</div>
+  <h1>{% if a %}{% blocktranslate with nom=a.libelle %}Modifier {{ nom }}{% endblocktranslate %}{% else %}{% translate "Nouvel article" %}{% endif %}</h1>
+</div></div>
+<form method="post" class="panneau formulaire" novalidate style="max-width:1080px">{% csrf_token %}
+  <div class="alerte-doublon" id="alerte-doublon" role="status" aria-live="polite" hidden></div>
+  {% include "espace/_formulaire.html" %}
+  <div class="form-section" data-paliers style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 22px">{% translate "Paliers de prix" %}</h2>
+    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">{% translate "Prix unitaire dégressif : « à partir de » telle quantité, tel prix unitaire. Table de correspondance : « jusqu'à » telle quantité, tel prix total (ex. sauvegarde : jusqu'à 1 To, 2 To, 5 To…)." %}</p>
+    {{ paliers.management_form }}
+    {% if paliers.non_form_errors %}<div class="form-erreurs">{{ paliers.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>{% translate "Quantité (à partir de / jusqu'à)" %}</th><th>{% translate "Prix HT" %}</th><th>{% translate "Retirer" %}</th></tr></thead>
+      <tbody>{% for p in paliers %}<tr><td>{{ p.id }}{{ p.seuil }}{% for e in p.seuil.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}{% for e in p.non_field_errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td><td>{{ p.prix }}{% for e in p.prix.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td><td style="text-align:center">{% if p.instance.pk %}{{ p.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <datalist id="marques-connues">{% for m in marques %}<option value="{{ m }}">{% endfor %}</datalist>
+  {% if tarifs %}
+  <div class="form-section" style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 22px">{% translate "Fournisseurs et prix d'achat" %}</h2>
+    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">{% translate "Autant de fournisseurs que nécessaire. Le fournisseur habituel préremplit les commandes ; chaque changement de prix est gardé dans l'historique." %}</p>
+    {{ tarifs.management_form }}
+    {% if tarifs.non_form_errors %}<div class="form-erreurs">{{ tarifs.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>{% translate "Fournisseur" %}</th><th>{% translate "Réf. fournisseur" %}</th><th>{% translate "Prix HT" %}</th><th>{% translate "Devise" %}</th><th>{% translate "Habituel" %}</th><th>{% translate "Retirer" %}</th></tr></thead>
+      <tbody>{% for t in tarifs %}<tr>
+        <td style="min-width:200px">{{ t.id }}{{ t.fournisseur }}{% for e in t.fournisseur.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}{% for e in t.non_field_errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td>{{ t.reference }}</td><td>{{ t.prix_achat }}{% for e in t.prix_achat.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td><td>{{ t.devise }}</td>
+        <td style="text-align:center">{{ t.principal }}</td><td style="text-align:center">{% if t.instance.pk %}{{ t.DELETE }}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="discret petit" style="padding:8px 22px 0">{% translate "Fournisseur absent de la liste ?" %} <a href="{% url 'achats_fournisseur_nouveau' %}" target="_blank" rel="noopener">{% translate "Le créer" %}</a> {% translate "puis recharger cette page." %}</p>
+  </div>
+  {% endif %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{% if a %}{% url 'produit' a.pk %}{% else %}{% url 'produits' %}{% endif %}">{% translate "Annuler" %}</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  /* Paliers et forfait plancher : n'afficher que ce que le mode de tarif demande. */
+  var mode = document.getElementById("id_mode_tarif");
+  var bloc = document.querySelector("[data-paliers]");
+  var plancher = ["forfait_plancher", "unites_incluses", "prix_unite_sup"].map(function (n) {
+    var c = document.getElementById("id_" + n); return c && c.closest(".zone"); });
+  function montrer() {
+    if (!mode) return;
+    var v = mode.value;
+    if (bloc) bloc.hidden = v.indexOf("paliers") !== 0;
+    plancher.forEach(function (z) { if (z) z.hidden = v !== "plancher"; });
+  }
+  if (mode) { mode.addEventListener("change", montrer); montrer(); }
+})();
+(function () {
+  var boite = document.getElementById("alerte-doublon");
+  var champs = ["reference_fabricant", "marque", "ean"].map(function (n) { return document.getElementById("id_" + n); });
+  if (!boite || !champs[0]) return;
+  var minuterie, derniere = "";
+  var titre = "{{ _("Cet article existe peut-être déjà")|escapejs }}";
+  var ouvrir = "{{ _("Ouvrir")|escapejs }}";
+  function verifier() {
+    var p = new URLSearchParams();
+    champs.forEach(function (c) { if (c) p.set(c.name, c.value.trim()); });
+    {% if a %}p.set("exclure", "{{ a.pk }}");{% endif %}
+    var q = p.toString();
+    if (q === derniere) return;
+    derniere = q;
+    fetch("{% url 'produits_doublons' %}?" + q, {headers: {"Accept": "application/json"}})
+      .then(function (r) { return r.ok ? r.json() : {articles: []}; })
+      .then(function (d) {
+        boite.textContent = "";
+        if (!d.articles.length) { boite.hidden = true; return; }
+        var t = document.createElement("b"); t.textContent = titre; boite.appendChild(t);
+        var ul = document.createElement("ul");
+        d.articles.forEach(function (a) {
+          var li = document.createElement("li");
+          li.textContent = a.reference + " · " + a.libelle + (a.marque ? " · " + a.marque : "") + (a.reference_fabricant ? " · " + a.reference_fabricant : "") + " ";
+          var l = document.createElement("a"); l.href = a.url; l.textContent = ouvrir; li.appendChild(l);
+          ul.appendChild(li);
+        });
+        boite.appendChild(ul);
+        boite.hidden = false;
+      }).catch(function () {});
+  }
+  champs.forEach(function (c) {
+    if (c) c.addEventListener("input", function () { clearTimeout(minuterie); minuterie = setTimeout(verifier, 350); });
+  });
+})();
+</script>{% endblock %}

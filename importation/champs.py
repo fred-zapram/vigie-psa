@@ -146,6 +146,15 @@ ARTICLES = (
           aide=_("Oui ou non."), exemples=("non", "non")),
     Cible("actif", _("Actif"), _("Prix"), synonymes=("en vente", "disponible", "statut", "etat"),
           aide=_("Oui ou non. Vide : actif."), exemples=("oui", "oui")),
+    Cible("longueur_cm", _("Longueur (cm)"), _("Dimensions et poids"),
+          synonymes=("longueur", "length", "profondeur", "depth", "l cm"), exemples=("30,4", "")),
+    Cible("largeur_cm", _("Largeur (cm)"), _("Dimensions et poids"),
+          synonymes=("largeur", "width", "w cm"), exemples=("21,5", "")),
+    Cible("hauteur_cm", _("Hauteur (cm)"), _("Dimensions et poids"),
+          synonymes=("hauteur", "height", "epaisseur", "h cm"), exemples=("1,1", "")),
+    Cible("poids_kg", _("Poids (kg)"), _("Dimensions et poids"),
+          synonymes=("poids", "weight", "masse", "poids brut", "gross weight"),
+          aide=_("En kilos, colis compris si la fiche fabricant le donne."), exemples=("1,24", "")),
 )
 
 CONTACTS = (

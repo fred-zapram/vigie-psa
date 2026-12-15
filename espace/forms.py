@@ -64,11 +64,11 @@ class ClientForm(Disposition, forms.ModelForm):
         model = Client
         fields = ["categorie", "statut", "nom", "code", "email", "telephone", "siren", "secteur",
                   "effectif", "duns", "compte_apple", "source", "apporteur", "responsable", "reference_externe",
-                  "notes", "note_privee"]
+                  "notes", "note_privee", "carbone_portail"]
         widgets = {"duns": forms.TextInput(attrs={"inputmode": "numeric", "placeholder": "123456789"})}
     sections = [
         (gettext_lazy("Identité"), [("categorie", "statut"), ("nom", "code"), ("email", "telephone")]),
-        (gettext_lazy("Portail support"), ["domaines"]),
+        (gettext_lazy("Portail support"), ["domaines", "carbone_portail"]),
         (gettext_lazy("Entreprise"), [("siren", "secteur", "effectif"), ("duns", "compte_apple")]),
         (gettext_lazy("Suivi commercial"), [("source", "apporteur"), ("responsable", "reference_externe")]),
         (gettext_lazy("Notes"), ["notes"]),
@@ -246,14 +246,19 @@ class PropositionForm(Disposition, forms.ModelForm):
 class LigneForm(Disposition, forms.ModelForm):
     class Meta:
         model = LigneProposition
-        fields = ["prestation", "libelle", "quantite", "prix_unitaire", "remise", "recurrent"]
+        fields = ["prestation", "article", "libelle", "quantite", "prix_unitaire", "remise", "recurrent",
+                  "detail_calcul"]
+        widgets = {"detail_calcul": forms.HiddenInput}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["article"].queryset = self.fields["article"].queryset.filter(actif=True).order_by("libelle")
+        self.fields["article"].empty_label = _("Article…")
+        self.fields["article"].label_from_instance = lambda a: f"{a.libelle} · {a.reference}"
         self.fields["libelle"].required = False
         self.fields["prix_unitaire"].required = False
         self.fields["prestation"].queryset = self.fields["prestation"].queryset.filter(actif=True)
-        self.fields["prestation"].empty_label = _("Saisie libre")
+        self.fields["prestation"].empty_label = _("Prestation…")
         self.fields["prestation"].label_from_instance = lambda p: p.libelle
 
     def clean(self):
@@ -264,6 +269,27 @@ class LigneForm(Disposition, forms.ModelForm):
             if d.get("prix_unitaire") in (None, ""):
                 d["prix_unitaire"] = p.prix_unitaire
             d["recurrent"] = d.get("recurrent") or p.recurrent
+        a = d.get("article")
+        if not a:
+            d["detail_calcul"] = ""
+        if a:
+            d["libelle"] = d.get("libelle") or a.libelle
+            d["recurrent"] = d.get("recurrent") or a.recurrent
+            try:
+                r = a.calculer_prix(d.get("quantite") or 1)
+            except ValidationError as e:
+                r = None
+                if d.get("prix_unitaire") in (None, ""):
+                    self.add_error("prix_unitaire", " ".join(e.messages))
+            if r:
+                if d.get("prix_unitaire") in (None, ""):
+                    d["prix_unitaire"] = r["prix_unitaire"]
+                    if r["suffixe"] and d.get("quantite") != r["quantite"]:
+                        d["quantite"] = r["quantite"]
+                        if not d["libelle"].endswith(r["suffixe"]):
+                            d["libelle"] = d["libelle"] + r["suffixe"]
+                    if a.mode_tarif != a.ModeTarif.UNITAIRE:
+                        d["detail_calcul"] = r["detail"][:300]
         if not d.get("libelle"):
             self.add_error("libelle", _("Choisir une prestation ou saisir un libellé."))
         if d.get("prix_unitaire") in (None, ""):

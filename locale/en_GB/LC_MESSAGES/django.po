@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 16:55+0100\n"
+"POT-Creation-Date: 2026-12-15 19:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -365,6 +365,99 @@ msgstr ""
 msgid "Produits et services"
 msgstr ""
 
+msgid "Ce n'est pas le même article : l'enregistrer quand même"
+msgstr ""
+
+msgid "Ubiquiti, Apple, Lenovo…"
+msgstr ""
+
+msgid "Prix de référence. Chaque changement est gardé dans l'historique."
+msgstr ""
+
+msgid "Tel qu'indiqué sur la fiche fabricant, colis compris si possible."
+msgstr ""
+
+msgid "Les marques déjà saisies sont proposées ; leur écriture est reprise."
+msgstr ""
+
+msgid "Suivi par numéro de série"
+msgstr ""
+
+msgid ""
+"Chaque pièce reçue ou livrée porte son numéro (matériel, onduleurs, bornes…)."
+msgstr ""
+
+msgid ""
+"Le devis calcule le prix de la ligne d'après la quantité. Le client ne voit "
+"que le résultat."
+msgstr ""
+
+msgid "Article"
+msgstr ""
+
+msgid "Fabricant"
+msgstr ""
+
+msgid "Prix"
+msgstr ""
+
+msgid "Tarif selon la quantité (visible par l'équipe seulement)"
+msgstr ""
+
+msgid "Dimensions et poids"
+msgstr ""
+
+msgid "Bilan carbone"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Stock"
+msgstr ""
+
+msgid "Doublon possible"
+msgstr ""
+
+msgid "Un code EAN compte 8, 12, 13 ou 14 chiffres."
+msgstr ""
+
+msgid "Nécessaire pour un forfait plancher."
+msgstr ""
+
+msgid "Cet article semble déjà exister :"
+msgstr ""
+
+msgid "par appareil"
+msgstr ""
+
+msgid "par kg (poids de l'article)"
+msgstr ""
+
+msgid "facteur (kg CO2e)"
+msgstr ""
+
+msgid "base de calcul"
+msgstr ""
+
+msgid "catégorie carbone"
+msgstr ""
+
+msgid "catégories carbone"
+msgstr ""
+
+msgid "Prix unitaire fixe"
+msgstr ""
+
+msgid "Prix unitaire selon la quantité (dégressif)"
+msgstr ""
+
+msgid "Prix total selon la quantité (table de correspondance)"
+msgstr ""
+
+msgid "Forfait plancher, puis prix par unité en plus"
+msgstr ""
+
 msgid "Produit"
 msgstr ""
 
@@ -415,6 +508,40 @@ msgstr ""
 msgid "Facturé chaque mois ou chaque année."
 msgstr ""
 
+msgid "tarif"
+msgstr ""
+
+msgid "forfait plancher HT"
+msgstr ""
+
+#, fuzzy
+#| msgid "Mensualités dues"
+msgid "unités incluses"
+msgstr "Monthly instalments due"
+
+msgid "prix par unité en plus HT"
+msgstr ""
+
+msgid "empreinte du fabricant (kg CO2e)"
+msgstr ""
+
+msgid ""
+"Fiche environnementale du fabricant (PCF), cycle de vie complet. Prioritaire "
+"sur la catégorie."
+msgstr ""
+
+msgid "longueur (cm)"
+msgstr ""
+
+msgid "largeur (cm)"
+msgstr ""
+
+msgid "hauteur (cm)"
+msgstr ""
+
+msgid "poids (kg)"
+msgstr ""
+
 msgid "créé le"
 msgstr ""
 
@@ -424,10 +551,87 @@ msgstr ""
 msgid "catalogue des articles"
 msgstr "item catalogue"
 
+msgid "Quantité positive attendue."
+msgstr ""
+
+msgid "Pas de prix de vente sur l'article."
+msgstr ""
+
+msgid "Tarif plancher incomplet sur l'article."
+msgstr ""
+
+#, python-format
+msgid "Forfait %(forfait)s € pour %(inclus)s %(unite)s"
+msgstr ""
+
+#, python-format
+msgid "%(sup)s × %(prix)s € au-delà"
+msgstr ""
+
+msgid "Aucun palier de prix sur l'article."
+msgstr ""
+
+#, python-format
+msgid "%(q)s × %(prix)s € (palier à partir de %(seuil)s)"
+msgstr ""
+
+#, python-format
+msgid "Au-delà du dernier palier (%(seuil)s) : prix sur devis."
+msgstr ""
+
+#, python-format
+msgid "Palier jusqu'à %(seuil)s %(unite)s : %(prix)s €"
+msgstr ""
+
 msgid "Impossible d'attribuer une référence d'article unique."
 msgstr ""
 
+msgid "quantité"
+msgstr ""
+
+msgid "prix HT"
+msgstr ""
+
+msgid "palier de prix"
+msgstr ""
+
+msgid "paliers de prix"
+msgstr ""
+
+msgid "Fiche article"
+msgstr ""
+
+msgid "Prix fournisseur"
+msgstr ""
+
+msgid "Réception"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+#, fuzzy
+#| msgid "Synchronisations"
+msgid "Synchronisation"
+msgstr "Synchronisations"
+
+msgid "prix d'achat HT"
+msgstr ""
+
+msgid "détail"
+msgstr ""
+
+msgid "prix d'achat"
+msgstr ""
+
+msgid "historique des prix d'achat"
+msgstr ""
+
 msgid "Tous"
+msgstr ""
+
+#, python-format
+msgid "Article %(ref)s enregistré."
 msgstr ""
 
 msgid "Chrono"
@@ -604,6 +808,14 @@ msgid "dossier Nextcloud"
 msgstr ""
 
 msgid "Chemin du dossier client, nommé par le code client."
+msgstr ""
+
+msgid "montrer l'empreinte carbone du matériel sur le portail"
+msgstr ""
+
+msgid ""
+"Les responsables du client voient, dans « Devis et factures », l'empreinte "
+"carbone estimée du matériel fourni (facteurs ADEME ou valeur du fabricant)."
 msgstr ""
 
 msgid "note privée"
@@ -819,6 +1031,9 @@ msgstr ""
 msgid "Bons de commande"
 msgstr ""
 
+msgid "idem"
+msgstr ""
+
 msgid "Fournisseur"
 msgstr ""
 
@@ -924,9 +1139,6 @@ msgstr ""
 msgid "article du catalogue"
 msgstr "catalogue item"
 
-msgid "quantité"
-msgstr ""
-
 msgid "prix unitaire HT"
 msgstr ""
 
@@ -940,6 +1152,17 @@ msgid "n° de commande fournisseur"
 msgstr ""
 
 msgid "commandé le"
+msgstr ""
+
+msgid "quantité réalisée"
+msgstr ""
+
+msgid ""
+"Livrée ou posée pour de vrai. Vide : la quantité commandée. Renseignée, la "
+"facture de solde suit le bon de commande."
+msgstr ""
+
+msgid "ajoutée à la livraison"
 msgstr ""
 
 msgid "ligne de bon de commande"
@@ -1238,6 +1461,9 @@ msgstr ""
 
 #, python-format
 msgid "Relancer la proposition %(numero)s"
+msgstr ""
+
+msgid "calcul du prix (interne)"
 msgstr ""
 
 msgid "Rendez-vous"
@@ -2346,7 +2572,10 @@ msgid ""
 "devis ou en créer une nouvelle version."
 msgstr ""
 
-msgid "Saisie libre"
+msgid "Article…"
+msgstr ""
+
+msgid "Prestation…"
 msgstr ""
 
 msgid "Choisir une prestation ou saisir un libellé."
@@ -2740,6 +2969,14 @@ msgstr ""
 
 #, python-format
 msgid "n° %(numero)s du %(date)s"
+msgstr ""
+
+#, python-format
+msgid "Quantités réalisées selon le bon de commande %(numero)s"
+msgstr ""
+
+#, python-format
+msgid "(livraison %(numeros)s)"
 msgstr ""
 
 #, python-format
@@ -3161,9 +3398,6 @@ msgstr ""
 msgid "Libellé"
 msgstr ""
 
-msgid "Article"
-msgstr ""
-
 msgid "Type"
 msgstr ""
 
@@ -3180,9 +3414,6 @@ msgstr ""
 msgid "Vide : attribuée automatiquement (ART-00001)."
 msgstr ""
 
-msgid "Description"
-msgstr ""
-
 msgid "Marque"
 msgstr ""
 
@@ -3193,9 +3424,6 @@ msgid "Code EAN"
 msgstr ""
 
 msgid "Prix d'achat HT"
-msgstr ""
-
-msgid "Prix"
 msgstr ""
 
 msgid "Prix de vente HT"
@@ -3230,6 +3458,21 @@ msgid "Actif"
 msgstr ""
 
 msgid "Oui ou non. Vide : actif."
+msgstr ""
+
+msgid "Longueur (cm)"
+msgstr ""
+
+msgid "Largeur (cm)"
+msgstr ""
+
+msgid "Hauteur (cm)"
+msgstr ""
+
+msgid "Poids (kg)"
+msgstr ""
+
+msgid "En kilos, colis compris si la fiche fabricant le donne."
 msgstr ""
 
 msgid "Code client"
@@ -6070,13 +6313,7 @@ msgstr "Search the Ingram Micro catalogue"
 msgid "Chercher"
 msgstr ""
 
-msgid "Fabricant"
-msgstr ""
-
 msgid "Prix public"
-msgstr ""
-
-msgid "Stock"
 msgstr ""
 
 #, python-format
@@ -8658,6 +8895,9 @@ msgstr ""
 msgid "Lettres, chiffres, _ . - uniquement."
 msgstr ""
 
+msgid "En stock"
+msgstr ""
+
 msgid "Euro"
 msgstr ""
 
@@ -9629,9 +9869,6 @@ msgid "prestation"
 msgstr ""
 
 msgid "prix"
-msgstr ""
-
-msgid "prix d'achat HT"
 msgstr ""
 
 msgid "prix du"
@@ -12889,6 +13126,205 @@ msgstr ""
 msgid "Retirer la proposition commerciale du devis"
 msgstr ""
 
+msgid "Bilan carbone du matériel"
+msgstr ""
+
+msgid ""
+"Matériel des bons de commande confirmés (quantités réalisées) × empreinte de "
+"l'article : valeur du fabricant, sinon facteur ADEME de sa catégorie."
+msgstr ""
+
+msgid "Catégories et facteurs"
+msgstr ""
+
+msgid "Année"
+msgstr ""
+
+msgid "Toutes les années"
+msgstr ""
+
+msgid "Empreinte totale"
+msgstr ""
+
+msgid "Appareils comptés"
+msgstr ""
+
+msgid "avec une empreinte connue"
+msgstr ""
+
+msgid "Articles sans donnée"
+msgstr ""
+
+msgid "à compléter"
+msgstr ""
+
+msgid "Par client"
+msgstr ""
+
+msgid "partagé sur le portail"
+msgstr ""
+
+msgid "Aucun matériel compté."
+msgstr ""
+
+msgid "catégorie au kg : poids manquant"
+msgstr ""
+
+msgid "ni catégorie ni valeur du fabricant"
+msgstr ""
+
+msgid "Tout le matériel a une empreinte."
+msgstr ""
+
+msgid "Par article"
+msgstr ""
+
+msgid "Facteurs d'émission"
+msgstr ""
+
+#, python-format
+msgid "%(n)s article"
+msgid_plural "%(n)s articles"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Inactif"
+msgstr ""
+
+msgid "Stock et inventaire"
+msgstr ""
+
+msgid "Modifier"
+msgstr ""
+
+msgid "Vente HT"
+msgstr ""
+
+msgid "TTC"
+msgstr ""
+
+msgid "Marge"
+msgstr ""
+
+#, python-format
+msgid "taux de marque %(t)s %%"
+msgstr ""
+
+msgid "Tarif"
+msgstr ""
+
+#, python-format
+msgid "%(f)s pour %(n)s %(u)s, puis %(p)s par %(u)s en plus."
+msgstr ""
+
+msgid "À partir de"
+msgstr ""
+
+msgid "Jusqu'à"
+msgstr ""
+
+msgid "Prix total HT"
+msgstr ""
+
+msgid "Réf. fabricant"
+msgstr ""
+
+msgid "EAN"
+msgstr ""
+
+msgid "Dimensions"
+msgstr ""
+
+msgid "Poids"
+msgstr ""
+
+msgid "Empreinte"
+msgstr ""
+
+msgid "N° de série"
+msgstr ""
+
+#, python-format
+msgid "Suivis · %(n)s pièce en stock"
+msgid_plural "Suivis · %(n)s pièces en stock"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Non suivis"
+msgstr ""
+
+#, fuzzy
+#| msgid "couleurs"
+msgid "Fournisseurs"
+msgstr "colours"
+
+msgid "habituel"
+msgstr ""
+
+#, python-format
+msgid "prix du %(d)s"
+msgstr ""
+
+msgid "Aucun fournisseur. Ajoutez-les dans « Modifier »."
+msgstr ""
+
+msgid "Historique des prix d'achat"
+msgstr ""
+
+msgid "Prix HT"
+msgstr ""
+
+msgid "Aucun prix d'achat enregistré."
+msgstr ""
+
+#, python-format
+msgid "Modifier %(nom)s"
+msgstr ""
+
+msgid "Paliers de prix"
+msgstr ""
+
+msgid ""
+"Prix unitaire dégressif : « à partir de » telle quantité, tel prix unitaire. "
+"Table de correspondance : « jusqu'à » telle quantité, tel prix total (ex. "
+"sauvegarde : jusqu'à 1 To, 2 To, 5 To…)."
+msgstr ""
+
+msgid "Quantité (à partir de / jusqu'à)"
+msgstr ""
+
+msgid "Fournisseurs et prix d'achat"
+msgstr ""
+
+msgid ""
+"Autant de fournisseurs que nécessaire. Le fournisseur habituel préremplit "
+"les commandes ; chaque changement de prix est gardé dans l'historique."
+msgstr ""
+
+msgid "Réf. fournisseur"
+msgstr ""
+
+msgid "Devise"
+msgstr ""
+
+msgid "Habituel"
+msgstr ""
+
+msgid "Fournisseur absent de la liste ?"
+msgstr ""
+
+msgid "Le créer"
+msgstr ""
+
+msgid "puis recharger cette page."
+msgstr ""
+
+msgid "Cet article existe peut-être déjà"
+msgstr ""
+
+msgid "Ouvrir"
+msgstr ""
+
 msgid ""
 "Les produits et services que vous vendez, avec leurs prix d'achat et de "
 "vente."
@@ -12904,9 +13340,6 @@ msgid "Filtrer le catalogue"
 msgstr "Filter the catalogue"
 
 msgid "Marque, fournisseur"
-msgstr ""
-
-msgid "Vente HT"
 msgstr ""
 
 msgid "inactif"
@@ -12997,9 +13430,6 @@ msgstr ""
 msgid "matériel à commander"
 msgstr ""
 
-msgid "Ouvrir"
-msgstr ""
-
 #, python-format
 msgid "Devis accepté : bon de commande %(numero)s (%(get_statut_display)s)."
 msgstr ""
@@ -13030,9 +13460,6 @@ msgid "+ %(total_mensuel_euros)s / mois"
 msgstr ""
 
 msgid "Imprimer"
-msgstr ""
-
-msgid "Modifier"
 msgstr ""
 
 msgid "Confirmer"
@@ -13173,7 +13600,13 @@ msgstr ""
 msgid "Désignation"
 msgstr ""
 
+msgid "Réalisé"
+msgstr ""
+
 msgid "PU HT"
+msgstr ""
+
+msgid "Ajoutée à la livraison"
 msgstr ""
 
 #, python-format
@@ -13191,6 +13624,9 @@ msgid "Aucune ligne."
 msgstr ""
 
 msgid "Total ponctuel HT"
+msgstr ""
+
+msgid "Total réalisé HT, repris par la facture de solde"
 msgstr ""
 
 msgid "Total récurrent HT"
@@ -13214,6 +13650,9 @@ msgid ""
 "fournisseur passe la ligne en « Commandé »."
 msgstr ""
 
+msgid "Livrée ou posée pour de vrai. Vide : la quantité commandée."
+msgstr ""
+
 #, python-format
 msgid "Remise %%"
 msgstr ""
@@ -13235,6 +13674,11 @@ msgstr ""
 msgid ""
 "La dernière ligne vide sert à en ajouter une ; enregistrez pour en avoir une "
 "autre."
+msgstr ""
+
+msgid ""
+"« Réalisé » : la quantité livrée ou posée pour de vrai. Dès qu'elle est "
+"renseignée, la facture de solde suit le bon de commande au lieu du devis."
 msgstr ""
 
 msgid ""
@@ -13576,6 +14020,26 @@ msgstr ""
 msgid "Ajouter des prestations"
 msgstr ""
 
+msgid "Aide à la décision"
+msgstr ""
+
+msgid "interne"
+msgstr ""
+
+msgid ""
+"Calcul des tarifs, marges et stocks : visible par l'équipe seulement, jamais "
+"sur le PDF ni le portail."
+msgstr ""
+
+msgid "Calcul du prix"
+msgstr ""
+
+msgid "Chez nous"
+msgstr ""
+
+msgid "indisponible"
+msgstr ""
+
 msgid "Nouveau devis"
 msgstr ""
 
@@ -13585,6 +14049,11 @@ msgstr "From the catalogue"
 msgid ""
 "Les totaux du dernier devis non refusé deviennent le montant de l'affaire "
 "dans le pipeline."
+msgstr ""
+
+msgid ""
+"Les notes en italique (calcul du prix, stocks) restent internes : le client "
+"ne les voit jamais."
 msgstr ""
 
 msgid "Ajouter une ligne"
@@ -17520,6 +17989,18 @@ msgid "Reste %(reste)s"
 msgstr ""
 
 msgid "Aucune facture pour le moment."
+msgstr ""
+
+msgid "Empreinte carbone du matériel fourni"
+msgstr ""
+
+msgid "Matériel"
+msgstr ""
+
+msgid ""
+"Estimation sur tout le cycle de vie (fabrication, transport, usage, fin de "
+"vie) : fiche environnementale du fabricant si elle existe, sinon facteurs de "
+"l'ADEME (Impact CO2, Base Empreinte)."
 msgstr ""
 
 msgid ""

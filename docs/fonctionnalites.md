@@ -89,6 +89,57 @@ Chacun range les modules de sa barre latérale comme il veut : glisser le titre 
 ou flèches haut et bas quand le titre a le focus. L'ordre est enregistré par personne (`PreferenceMenu`,
 `/preferences/menu/`), donc le même sur ordinateur et sur téléphone.
 
+## Catalogue des articles
+
+Module « Produits et services » (`/produits/`), application `catalogue`. Chaque article a sa fiche
+(`/produits/<id>/`) et se crée ou se modifie dans Vigie.
+
+- **Marque apprise** : les marques déjà saisies sont proposées ; « ubiquiti » devient « Ubiquiti » si
+  cette écriture existe déjà.
+- **Doublons** : même référence fabricant (sans tenir compte des espaces, tirets, barres) chez la même
+  marque, ou même EAN. Signalé pendant la saisie, puis refusé à l'enregistrement sauf confirmation.
+- **Dimensions et poids** de la fiche fabricant (cm, kg), importables en CSV.
+- **Historique des prix d'achat** (`PrixAchat`) : chaque changement du prix de la fiche, d'un prix
+  fournisseur, chaque réception et chaque import.
+- Avec `achats_stock` : tableau des fournisseurs (un seul « habituel », qui renseigne le champ
+  fournisseur de l'article) et case « Suivi par numéro de série ».
+
+## Tarif selon la quantité et aide à la décision sur le devis
+
+Un article a un mode de tarif : prix unitaire fixe ; prix unitaire dégressif (paliers « à partir de ») ;
+table de correspondance (paliers « jusqu'à », prix total, ex. sauvegarde par To) ; forfait plancher pour N
+unités puis prix par unité en plus (ex. infogérance réseau). `Article.calculer_prix(quantité)` donne le prix
+de la ligne ; quand le total ne se divise pas au centime, la ligne passe à 1 au prix total, avec la quantité
+dans le libellé.
+
+Sur le devis, une ligne peut venir d'une prestation ou d'un article. Avec un article, le prix est calculé
+d'après la quantité et le calcul est gardé dans `LigneProposition.detail_calcul`. Sous la ligne et dans le
+panneau « Aide à la décision » de la fiche du devis : calcul, marge, stock interne (option `achats_stock`) et
+stock fournisseur (Ingram si le connecteur est actif, 15 minutes de cache ; `catalogue/disponibilites.py`).
+Rien de cela n'apparaît sur le PDF, l'envoi ni le portail.
+
+## Bilan carbone
+
+Chaque article peut avoir une catégorie carbone (`CategorieCarbone` : facteur ADEME par appareil, ou au kg
+multiplié par le poids de l'article) et une valeur du fabricant (fiche PCF), prioritaire. Sept catégories
+ADEME (Impact CO2, cycle de vie complet) sont installées par la migration `catalogue 0004` ; les autres se
+créent dans l'admin. La page `/produits/carbone/` additionne les lignes « produit » des bons de commande
+confirmés, en cours ou terminés (quantités réalisées), par client et par article, et liste le matériel sans
+donnée. La case « montrer l'empreinte carbone du matériel sur le portail » de la fiche client l'affiche aux
+responsables du client dans « Devis et factures ». Le transport jusqu'au client n'est pas compté à part.
+
+## Quantités réalisées et facture de solde
+
+Chaque ligne du bon de commande a une « quantité réalisée » (vide : la quantité commandée). Elle se
+saisit dans « Modifier » ou vient du bon de livraison : à sa validation, les quantités livrées deviennent
+les quantités réalisées, et une ligne du BL sans ligne de BC (matériel ajouté sur place) devient une ligne
+« Ajoutée à la livraison », au prix de vente du catalogue.
+
+Dès qu'une quantité réalisée existe, la facture de solde (ou totale) reprend les lignes ponctuelles du bon
+de commande avec ces quantités, et cite le bon de commande et les livraisons. Une ligne réalisée à 0
+disparaît. Les acomptes restent calculés sur le devis signé ; si le réalisé est inférieur aux acomptes,
+le solde est refusé et se règle par un avoir.
+
 ## Achats et stock (option `achats_stock`)
 
 Activé par `PSA_OPTIONS=achats_stock`. Module « Achats et stock » (`/achats/`), application `achats`.

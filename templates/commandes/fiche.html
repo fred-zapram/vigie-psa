@@ -123,19 +123,21 @@
       <div class="panneau-tete"><h2>{% translate "Lignes" %} <span class="compteur">{{ lignes|length }}</span></h2></div>
       <div class="tableau-cadre">
       <table class="tableau tableau-bc">
-        <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre masque-mobile">{% translate "PU HT" %}</th><th class="nombre">{% translate "Total HT" %}</th><th class="masque-mobile">{% translate "Suivi" %}</th></tr></thead>
+        <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th>{% if bc.quantites_ajustees %}<th class="nombre">{% translate "Réalisé" %}</th>{% endif %}<th class="nombre masque-mobile">{% translate "PU HT" %}</th><th class="nombre">{% translate "Total HT" %}</th><th class="masque-mobile">{% translate "Suivi" %}</th></tr></thead>
         <tbody>
         {% for l in lignes %}<tr>
-          <td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}
+          <td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}{% if l.ajoutee %} <span class="pastille pastille--attention">{% translate "Ajoutée à la livraison" %}</span>{% endif %}
             <div class="sous-ligne">{{ l.get_type_display }}{% if l.article %} · {{ l.article.reference }}{% endif %}{% if l.remise %} · {% blocktranslate with remise_nombre=l.remise|nombre %}remise {{ remise_nombre }} %{% endblocktranslate %}{% endif %}</div></td>
           <td class="nombre">{{ l.quantite|nombre }}</td>
+          {% if bc.quantites_ajustees %}<td class="nombre">{% if l.recurrent %}<span class="discret">—</span>{% else %}{{ l.quantite_facturable|nombre }}{% if l.ecart %} <span class="pastille pastille--{% if l.ecart > 0 %}info{% else %}attention{% endif %}">{% if l.ecart > 0 %}+{% endif %}{{ l.ecart|nombre }}</span>{% endif %}{% endif %}</td>{% endif %}
           <td class="nombre masque-mobile">{{ l.prix_unitaire|euros:2 }}</td>
           <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td>
           <td class="appro masque-mobile">{% if l.approvisionnement != 'non_requis' %}<span class="pastille pastille--{{ l.ton_appro }}">{{ l.get_approvisionnement_display }}</span>
             <div class="sous-ligne">{{ l.fournisseur|default:"" }}{% if l.commande_fournisseur %} · {% blocktranslate with commande_fournisseur=l.commande_fournisseur %}n° {{ commande_fournisseur }}{% endblocktranslate %}{% endif %}{% if l.commande_le %} · {{ l.commande_le|date:"SHORT_DATE_FORMAT" }}{% endif %}</div>{% else %}<span class="discret">—</span>{% endif %}</td>
-        </tr>{% empty %}<tr><td colspan="5" class="vide">{% translate "Aucune ligne." %}</td></tr>{% endfor %}
-        <tr class="total-ligne"><td colspan="3">{% translate "Total ponctuel HT" %}</td><td class="nombre">{{ bc.total_ponctuel|euros:2 }}</td><td class="masque-mobile"></td></tr>
-        {% if bc.total_mensuel %}<tr class="total-ligne"><td colspan="3">{% translate "Total récurrent HT" %}</td><td class="nombre">{% blocktranslate with total_mensuel_euros=bc.total_mensuel|euros:2 %}{{ total_mensuel_euros }} / mois{% endblocktranslate %}</td><td class="masque-mobile"></td></tr>{% endif %}
+        </tr>{% empty %}<tr><td colspan="{% if bc.quantites_ajustees %}6{% else %}5{% endif %}" class="vide">{% translate "Aucune ligne." %}</td></tr>{% endfor %}
+        <tr class="total-ligne"><td colspan="{% if bc.quantites_ajustees %}4{% else %}3{% endif %}">{% translate "Total ponctuel HT" %}</td><td class="nombre">{{ bc.total_ponctuel|euros:2 }}</td><td class="masque-mobile"></td></tr>
+        {% if bc.quantites_ajustees %}<tr class="total-ligne"><td colspan="4">{% translate "Total réalisé HT, repris par la facture de solde" %}</td><td class="nombre">{{ bc.total_ponctuel_realise|euros:2 }}</td><td class="masque-mobile"></td></tr>{% endif %}
+        {% if bc.total_mensuel %}<tr class="total-ligne"><td colspan="{% if bc.quantites_ajustees %}4{% else %}3{% endif %}">{% translate "Total récurrent HT" %}</td><td class="nombre">{% blocktranslate with total_mensuel_euros=bc.total_mensuel|euros:2 %}{{ total_mensuel_euros }} / mois{% endblocktranslate %}</td><td class="masque-mobile"></td></tr>{% endif %}
         </tbody>
       </table>
       </div>

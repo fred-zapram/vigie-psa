@@ -29,15 +29,16 @@ class BonCommandeForm(Disposition, forms.ModelForm):
 class LigneBonCommandeForm(Disposition, forms.ModelForm):
     class Meta:
         model = LigneBonCommande
-        fields = ["libelle", "quantite", "prix_unitaire", "remise", "recurrent", "type", "article",
-                  "approvisionnement", "fournisseur", "reference_fournisseur",
+        fields = ["libelle", "quantite", "quantite_realisee", "prix_unitaire", "remise", "recurrent", "type",
+                  "article", "approvisionnement", "fournisseur", "reference_fournisseur",
                   "commande_fournisseur", "commande_le"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["article"].queryset = self.fields["article"].queryset.filter(actif=True)
-        for nom in ("quantite", "prix_unitaire", "remise"):
+        for nom in ("quantite", "quantite_realisee", "prix_unitaire", "remise"):
             self.fields[nom].widget.attrs["class"] = "champ champ--nombre"
+        self.fields["quantite_realisee"].widget.attrs["placeholder"] = _("idem")
         for nom, texte in (("fournisseur", _("Fournisseur")), ("reference_fournisseur", _("Référence")),
                            ("commande_fournisseur", _("N° de commande")), ("commande_le", _("Commandé le"))):
             self.fields[nom].widget.attrs["placeholder"] = texte

@@ -30,5 +30,6 @@ def textes_js():
         gettext_noop("copié"),
         gettext_noop("copier"),
         gettext_noop("Lettres, chiffres, _ . - uniquement."),
+        gettext_noop("En stock"),
     ]
     return {texte: _(texte) for texte in sources}

@@ -135,6 +135,22 @@ class EntrepriseTests(TestCase):
         self.assertEqual(self.get(f"/devis/{p.pk}/pdf/").status_code, 404)
         self.assertNotContains(self.get("/"), "Devis et factures")
 
+    def test_bilan_carbone_partage_seulement_si_le_client_l_accepte(self):
+        from catalogue.models import Article, CategorieCarbone
+        from commandes.models import BonCommande, LigneBonCommande
+        self.passer_manager()
+        mac = Article.objects.create(libelle="Portable de direction", type="produit",
+                                     categorie_carbone=CategorieCarbone.objects.get(nom="Ordinateur portable"))
+        bc = BonCommande.objects.create(client=self.pro, statut=BonCommande.Statut.TERMINE)
+        LigneBonCommande.objects.create(bon_commande=bc, type="produit", article=mac, libelle="Portable",
+                                        quantite=2, prix_unitaire=900)
+        self.assertNotContains(self.get("/devis-et-factures/"), "Empreinte carbone")
+        self.pro.carbone_portail = True
+        self.pro.save()
+        r = self.get("/devis-et-factures/")
+        self.assertContains(r, "Empreinte carbone")
+        self.assertContains(r, "Portable de direction")
+
     def test_manager_voit_les_documents_de_son_entreprise_seulement(self):
         self.passer_manager()
         mien = devis(self.pro, objet="Renouvellement du parc")
