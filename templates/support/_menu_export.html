@@ -1,0 +1,11 @@
+{% load espace i18n %}<details class="menu menu-export">
+  <summary class="bouton" aria-label="{% translate 'Exporter le ticket' %}">{% icone 'importer' 16 %} <span class="masque-mobile">{% translate "Exporter" %}</span> {% icone 'chevron' 14 %}</summary>
+  <div class="menu-liste" role="menu">
+    <div class="menu-export-groupe">{% translate "PDF" %}</div>
+    <a role="menuitem" href="{% url 'ticket_export' t.numero 'pdf' %}?version=client"><span class="menu-export-texte"><span>{% translate "Récapitulatif client" %}</span><span class="menu-export-aide">{% translate "Échanges visibles du client, sans notes internes" %}</span></span></a>
+    <a role="menuitem" href="{% url 'ticket_export' t.numero 'pdf' %}?version=complete"><span class="menu-export-texte"><span>{% icone 'cadenas' 13 %} {% translate "Version complète" %}</span><span class="menu-export-aide">{% translate "Notes internes, note privée et temps passé" %}</span></span></a>
+    <div class="menu-export-groupe">{% translate "Markdown, pour une IA" %}</div>
+    <a role="menuitem" href="{% url 'ticket_export' t.numero 'md' %}?version=client"><span class="menu-export-texte"><span>{% translate "Sans notes internes" %}</span><span class="menu-export-aide">{% translate "Fichier .md prêt à donner à un assistant" %}</span></span></a>
+    <a role="menuitem" href="{% url 'ticket_export' t.numero 'md' %}?version=complete"><span class="menu-export-texte"><span>{% icone 'cadenas' 13 %} {% translate "Avec notes internes" %}</span><span class="menu-export-aide">{% translate "Relisez la note privée avant : elle peut contenir des secrets" %}</span></span></a>
+  </div>
+</details>

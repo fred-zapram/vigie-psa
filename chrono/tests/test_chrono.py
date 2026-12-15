@@ -85,7 +85,9 @@ class ChronoEcransTests(TestCase):
         self.assertContains(r, "chrono-pastille--marche")
         self.assertContains(r, f"{self.t.reference} - {self.t.client.nom} - Imprimante")
         self.assertContains(r, "Arrêter le chrono et compter")
-        self.assertContains(r, "bouton--vif")  # Pause en couleur vive tant que le chrono tourne
+        self.assertContains(r, 'data-marche="1"')  # Pause en couleur vive tant que le chrono tourne
+        self.assertContains(r, "Ajuster")
+        self.assertContains(r, f'form="chrono-arret-{c.pk}"')  # « Arrêter » compte en un clic
         self.assertNotContains(r, "Vous travaillez sur ce ticket ?")
         self.client.post(f"/chrono/{c.pk}/pause/", {"suivant": self.url})
         c.refresh_from_db()
@@ -97,6 +99,28 @@ class ChronoEcransTests(TestCase):
         s = self.t.saisies_temps.get()
         self.assertEqual((s.duree_reelle_min, s.duree_facturee_min, s.description), (50, 60, "Réinstallé"))
         self.assertFalse(Chrono.objects.exists())
+
+    def test_pause_et_reprise_en_arriere_plan(self):
+        """Pause et Reprendre répondent en JSON : la fiche ne se recharge pas (pas d'alerte « quitter la page »)."""
+        self.client.post("/chrono/demarrer/", {"cible": f"support.ticket:{self.t.pk}", "suivant": self.url})
+        c = Chrono.objects.get()
+        r = self.client.post(f"/chrono/{c.pk}/pause/", {"suivant": self.url}, headers={"X-Requested-With": "fetch"})
+        self.assertEqual(r.json()["etat"], "pause")
+        self.assertEqual(r.json()["id"], c.pk)
+        r = self.client.post(f"/chrono/{c.pk}/reprendre/", {"suivant": self.url}, headers={"X-Requested-With": "fetch"})
+        self.assertEqual(r.json()["etat"], "marche")
+        c.refresh_from_db()
+        self.assertTrue(c.en_marche)
+
+    def test_arret_en_un_clic_avec_les_valeurs_par_defaut(self):
+        """« Arrêter » envoie le formulaire replié tel quel : à distance, facturable, sans description."""
+        self.client.post("/chrono/demarrer/", {"cible": f"support.ticket:{self.t.pk}", "suivant": self.url})
+        c = Chrono.objects.get()
+        r = self.client.post(f"/chrono/{c.pk}/arreter/", {"minutes": "12", "mode": "distance", "facturable": "on",
+                                                          "description": "", "suivant": self.url})
+        self.assertRedirects(r, self.url)
+        s = self.t.saisies_temps.get()
+        self.assertEqual((s.duree_reelle_min, s.mode, s.facturable), (12, "distance", True))
 
     def test_reponse_emporte_le_chrono(self):
         c = services.demarrer(self.camille, self.t, timezone.now() - timedelta(minutes=8))

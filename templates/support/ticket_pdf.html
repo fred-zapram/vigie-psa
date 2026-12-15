@@ -1,0 +1,186 @@
+{% load i18n %}{% get_current_language as langue %}<!doctype html>
+<html lang="{{ langue }}">
+<head>
+<meta charset="utf-8">
+<title>{{ t.reference }} · {{ t.sujet }}</title>
+<meta name="author" content="{{ societe }}">
+<style>
+/* Mêmes polices statiques que le devis : noms à part pour ne jamais prendre une police du système. */
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-400.ttf"); font-weight: 400; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-500.ttf"); font-weight: 500; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-600.ttf"); font-weight: 600; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-700.ttf"); font-weight: 700; }
+@font-face { font-family: "PdfMontserrat"; src: url("polices/pdf/montserrat-600.ttf"); font-weight: 600; }
+@font-face { font-family: "PdfMontserrat"; src: url("polices/pdf/montserrat-700.ttf"); font-weight: 700; }
+@page {
+  size: A4; margin: 17mm 17mm 21mm;
+  @bottom-left { content: "{{ societe }} · {{ t.reference }}{% if complete %} · {% translate 'Document interne' %}{% endif %}"; font: 400 7.5pt PdfInter; color: #6E7593; }
+  @bottom-right { content: "{% translate 'Page' %} " counter(page) " / " counter(pages); font: 400 7.5pt PdfInter; color: #6E7593; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 9.5pt/1.5 PdfInter, sans-serif; color: #141A33; }
+h1, h2, h3 { font-family: PdfMontserrat, PdfInter, sans-serif; margin: 0; letter-spacing: -.01em; }
+.discret { color: #6E7593; }
+.etiquette { font-size: 7.2pt; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #6E7593; }
+
+/* En-tête */
+.entete { display: flex; justify-content: space-between; align-items: flex-start; }
+.logo { width: 40mm; }
+.logo-texte { font: 700 15pt/1.1 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.principale }}; max-width: 80mm; }
+.reference { text-align: right; }
+.reference .numero { font: 700 17pt/1 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.principale }}; }
+.reference .version { margin-top: 2mm; display: inline-block; font-size: 7.2pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  border-radius: 1.5mm; padding: .6mm 2mm; color: {{ couleurs.principale }}; background: {{ couleurs.pale }}; }
+.reference .version.interne { color: #8A4B00; background: #FFF1DC; }
+
+.titre { margin-top: 9mm; }
+.titre h1 { font-size: 17pt; font-weight: 700; line-height: 1.2; color: {{ couleurs.nuit|default:couleurs.principale }}; }
+.pastilles { margin-top: 3mm; display: flex; flex-wrap: wrap; gap: 1.8mm; }
+.pastille { font-size: 7.8pt; font-weight: 600; border-radius: 10mm; padding: .7mm 2.6mm; background: #F0F2F7; color: #3A4160; }
+.pastille.statut { background: {{ couleurs.principale }}; color: #fff; }
+.pastille.statut.termine { background: #1E7A4C; }
+.pastille.urgente { background: #FDE8E8; color: #A61B1B; }
+.pastille.haute { background: #FFF1DC; color: #8A4B00; }
+
+/* Client + propriétés */
+.cadre { display: flex; gap: 6mm; margin-top: 7mm; }
+.client { flex: 0 0 72mm; align-self: flex-start; background: #F5F6FA; border-radius: 3mm; padding: 4mm 5mm; }
+.client .nom { font: 700 11pt/1.3 PdfMontserrat, PdfInter, sans-serif; margin-top: 1mm; }
+.client .ligne { margin-top: .6mm; }
+.client .bloc { margin-top: 3mm; }
+.proprietes { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; border-top: .3mm solid #E3E6EF; }
+.proprietes > div { width: 50%; padding: 2.2mm 0 2.2mm; border-bottom: .3mm solid #E3E6EF; }
+.proprietes > div:nth-child(even) { padding-left: 4mm; }
+.proprietes .valeur { font-weight: 600; margin-top: .3mm; }
+
+/* Sections */
+section { margin-top: 8mm; }
+section > h2 { font-size: 11pt; font-weight: 700; margin-bottom: 3mm; }
+section > h2 .compte { margin-left: 1.5mm; }
+section > h2 .compte { font: 500 8.5pt PdfInter; color: #6E7593; }
+.demande { border-left: 1mm solid {{ couleurs.principale }}; background: #F9FAFD; border-radius: 0 2mm 2mm 0; padding: 3.5mm 5mm; white-space: pre-wrap; }
+
+/* Fil */
+.fil { list-style: none; margin: 0; padding: 0; }
+.message { page-break-inside: avoid; border: .3mm solid #E3E6EF; border-left-width: 1mm; border-radius: 2mm; padding: 3mm 4.5mm 3.5mm; margin-bottom: 3mm; }
+.message.client { border-left-color: {{ couleurs.ciel }}; }
+.message.reponse { border-left-color: {{ couleurs.principale }}; }
+.message.note { border-left-color: #E0A042; background: #FFFAF2; }
+.message .tete { display: flex; align-items: baseline; gap: 2mm; margin-bottom: 1.5mm; }
+.message .qui { font-weight: 600; }
+.message .role { font-size: 7pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #6E7593; }
+.message.reponse .role { color: {{ couleurs.principale }}; }
+.message.note .role { color: #8A4B00; }
+.message .quand { margin-left: auto; font-size: 8pt; color: #6E7593; white-space: nowrap; }
+.message .corps { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pj { margin-top: 2mm; font-size: 8pt; color: #3A4160; }
+.pj span + span::before { content: " · "; color: #6E7593; }
+.evenement { page-break-inside: avoid; display: flex; gap: 2.5mm; font-size: 8.3pt; color: #3A4160; padding: .8mm 0 .8mm 1.2mm; margin-bottom: 2.2mm; }
+.evenement .point { flex: 0 0 auto; width: 1.8mm; height: 1.8mm; border-radius: 1mm; background: #C3C8D8; margin-top: 1.5mm; }
+.evenement .quand { color: #6E7593; white-space: nowrap; }
+.vide { color: #6E7593; font-style: italic; }
+
+/* Interne */
+.note-privee { page-break-inside: avoid; border: .4mm solid #F0C98A; background: #FFFAF2; border-radius: 3mm; padding: 4mm 5mm; }
+.note-privee .texte { white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-privee .pied { margin-top: 2.5mm; font-size: 8pt; color: #8A4B00; }
+table { width: 100%; border-collapse: collapse; }
+thead th { font-size: 7.2pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #fff;
+  background: {{ couleurs.principale }}; padding: 2.2mm 2.5mm; text-align: left; }
+thead th:first-child { border-radius: 2mm 0 0 2mm; }
+thead th:last-child { border-radius: 0 2mm 2mm 0; }
+tbody td { padding: 2.2mm 2.5mm; border-bottom: .3mm solid #E3E6EF; vertical-align: top; }
+tbody tr { page-break-inside: avoid; }
+tfoot td { padding: 2.5mm; font-weight: 700; color: {{ couleurs.principale }}; }
+.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.donnees { display: flex; flex-wrap: wrap; border-top: .3mm solid #E3E6EF; }
+.donnees > div { width: 33.33%; padding: 2.2mm 3mm 2.2mm 0; border-bottom: .3mm solid #E3E6EF; }
+.donnees .valeur { font-weight: 600; margin-top: .3mm; }
+.avertissement { margin-top: 9mm; font-size: 7.8pt; color: #8A4B00; border-top: .3mm solid #F0C98A; padding-top: 2.5mm; }
+.pied-doc { margin-top: 9mm; font-size: 7.8pt; color: #6E7593; border-top: .3mm solid #E3E6EF; padding-top: 2.5mm; }
+</style>
+</head>
+<body>
+<div class="entete">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ societe }}">{% else %}<div class="logo-texte">{{ societe }}</div>{% endif %}
+  <div class="reference">
+    <div class="etiquette">{% translate "Ticket de support" %}</div>
+    <div class="numero">{{ t.reference }}</div>
+    {% if complete %}<div class="version interne">{% translate "Version complète · usage interne" %}</div>{% else %}<div class="version">{% translate "Récapitulatif" %}</div>{% endif %}
+  </div>
+</div>
+
+<div class="titre">
+  <h1>{{ t.sujet }}</h1>
+  <div class="pastilles">
+    <span class="pastille statut{% if termine %} termine{% endif %}">{{ t.get_statut_display }}</span>
+    <span class="pastille{% if t.priorite >= 4 %} urgente{% elif t.priorite == 3 %} haute{% endif %}">{% blocktranslate with p=t.get_priorite_display %}Priorité {{ p }}{% endblocktranslate %}</span>
+    <span class="pastille">{{ t.get_type_display }}</span>
+  </div>
+</div>
+
+<div class="cadre">
+  <div class="client">
+    {% if client %}<div class="etiquette">{% blocktranslate with code=client.code_client %}Client · {{ code }}{% endblocktranslate %}</div>
+    <div class="nom">{{ client.nom }}</div>
+    {% else %}<div class="etiquette">{% translate "Client" %}</div><div class="nom discret">{% translate "Non rattaché" %}</div>{% endif %}
+    {% if adresse %}<div class="ligne">{{ adresse }}</div>{% endif %}
+    {% if demandeur or demandeur_email %}<div class="bloc"><div class="etiquette">{% translate "Demandeur" %}</div>
+      {% if demandeur %}<div class="ligne" style="font-weight:600">{{ demandeur }}</div>{% endif %}
+      {% if demandeur_email %}<div class="ligne discret">{{ demandeur_email }}</div>{% endif %}
+      {% if demandeur.telephone or demandeur.mobile %}<div class="ligne discret">{{ demandeur.telephone|default:demandeur.mobile }}</div>{% endif %}
+    </div>{% endif %}
+  </div>
+  <div class="proprietes">
+    {% for nom, valeur in proprietes|slice:"3:" %}<div><div class="etiquette">{{ nom }}</div><div class="valeur">{{ valeur }}</div></div>{% endfor %}
+  </div>
+</div>
+
+<section>
+  <h2>{% translate "Demande" %}</h2>
+  <div class="demande">{{ description|default:t.sujet }}</div>
+</section>
+
+<section>
+  <h2>{% translate "Échanges" %} <span class="compte">{{ fil|length }}</span></h2>
+  {% if fil %}<ol class="fil">
+  {% for m in fil %}{% if m.type == 'systeme' %}
+    <li class="evenement"><span class="point"></span><span>{{ m.texte }}{% if m.auteur %} <span class="discret">· {{ m.nom_auteur }}</span>{% endif %} <span class="quand">· {{ m.quand }}</span></span></li>
+  {% else %}
+    <li class="message {{ m.type }}">
+      <div class="tete"><span class="qui">{{ m.nom_auteur }}</span><span class="role">{{ m.role }}</span><span class="quand">{{ m.quand }}</span></div>
+      <div class="corps">{{ m.texte }}</div>
+      {% if m.pj %}<div class="pj">{% translate "Pièces jointes :" %} {% for pj in m.pj %}<span>{{ pj.nom }} ({{ pj.taille|filesizeformat }})</span>{% endfor %}</div>{% endif %}
+    </li>
+  {% endif %}{% endfor %}
+  </ol>{% else %}<p class="vide">{% translate "Aucun échange pour l'instant." %}</p>{% endif %}
+</section>
+
+{% if complete %}
+<section>
+  <h2>{% translate "Note privée" %}</h2>
+  {% if note %}<div class="note-privee"><div class="texte">{{ note.texte }}</div>
+    <div class="pied">{% if note.par %}{% blocktranslate with quand=note.quand par=note.par %}Modifiée le {{ quand }} par {{ par }}{% endblocktranslate %}{% else %}{% blocktranslate with quand=note.quand %}Modifiée le {{ quand }}{% endblocktranslate %}{% endif %}</div></div>
+  {% else %}<p class="vide">{% translate "Pas de note privée." %}</p>{% endif %}
+</section>
+
+<section>
+  <h2>{% translate "Temps passé" %}{% if saisies %} <span class="compte">{{ saisies|length }}</span>{% endif %}</h2>
+  {% if saisies %}<table>
+    <thead><tr><th style="width:19mm">{% translate "Date" %}</th><th style="width:30mm">{% translate "Intervenant" %}</th><th style="width:20mm">{% translate "Mode" %}</th><th>{% translate "Description" %}</th><th class="nombre">{% translate "Réel" %}</th><th class="nombre">{% translate "Décompté" %}</th></tr></thead>
+    <tbody>{% for s in saisies %}<tr><td>{{ s.date }}</td><td>{{ s.qui }}</td><td>{{ s.mode }}</td><td>{{ s.description|default:"—" }}{% if not s.facturable %} <span class="discret">· {% translate "non facturable" %}</span>{% endif %}</td><td class="nombre">{{ s.reel }}</td><td class="nombre">{{ s.decompte }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><td colspan="5">{% translate "Total décompté" %}</td><td class="nombre">{{ temps_total }}</td></tr></tfoot>
+  </table>{% else %}<p class="vide">{% translate "Aucun temps saisi." %}</p>{% endif %}
+</section>
+
+{% if interne %}<section>
+  <h2>{% translate "Suivi interne" %}</h2>
+  <div class="donnees">{% for nom, valeur in interne %}<div><div class="etiquette">{{ nom }}</div><div class="valeur">{{ valeur }}</div></div>{% endfor %}</div>
+</section>{% endif %}
+
+<div class="avertissement">{% blocktranslate %}Document interne : il contient les notes internes et la note privée du ticket. Ne le transmettez pas au client.{% endblocktranslate %}</div>
+{% endif %}
+
+<div class="pied-doc">{% blocktranslate with quand=exporte_le societe=societe %}Exporté le {{ quand }} depuis le logiciel de support de {{ societe }}.{% endblocktranslate %}</div>
+</body>
+</html>

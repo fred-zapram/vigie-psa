@@ -22,10 +22,12 @@ et les balises de `espace/templatetags/espace.py` (`icone`, `pastille`, `euros`,
 ## Chrono
 
 En ouvrant un ticket de service (incident ou demande, réglage `CHRONO_TYPES_INVITATION`) encore ouvert,
-le PSA propose de lancer le chrono. Il tourne côté serveur : il continue si l'on change de page, et la pastille
-de l'en-tête le rappelle partout. Un seul chrono tourne à la fois par personne (en démarrer un met l'autre en pause).
-À l'arrêt, la durée réelle (modifiable) devient une saisie de temps, décomptée au quart d'heure, une heure au moins
-sur place, sur le forfait du client. Une réponse au client peut aussi « compter le chrono ».
+le PSA propose de lancer le chrono. Il tourne côté serveur et la pastille de l'en-tête le rappelle partout ; ouvrir
+une autre fiche le met en pause. Un seul chrono tourne à la fois par personne (en démarrer un met l'autre en pause).
+**Pause** et **Reprendre** agissent sans recharger la page : une réponse ou une note privée en cours de saisie
+reste à l'écran. **Arrêter** compte tout de suite la durée du chrono (à distance, facturable) en saisie de temps,
+décomptée au quart d'heure, une heure au moins sur place, sur le forfait du client ; **Ajuster** permet d'abord de
+corriger la durée, le mode ou la description. Une réponse au client peut aussi « compter le chrono ».
 
 Pour une autre fiche (tâche de projet…) : `chrono.cibles.enregistrer(Modele, libelle=…, url=…, consigner=…)` dans
 le `ready()` de l'app, puis `{% load chrono %}{% chrono_panneau objet %}` dans le gabarit.
@@ -126,6 +128,7 @@ et le contact du CRM, les forfaits sont les contrats « Forfait d'heures prépay
 - **Mails** : accusé de réception, réponses envoyées au client avec ses pièces jointes, `[TKT2612001]` dans l'objet pour rattacher les réponses (ou `In-Reply-To`), historique cité retiré, réponses automatiques ignorées. Un message sur un ticket fermé ouvre un nouveau ticket lié.
 - **SLA** (*Politiques SLA* dans l'admin) : première réponse et résolution par priorité, et par type de client si besoin ; heures ouvrées lun.–ven. 9 h–18 h hors jours fériés (`SUPPORT_HORAIRES`) ; le délai s'arrête pendant l'attente du client ou d'un tiers. Alerte par mail 2 h avant l'échéance.
 - **Conversation** : réponses au client, notes internes, réponses types (variables `{prenom}`, `{client}`, `{ticket}`, `{sujet}`, `{portail}`), pièces jointes dans `<dossier client>/Espace client/Support/TKT2612001/` sur Nextcloud.
+- **Export du ticket** (bouton *Exporter* de la fiche) : PDF mis en page sur le serveur, aux couleurs de l'installation, ou fichier Markdown pensé pour être donné à une IA. Deux versions au choix : *récapitulatif client* (seulement les échanges que le client a vus) ou *version complète* (notes internes, note privée, temps passé et suivi interne, marquée « usage interne »).
 - **Temps passé** : au quart d'heure entamé à distance, une heure minimum sur place ; décompté du forfait prépayé en cours (valable un an, le plus ancien d'abord) ; frais de déplacement repris de la grille selon le site du ticket.
 - **Automatisations** : règles à la création (si canal, type de client, mots, client → priorité, catégorie, type, étiquette, assignation), relance du client après 3 jours d'attente, résolution sans réponse 7 jours après, fermeture 5 jours après résolution (`support_automatismes`).
 - **Base de connaissances** : articles publics ou internes, suggérés pendant la saisie d'une demande sur le portail, votes « utile ».
