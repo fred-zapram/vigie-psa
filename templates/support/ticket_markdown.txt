@@ -1,0 +1,40 @@
+{% load i18n %}{% autoescape off %}# {{ t.reference }} · {{ t.sujet }}
+
+{% if complete %}{% translate "Export complet d'un ticket de support, destiné à être lu par un assistant IA. Il contient des notes internes et la note privée de l'équipe : ne le transmettez pas au client." %}{% else %}{% translate "Export d'un ticket de support, destiné à être lu par un assistant IA. Il ne contient que les échanges visibles du client." %}{% endif %} {% blocktranslate with societe=societe quand=exporte_le %}Prestataire : {{ societe }}. Exporté le {{ quand }}.{% endblocktranslate %}
+
+## {% translate "Contexte" %}
+
+- **{% translate "Référence" %}** : {{ t.reference }}
+- **{% translate "Client" %}** : {% if client %}{{ client.nom }} ({{ client.code_client }}){% else %}{% translate "non rattaché" %}{% endif %}
+{% if demandeur %}- **{% translate "Demandeur" %}** : {{ demandeur }}
+{% endif %}{% for nom, valeur in proprietes %}- **{{ nom }}** : {{ valeur }}
+{% endfor %}{% for nom, valeur in interne %}- **{{ nom }}** : {{ valeur }}
+{% endfor %}
+## {% translate "Demande initiale" %}
+
+{{ description_citation }}
+
+## {% translate "Échanges" %} ({{ fil|length }})
+{% for m in fil %}
+{% if m.type == 'systeme' %}- *{{ m.quand }}* · {% translate "Événement" %} : {{ m.texte }}{% if m.auteur %} ({{ m.nom_auteur }}){% endif %}
+{% else %}### {{ m.quand }} · {{ m.nom_auteur }} · {{ m.role }}
+
+{{ m.citation }}
+{% if m.pj %}
+{% translate "Pièces jointes (non incluses) :" %} {% for pj in m.pj %}{{ pj.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}
+{% endif %}{% endif %}{% empty %}
+{% translate "Aucun échange pour l'instant." %}
+{% endfor %}
+{% if complete %}
+## {% translate "Note privée de l'équipe" %}
+
+{% if note %}{{ note.citation }}{% else %}{% translate "Pas de note privée." %}{% endif %}
+
+## {% translate "Temps passé" %}
+
+{% if saisies %}| {% translate "Date" %} | {% translate "Intervenant" %} | {% translate "Mode" %} | {% translate "Description" %} | {% translate "Réel" %} | {% translate "Décompté" %} |
+|---|---|---|---|---|---|
+{% for s in saisies %}| {{ s.date }} | {{ s.qui }} | {{ s.mode }} | {{ s.description|default:"—"|cut:"|" }} | {{ s.reel }} | {{ s.decompte }} |
+{% endfor %}
+**{% translate "Total décompté" %}** : {{ temps_total }}{% else %}{% translate "Aucun temps saisi." %}{% endif %}
+{% endif %}{% endautoescape %}

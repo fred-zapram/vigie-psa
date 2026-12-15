@@ -15,7 +15,7 @@
       {% if t.fusionne_dans %}<span>{% icone 'lien' 15 %}{% translate "Fusionné dans" %} <a href="{% url 'ticket' t.fusionne_dans.numero %}">{{ t.fusionne_dans.reference }}</a></span>{% endif %}
     </div>
   </div>
-  <div class="boutons"><a class="bouton aller-note" href="#note-privee">{% icone 'cadenas' 16 %} {% translate "Note privée" %}</a><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
+  <div class="boutons">{% include "support/_menu_export.html" %}<a class="bouton aller-note" href="#note-privee">{% icone 'cadenas' 16 %} {% translate "Note privée" %}</a><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
 </div>
 
 {% if qualification_form %}{% with f=qualification_form %}
@@ -74,12 +74,25 @@
         {% for e in form.texte.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
       </div>
       <div class="outils">
-        <label class="discret petit" for="id_statut">{% translate "Puis" %}</label>
-        {{ form.statut }}
         {% if chrono %}<span style="display:inline-flex;gap:6px;align-items:center"><label class="case-chrono" title="{% translate "Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure (1 h minimum sur place). Décoché : le chrono continue." %}"><input type="checkbox" name="chrono" value="1" data-arret-chrono> {% icone 'chrono' 16 %} {% translate "Arrêter le chrono et compter" %}</label> {{ form.mode }}</span>
         {% else %}<span title="{% translate "Temps passé, arrondi au quart d'heure (1 h minimum sur place)" %}" style="display:inline-flex;gap:6px;align-items:center">{% icone 'horloge' 16 %}<input class="champ temps" type="number" name="temps_min" min="0" max="1440" placeholder="{% translate 'min' %}" inputmode="numeric" aria-label="{% translate 'Temps passé en minutes' %}"> {{ form.mode }}</span>{% endif %}
         <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer" title="{% translate 'Joindre des fichiers' %}">{% icone 'trombone' 16 %}<input type="file" name="fichiers" multiple></label>
-        <button class="bouton bouton--principal envoyer" data-libelle-note="{% translate 'Ajouter à la note privée' %}">{% icone 'envoyer' 16 %} <span>{% translate "Envoyer" %}</span></button>
+        <div class="envoi" data-envoi>
+          <button class="bouton bouton--principal envoyer" data-libelle-note="{% translate 'Ajouter à la note privée' %}" title="{% translate 'Envoyer sans changer le statut' %}">{% icone 'envoyer' 16 %} <span>{% translate "Envoyer" %}</span></button>
+          <button type="button" class="bouton bouton--principal envoi-fleche" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-envoi" aria-label="{% translate 'Envoyer et changer le statut' %}" title="{% translate 'Envoyer et changer le statut' %}" data-envoi-ouvrir><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="envoi-menu" id="menu-envoi" role="menu" aria-labelledby="envoi-titre" hidden>
+            <div class="envoi-titre" id="envoi-titre" data-titre-note="{% translate 'Ajouter à la note et passer en' %}">{% translate "Envoyer et passer en" %}</div>
+            {% for valeur, libelle, ton, termine in statuts_envoi %}
+            <button class="envoi-choix" role="menuitem" tabindex="-1" name="statut" value="{{ valeur }}"
+                    data-aria="{% blocktranslate %}Envoyer et passer en « {{ libelle }} »{% endblocktranslate %}"
+                    data-aria-note="{% blocktranslate %}Ajouter à la note et passer en « {{ libelle }} »{% endblocktranslate %}"
+                    aria-label="{% blocktranslate %}Envoyer et passer en « {{ libelle }} »{% endblocktranslate %}">
+              <span class="pastille pastille--{{ ton }}">{{ libelle }}</span>
+              {% if termine and chrono %}<span class="discret petit">{% translate "arrête le chrono" %}</span>{% endif %}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
       </div>
     </form>
     {% else %}
@@ -227,7 +240,14 @@
       f.classList.toggle("est-note", note);
       bouton.textContent = note ? libelleNote : libelle;
       zone.placeholder = note ? zone.dataset.placeholderNote : indication;
-      f.querySelector("[name=statut]").value = note ? "" : "attente_client";
+      var titre = f.querySelector("#envoi-titre");
+      if (titre) {
+        if (!titre.dataset.titre) titre.dataset.titre = titre.textContent;
+        titre.textContent = note ? titre.dataset.titreNote : titre.dataset.titre;
+      }
+      f.querySelectorAll(".envoi-choix").forEach(function (c) {
+        c.setAttribute("aria-label", note ? c.dataset.ariaNote : c.dataset.aria);
+      });
     });
   });
   var rdv = f.querySelector("[data-rdv]");
@@ -236,21 +256,45 @@
       zone.value = zone.value ? zone.value.replace(/\s*$/, "\n\n") + rdv.dataset.rdv : rdv.dataset.rdv;
     zone.focus();
   });
-  // Chrono : « Résolu » ou « Fermé » l'arrête forcément ; le panneau du haut annonce l'arrêt à l'envoi.
-  var arret = f.querySelector("[data-arret-chrono]"), statut = f.querySelector("[name=statut]");
+  // Chrono : le panneau du haut annonce l'arrêt à l'envoi. « Résolu » ou « Fermé » (menu d'envoi)
+  // l'arrête de toute façon côté serveur : le travail est fini.
+  var arret = f.querySelector("[data-arret-chrono]");
   var panneau = document.querySelector("section[data-chrono]");
   function synchro() {
-    if (!arret) return;
-    var fin = statut && (statut.value === "resolu" || statut.value === "ferme");
-    if (fin) arret.checked = true;
-    arret.disabled = fin;
-    if (panneau) panneau.classList.toggle("chrono--arret-prevu", arret.checked);
+    if (arret && panneau) panneau.classList.toggle("chrono--arret-prevu", arret.checked);
   }
   if (arret) {
     arret.addEventListener("change", synchro);
-    if (statut) statut.addEventListener("change", synchro);
-    f.addEventListener("submit", function () { arret.disabled = false; });
     synchro();
+  }
+  // Bouton Envoyer à flèche : le menu propose « Envoyer et passer en <statut> » (façon Freshservice).
+  // Chaque choix est un bouton d'envoi du formulaire (name=statut) : sans JavaScript, rien ne s'ouvre
+  // et « Envoyer » seul fonctionne toujours.
+  var envoi = f.querySelector("[data-envoi]");
+  if (envoi) {
+    var ouvrir = envoi.querySelector("[data-envoi-ouvrir]"), menu = envoi.querySelector(".envoi-menu");
+    var choix = Array.prototype.slice.call(menu.querySelectorAll(".envoi-choix"));
+    function basculer(oui, focus) {
+      menu.hidden = !oui;
+      ouvrir.setAttribute("aria-expanded", oui ? "true" : "false");
+      envoi.classList.toggle("envoi--ouvert", oui);
+      if (oui && choix.length) choix[focus === "dernier" ? choix.length - 1 : 0].focus();
+      else if (!oui && focus) ouvrir.focus();
+    }
+    ouvrir.addEventListener("click", function () { basculer(menu.hidden); });
+    ouvrir.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); basculer(true, e.key === "ArrowUp" ? "dernier" : ""); }
+    });
+    menu.addEventListener("keydown", function (e) {
+      var i = choix.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); basculer(false, true); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); choix[(i + 1) % choix.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); choix[(i - 1 + choix.length) % choix.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); choix[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); choix[choix.length - 1].focus(); }
+      else if (e.key === "Tab") basculer(false);
+    });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !envoi.contains(e.target)) basculer(false); });
   }
   var rt = f.querySelector("[data-reponse-type]");
   if (rt) rt.addEventListener("change", function () {
@@ -303,7 +347,7 @@
     if (ev) ev.preventDefault();
     if (!window.fetch) return f.submit();
     var donnees = new FormData(f);
-    fetch(f.action, {method: "POST", body: donnees, credentials: "same-origin",
+    return fetch(f.action, {method: "POST", body: donnees, credentials: "same-origin",
                      headers: {"Accept": "application/json"}})
       .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
       .then(function (r) {
@@ -316,6 +360,20 @@
       .catch(function () { etat.textContent = f.dataset.texteErreur; panneau.classList.add("note-ticket--erreur"); });
   }
   f.addEventListener("submit", enregistrer);
+  /* Un autre formulaire de la fiche recharge la page (réponse, arrêt du chrono, propriétés…) :
+     la note est d'abord enregistrée, au lieu de l'alerte « quitter la page ». */
+  document.addEventListener("submit", function (e) {
+    var autre = e.target;
+    if (!modifiee || e.defaultPrevented || autre === f || !window.fetch) return;
+    if ((autre.getAttribute("target") || "_self") !== "_self") return;
+    e.preventDefault();
+    var par = e.submitter;
+    enregistrer().then(function () {
+      if (modifiee) return;  // échec : la note reste à l'écran avec son message d'erreur
+      if (autre.requestSubmit) autre.requestSubmit(par && par.form === autre ? par : undefined);
+      else autre.submit();
+    });
+  });
   zone.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) enregistrer(e);
   });

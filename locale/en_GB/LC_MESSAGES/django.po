@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:21+0100\n"
+"POT-Creation-Date: 2026-12-15 16:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11078,6 +11078,68 @@ msgid ""
 "objet : ouvert à part, à qualifier."
 msgstr ""
 
+msgid "Réponse"
+msgstr ""
+
+msgid "Note interne"
+msgstr ""
+
+msgid "Événement"
+msgstr ""
+
+msgid "Catégorie"
+msgstr ""
+
+msgid "Ouvert le"
+msgstr ""
+
+msgid "Résolu le"
+msgstr ""
+
+msgid "Fermé le"
+msgstr ""
+
+msgid "Suivi par"
+msgstr ""
+
+msgid "Intervenants"
+msgstr ""
+
+msgid "Niveau"
+msgstr ""
+
+msgid "SLA"
+msgstr ""
+
+msgid "1re réponse"
+msgstr ""
+
+#, python-format
+msgid "faite le %(date)s"
+msgstr ""
+
+#, python-format
+msgid "attendue le %(date)s"
+msgstr ""
+
+msgid "Résolution attendue"
+msgstr ""
+
+msgid "Étiquettes"
+msgstr ""
+
+msgid "Problème"
+msgstr ""
+
+msgid "Fusionné dans"
+msgstr ""
+
+msgid "Tickets liés"
+msgstr ""
+
+msgid "Avis du client"
+msgstr ""
+
 #, python-format
 msgid "%(nom)s · niveau 2"
 msgstr ""
@@ -11613,13 +11675,7 @@ msgstr ""
 msgid "Réponse au client"
 msgstr ""
 
-msgid "Note interne"
-msgstr ""
-
 msgid "Message du client"
-msgstr ""
-
-msgid "Événement"
 msgstr ""
 
 msgid "Message-ID"
@@ -12883,7 +12939,16 @@ msgstr ""
 msgid "Reprendre"
 msgstr ""
 
+msgid "Enregistre le temps du chrono sur la fiche"
+msgstr ""
+
 msgid "Arrêter"
+msgstr ""
+
+msgid "Corriger la durée, le mode ou la description avant d’arrêter"
+msgstr ""
+
+msgid "Ajuster"
 msgstr ""
 
 msgid "Durée réelle (min)"
@@ -17016,6 +17081,42 @@ msgstr ""
 msgid "Aucun temps saisi sur cette tâche."
 msgstr ""
 
+msgid "Exporter le ticket"
+msgstr ""
+
+msgid "Exporter"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "Récapitulatif client"
+msgstr ""
+
+msgid "Échanges visibles du client, sans notes internes"
+msgstr ""
+
+msgid "Version complète"
+msgstr ""
+
+msgid "Notes internes, note privée et temps passé"
+msgstr ""
+
+msgid "Markdown, pour une IA"
+msgstr ""
+
+msgid "Sans notes internes"
+msgstr ""
+
+msgid "Fichier .md prêt à donner à un assistant"
+msgstr ""
+
+msgid "Avec notes internes"
+msgstr ""
+
+msgid "Relisez la note privée avant : elle peut contenir des secrets"
+msgstr ""
+
 msgid "Réduire ou déplier la note privée"
 msgstr ""
 
@@ -17106,9 +17207,6 @@ msgid "restantes sur %(heures_incluses_nombre)s h"
 msgstr ""
 
 msgid "Aucun ticket."
-msgstr ""
-
-msgid "Problème"
 msgstr ""
 
 msgid "Contournement"
@@ -17833,9 +17931,6 @@ msgstr ""
 msgid "Escaladé le"
 msgstr ""
 
-msgid "Fusionné dans"
-msgstr ""
-
 msgid "Ticket à qualifier"
 msgstr ""
 
@@ -17864,9 +17959,6 @@ msgstr ""
 msgid ""
 "Le demandeur est rattaché au client s'il ne l'est pas encore. Ce bandeau "
 "disparaît une fois le ticket qualifié."
-msgstr ""
-
-msgid "Réponse"
 msgstr ""
 
 msgid "Type de message"
@@ -17906,9 +17998,6 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-msgid "Puis"
-msgstr ""
-
 msgid ""
 "Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure "
 "(1 h minimum sur place). Décoché : le chrono continue."
@@ -17932,12 +18021,32 @@ msgstr ""
 msgid "Ajouter à la note privée"
 msgstr ""
 
+msgid "Envoyer sans changer le statut"
+msgstr ""
+
+msgid "Envoyer et changer le statut"
+msgstr ""
+
+msgid "Ajouter à la note et passer en"
+msgstr ""
+
+msgid "Envoyer et passer en"
+msgstr ""
+
+#, python-format
+msgid "Envoyer et passer en « %(libelle)s »"
+msgstr ""
+
+#, python-format
+msgid "Ajouter à la note et passer en « %(libelle)s »"
+msgstr ""
+
+msgid "arrête le chrono"
+msgstr ""
+
 msgid ""
 "Ticket fermé. Si le client écrit à nouveau, un nouveau ticket lié sera "
 "ouvert."
-msgstr ""
-
-msgid "1re réponse"
 msgstr ""
 
 #, python-format
@@ -18074,9 +18183,6 @@ msgstr ""
 msgid "Ajouter du temps"
 msgstr ""
 
-msgid "Tickets liés"
-msgstr ""
-
 msgid "Référence du ticket"
 msgstr ""
 
@@ -18103,6 +18209,106 @@ msgid "Créer le ticket"
 msgstr ""
 
 msgid ""
+"Export complet d'un ticket de support, destiné à être lu par un assistant "
+"IA. Il contient des notes internes et la note privée de l'équipe : ne le "
+"transmettez pas au client."
+msgstr ""
+
+msgid ""
+"Export d'un ticket de support, destiné à être lu par un assistant IA. Il ne "
+"contient que les échanges visibles du client."
+msgstr ""
+
+#, python-format
+msgid "Prestataire : %(societe)s. Exporté le %(quand)s."
+msgstr ""
+
+msgid "non rattaché"
+msgstr ""
+
+msgid "Demande initiale"
+msgstr ""
+
+msgid "Échanges"
+msgstr ""
+
+msgid "Pièces jointes (non incluses) :"
+msgstr ""
+
+msgid "Aucun échange pour l'instant."
+msgstr ""
+
+msgid "Note privée de l'équipe"
+msgstr ""
+
+msgid "Pas de note privée."
+msgstr ""
+
+msgid "Intervenant"
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Réel"
+msgstr ""
+
+msgid "Décompté"
+msgstr ""
+
+msgid "Total décompté"
+msgstr ""
+
+msgid "Aucun temps saisi."
+msgstr ""
+
+msgid "Document interne"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Ticket de support"
+msgstr ""
+
+msgid "Version complète · usage interne"
+msgstr ""
+
+msgid "Récapitulatif"
+msgstr ""
+
+#, python-format
+msgid "Priorité %(p)s"
+msgstr ""
+
+#, python-format
+msgid "Client · %(code)s"
+msgstr ""
+
+#, python-format
+msgid "Modifiée le %(quand)s par %(par)s"
+msgstr ""
+
+#, python-format
+msgid "Modifiée le %(quand)s"
+msgstr ""
+
+msgid "non facturable"
+msgstr ""
+
+msgid "Suivi interne"
+msgstr ""
+
+msgid ""
+"Document interne : il contient les notes internes et la note privée du "
+"ticket. Ne le transmettez pas au client."
+msgstr ""
+
+#, python-format
+msgid "Exporté le %(quand)s depuis le logiciel de support de %(societe)s."
+msgstr ""
+
+msgid ""
 "Demandes de support de tous les canaux : mail, portail, téléphone, sur place."
 msgstr ""
 
@@ -18115,13 +18321,7 @@ msgstr ""
 msgid "Toutes priorités"
 msgstr ""
 
-msgid "Catégorie"
-msgstr ""
-
 msgid "Toutes catégories"
-msgstr ""
-
-msgid "Intervenant"
 msgstr ""
 
 msgid "Non assignés"

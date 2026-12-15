@@ -88,7 +88,7 @@ class CentreAideTests(TestCase):
         admin = User.objects.create_superuser("admin", "a@example.com", "x")
         self.client.force_login(admin)
         reponse = self.client.get(reverse("installation_etape", args=["identite"]))
-        self.assertContains(reponse, 'class="bulle"')
+        self.assertContains(reponse, 'class="aide-bulle"')
         self.assertContains(reponse, "/aide/identite/#authentik-recommande")
         self.assertContains(reponse, "/aide/connexion-locale/")
 
@@ -98,3 +98,15 @@ class CentreAideTests(TestCase):
         reponse = self.client.get(reverse("integration", args=["pennylane"]))
         self.assertContains(reponse, "/aide/integrations/pennylane/")
         self.assertContains(reponse, "/aide/integrations/README/#poser-un-secret")
+
+
+class BullesAideSansCollisionTests(TestCase):
+    """Les bulles d'aide ne doivent pas réutiliser les classes .bulle / .bulle-corps
+    du fil des tickets : sinon le texte des messages s'affiche en carte flottante."""
+
+    def test_css_global_ne_redefinit_pas_les_bulles_du_fil(self):
+        import re
+        from pathlib import Path
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / "static" / "zapram" / "crm.css").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"(^|[\s,}])\.bulle(-corps|--[a-z-]+)?[\s{:\[>,.]", css, re.M))
