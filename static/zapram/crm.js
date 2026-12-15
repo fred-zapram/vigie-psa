@@ -71,7 +71,7 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
 
   /* Menus <details> : se ferment au clic ailleurs ou avec Échap */
   document.addEventListener("click", function (e) {
-    document.querySelectorAll("details.menu[open], details.bulle[open], .onglets-mobile details[open]").forEach(function (d) {
+    document.querySelectorAll("details.menu[open], details.aide-bulle[open], .onglets-mobile details[open]").forEach(function (d) {
       if (!d.contains(e.target)) d.removeAttribute("open");
     });
   });
@@ -356,7 +356,8 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
   document.querySelectorAll("[data-chrono]").forEach(function (el) {
     var aff = el.querySelector("[data-chrono-temps]");
     if (!aff) return;
-    compteurs.push({ el: el, aff: aff, depart: Date.now() - (parseInt(el.dataset.secondes, 10) || 0) * 1000,
+    compteurs.push({ el: el, aff: aff, id: el.dataset.chronoId || "",
+                     depart: Date.now() - (parseInt(el.dataset.secondes, 10) || 0) * 1000,
                      marche: el.dataset.marche === "1", min: el.querySelector("[data-chrono-minutes]") });
   });
   function texte(s) {
@@ -372,21 +373,70 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
       if (c.min && !c.min.dataset.touche) c.min.value = Math.max(1, Math.round(s / 60));
     });
   }
-  if (compteurs.some(function (c) { return c.marche; })) setInterval(tic, 1000);
+  if (compteurs.length) setInterval(tic, 1000);
   document.querySelectorAll("[data-chrono-minutes]").forEach(function (i) {
     i.addEventListener("input", function () { i.dataset.touche = "1"; });
   });
 
-  /* « Arrêter » déplie le formulaire d'enregistrement du temps. */
+  /* Un chrono passe en marche ou en pause : panneau, pastille de l'en-tête et liste des chronos suivent. */
+  function marquer(el, marche) {
+    el.dataset.marche = marche ? "1" : "";
+    if (el.classList.contains("chrono")) el.classList.toggle("chrono--marche", marche);
+    if (el.classList.contains("chrono-pastille")) el.classList.toggle("chrono-pastille--marche", marche);
+  }
+  function appliquer(id, marche, secondes) {
+    document.querySelectorAll("[data-chrono-id]").forEach(function (el) {
+      if (el.dataset.chronoId === id) marquer(el, marche);
+      else if (marche) marquer(el, false);  // un seul chrono tourne à la fois
+    });
+    compteurs.forEach(function (c) {
+      if (c.id === id) {
+        c.marche = marche;
+        c.depart = Date.now() - secondes * 1000;
+        c.aff.textContent = texte(secondes);
+        if (c.min && !c.min.dataset.touche) c.min.value = Math.max(1, Math.round(secondes / 60));
+      } else if (marche) {
+        c.marche = false;
+      }
+    });
+  }
+
+  /* Pause et Reprendre en arrière-plan : pas de rechargement, donc rien de perdu dans la réponse
+     ou la note en cours de saisie, et pas d'alerte « quitter la page ». */
+  document.querySelectorAll("[data-chrono-bascule]").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      if (!window.fetch || !window.FormData) return;
+      e.preventDefault();
+      var bouton = f.querySelector("button");
+      if (bouton) bouton.disabled = true;
+      fetch(f.action, { method: "POST", body: new FormData(f), credentials: "same-origin",
+                        headers: { "X-Requested-With": "fetch", "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (j) {
+          if (j.etat === "aucun") { window.location.reload(); return; }
+          appliquer(String(j.id), j.etat === "marche", j.secondes || 0);
+          var cible = f.parentNode.querySelector(j.etat === "marche" ? ".chrono-si-marche button" : ".chrono-si-pause button");
+          if (cible) cible.focus();
+        })
+        .catch(function () { f.submit(); })
+        .then(function () { if (bouton) bouton.disabled = false; });
+    });
+  });
+
+  /* « Ajuster » déplie la durée, le mode et la description avant d'arrêter ; « Arrêter » compte directement. */
   document.querySelectorAll("[data-chrono-arret]").forEach(function (b) {
     var f = document.getElementById(b.getAttribute("aria-controls"));
     if (!f) return;
+    function ouvrir(oui) {
+      f.hidden = !oui;
+      b.setAttribute("aria-expanded", oui ? "true" : "false");
+    }
     b.addEventListener("click", function () {
-      var ouvert = f.hidden;
-      f.hidden = !ouvert;
-      b.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      if (ouvert) { var m = f.querySelector("[data-chrono-minutes]"); if (m) m.focus(); }
+      ouvrir(f.hidden);
+      if (!f.hidden) { var m = f.querySelector("[data-chrono-minutes]"); if (m) m.focus(); }
     });
+    // Durée effacée puis panneau refermé : on le rouvre pour montrer ce qui bloque.
+    f.addEventListener("invalid", function () { ouvrir(true); }, true);
   });
 
   /* Invitation flottante : « Pas maintenant » ou Échap la masque pour cette fiche jusqu'à la fin de la session. */

@@ -798,6 +798,9 @@ a.indicateur[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .chrono--marche { border-color: var(--alerte); box-shadow: 0 0 0 3px var(--alerte-fond), var(--ombre); }
 .chrono--marche .chrono-icone { background: var(--alerte-fond); color: var(--alerte); }
 .chrono--marche .chrono-temps { color: var(--alerte); }
+/* Un seul gabarit pour les deux états : Pause/Reprendre basculent sans recharger la page. */
+[data-marche="1"] .chrono-si-pause, [data-marche=""] .chrono-si-marche { display: none !important; }
+.chrono-pastille > .chrono-si-marche, .chrono-pastille > .chrono-si-pause, .chrono-lien-etat > span { display: inline-flex; }
 .chrono-annonce { display: none; color: var(--alerte); font-weight: 550; }
 .chrono--arret-prevu .chrono-annonce { display: inline; }
 .bouton--vif { background: var(--alerte); border-color: var(--alerte); color: var(--surface); }
@@ -1048,22 +1051,23 @@ a.indicateur[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
   .aide-sommaire { grid-template-columns: minmax(0, 1fr); }
   .aide-prose { padding: 16px; }
 }
-.bulle { display: inline-block; position: relative; vertical-align: middle; margin-left: 4px; }
-.bulle > summary { list-style: none; cursor: pointer; width: 18px; height: 18px; border-radius: 50%; display: inline-grid;
+/* Bulles d'aide « i » : classes préfixées aide- pour ne pas toucher aux bulles du fil des tickets (support.css) */
+.aide-bulle { display: inline-block; position: relative; vertical-align: middle; margin-left: 4px; }
+.aide-bulle > summary { list-style: none; cursor: pointer; width: 18px; height: 18px; border-radius: 50%; display: inline-grid;
   place-items: center; font: 700 11.5px/1 Georgia, "Times New Roman", serif; font-style: italic;
   color: var(--info); background: var(--info-fond); border: 1px solid transparent; user-select: none; }
-.bulle > summary::-webkit-details-marker { display: none; }
-.bulle > summary:hover, .bulle[open] > summary { border-color: var(--info); }
-.bulle > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bulle-corps { position: absolute; z-index: 30; top: 24px; left: -8px; width: min(340px, 78vw); padding: 11px 13px;
+.aide-bulle > summary::-webkit-details-marker { display: none; }
+.aide-bulle > summary:hover, .aide-bulle[open] > summary { border-color: var(--info); }
+.aide-bulle > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.aide-bulle-corps { position: absolute; z-index: 30; top: 24px; left: -8px; width: min(340px, 78vw); padding: 11px 13px;
   background: var(--surface); border: 1px solid var(--trait-fort); border-radius: var(--rayon-petit);
   box-shadow: var(--ombre-haute); font: 400 13.5px/1.5 Inter, system-ui, sans-serif; color: var(--texte); text-align: left;
   white-space: normal; letter-spacing: 0; text-transform: none; }
-.bulle-corps p { margin: 0 0 .5em; }
-.bulle-corps > :last-child { margin-bottom: 0; }
-.bulle-corps a { font-weight: 600; }
-.bulle--droite .bulle-corps { left: auto; right: -8px; }
+.aide-bulle-corps p { margin: 0 0 .5em; }
+.aide-bulle-corps > :last-child { margin-bottom: 0; }
+.aide-bulle-corps a { font-weight: 600; }
+.aide-bulle--droite .aide-bulle-corps { left: auto; right: -8px; }
 @media (max-width: 700px) {
-  .bulle { position: static; }
-  .bulle-corps { left: 16px; right: 16px; width: auto; top: auto; margin-top: 6px; }
+  .aide-bulle { position: static; }
+  .aide-bulle-corps { left: 16px; right: 16px; width: auto; top: auto; margin-top: 6px; }
 }

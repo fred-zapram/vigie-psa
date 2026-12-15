@@ -1,18 +1,17 @@
 {% load espace chrono i18n %}{% if cible %}<div class="chrono-bloc">
 {% if chrono %}
-<section class="chrono{% if chrono.en_marche %} chrono--marche{% endif %}" data-chrono data-secondes="{{ chrono|secondes }}" data-marche="{{ chrono.en_marche|yesno:'1,' }}" aria-label="{% translate 'Chrono' %}">
+<section class="chrono{% if chrono.en_marche %} chrono--marche{% endif %}" data-chrono data-chrono-id="{{ chrono.pk }}" data-secondes="{{ chrono|secondes }}" data-marche="{{ chrono.en_marche|yesno:'1,' }}" aria-label="{% translate 'Chrono' %}">
   <div class="chrono-ligne">
     <span class="chrono-icone">{% icone 'chrono' 20 %}</span>
     <span class="chrono-temps" data-chrono-temps role="timer" aria-live="off">{{ chrono.duree_texte }}</span>
-    <span class="pastille {% if chrono.en_marche %}pastille--alerte{% else %}pastille--neutre{% endif %}">{% if chrono.en_marche %}{% translate "En marche" %}{% else %}{% translate "En pause" %}{% endif %}</span>
+    <span class="pastille pastille--alerte chrono-si-marche">{% translate "En marche" %}</span><span class="pastille pastille--neutre chrono-si-pause">{% translate "En pause" %}</span>
     <span class="chrono-annonce petit">{% translate "S'arrêtera à l'envoi de la réponse" %}</span>
     <div class="chrono-actions">
-      {% if chrono.en_marche %}
-      <form method="post" action="{% url 'chrono_pause' chrono.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--vif">{% icone 'pause' 15 %} {% translate "Pause" %}</button></form>
-      {% else %}
-      <form method="post" action="{% url 'chrono_reprendre' chrono.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--principal">{% icone 'lecture' 15 %} {% translate "Reprendre" %}</button></form>
-      {% endif %}
-      <button type="button" class="bouton bouton--petit" data-chrono-arret aria-expanded="false" aria-controls="chrono-arret-{{ chrono.pk }}">{% icone 'arret' 15 %} {% translate "Arrêter" %}</button>
+      {# Pause et Reprendre passent en arrière-plan : la page ne se recharge pas, rien de ce qui est en cours de saisie n'est perdu. #}
+      <form class="chrono-si-marche" method="post" action="{% url 'chrono_pause' chrono.pk %}" data-chrono-bascule>{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--vif">{% icone 'pause' 15 %} {% translate "Pause" %}</button></form>
+      <form class="chrono-si-pause" method="post" action="{% url 'chrono_reprendre' chrono.pk %}" data-chrono-bascule>{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--principal">{% icone 'lecture' 15 %} {% translate "Reprendre" %}</button></form>
+      <button class="bouton bouton--petit" form="chrono-arret-{{ chrono.pk }}" title="{% translate 'Enregistre le temps du chrono sur la fiche' %}">{% icone 'arret' 15 %} {% translate "Arrêter" %}</button>
+      <button type="button" class="bouton bouton--petit bouton--discret" data-chrono-arret aria-expanded="false" aria-controls="chrono-arret-{{ chrono.pk }}" title="{% translate 'Corriger la durée, le mode ou la description avant d’arrêter' %}">{% translate "Ajuster" %}</button>
     </div>
   </div>
   <form class="chrono-arret proprietes" id="chrono-arret-{{ chrono.pk }}" method="post" action="{% url 'chrono_arreter' chrono.pk %}" hidden>{% csrf_token %}

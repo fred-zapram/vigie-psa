@@ -5,6 +5,33 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.1.0] - 2026-12-15
+
+### Ajouté
+
+- Fiche ticket : bouton **Exporter** pour télécharger le ticket entier en PDF (mis en page sur le
+  serveur, comme les devis) ou en Markdown (à donner à une IA). Deux versions au choix :
+  *Récapitulatif client* (échanges visibles du client seulement) ou *Version complète* (notes
+  internes, événements, note privée, temps passé), marquée « usage interne ».
+- Fiche ticket : le bouton **Envoyer** a une flèche qui propose « Envoyer et passer en <statut> ».
+
+### Modifié
+
+- Fiche ticket : **Envoyer** seul ne change plus le statut du ticket (avant, « En attente du client »
+  était prérempli).
+- Chrono : **Arrêter** compte la durée en un clic (à distance, facturable) ; le nouveau bouton **Ajuster** déplie la
+  durée, le mode et la description pour les corriger avant d'arrêter.
+
+### Corrigé
+
+- Fiche ticket et portail : le texte des messages (note interne, réponse, message client)
+  s'affichait dans une carte flottante qui masquait l'auteur et les pièces jointes. Les bulles
+  d'aide « i » utilisent désormais leurs propres classes (`aide-bulle`).
+- Chrono : **Pause** et **Reprendre** ne rechargent plus la fiche. Plus d'alerte « Quitter la page ? »
+  (Firefox, Chrome, Safari) quand la note privée a été modifiée, et une réponse en cours de saisie n'est plus perdue.
+- Fiche ticket : envoyer un autre formulaire (réponse, arrêt du chrono, propriétés) enregistre d'abord la note
+  privée modifiée, au lieu d'afficher l'alerte.
+
 ## [2.0.0] - 2026-12-12
 
 Version majeure : le logiciel s'appelle désormais **Vigie PSA**. Avant de mettre à jour une
@@ -298,7 +325,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/fred-zapram/vigie-psa/releases/tag/v1.0.0

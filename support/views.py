@@ -26,6 +26,8 @@ from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAge
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from .templatetags.support import TON_STATUT
+
 S = Ticket.Statut
 
 
@@ -128,6 +130,16 @@ def ticket_modifier(request, numero):
         "form": form, "titre": (_("Modifier %(reference)s") % {"reference": ticket.reference}), "retour": f"/support/{numero}/", "ticket": ticket})
 
 
+# Menu du bouton Envoyer (« Envoyer et passer en… », façon Freshservice) : les statuts dans l'ordre
+# où on s'en sert après une réponse. « Nouveau » n'y est jamais, ni le statut actuel du ticket.
+ORDRE_STATUTS_ENVOI = (S.ATTENTE_CLIENT, S.ATTENTE_TIERS, S.OUVERT, S.RESOLU, S.FERME)
+
+
+def _statuts_envoi(t):
+    return [(v, Ticket.Statut(v).label, TON_STATUT.get(v, "neutre"), v in Ticket.STATUTS_TERMINES)
+            for v in ORDRE_STATUTS_ENVOI if v != t.statut]
+
+
 @ecran
 def ticket(request, numero):
     t = get_object_or_404(Ticket.objects.select_related("client", "demandeur", "assigne", "site", "sla", "contrat",
@@ -159,7 +171,7 @@ def ticket(request, numero):
                                 if par_chrono else "."))
             return redirect("ticket", numero=numero)
     else:
-        form = ReponseForm(initial={"statut": S.ATTENTE_CLIENT if t.statut != S.ATTENTE_TIERS else ""})
+        form = ReponseForm()
     fil = (t.messages.select_related("auteur", "auteur_contact").prefetch_related("pieces_jointes"))
     forfait = t.contrat if t.mode_facturation == "forfait" else (
         t.forfait_actif() if t.mode_facturation == "mensuel" and not t.contrat_id else None)
@@ -175,6 +187,7 @@ def ticket(request, numero):
         "forfait_reste": bool(forfait) and solde_forfait_minutes(forfait) > 0,
         "autres": (t.client.tickets.exclude(pk=t.pk).order_by("-numero")[:5] if t.client_id else []),
         "lies": t.lie_a.all(), "statuts": Ticket.Statut.choices, "chrono": chrono,
+        "statuts_envoi": _statuts_envoi(t),
         **_contexte_probleme(t),
         "intervenants": [u for u in t.intervenants.all() if u.pk != t.assigne_id],
         "intervenant_form": IntervenantForm(ticket=t), "assignation_form": AssignationForm(initial={"assigne": t.assigne_id}), "escalade_form": EscaladeForm(ticket=t),
@@ -185,6 +198,33 @@ def ticket(request, numero):
         "proposition_rdv": rendezvous.texte_proposition(t, request.user),
         **_contexte_note(t, request.user),
         "panneaux_integrations": panneaux_ticket(t, request)})
+
+
+@ecran
+def ticket_export(request, numero, format_):
+    """Ticket entier en PDF (mis en page sur le serveur) ou en Markdown (pour une IA).
+
+    ?version=client (par défaut) : échanges visibles du client seulement ; ?version=complete : notes
+    internes, note privée et temps passé compris.
+    """
+    from django.http import HttpResponse
+
+    from . import export
+
+    t = get_object_or_404(Ticket.objects.select_related("client", "demandeur", "assigne", "site", "sla",
+                                                        "categorie__parent", "probleme", "fusionne_dans"),
+                          numero=numero)
+    version = request.GET.get("version", "client")
+    if version not in export.VERSIONS or format_ not in ("pdf", "md"):
+        raise Http404
+    if format_ == "pdf":
+        reponse = HttpResponse(export.pdf_ticket(t, version), content_type="application/pdf")
+    else:
+        reponse = HttpResponse(export.markdown_ticket(t, version), content_type="text/markdown; charset=utf-8")
+    nom = export.nom_fichier(t, version, format_)
+    reponse["Content-Disposition"] = f'attachment; filename="{nom}"'
+    reponse["Cache-Control"] = "no-store"
+    return reponse
 
 
 def _contexte_note(t, user):
