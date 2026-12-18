@@ -78,7 +78,7 @@ vers elle. Comptez 30 minutes. Chaque étape est détaillée dans le
 **1. Récupérer le logiciel.** Une version précise, jamais la branche de développement.
 
 ```sh
-git clone --branch v2.2.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+git clone --branch v2.3.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
 cd /opt/vigie-psa
 ```
 
@@ -250,7 +250,7 @@ to it. Allow 30 minutes.
 **1. Get the software.** A tagged version, never the development branch.
 
 ```sh
-git clone --branch v2.2.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+git clone --branch v2.3.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
 cd /opt/vigie-psa
 ```
 

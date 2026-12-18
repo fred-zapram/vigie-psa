@@ -4,4 +4,4 @@ Affiché en bas du menu, dans le menu « Plus » sur téléphone et dans le cont
 À changer à chaque publication, en même temps que la section du CHANGELOG : un test vérifie que
 les deux concordent (aide/tests/test_version.py).
 """
-VERSION = "2.2.0"
+VERSION = "2.3.0"

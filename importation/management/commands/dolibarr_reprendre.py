@@ -25,7 +25,8 @@ LIBELLES = {"crees": "créés", "completes": "complétés", "inchanges": "inchan
 
 
 class Command(BaseCommand):
-    help = "Reprend les produits, clients, contacts, contrats et le parc d'un Dolibarr (essai à blanc sans --appliquer)."
+    help = ("Reprend les produits, clients, fournisseurs et prix d'achat, contacts, contrats et le parc d'un "
+            "Dolibarr (essai à blanc sans --appliquer).")
 
     def add_arguments(self, parser):
         source = parser.add_mutually_exclusive_group()

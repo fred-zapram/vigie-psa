@@ -91,7 +91,7 @@ Options disponibles :
 - `pennylane` : finance complète via Pennylane (trésorerie, factures fournisseurs, mandats de
   prélèvement, alerte impayés, export FEC). Le connecteur Pennylane de base n'en a pas besoin.
   Voir `integrations_pennylane/README.md`.
-- `reprise_dolibarr` : commande `dolibarr_reprendre` (articles, clients, contacts, contrats, parc).
+- `reprise_dolibarr` : commande `dolibarr_reprendre` (articles, clients, fournisseurs et prix d'achat, contacts, contrats, parc).
 
 Dans le code : `from installation.options import option_active` puis `option_active("achats_stock")`
 (ne pas lire `settings.PSA_OPTIONS`, qui ignore l'assistant) ; un module du catalogue des droits

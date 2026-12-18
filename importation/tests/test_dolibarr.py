@@ -10,6 +10,7 @@ from pathlib import Path
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 
+from achats.models import ArticleFournisseur, Fournisseur
 from catalogue.models import Article
 from clients.models import Client, Contact, Contrat
 from importation import dolibarr
@@ -40,7 +41,10 @@ DONNEES = {
          "note_public": "<p>Client depuis 2020</p>", "note_private": "Paie à 45 jours"},
         {"id": "11", "name": "DURAND Marie", "client": "2", "status": "1", "code_client": "CU2001-0011",
          "typent_code": "TE_PRIVATE", "email": "pas-une-adresse"},
-        {"id": "12", "name": "Grossiste Exemple", "client": "0", "fournisseur": "1"},
+        {"id": "12", "name": "Grossiste Exemple", "client": "0", "fournisseur": "1", "status": "1",
+         "code_fournisseur": "SU2001-0001", "idprof1": "987 654 321", "tva_intra": "FR 12 987654321",
+         "email": "commandes@grossiste.example", "phone": "01 00 00 00 00", "url": "www.grossiste.example",
+         "address": "1 avenue du Commerce", "zip": "69000", "town": "Lyon", "note_public": "<p>Franco 300 €</p>"},
         {"id": "13", "name": "Ancienne Boulangerie", "client": "1", "status": "0", "code_client": ""},
     ],
     "contacts": [
@@ -62,6 +66,13 @@ DONNEES = {
              "date_start": ts(date(2022, 1, 1)), "date_end": ts(date(2022, 12, 31))}]},
         {"id": "52", "socid": "99", "ref": "CT-ORPHELIN", "lines": []},
         {"id": "53", "socid": "10", "ref": "(PROV53)", "statut": "0", "lines": []},
+    ],
+    "prix_achat": [
+        {"produit_id": "2", "product_fourn_price_id": "300", "fourn_id": "12", "ref_supplier": "MBA13-GR",
+         "fourn_price": "1100.00", "fourn_qty": "1", "fourn_unitprice": "1100.00"},
+        {"produit_id": "2", "product_fourn_price_id": "301", "fourn_id": "12", "ref_supplier": "MBA13-GR-X10",
+         "fourn_price": "10500.00", "fourn_qty": "10", "fourn_unitprice": "1050.00"},
+        {"produit_id": "1", "product_fourn_price_id": "302", "fourn_id": "77", "fourn_price": "10"},
     ],
 }
 
@@ -210,7 +221,49 @@ class RepriseTests(TestCase):
         texte = self.reprendre(appliquer=False).csv()
         self.assertTrue(texte.startswith("\ufeffressource;identifiant Dolibarr;action"))
         self.assertIn("tiers;10;crees;CU2001-0010 Menuiserie Duval;", texte)
-        self.assertIn("tiers;12;ignores;Grossiste Exemple;fournisseur seul", texte)
+        self.assertIn("tiers;12;ignores;Grossiste Exemple;fournisseur seul, repris dans Achats", texte)
+        self.assertIn("fournisseurs;12;crees;Grossiste Exemple;", texte)
+
+    def test_fournisseurs_et_prix_d_achat(self):
+        rapport = self.reprendre()
+        grossiste = Fournisseur.objects.get(nom="Grossiste Exemple")
+        self.assertEqual((grossiste.siren, grossiste.tva_intracom, grossiste.email, grossiste.site_web),
+                         ("987654321", "FR12987654321", "commandes@grossiste.example", "https://www.grossiste.example"))
+        self.assertEqual(grossiste.adresse, "1 avenue du Commerce\n69000 Lyon")
+        self.assertIn("Code fournisseur Dolibarr : SU2001-0001", grossiste.notes)
+        self.assertIn("Franco 300 €", grossiste.notes)
+        self.assertFalse(Client.objects.filter(nom="Grossiste Exemple").exists())
+        tarif = ArticleFournisseur.objects.get(article__reference="MBA13", fournisseur=grossiste)
+        self.assertEqual((tarif.reference, tarif.prix_achat, tarif.principal), ("MBA13-GR", Decimal("1100.00"), True))
+        self.assertEqual(ArticleFournisseur.objects.count(), 1)
+        self.assertEqual(tarif.article.historique_prix.filter(source="import").count(), 1)
+        self.assertEqual(rapport.comptes["prix d'achat"]["ignores"], 2)  # palier de 10, fournisseur non repris
+        self.assertTrue(any("palier de 10 unités" in m for m in rapport.messages))
+
+    def test_fournisseurs_relance_et_existant(self):
+        deja = Fournisseur.objects.create(nom="Grossiste SA", siren="987654321")
+        self.reprendre()
+        rapport = self.reprendre()
+        self.assertEqual(Fournisseur.objects.count(), 1)
+        deja.refresh_from_db()
+        self.assertEqual((deja.nom, deja.email), ("Grossiste SA", "commandes@grossiste.example"))
+        self.assertEqual(rapport.comptes["fournisseurs"]["inchanges"], 1)
+        self.assertEqual(rapport.comptes["prix d'achat"]["inchanges"], 1)
+        self.assertEqual(ArticleFournisseur.objects.count(), 1)
+
+    def test_tiers_client_et_fournisseur(self):
+        donnees = {"tiers": [{"id": "1", "name": "Informatique Voisine", "client": "1", "fournisseur": "1"},
+                             {"id": "2", "name": "Ni l'un ni l'autre", "client": "0", "fournisseur": "0"}]}
+        rapport = self.reprendre(donnees)
+        self.assertTrue(Client.objects.filter(nom="Informatique Voisine").exists())
+        self.assertTrue(Fournisseur.objects.filter(nom="Informatique Voisine").exists())
+        self.assertEqual(rapport.comptes["tiers"]["ignores"], 1)
+
+    def test_fournisseurs_homonymes(self):
+        donnees = {"tiers": [{"id": "1", "name": "Distrib", "client": "0", "fournisseur": "1"},
+                             {"id": "2", "name": "Distrib", "client": "0", "fournisseur": "1"}]}
+        self.reprendre(donnees)
+        self.assertEqual(set(Fournisseur.objects.values_list("nom", flat=True)), {"Distrib", "Distrib (2)"})
 
     def test_sans_prospects(self):
         self.reprendre(prospects=False)
@@ -243,6 +296,22 @@ class SourceApiTests(TestCase):
         self.assertEqual(appels[0].get_header("Dolapikey"), "cle-fictive")
         self.assertEqual(appels[0].get_method(), "GET")
 
+    def test_prix_d_achat_par_produit(self):
+        appels = []
+
+        def ouvrir(req, timeout):
+            appels.append(req.full_url)
+            if "/products?" in req.full_url:
+                return FausseReponse(json.dumps([{"id": "7"}, {"id": "8"}]).encode())
+            if "/products/7/purchase_prices" in req.full_url:
+                return FausseReponse(json.dumps([{"fourn_id": "12", "fourn_unitprice": "5"}]).encode())
+            raise urllib.error.HTTPError(req.full_url, 404, "Not found", {}, None)
+
+        source = dolibarr.SourceApi("https://erp.exemple.fr", "cle-fictive", ouvrir=ouvrir)
+        self.assertEqual(source.lister("prix_achat"), [{"fourn_id": "12", "fourn_unitprice": "5", "produit_id": "7"}])
+        source.lister("produits")
+        self.assertEqual(sum("/products?" in u for u in appels), 1)  # produits lus une fois
+
     def test_refus_et_https(self):
         def refuse(req, timeout):
             raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, None)
@@ -264,7 +333,7 @@ class CommandeTests(TestCase):
     def test_export_puis_essai_puis_reprise(self):
         with tempfile.TemporaryDirectory() as dossier:
             comptes = dolibarr.exporter(SourceMemoire(DONNEES), dossier)
-            self.assertEqual(comptes["tiers"], 4)
+            self.assertEqual((comptes["tiers"], comptes["prix_achat"]), (4, 3))
             Path(dossier, "parc.csv").write_bytes(PARC)
             sortie = io.StringIO()
             call_command("dolibarr_reprendre", "--dossier", dossier, "--parc", f"{dossier}/parc.csv",
