@@ -5,9 +5,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
-## [2.3.0] - 2026-12-18
+## [2.2.1] - 2026-12-18
 
-Version mineure, compatible avec la 2.2.0 : aucune migration, dépendance ni variable nouvelle.
+Version corrective, compatible avec la 2.2.0 : aucune migration, dépendance ni variable nouvelle.
 
 ### Ajouté
 
@@ -400,8 +400,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...HEAD
-[2.3.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...v2.3.0
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.1...HEAD
+[2.2.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.1.0...v2.0.0

@@ -64,7 +64,7 @@ votre proxy vers `127.0.0.1:8000` (ou réglez `PSA_PORT`) en transmettant `X-For
 
 ```sh
 sudo mkdir -p /opt/vigie-psa && sudo chown "$USER": /opt/vigie-psa
-git clone --branch v2.3.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa    # une version précise, jamais main
+git clone --branch v2.2.1 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa    # une version précise, jamais main
 cd /opt/vigie-psa
 ```
 
@@ -188,7 +188,7 @@ docker compose exec -T db pg_dump -U psa -Fc psa > /var/backups/psa-$(date +%F).
 ```sh
 cd /opt/vigie-psa
 /usr/local/sbin/psa-sauvegarde               # voir exploitation.md
-git fetch --tags && git checkout v2.3.0      # lire CHANGELOG.md avant
+git fetch --tags && git checkout v2.2.1      # lire CHANGELOG.md avant
 docker compose pull
 sudo systemctl restart vigie-psa
 docker compose logs --tail 50 psa            # migrations appliquées, puis gunicorn
