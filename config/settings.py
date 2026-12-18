@@ -100,6 +100,9 @@ PSA_PORTAIL_PIED = os.environ.get("PSA_PORTAIL_PIED", "").strip()
 # Adresse du code source, proposée aux utilisateurs sur la page de connexion et le portail
 # (AGPL, article 13). Une version modifiée doit indiquer ici l'adresse de son propre code.
 PSA_SOURCE_URL = os.environ.get("PSA_SOURCE_URL", "").strip() or "https://github.com/fred-zapram/vigie-psa"
+# Journal des versions publiées, lu par Réglages › Mises à jour (bouton « Rechercher des mises à jour »).
+# Vide : le CHANGELOG.md de la branche par défaut de PSA_SOURCE_URL quand c'est un dépôt GitHub.
+PSA_MISES_A_JOUR_JOURNAL = os.environ.get("PSA_MISES_A_JOUR_JOURNAL", "").strip()
 # Options activées à l'installation (liste séparée par des virgules, vide = aucune) :
 # achats_stock, contrats_recurrents, controle_parc, reprise_dolibarr, pennylane.
 # Les tables existent toujours ; une option absente masque ses écrans, menus et tâches.
@@ -145,6 +148,7 @@ INSTALLED_APPS = [
     "installation",
     "achats",
     "aide",
+    "mises_a_jour",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).
@@ -191,6 +195,7 @@ TEMPLATES = [
                 "commandes.context_processors.navigation",
                 "projets.context_processors.navigation",
                 "chrono.context_processors.chronos",
+                "mises_a_jour.context_processors.navigation",
                 "config.theme.contexte",
             ],
         },

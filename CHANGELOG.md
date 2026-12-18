@@ -7,8 +7,10 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [2.4.0] - 2026-12-18
 
-Version mineure, compatible avec la 2.3.0. Une migration `facturation` (0004), appliquée au démarrage.
-Aucune dépendance ni variable nouvelle.
+Version mineure, compatible avec la 2.3.0. Deux migrations appliquées au démarrage : `facturation` 0004
+et la nouvelle app `mises_a_jour` 0001. Aucune dépendance ni variable obligatoire. Pour programmer les
+déploiements depuis l'écran : tâche planifiée `mises_a_jour` chaque minute (déjà dans le service `taches`
+de Docker Compose) et un webhook de redéploiement, voir [docs/mises-a-jour.md](docs/mises-a-jour.md).
 
 ### Ajouté
 
@@ -27,6 +29,16 @@ Aucune dépendance ni variable nouvelle.
 - Clients › **Archivés** (anciens clients, dont les tiers clos repris de Dolibarr) : bouton
   **Modifier** qui affiche des cases à cocher pour **supprimer définitivement** plusieurs clients
   d'un coup. Leurs sites, notes, domaines et les contacts qui ne suivaient qu'eux partent avec eux.
+- **Réglages › Mises à jour** (administrateurs) : bouton **Rechercher des mises à jour**, qui compare la
+  version installée au journal des versions publié (le CHANGELOG.md du dépôt, ou `PSA_MISES_A_JOUR_JOURNAL`)
+  et affiche les nouveautés de chaque version plus récente. Le même bouton est sur le journal des
+  versions du centre d'aide. Recherche automatique une fois par jour : le numéro de la nouvelle version
+  s'affiche en pastille dans le menu.
+- **Programmer le déploiement** à une date et une heure, ou **Déployer maintenant** : le PSA appelle le
+  webhook de redéploiement de votre plateforme (Coolify, Portainer, serveur de webhooks de la machine
+  avec Docker Compose…). Adresse et jeton rangés chiffrés, jamais réaffichés. Historique des
+  déploiements : Installé dès que la nouvelle version répond, À vérifier au bout d'une heure sinon.
+- `compose.yaml` : `host.docker.internal` déclaré pour joindre un serveur de webhooks sur la machine.
 
 ### Modifié
 

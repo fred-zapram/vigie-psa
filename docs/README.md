@@ -47,6 +47,7 @@ chaque intégration ouvrent directement le bon guide.
 - [Configuration : toutes les variables](configuration.md)
 - [Secrets : chiffrés sur le disque](secrets.md)
 - [Exploitation : sauvegardes, mises à jour, surveillance](exploitation.md)
+- [Mises à jour depuis l'écran : rechercher, lire, programmer](mises-a-jour.md)
 - [Langues](langues.md)
 
 ## Fonctionnement

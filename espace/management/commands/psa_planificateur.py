@@ -25,6 +25,7 @@ TACHES = (
     ("support_automatismes", 15 * 60),
     ("droits_synchroniser", 60 * 60),
     ("projets_synchroniser_agendas", 30 * 60),
+    ("mises_a_jour", 60),
 )
 
 
@@ -34,7 +35,7 @@ def taches_actives():
 
 
 class Command(BaseCommand):
-    help = "Lance les tâches planifiées du PSA (relève des mails, intégrations, automatismes, droits)."
+    help = "Lance les tâches planifiées du PSA (relève des mails, intégrations, automatismes, droits, mises à jour)."
 
     def add_arguments(self, parser):
         parser.add_argument("--une-fois", action="store_true", help="Lancer chaque tâche une fois puis s'arrêter.")

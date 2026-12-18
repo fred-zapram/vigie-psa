@@ -37,7 +37,8 @@ class VersionTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, f"Version installée : {VERSION}.")
         a = rendu.journal()
-        self.assertTrue(a.plan[0][1].startswith(VERSION), a.plan[:2])  # la plus récente en premier
+        publiees = [p for p in a.plan if p[0] != "non-publie"]  # « Non publié » rempli entre deux versions
+        self.assertTrue(publiees[0][1].startswith(VERSION), a.plan[:2])  # la plus récente en premier
         self.assertIn('href="/aide/langues/"', a.html)  # lien vers docs/ : article du centre d'aide
         self.assertTrue(a.source.endswith("/blob/main/CHANGELOG.md"))
 
