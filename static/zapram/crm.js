@@ -612,6 +612,30 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
   });
 })();
 
+/* Sélection par cases à cocher dans une liste (clients archivés à supprimer…) :
+   « tout sélectionner » et bouton d'action actif seulement quand une case est cochée. */
+(function () {
+  document.querySelectorAll("[data-selection]").forEach(function (form) {
+    var tout = form.querySelector("[data-selection-tout]");
+    var boutons = document.querySelectorAll('[data-selection-bouton][form="' + form.id + '"]');
+    function cases() { return form.querySelectorAll('tbody input[type="checkbox"]'); }
+    function compter() {
+      var n = form.querySelectorAll('tbody input[type="checkbox"]:checked').length;
+      boutons.forEach(function (b) {
+        b.disabled = !n;
+        var nb = b.querySelector("[data-selection-nb]");
+        if (nb) nb.textContent = n ? " (" + n + ")" : "";
+      });
+      if (tout) { tout.checked = n > 0 && n === cases().length; tout.indeterminate = n > 0 && n < cases().length; }
+    }
+    form.addEventListener("change", function (e) {
+      if (e.target === tout) cases().forEach(function (c) { c.checked = tout.checked; });
+      compter();
+    });
+    compter();
+  });
+})();
+
 /* Mon profil : aperçu de la photo choisie avant l'envoi. */
 (function () {
   document.querySelectorAll("[data-envoi-photo]").forEach(function (form) {

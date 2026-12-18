@@ -7,7 +7,8 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [2.4.0] - 2026-12-18
 
-Version mineure. Une migration `facturation` (0004), appliquée au démarrage. Aucune dépendance ni variable nouvelle.
+Version mineure, compatible avec la 2.3.0. Une migration `facturation` (0004), appliquée au démarrage.
+Aucune dépendance ni variable nouvelle.
 
 ### Ajouté
 
@@ -23,6 +24,23 @@ Version mineure. Une migration `facturation` (0004), appliquée au démarrage. A
     l'échéance d'un cycle (et la fin du contrat si elle est fixée) ;
   - prochaine date de facturation affichée. Une pause ou une fermeture sur une période déjà préparée
     le signale (avoir à faire).
+- Clients › **Archivés** (anciens clients, dont les tiers clos repris de Dolibarr) : bouton
+  **Modifier** qui affiche des cases à cocher pour **supprimer définitivement** plusieurs clients
+  d'un coup. Leurs sites, notes, domaines et les contacts qui ne suivaient qu'eux partent avec eux.
+
+### Modifié
+
+- Le menu Clients s'ouvre sur **Tous les clients**, sans les archivés, qui ont leur propre onglet.
+- Fiche client : le panneau **Contacts clés** ne montre plus que les contacts désignés à la main
+  (étoile, contrat ou facturation dans l'onglet Contacts) ; plus de choix automatique.
+
+### Corrigé
+
+- Supprimer un client (écran, administration ou script) n'emporte plus jamais ses **devis** ni ses
+  **contrats** : la suppression est refusée tant qu'il a des devis, contrats, factures, échéanciers,
+  bons de commande ou de livraison, tickets ou projets. Supprimer un article du catalogue laisse
+  intacts les devis, commandes et factures qui le citaient (libellé, quantité et prix sont recopiés
+  sur chaque ligne).
 
 ## [2.3.0] - 2026-12-18
 

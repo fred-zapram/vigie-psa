@@ -27,19 +27,26 @@ class ContactsClesTests(TestCase):
             p.clients.add(self.c)
             self.contacts.append(p)
 
-    def test_vue_d_ensemble_sans_etoile_montre_trois_contacts_et_le_lien(self):
+    def test_vue_d_ensemble_sans_etoile_ne_choisit_personne(self):
+        # Pas de contact clé deviné : seuls ceux désignés à la main apparaissent.
         r = self.client.get(f"/clients/{self.c.pk}/")
         self.assertContains(r, "Contacts clés")
-        self.assertContains(r, "Prénom02 Nom02")
-        self.assertNotContains(r, "Prénom03 Nom03")
+        self.assertContains(r, "Aucun contact clé désigné.")
+        self.assertNotContains(r, "Prénom00 Nom00")
         self.assertContains(r, "Tous les contacts (12)")
         self.assertContains(r, "avec l'étoile de l'onglet Contacts")
 
-    def test_manager_du_portail_passe_devant_sans_etoile(self):
+    def test_manager_du_portail_n_est_pas_contact_cle_d_office(self):
         u = User.objects.create_user("m")
         AccesPortail.objects.create(utilisateur=u, contact=self.contacts[9], voit_tout_le_client=True)
         r = self.client.get(f"/clients/{self.c.pk}/")
-        self.assertContains(r, "Prénom09 Nom09")
+        self.assertNotContains(r, "Prénom09 Nom09")
+
+    def test_client_sans_contact(self):
+        vide = Client.objects.create(nom="Sans personne")
+        r = self.client.get(f"/clients/{vide.pk}/")
+        self.assertContains(r, "Aucun contact rattaché.")
+        self.assertNotContains(r, "Aucun contact clé désigné.")
 
     def test_etoile_choisit_les_contacts_de_la_vue_d_ensemble(self):
         cible = self.contacts[7]

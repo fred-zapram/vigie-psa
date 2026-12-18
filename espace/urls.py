@@ -12,6 +12,7 @@ urlpatterns = [
     # Clients
     path("clients/", v.clients_liste, name="clients"),
     path("clients/nouveau/", v.client_formulaire, name="client_nouveau"),
+    path("clients/supprimer/", v.clients_supprimer, name="clients_supprimer"),
     path("clients/annuaire/", v.client_annuaire, name="client_annuaire"),
     path("clients/<int:pk>/", v.client_fiche, name="client"),
     path("clients/<int:pk>/contacts/", v.client_contacts, name="client_contacts"),
