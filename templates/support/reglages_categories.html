@@ -1,0 +1,32 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Catégories de tickets" %}{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">{% translate "Réglages" %}</div>
+    <h1>{% translate "Catégories de tickets" %}</h1>
+    <div class="sous">{% blocktranslate count n=total %}{{ n }} catégorie, {{ actives }} proposée(s). Deux niveaux au plus : Messagerie › Outlook.{% plural %}{{ n }} catégories, dont {{ actives }} proposées. Deux niveaux au plus : Messagerie › Outlook.{% endblocktranslate %}</div>
+  </div>
+</div>
+
+<div class="grille grille--reglages">
+  <section class="panneau" aria-labelledby="titre-arbre">
+    <h2 id="titre-arbre" class="visuellement-cache">{% translate "Catégories" %}</h2>
+    {% if arbre %}<ul class="liste arbre-categories">
+      {% for c, enfants in arbre %}
+      {% include "support/_ligne_categorie.html" with c=c niveau=1 %}
+      {% for e in enfants %}{% include "support/_ligne_categorie.html" with c=e niveau=2 parent_inactif=c.actif|yesno:",1" %}{% endfor %}
+      {% endfor %}
+    </ul>
+    {% else %}<div class="panneau-corps vide">{% translate "Aucune catégorie pour l'instant. Ajoutez la première avec le formulaire." %}</div>{% endif %}
+  </section>
+
+  <form class="panneau proprietes formulaire-categorie" method="post" action="{% if instance %}{% url 'reglages_categorie' instance.pk %}{% else %}{% url 'reglages_categories' %}{% endif %}" id="formulaire">{% csrf_token %}
+    <div class="panneau-tete"><h2>{% if instance %}{% blocktranslate with nom=instance.nom %}Modifier « {{ nom }} »{% endblocktranslate %}{% else %}{% translate "Ajouter une catégorie" %}{% endif %}</h2>
+      {% if instance %}<a class="discret petit" href="{% url 'reglages_categories' %}">{% translate "Annuler" %}</a>{% endif %}</div>
+    {% include "espace/_formulaire.html" with form=form %}
+    <div class="panneau-corps" style="padding-top:0"><button class="bouton bouton--principal">{% if instance %}{% translate "Enregistrer" %}{% else %}{% icone 'plus' 16 %} {% translate "Ajouter" %}{% endif %}</button></div>
+  </form>
+</div>
+{% endblock %}

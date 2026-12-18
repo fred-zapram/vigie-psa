@@ -5,8 +5,11 @@
 <article class="panneau"><div class="panneau-corps" style="padding:28px">
   <div class="surtitre discret petit" style="margin-bottom:8px"><a href="{% url 'portail_aide' %}">{% translate "Aide" %}</a>{% if a.rubrique %} › {{ a.rubrique }}{% endif %}</div>
   <h1 style="margin-bottom:16px">{{ a.titre }}</h1>
-  <div class="article-texte">{{ a.contenu|linebreaks }}</div>
-  <div class="discret petit" style="margin-top:20px">{% blocktranslate with modifie_le_date=a.modifie_le|date:"DATE_FORMAT" %}Mis à jour le {{ modifie_le_date }}{% endblocktranslate %}</div>
+  <div class="{% if a.format == 'html' %}article-html{% else %}article-texte{% endif %}">{{ a.contenu_html }}</div>
+  <div class="discret petit article-pied">
+    <span>{% blocktranslate with modifie_le_date=a.modifie_le|date:"DATE_FORMAT" %}Mis à jour le {{ modifie_le_date }}{% endblocktranslate %}</span>
+    <a href="{% url 'portail_article_pdf' a.slug %}">{% icone 'importer' 14 %} {% translate "Télécharger en PDF" %}</a>
+  </div>
 </div>
 <form method="post" class="form-pied" style="flex-wrap:wrap">{% csrf_token %}
   <span>{% translate "Ce guide vous a-t-il aidé ?" %}</span>

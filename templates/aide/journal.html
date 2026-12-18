@@ -1,0 +1,19 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Journal des versions" %} · {% translate "Centre d'aide" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'aide' %}">{% translate "Centre d'aide" %}</a></div>
+    <h1>{% translate "Journal des versions" %}</h1>
+    <div class="sous">{% blocktranslate %}Version installée : {{ version }}. Ce qui a changé, version par version, de la plus récente à la plus ancienne.{% endblocktranslate %}</div>
+  </div>
+  <div class="boutons"><a class="bouton bouton--discret" href="{{ article.source }}" target="_blank" rel="noopener noreferrer">{% translate "Voir sur le dépôt" %}</a></div>
+</div>
+<div class="aide-article">
+  <article class="panneau aide-prose" lang="fr">{{ article.html|safe }}</article>
+  {% if article.plan %}<nav class="aide-plan" aria-label="{% translate 'Versions' %}">
+    <b>{% translate "Versions" %}</b>
+    <ol>{% for ancre, titre in article.plan %}<li><a href="#{{ ancre }}">{{ titre }}</a></li>{% endfor %}</ol>
+  </nav>{% endif %}
+</div>
+{% endblock %}

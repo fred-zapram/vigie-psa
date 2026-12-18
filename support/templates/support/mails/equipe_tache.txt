@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{{ ticket.reference }} · {{ ticket.client|default:_("client à qualifier") }} · {{ ticket.sujet }}
+{% if auteur %}{% blocktranslate with nom=auteur.get_full_name|default:auteur.get_username %}{{ nom }} vous a confié une tâche sur ce ticket :{% endblocktranslate %}{% else %}{% translate "Une tâche vous est confiée sur ce ticket :" %}{% endif %}
+
+{{ tache.titre }}{% if tache.echeance %}
+{% blocktranslate with echeance=tache.echeance|date:"l j F" %}À faire pour le {{ echeance }}.{% endblocktranslate %}{% endif %}
+
+{% blocktranslate with numero=ticket.numero %}{{ crm }}/support/{{ numero }}/#taches{% endblocktranslate %}
+{% blocktranslate %}Toutes vos tâches : {{ crm }}/support/taches/{% endblocktranslate %}{% endautoescape %}

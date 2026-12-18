@@ -1,0 +1,165 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">{% for nom, url in fil %}<a href="{{ url }}">{{ nom }}</a> <span>›</span>{% endfor %}</div>
+    <h1>{{ titre }}</h1>
+  </div>
+  {% if article %}<div class="boutons">{% include "support/_menu_export_article.html" %}</div>{% endif %}
+</div>
+<form method="post" class="panneau formulaire kb-formulaire" novalidate data-apercu="{% url 'article_apercu' %}">{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+
+  <div class="form-section kb-contenu">
+    <div class="kb-contenu-tete">
+      <h2 id="kb-contenu-titre">{% translate "Contenu" %}</h2>
+      <div class="onglets kb-format" role="radiogroup" aria-labelledby="kb-contenu-titre">
+        {% for choix in form.format %}<label class="kb-format-choix">{{ choix.tag }}<span>{{ choix.choice_label }}</span></label>{% endfor %}
+      </div>
+    </div>
+    {% for e in form.format.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+
+    <div class="kb-outils" data-kb-html hidden>
+      <div class="onglets kb-vues" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-kb-vue="code">{% translate "Code HTML" %}</button>
+        <button type="button" role="tab" aria-selected="false" data-kb-vue="apercu">{% translate "Aperçu" %}</button>
+      </div>
+      <label class="bouton bouton--petit kb-importer">{% icone 'importer' 15 %} {% translate "Importer un fichier .html" %}
+        <input type="file" accept=".html,.htm,text/html" data-kb-fichier hidden></label>
+    </div>
+
+    <div class="kb-coller" data-kb-html hidden>
+      <div class="kb-coller-zone" contenteditable="true" role="textbox" aria-multiline="true" data-kb-coller
+           aria-label="{% translate 'Zone de collage : collez une page déjà mise en forme' %}"
+           data-placeholder="{% translate 'Collez ici une page copiée depuis un navigateur, Word, Freshservice ou une IA : sa mise en forme devient du HTML.' %}"></div>
+    </div>
+
+    <div class="zone{% if form.contenu.errors %} erreur{% endif %}" data-kb-panneau="code">
+      <label for="{{ form.contenu.id_for_label }}" class="kb-etiquette-texte">{{ form.contenu.label|capfirst }}</label>
+      {{ form.contenu }}
+      {% for e in form.contenu.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+      <div class="aide" data-kb-aide-texte>{% translate "Texte simple : une ligne vide sépare les paragraphes." %}</div>
+      <div class="aide" data-kb-aide-html hidden>{% blocktranslate %}Collez le code source, importez un fichier ou utilisez la zone de collage. Les feuilles de style de la page sont recopiées sur chaque élément, puis tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et seulement les styles de mise en forme (couleurs, polices, marges, bordures, tableaux).{% endblocktranslate %}</div>
+    </div>
+    <div class="kb-apercu" data-kb-panneau="apercu" hidden>
+      <div class="kb-apercu-alerte" data-kb-alerte hidden>{% icone 'alerte' 16 %}<span>{% translate "Des éléments non autorisés seront retirés à l'enregistrement : voici le rendu final." %}</span></div>
+      <div class="article-html" data-kb-rendu aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'autre' %}<span>{% translate "Les articles publiés apparaissent sur le portail de tous les clients, ou seulement de ceux choisis, et sont suggérés quand un client décrit un problème proche de leurs mots-clés. Les articles internes ne sont visibles que de l'équipe." %}</span></div></div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <button class="bouton" name="rester" value="1">{% translate "Enregistrer et continuer" %}</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">{% translate "Annuler" %}</a>
+    {% if article %}<button class="bouton bouton--discret bouton--danger a-droite" name="supprimer" value="1" formnovalidate data-confirmer="{% translate 'Supprimer définitivement ?' %}">{% translate "Supprimer" %}</button>{% endif %}
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}<script>
+(function () {
+  var form = document.querySelector(".kb-formulaire");
+  if (!form) return;
+  var zone = form.querySelector("textarea[name=contenu]");
+  var rendu = form.querySelector("[data-kb-rendu]");
+  var alerte = form.querySelector("[data-kb-alerte]");
+  var coller = form.querySelector("[data-kb-coller]");
+
+  // Visibilité : la liste des clients n'apparaît que pour « Certains clients seulement ».
+  var visibilite = form.querySelector("select[name=visibilite]");
+  var titreClients = document.getElementById("id_clients_titre");
+  var rangClients = titreClients && titreClients.closest(".rang");
+  function majVisibilite() {
+    if (rangClients) rangClients.hidden = visibilite.value !== "certains";
+  }
+  if (visibilite) { visibilite.addEventListener("change", majVisibilite); majVisibilite(); }
+
+  // Beaucoup de clients : un champ pour filtrer les cases.
+  var cases = rangClients ? rangClients.querySelectorAll(".case-choix") : [];
+  if (cases.length > 10) {
+    var filtre = document.createElement("input");
+    filtre.type = "search"; filtre.className = "champ kb-filtre-clients";
+    filtre.placeholder = "{{ _('Filtrer les clients…')|escapejs }}";
+    filtre.setAttribute("aria-label", filtre.placeholder);
+    rangClients.querySelector(".zone-titre").after(filtre);
+    filtre.addEventListener("input", function () {
+      var q = filtre.value.trim().toLowerCase();
+      cases.forEach(function (c) {
+        c.hidden = q && c.textContent.toLowerCase().indexOf(q) < 0 && !c.querySelector("input").checked;
+      });
+    });
+  }
+
+  // Format : texte simple ou HTML mis en forme.
+  function format() {
+    var c = form.querySelector("input[name=format]:checked");
+    return c ? c.value : "texte";
+  }
+  function vue(nom) {
+    form.querySelectorAll("[data-kb-vue]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.kbVue === nom ? "true" : "false"); });
+    form.querySelectorAll("[data-kb-panneau]").forEach(function (p) { p.hidden = p.dataset.kbPanneau !== nom; });
+    if (nom === "apercu") apercu();
+  }
+  function majFormat() {
+    var html = format() === "html";
+    form.querySelectorAll("[data-kb-html], [data-kb-aide-html]").forEach(function (e) { e.hidden = !html; });
+    form.querySelector("[data-kb-aide-texte]").hidden = html;
+    zone.classList.toggle("kb-code", html);
+    if (!html) vue("code");
+  }
+  form.querySelectorAll("input[name=format]").forEach(function (r) { r.addEventListener("change", majFormat); });
+  form.querySelectorAll("[data-kb-vue]").forEach(function (b) { b.addEventListener("click", function () { vue(b.dataset.kbVue); }); });
+  majFormat();
+  if (format() === "html" && zone.value.trim() && !zone.closest(".zone").classList.contains("erreur")) vue("apercu");
+
+  // Aperçu : le serveur nettoie et renvoie exactement ce qui sera enregistré.
+  function apercu() {
+    var donnees = new FormData();
+    donnees.append("contenu", zone.value);
+    donnees.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+    rendu.setAttribute("aria-busy", "true");
+    fetch(form.dataset.apercu, { method: "POST", body: donnees, credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        rendu.innerHTML = d.html;  // déjà nettoyé par le serveur (liste blanche)
+        alerte.hidden = !d.nettoye;
+      })
+      .finally(function () { rendu.removeAttribute("aria-busy"); });
+  }
+
+  function inserer(source) {
+    zone.value = zone.value.trim() ? zone.value.replace(/\s*$/, "\n\n") + source : source;
+    var html = form.querySelector("input[name=format][value=html]");
+    if (html && !html.checked) { html.checked = true; majFormat(); }
+    vue("apercu");
+  }
+
+  // Collage d'une page mise en forme : on garde le HTML du presse-papiers, jamais ce que le navigateur en ferait.
+  coller.addEventListener("paste", function (e) {
+    var cd = e.clipboardData;
+    if (!cd) return;
+    e.preventDefault();
+    var source = cd.getData("text/html");
+    if (!source) {
+      var t = document.createElement("div");
+      t.textContent = cd.getData("text/plain");
+      source = t.innerHTML.split(/\n{2,}/).map(function (p) { return "<p>" + p.replace(/\n/g, "<br>") + "</p>"; }).join("\n");
+    }
+    source = source.replace(/^[\s\S]*<!--StartFragment-->/, "").replace(/<!--EndFragment-->[\s\S]*$/, "");
+    inserer(source.trim());
+    coller.innerHTML = "";
+  });
+  coller.addEventListener("drop", function (e) { e.preventDefault(); });
+
+  form.querySelector("[data-kb-fichier]").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var lecteur = new FileReader();
+    lecteur.onload = function () { inserer(String(lecteur.result)); e.target.value = ""; };
+    lecteur.readAsText(f);
+  });
+})();
+</script>{% endblock %}

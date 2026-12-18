@@ -69,7 +69,8 @@ Un test ne dépend jamais d'une vraie adresse, d'un vrai nom ou d'un vrai client
 
 ## Publier une version
 
-1. Mettre à jour `CHANGELOG.md` (section « Non publié » renommée en numéro de version).
+1. Mettre à jour `CHANGELOG.md` (section « Non publié » renommée en numéro de version) et le numéro
+   de `config/version.py`, affiché en bas du menu : un test vérifie qu'ils concordent.
 2. Étiqueter : `git tag -s v1.2.0 && git push origin v1.2.0`.
 3. Le workflow `image.yml` publie `ghcr.io/fred-zapram/vigie-psa:1.2.0`, `1.2` et `latest`,
    avec provenance et liste des composants (SBOM).

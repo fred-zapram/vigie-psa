@@ -1,0 +1,13 @@
+{% load espace i18n %}<li class="categorie-ligne categorie-ligne--n{{ niveau }}{% if not c.actif or parent_inactif %} categorie-ligne--inactive{% endif %}{% if instance and instance.pk == c.pk %} categorie-ligne--choisie{% endif %}">
+  <div class="corps">
+    <a class="titre" href="{% url 'reglages_categorie' c.pk %}#formulaire">{{ c.nom }}</a>
+    {% if not c.actif %}<span class="pastille pastille--neutre pastille--mini">{% translate "Désactivée" %}</span>{% elif parent_inactif %}<span class="pastille pastille--neutre pastille--mini" title="{% translate 'La catégorie parente est désactivée' %}">{% translate "Masquée" %}</span>{% endif %}
+    {% if not c.visible_portail %}<span class="pastille pastille--attention pastille--mini" title="{% translate 'Pas proposée aux clients sur le portail' %}">{% translate "Équipe seulement" %}</span>{% endif %}
+    <div class="meta">{% if c.n_tickets %}<a href="{% url 'tickets' %}?vue=tous&amp;categorie={{ c.pk }}">{% blocktranslate count n=c.n_tickets %}{{ n }} ticket{% plural %}{{ n }} tickets{% endblocktranslate %}</a>{% if c.n_ouverts %} · {% blocktranslate count n=c.n_ouverts %}{{ n }} ouvert{% plural %}{{ n }} ouverts{% endblocktranslate %}{% endif %}{% else %}{% translate "Aucun ticket" %}{% endif %} · {% blocktranslate with rang=c.ordre %}rang {{ rang }}{% endblocktranslate %}</div>
+  </div>
+  <div class="categorie-actions">
+    {% if niveau == 1 %}<a class="bouton bouton--petit bouton--discret" href="{% url 'reglages_categories' %}?parent={{ c.pk }}#formulaire" title="{% blocktranslate with nom=c.nom %}Ajouter une sous-catégorie à « {{ nom }} »{% endblocktranslate %}">{% icone 'plus' 14 %}<span class="masque-mobile"> {% translate "Sous-catégorie" %}</span></a>{% endif %}
+    <form method="post" action="{% url 'reglages_categorie_activer' c.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret">{% if c.actif %}{% translate "Désactiver" %}{% else %}{% translate "Réactiver" %}{% endif %}</button></form>
+    {% if not c.n_tickets %}<form method="post" action="{% url 'reglages_categorie_supprimer' c.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--icone" data-confirmer="{% translate 'Supprimer cette catégorie (et ses sous-catégories) ?' %}" aria-label="{% blocktranslate with nom=c.nom %}Supprimer « {{ nom }} »{% endblocktranslate %}" title="{% translate 'Supprimer' %}">{% translate "×" %}</button></form>{% endif %}
+  </div>
+</li>

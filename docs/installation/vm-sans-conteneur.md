@@ -32,7 +32,7 @@ renouveler. PostgreSQL n'écoute que sur `localhost` par défaut : n'y changez r
 ## 3. Code
 
 ```sh
-sudo git clone --branch v2.1.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+sudo git clone --branch v2.2.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
 sudo chown -R psa: /opt/vigie-psa
 cd /opt/vigie-psa
 sudo -u psa python3.12 -m venv .venv
@@ -126,7 +126,7 @@ psa.example.com, support.example.com {
 
 ```sh
 cd /opt/vigie-psa
-sudo -u psa git fetch --tags && sudo -u psa git checkout v2.1.0        # lire CHANGELOG.md avant
+sudo -u psa git fetch --tags && sudo -u psa git checkout v2.2.0        # lire CHANGELOG.md avant
 sudo -u psa .venv/bin/pip install -r requirements.txt
 sudo install -m 755 outils/psa-secrets outils/psa-manage /usr/local/sbin/
 sudo cp systemd/vigie-psa.service systemd/vigie-psa-taches.service /etc/systemd/system/ && sudo systemctl daemon-reload

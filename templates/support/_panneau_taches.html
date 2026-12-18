@@ -1,0 +1,49 @@
+{% load espace i18n %}{# Tâches de ticket : actions à faire pour ce ticket. Pas les tâches de projet (module Projets). #}
+<section class="panneau taches-ticket" id="taches" aria-labelledby="titre-taches">
+  <div class="panneau-tete"><h2 id="titre-taches">{% icone 'tache' 16 %} {% translate "Tâches" %}{% if taches %} <span class="compteur">{{ taches_faites }}/{{ taches|length }}</span>{% endif %}</h2>
+    <a class="discret petit" href="{% url 'support_taches' %}">{% translate "Toutes mes tâches" %}</a></div>
+  {% if taches %}<ul class="liste liste-taches">
+    {% for k in taches %}
+    <li class="tache-ligne{% if k.faite %} tache-ligne--faite{% endif %}">
+      <form method="post" action="{% url 'tache_ticket_cocher' k.pk %}" class="tache-case">{% csrf_token %}
+        <button class="case-tache{% if k.faite %} case-tache--faite{% endif %}" aria-pressed="{% if k.faite %}true{% else %}false{% endif %}"
+                title="{% if k.faite %}{% translate 'Rouvrir' %}{% else %}{% translate 'Marquer comme faite' %}{% endif %}"
+                aria-label="{% if k.faite %}{% blocktranslate with titre=k.titre %}Rouvrir « {{ titre }} »{% endblocktranslate %}{% else %}{% blocktranslate with titre=k.titre %}Marquer « {{ titre }} » comme faite{% endblocktranslate %}{% endif %}">{% if k.faite %}{% icone 'coche' 14 %}{% endif %}</button>
+      </form>
+      <div class="corps">
+        <span class="titre">{{ k.titre }}</span>
+        <div class="meta">{% if k.faite %}{% blocktranslate with quand=k.faite_le|date:_("j M") nom=k.faite_par|personne %}faite le {{ quand }} par {{ nom }}{% endblocktranslate %}{% else %}{% if k.assigne %}{% if k.assigne == user %}{% translate "pour moi" %}{% else %}{% blocktranslate with nom=k.assigne|personne %}pour {{ nom }}{% endblocktranslate %}{% endif %}{% else %}{% translate "pour personne" %}{% endif %}{% if k.echeance %} · <span class="{% if k.en_retard %}echeance--retard{% endif %}">{% if k.en_retard %}{% translate "en retard," %} {% endif %}{{ k.echeance|date:_("D j M") }}</span>{% endif %}{% endif %}</div>
+        {% if not k.faite %}<details class="tache-edition">
+          <summary class="petit lien-action">{% translate "Modifier" %}</summary>
+          <form method="post" action="{% url 'tache_ticket_modifier' k.pk %}" class="pile-serree tache-formulaire">{% csrf_token %}
+            <label class="discret petit" for="tache-titre-{{ k.pk }}">{% translate "Tâche" %}</label>
+            <input class="champ" id="tache-titre-{{ k.pk }}" name="titre" value="{{ k.titre }}" maxlength="200" required>
+            <div class="tache-champs">
+              <span><label class="discret petit" for="tache-pour-{{ k.pk }}">{% translate "Pour" %}</label>
+                <select class="champ" id="tache-pour-{{ k.pk }}" name="assigne"><option value="">{% translate "Personne" %}</option>{% for u in equipe_taches %}<option value="{{ u.pk }}"{% if u.pk == k.assigne_id %} selected{% endif %}>{{ u|personne }}</option>{% endfor %}</select></span>
+              <span><label class="discret petit" for="tache-echeance-{{ k.pk }}">{% translate "Échéance" %}</label>
+                <input class="champ" type="date" id="tache-echeance-{{ k.pk }}" name="echeance" value="{{ k.echeance|date:'Y-m-d' }}"></span>
+            </div>
+            <div class="tache-actions">
+              <button class="bouton bouton--petit bouton--principal">{% translate "Enregistrer" %}</button>
+              <button class="bouton bouton--petit bouton--discret" formaction="{% url 'tache_ticket_supprimer' k.pk %}" data-confirmer="{% translate 'Supprimer cette tâche ?' %}">{% translate "Supprimer" %}</button>
+            </div>
+          </form>
+        </details>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>{% endif %}
+  <form class="panneau-corps tache-ajout" method="post" action="{% url 'ticket_tache_ajouter' t.numero %}">{% csrf_token %}
+    {% with f=tache_form %}
+    <label class="visuellement-cache" for="{{ f.titre.id_for_label }}">{% translate "Nouvelle tâche" %}</label>
+    {{ f.titre }}
+    <div class="tache-champs">
+      <span><label class="discret petit" for="{{ f.assigne.id_for_label }}">{% translate "Pour" %}</label>{{ f.assigne }}</span>
+      <span><label class="discret petit" for="{{ f.echeance.id_for_label }}">{% translate "Échéance" %} <span class="discret">{% translate "(facultatif)" %}</span></label>{{ f.echeance }}</span>
+    </div>
+    <button class="bouton bouton--petit">{% icone 'plus' 14 %} {% translate "Ajouter la tâche" %}</button>
+    {% endwith %}
+    <p class="discret petit tache-note">{% translate "Visible de l'équipe seulement, jamais du client. Les tâches de projet restent dans le module Projets." %}</p>
+  </form>
+</section>

@@ -67,6 +67,63 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     barre.addEventListener("mouseover", montrer); barre.addEventListener("mouseout", cacher);
     barre.addEventListener("focusin", montrer); barre.addEventListener("focusout", cacher);
     barre.addEventListener("scroll", function () { bulle.hidden = true; });
+
+    /* Bord de la barre : glisser à la souris (ou flèches du clavier) pour régler la largeur, mémorisée
+       dans le navigateur comme le repli. Plus étroite que MIN, la barre passe en icônes seules ; tirée
+       depuis les icônes seules, elle se déplie. Double-clic : largeur d'origine. */
+    var poignee = document.querySelector("[data-barre-poignee]");
+    if (poignee) {
+      var MIN = 200, MAX = 400, DEFAUT = 236, REPLI = 140;
+      var largeur = function () {
+        var l = parseInt(getComputedStyle(racineB).getPropertyValue("--barre-large"), 10);
+        return l >= MIN && l <= MAX ? l : DEFAUT;
+      };
+      var regler = function (l) {
+        l = Math.round(Math.min(MAX, Math.max(MIN, l)));
+        racineB.style.setProperty("--barre-large", l + "px");
+        try {
+          if (l === DEFAUT) localStorage.removeItem("zapram-barre-largeur");
+          else localStorage.setItem("zapram-barre-largeur", String(l));
+        } catch (e) {}
+        aria();
+      };
+      var aria = function () {
+        poignee.setAttribute("aria-valuemin", courte() ? 68 : MIN);
+        poignee.setAttribute("aria-valuemax", MAX);
+        poignee.setAttribute("aria-valuenow", courte() ? 68 : largeur());
+      };
+      aria();
+      bascule.addEventListener("click", aria);
+      poignee.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        poignee.setPointerCapture(e.pointerId);
+        racineB.classList.add("barre-glisse"); bulle.hidden = true;
+        var suivre = function (ev) {
+          var x = ev.clientX;
+          if (courte()) { if (x > REPLI) { basculer(); regler(x); } return; }
+          if (x < REPLI) { basculer(); aria(); return; }
+          regler(x);
+        };
+        var finir = function () {
+          racineB.classList.remove("barre-glisse");
+          poignee.removeEventListener("pointermove", suivre);
+          poignee.removeEventListener("pointerup", finir);
+          poignee.removeEventListener("pointercancel", finir);
+        };
+        poignee.addEventListener("pointermove", suivre);
+        poignee.addEventListener("pointerup", finir);
+        poignee.addEventListener("pointercancel", finir);
+      });
+      poignee.addEventListener("dblclick", function () { if (courte()) basculer(); regler(DEFAUT); });
+      poignee.addEventListener("keydown", function (e) {
+        var pas = e.shiftKey ? 48 : 16;
+        if (e.key === "ArrowRight") { e.preventDefault(); if (courte()) basculer(); else regler(largeur() + pas); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); if (!courte()) { if (largeur() <= MIN) basculer(); else regler(largeur() - pas); } }
+        else if (e.key === "Home") { e.preventDefault(); if (courte()) basculer(); regler(DEFAUT); }
+        aria();
+      });
+    }
   }
 
   /* Menus <details> : se ferment au clic ailleurs ou avec Échap */

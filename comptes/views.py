@@ -20,6 +20,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
+from config.version import VERSION
+
 from . import connexion, methodes, totp
 from .connexion import T
 from .invitations import jeton_mot_de_passe
@@ -34,7 +36,7 @@ def sante(request):
     try:
         with base.cursor() as c:
             c.execute("SELECT 1")
-        return JsonResponse({"etat": "ok"})
+        return JsonResponse({"etat": "ok", "version": VERSION})
     except Exception:  # noqa: BLE001
         return JsonResponse({"etat": _("base injoignable")}, status=503)
 

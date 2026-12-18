@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
+from config.version import VERSION
 from comptes.oidc import AuthentikBackend
 
 
@@ -53,7 +54,7 @@ class SanteTests(TestCase):
     def test_sante(self):
         r = self.client.get("/sante/")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json(), {"etat": "ok"})
+        self.assertEqual(r.json(), {"etat": "ok", "version": VERSION})
 
 
 @override_settings(ALLOWED_HOSTS=["app.exemple.fr"])

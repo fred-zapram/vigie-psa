@@ -1,9 +1,10 @@
 {% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{% translate "Base de connaissances" %}{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div><h1>{% translate "Base de connaissances" %}</h1><div class="sous">{% translate "Les articles publiés pour les clients sont lisibles sur le portail et suggérés pendant la saisie d'une demande." %}</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'article_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouvel article" %}</a></div>
+  <div class="boutons">{% if articles %}{% include "support/_menu_export_articles.html" %}{% endif %}<a class="bouton bouton--principal" href="{% url 'article_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouvel article" %}</a></div>
 </div>
 <form class="filtres" method="get"><input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Rechercher un article…' %}" aria-label="{% translate 'Rechercher' %}"></form>
 <div class="panneau tableau-cadre">
@@ -13,7 +14,7 @@
     {% for a in articles %}<tr>
       <td><a class="lien-ligne" href="{% url 'article_modifier' a.pk %}">{{ a.titre }}</a><div class="sous-ligne">{{ a.rubrique|default:_("Sans rubrique") }}</div></td>
       <td>{% if a.statut == 'publie' %}<span class="pastille pastille--ok">{% translate "Publié" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Brouillon" %}</span>{% endif %}</td>
-      <td class="masque-mobile">{% if a.visibilite == 'clients' %}{% translate "Clients" %}{% else %}{% translate "Équipe" %}{% endif %}</td>
+      <td class="masque-mobile">{% if a.visibilite == 'clients' %}{% translate "Tous les clients" %}{% elif a.visibilite == 'certains' %}{% with noms=a.clients.all %}<span title="{{ noms|join:', ' }}">{% blocktranslate count n=noms|length %}{{ n }} client{% plural %}{{ n }} clients{% endblocktranslate %}</span>{% endwith %}{% else %}{% translate "Équipe" %}{% endif %}{% if a.format == 'html' %} <span class="pastille pastille--neutre kb-pastille-html">HTML</span>{% endif %}</td>
       <td class="nombre masque-mobile">{{ a.vues }}</td>
       <td class="nombre masque-mobile">{% if a.utile_oui or a.utile_non %}{{ a.utile_oui }} / {{ a.utile_oui|add:a.utile_non }}{% else %}<span class="discret">—</span>{% endif %}</td>
       <td class="masque-mobile discret">{{ a.modifie_le|relatif }}</td>

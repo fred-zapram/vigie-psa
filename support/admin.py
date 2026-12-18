@@ -11,8 +11,8 @@ from django.utils.translation import gettext_lazy as _
 
 @admin.register(Categorie)
 class CategorieAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "visible_portail", "ordre"]
-    list_editable = ["visible_portail", "ordre"]
+    list_display = ["__str__", "visible_portail", "actif", "ordre"]
+    list_editable = ["visible_portail", "actif", "ordre"]
     list_filter = ["parent"]
 
 

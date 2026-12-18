@@ -35,6 +35,7 @@ urlpatterns = [
     path("preferences/langue/", include("langues.urls")),
     path("aide/suggestions/", p.suggestions, name="portail_suggestions"),
     path("aide/<slug:slug>/", p.article, name="portail_article"),
+    path("aide/<slug:slug>/pdf/", p.article_pdf, name="portail_article_pdf"),
 ]
 
 if settings.SUPPORT_OIDC_ACTIVE:

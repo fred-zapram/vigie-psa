@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:24+0100\n"
+"POT-Creation-Date: 2026-12-18 09:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -514,10 +514,8 @@ msgstr ""
 msgid "forfait plancher HT"
 msgstr ""
 
-#, fuzzy
-#| msgid "Mensualités dues"
 msgid "unités incluses"
-msgstr "Monthly instalments due"
+msgstr ""
 
 msgid "prix par unité en plus HT"
 msgstr ""
@@ -610,10 +608,8 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
-#, fuzzy
-#| msgid "Synchronisations"
 msgid "Synchronisation"
-msgstr "Synchronisations"
+msgstr ""
 
 msgid "prix d'achat HT"
 msgstr ""
@@ -11378,6 +11374,13 @@ msgid "Avis du client"
 msgstr ""
 
 #, python-format
+msgid "Réservé à : %(clients)s"
+msgstr ""
+
+msgid "Base de connaissances"
+msgstr ""
+
+#, python-format
 msgid "%(nom)s · niveau 2"
 msgstr ""
 
@@ -11445,6 +11448,12 @@ msgstr ""
 msgid ""
 "Écrivez un message (sans message, seuls « Résolu », « Fermé » ou l'arrêt du "
 "chrono sont possibles)."
+msgstr ""
+
+msgid "Le HTML collé ne contient aucun texte affichable."
+msgstr ""
+
+msgid "Choisissez au moins un client, ou rendez l'article visible de tous."
 msgstr ""
 
 msgid "Pas pressé, une question"
@@ -11682,6 +11691,30 @@ msgstr ""
 msgid "Message aux clients"
 msgstr ""
 
+msgid "Ex. : vérifier la mise à jour"
+msgstr ""
+
+msgid "Dans la catégorie"
+msgstr ""
+
+msgid "Rang"
+msgstr ""
+
+msgid "Proposée dans les formulaires"
+msgstr ""
+
+msgid "Vide : catégorie de premier niveau."
+msgstr ""
+
+msgid "Les plus petits d'abord, puis par nom."
+msgstr ""
+
+msgid "Aucune (premier niveau)"
+msgstr ""
+
+msgid "Cette catégorie existe déjà à cet endroit."
+msgstr ""
+
 msgid "Durée trop longue pour les heures ouvrées."
 msgstr ""
 
@@ -11733,7 +11766,15 @@ msgstr ""
 msgid "proposée sur le portail"
 msgstr ""
 
+msgid ""
+"Désactivée : plus proposée pour les nouveaux tickets ; les tickets déjà "
+"classés la gardent."
+msgstr ""
+
 msgid "Deux niveaux au plus."
+msgstr ""
+
+msgid "Cette catégorie a des sous-catégories : elle reste au premier niveau."
 msgstr ""
 
 msgid "Niveau 1"
@@ -12008,16 +12049,30 @@ msgstr ""
 msgid "Publié"
 msgstr ""
 
-msgid "Clients (portail)"
+msgid "Tous les clients (portail)"
+msgstr ""
+
+msgid "Certains clients seulement"
 msgstr ""
 
 msgid "Interne seulement"
 msgstr ""
 
+msgid "Texte simple"
+msgstr ""
+
+msgid "HTML mis en forme"
+msgstr ""
+
 msgid "résumé"
 msgstr ""
 
-msgid "Texte simple : une ligne vide sépare les paragraphes."
+msgid "format du contenu"
+msgstr ""
+
+msgid ""
+"Texte simple : une ligne vide sépare les paragraphes. HTML : collé ou "
+"importé, il est nettoyé (aucun script, styles de mise en forme seulement)."
 msgstr ""
 
 msgid "mots-clés"
@@ -12027,6 +12082,14 @@ msgid "Servent à suggérer l'article quand un client écrit sa demande."
 msgstr ""
 
 msgid "visibilité"
+msgstr ""
+
+msgid "clients qui voient l'article"
+msgstr ""
+
+msgid ""
+"Seulement si la visibilité est « Certains clients seulement » : leur portail "
+"affiche l'article."
 msgstr ""
 
 msgid "pas utile"
@@ -12147,6 +12210,21 @@ msgstr ""
 msgid "Correction appliquée."
 msgstr ""
 
+msgid "pour"
+msgstr ""
+
+msgid "cochée par"
+msgstr ""
+
+msgid "créée par"
+msgstr ""
+
+msgid "tâche de ticket"
+msgstr ""
+
+msgid "tâches de ticket"
+msgstr ""
+
 #, python-format
 msgid "Demande reçue : %(sujet)s"
 msgstr ""
@@ -12189,6 +12267,10 @@ msgstr ""
 
 #, python-format
 msgid "Votre demande de compte sur l'espace support %(PSA_SOCIETE_NOM)s"
+msgstr ""
+
+#, python-format
+msgid "Tâche pour vous sur %(reference)s : %(titre)s"
 msgstr ""
 
 #, python-format
@@ -12286,6 +12368,30 @@ msgstr ""
 msgid ""
 "La création du compte n'a pas abouti. Réessayez dans un instant ; si cela "
 "persiste, écrivez-nous."
+msgstr ""
+
+#, python-format
+msgid "Catégorie « %(nom)s » enregistrée."
+msgstr ""
+
+#, python-format
+msgid "Catégorie « %(nom)s » ajoutée."
+msgstr ""
+
+#, python-format
+msgid "« %(nom)s » est de nouveau proposée."
+msgstr ""
+
+#, python-format
+msgid "« %(nom)s » n'est plus proposée. Les tickets qui l'ont la gardent."
+msgstr ""
+
+#, python-format
+msgid "« %(nom)s » est utilisée (%(usages)s) : désactivez-la plutôt."
+msgstr ""
+
+#, python-format
+msgid "Catégorie « %(nom)s » supprimée."
 msgstr ""
 
 #, python-format
@@ -12497,6 +12603,25 @@ msgstr ""
 
 #, python-format
 msgid "Résolution attendue : %(resolution_due_date)s"
+msgstr ""
+
+#, python-format
+msgid "%(nom)s vous a confié une tâche sur ce ticket :"
+msgstr ""
+
+msgid "Une tâche vous est confiée sur ce ticket :"
+msgstr ""
+
+#, python-format
+msgid "À faire pour le %(echeance)s."
+msgstr ""
+
+#, python-format
+msgid "%(crm)s/support/%(numero)s/#taches"
+msgstr ""
+
+#, python-format
+msgid "Toutes vos tâches : %(crm)s/support/taches/"
 msgstr ""
 
 #, python-format
@@ -12793,18 +12918,22 @@ msgstr ""
 msgid "Article supprimé."
 msgstr ""
 
+msgid ""
+"Article enregistré. Des éléments non autorisés (scripts, formulaires, cadres "
+"ou styles de positionnement) ont été retirés du HTML."
+msgstr ""
+
 msgid "Article enregistré."
 msgstr ""
 
 msgid "Nouvel article"
 msgstr ""
 
-msgid "Base de connaissances"
+msgid "Aucun article à exporter."
 msgstr ""
 
-msgid ""
-"Les articles publiés et visibles des clients apparaissent sur le portail, et "
-"sont suggérés quand un client décrit un problème proche de leurs mots-clés."
+#, python-format
+msgid "Base de connaissances · « %(q)s »"
 msgstr ""
 
 msgid "Sans catégorie"
@@ -12896,6 +13025,60 @@ msgstr ""
 msgid " Son contournement est disponible dans le panneau Problème."
 msgstr ""
 
+msgid "personne"
+msgstr ""
+
+#, python-format
+msgid "Tâche ajoutée : « %(titre)s », pour %(pour)s"
+msgstr ""
+
+#, python-format
+msgid ", à faire pour le %(date)s"
+msgstr ""
+
+msgid "Tâche ajoutée."
+msgstr ""
+
+#, python-format
+msgid "Tâche rouverte : « %(titre)s »."
+msgstr ""
+
+#, python-format
+msgid "Tâche faite : « %(titre)s »."
+msgstr ""
+
+#, python-format
+msgid "Tâche « %(titre)s » confiée à %(pour)s."
+msgstr ""
+
+msgid "Tâche modifiée."
+msgstr ""
+
+#, python-format
+msgid "Tâche supprimée : « %(titre)s »."
+msgstr ""
+
+msgid "Faites ces 30 derniers jours"
+msgstr ""
+
+msgid "Dans les 7 jours"
+msgstr ""
+
+msgid "Plus tard"
+msgstr ""
+
+msgid "Sans échéance"
+msgstr ""
+
+msgid "Les miennes"
+msgstr ""
+
+msgid "Toute l'équipe"
+msgstr ""
+
+msgid "Faites (30 jours)"
+msgstr ""
+
 #, python-format
 msgid "Aide : %(libelle)s"
 msgstr ""
@@ -12912,6 +13095,10 @@ msgstr "Help centre"
 msgid ""
 "Installer, régler et brancher Vigie PSA, pas à pas. Les mêmes guides se "
 "lisent sur le dépôt du logiciel."
+msgstr ""
+
+#, python-format
+msgid "Version %(version)s · nouveautés"
 msgstr ""
 
 msgid "Rechercher dans les guides…"
@@ -12945,6 +13132,18 @@ msgstr ""
 
 msgid "Guides voisins"
 msgstr "Neighbouring guides"
+
+msgid "Journal des versions"
+msgstr ""
+
+#, python-format
+msgid ""
+"Version installée : %(version)s. Ce qui a changé, version par version, de la "
+"plus récente à la plus ancienne."
+msgstr ""
+
+msgid "Versions"
+msgstr ""
 
 msgid "Annexes"
 msgstr ""
@@ -13253,10 +13452,8 @@ msgstr[1] ""
 msgid "Non suivis"
 msgstr ""
 
-#, fuzzy
-#| msgid "couleurs"
 msgid "Fournisseurs"
-msgstr "colours"
+msgstr ""
 
 msgid "habituel"
 msgstr ""
@@ -15237,10 +15434,10 @@ msgid "Couper son accès à Vigie PSA"
 msgstr ""
 
 msgid "Désactiver"
-msgstr ""
+msgstr "Turn off"
 
 msgid "Réactiver"
-msgstr ""
+msgstr "Turn back on"
 
 msgid "Vous"
 msgstr ""
@@ -15342,6 +15539,12 @@ msgstr ""
 msgid "Tickets"
 msgstr ""
 
+msgid "Tâches de tickets"
+msgstr ""
+
+msgid "Tâches"
+msgstr ""
+
 msgid "Problèmes"
 msgstr ""
 
@@ -15387,6 +15590,9 @@ msgstr ""
 msgid "Réglages : Entrée pour replier ou déplier"
 msgstr ""
 
+msgid "Catégories de tickets"
+msgstr ""
+
 msgid "Administration"
 msgstr ""
 
@@ -15406,6 +15612,20 @@ msgid "Thème clair ou sombre"
 msgstr ""
 
 msgid "Changer de thème"
+msgstr ""
+
+#, python-format
+msgid "Vigie PSA %(version)s : voir le journal des versions"
+msgstr ""
+
+msgid "Vigie PSA, version"
+msgstr ""
+
+msgid "Largeur du menu"
+msgstr ""
+
+msgid ""
+"Glisser pour régler la largeur du menu. Double-clic : largeur d’origine."
 msgstr ""
 
 msgid "Rechercher un client, un contact, une affaire…"
@@ -15433,6 +15653,10 @@ msgid "Accueil"
 msgstr ""
 
 msgid "Plus"
+msgstr ""
+
+#, python-format
+msgid "Vigie PSA %(version)s · Journal des versions"
 msgstr ""
 
 msgid "Accès coupé"
@@ -15981,9 +16205,6 @@ msgid "Toutes les relances"
 msgstr ""
 
 msgid "Rien en retard, rien pour aujourd'hui."
-msgstr ""
-
-msgid "Dans les 7 jours"
 msgstr ""
 
 msgid "Prévision par mois"
@@ -17290,9 +17511,6 @@ msgstr ""
 msgid "Nouveau modèle de tâches"
 msgstr ""
 
-msgid "Tâches"
-msgstr ""
-
 msgid ""
 "L'échéance se calcule depuis la date de début du projet. L'ordre range les "
 "tâches (1, 2, 3…)."
@@ -17483,9 +17701,6 @@ msgstr ""
 msgid "4 semaines"
 msgstr ""
 
-msgid "Toute l'équipe"
-msgstr ""
-
 msgid "Afficher"
 msgstr ""
 
@@ -17550,6 +17765,48 @@ msgstr ""
 msgid "Aucun temps saisi sur cette tâche."
 msgstr ""
 
+msgid "Désactivée"
+msgstr ""
+
+msgid "La catégorie parente est désactivée"
+msgstr ""
+
+msgid "Masquée"
+msgstr ""
+
+msgid "Pas proposée aux clients sur le portail"
+msgstr ""
+
+msgid "Équipe seulement"
+msgstr ""
+
+#, python-format
+msgid "%(n)s ouvert"
+msgid_plural "%(n)s ouverts"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Aucun ticket"
+msgstr ""
+
+#, python-format
+msgid "rang %(rang)s"
+msgstr ""
+
+#, python-format
+msgid "Ajouter une sous-catégorie à « %(nom)s »"
+msgstr ""
+
+msgid "Sous-catégorie"
+msgstr ""
+
+msgid "Supprimer cette catégorie (et ses sous-catégories) ?"
+msgstr ""
+
+#, python-format
+msgid "Supprimer « %(nom)s »"
+msgstr ""
+
 msgid "Exporter le ticket"
 msgstr ""
 
@@ -17584,6 +17841,40 @@ msgid "Avec notes internes"
 msgstr ""
 
 msgid "Relisez la note privée avant : elle peut contenir des secrets"
+msgstr ""
+
+msgid "Exporter l'article"
+msgstr ""
+
+msgid "Mis en page avec le logo, prêt à envoyer ou imprimer"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Fichier .md pour un autre outil ou une IA"
+msgstr ""
+
+msgid "Exporter la base de connaissances"
+msgstr ""
+
+#, python-format
+msgid "Résultats de « %(q)s »"
+msgstr ""
+
+msgid "Tous les articles"
+msgstr ""
+
+msgid "Un PDF avec sommaire"
+msgstr ""
+
+msgid "Un article par page, brouillons et articles internes compris"
+msgstr ""
+
+msgid "Fichiers Markdown (.zip)"
+msgstr ""
+
+msgid "Un fichier .md par article, rangé par rubrique"
 msgstr ""
 
 msgid "Réduire ou déplier la note privée"
@@ -17662,12 +17953,6 @@ msgid "(vide)"
 msgstr ""
 
 #, python-format
-msgid "%(n)s ouvert"
-msgid_plural "%(n)s ouverts"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
 msgid "Forfait « %(intitule_default)s » jusqu'au %(fin_date)s"
 msgstr ""
 
@@ -17713,6 +17998,119 @@ msgstr ""
 msgid "Créer un problème à partir de ce ticket"
 msgstr ""
 
+msgid "Toutes mes tâches"
+msgstr ""
+
+msgid "j M"
+msgstr "j M"
+
+#, python-format
+msgid "faite le %(quand)s par %(nom)s"
+msgstr ""
+
+msgid "pour moi"
+msgstr ""
+
+#, python-format
+msgid "pour %(nom)s"
+msgstr ""
+
+msgid "pour personne"
+msgstr ""
+
+msgid "en retard,"
+msgstr ""
+
+msgid "D j M"
+msgstr "D j M"
+
+msgid "Supprimer cette tâche ?"
+msgstr ""
+
+msgid "Nouvelle tâche"
+msgstr ""
+
+msgid "Ajouter la tâche"
+msgstr ""
+
+msgid ""
+"Visible de l'équipe seulement, jamais du client. Les tâches de projet "
+"restent dans le module Projets."
+msgstr ""
+
+msgid "Contenu"
+msgstr ""
+
+msgid "Code HTML"
+msgstr ""
+
+msgid "Importer un fichier .html"
+msgstr ""
+
+msgid "Zone de collage : collez une page déjà mise en forme"
+msgstr ""
+
+msgid ""
+"Collez ici une page copiée depuis un navigateur, Word, Freshservice ou une "
+"IA : sa mise en forme devient du HTML."
+msgstr ""
+
+msgid "Texte simple : une ligne vide sépare les paragraphes."
+msgstr ""
+
+msgid ""
+"Collez le code source, importez un fichier ou utilisez la zone de collage. "
+"Les feuilles de style de la page sont recopiées sur chaque élément, puis "
+"tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et "
+"seulement les styles de mise en forme (couleurs, polices, marges, bordures, "
+"tableaux)."
+msgstr ""
+"Paste the source code, import a file or use the paste area. The page's style "
+"sheets are copied onto each element, then everything is cleaned on the "
+"server: no scripts, forms or frames, and only formatting styles (colours, "
+"fonts, margins, borders, tables)."
+
+msgid ""
+"Des éléments non autorisés seront retirés à l'enregistrement : voici le "
+"rendu final."
+msgstr ""
+
+msgid ""
+"Les articles publiés apparaissent sur le portail de tous les clients, ou "
+"seulement de ceux choisis, et sont suggérés quand un client décrit un "
+"problème proche de leurs mots-clés. Les articles internes ne sont visibles "
+"que de l'équipe."
+msgstr ""
+
+msgid "Filtrer les clients…"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Article d'aide"
+msgstr ""
+
+msgid "Export interne"
+msgstr ""
+
+#, python-format
+msgid "%(n)s article, exporté le %(quand)s"
+msgid_plural "%(n)s articles, exportés le %(quand)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Mis à jour le %(quand)s"
+msgstr ""
+
+msgid "Mots-clés :"
+msgstr ""
+
+#, python-format
+msgid "Exporté le %(quand)s depuis le logiciel de support de %(societe)s."
+msgstr ""
+
 msgid ""
 "Les articles publiés pour les clients sont lisibles sur le portail et "
 "suggérés pendant la saisie d'une demande."
@@ -17731,6 +18129,9 @@ msgid "Utile"
 msgstr ""
 
 msgid "Sans rubrique"
+msgstr ""
+
+msgid "Tous les clients"
 msgstr ""
 
 msgid "Aucun article ne correspond."
@@ -17873,6 +18274,9 @@ msgstr ""
 
 #, python-format
 msgid "Mis à jour le %(modifie_le_date)s"
+msgstr ""
+
+msgid "Télécharger en PDF"
 msgstr ""
 
 msgid "Ce guide vous a-t-il aidé ?"
@@ -18409,6 +18813,50 @@ msgstr ""
 msgid "Par canal"
 msgstr ""
 
+#, python-format
+msgid ""
+"%(n)s catégorie, %(actives)s proposée(s). Deux niveaux au plus : Messagerie "
+"› Outlook."
+msgid_plural ""
+"%(n)s catégories, dont %(actives)s proposées. Deux niveaux au plus : "
+"Messagerie › Outlook."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Catégories"
+msgstr ""
+
+msgid ""
+"Aucune catégorie pour l'instant. Ajoutez la première avec le formulaire."
+msgstr ""
+
+#, python-format
+msgid "Modifier « %(nom)s »"
+msgstr ""
+
+msgid "Ajouter une catégorie"
+msgstr ""
+
+msgid ""
+"Les petites actions à faire pour un ticket : vérifier une mise à jour, "
+"déployer une application, retirer une licence… Elles se créent depuis la "
+"fiche du ticket."
+msgstr ""
+
+msgid "Pour personne"
+msgstr ""
+
+msgid ""
+"Aucune tâche ouverte ne vous est confiée. Pour en créer une, ouvrez un "
+"ticket : panneau « Tâches », ou bouton « Tâche » en haut de la fiche."
+msgstr ""
+
+msgid "Aucune tâche faite ces 30 derniers jours."
+msgstr ""
+
+msgid "Aucune tâche ouverte dans l'équipe."
+msgstr ""
+
 msgid "Escaladé le"
 msgstr ""
 
@@ -18458,6 +18906,9 @@ msgid "Proposer un créneau de 15 min"
 msgstr ""
 
 msgid "Régler mon créneau de support"
+msgstr ""
+
+msgid "Insérer un article de la base de connaissances"
 msgstr ""
 
 msgid "Insérer une réponse type"
@@ -18523,6 +18974,42 @@ msgid "Ajouter à la note et passer en « %(libelle)s »"
 msgstr ""
 
 msgid "arrête le chrono"
+msgstr ""
+
+msgid "Insérer un article"
+msgstr ""
+
+msgid "Fermer"
+msgstr ""
+
+msgid "Rechercher dans la base de connaissances"
+msgstr ""
+
+msgid "Rechercher un article : VPN, imprimante, Outlook…"
+msgstr ""
+
+msgid "Suggestions d'après le sujet du ticket, puis les plus lus."
+msgstr ""
+
+msgid "Résultats de la recherche."
+msgstr ""
+
+msgid "Aucun article publié ne correspond."
+msgstr ""
+
+msgid "La recherche n'a pas abouti. Réessayez."
+msgstr ""
+
+msgid "Insérer le contenu"
+msgstr ""
+
+msgid "Insérer le lien"
+msgstr ""
+
+msgid ""
+"Le contenu est collé en texte dans votre message, que vous pouvez retoucher "
+"avant l'envoi. Le lien n'est proposé que si le client peut lire l'article "
+"sur le portail."
 msgstr ""
 
 msgid ""
@@ -18746,9 +19233,6 @@ msgstr ""
 msgid "Document interne"
 msgstr ""
 
-msgid "Page"
-msgstr ""
-
 msgid "Ticket de support"
 msgstr ""
 
@@ -18783,10 +19267,6 @@ msgstr ""
 msgid ""
 "Document interne : il contient les notes internes et la note privée du "
 "ticket. Ne le transmettez pas au client."
-msgstr ""
-
-#, python-format
-msgid "Exporté le %(quand)s depuis le logiciel de support de %(societe)s."
 msgstr ""
 
 msgid ""

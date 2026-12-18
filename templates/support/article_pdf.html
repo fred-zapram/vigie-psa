@@ -1,0 +1,107 @@
+{% load i18n %}{% get_current_language as langue %}<!doctype html>
+<html lang="{{ langue }}">
+<head>
+<meta charset="utf-8">
+<title>{{ titre }}</title>
+<meta name="author" content="{{ societe }}">
+<style>
+/* Mêmes polices statiques que le devis et le ticket. */
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-400.ttf"); font-weight: 400; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-500.ttf"); font-weight: 500; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-600.ttf"); font-weight: 600; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-700.ttf"); font-weight: 700; }
+@font-face { font-family: "PdfMontserrat"; src: url("polices/pdf/montserrat-600.ttf"); font-weight: 600; }
+@font-face { font-family: "PdfMontserrat"; src: url("polices/pdf/montserrat-700.ttf"); font-weight: 700; }
+@page {
+  size: A4; margin: 17mm 17mm 21mm;
+  @bottom-left { content: "{{ societe }} · {{ titre_pied|safe }}"; font: 400 7.5pt PdfInter; color: #6E7593; }
+  @bottom-right { content: "{% translate 'Page' %} " counter(page) " / " counter(pages); font: 400 7.5pt PdfInter; color: #6E7593; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 10pt/1.55 PdfInter, sans-serif; color: #141A33; }
+.discret { color: #6E7593; }
+.etiquette { font-size: 7.2pt; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #6E7593; }
+
+.entete { display: flex; justify-content: space-between; align-items: flex-start; }
+.logo { width: 40mm; }
+.logo-texte { font: 700 15pt/1.1 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.principale }}; max-width: 80mm; }
+.entete .droite { text-align: right; }
+.interne { margin-top: 2mm; display: inline-block; font-size: 7.2pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  border-radius: 1.5mm; padding: .6mm 2mm; color: #8A4B00; background: #FFF1DC; }
+
+/* Sommaire (recueil) */
+.couverture h1 { margin-top: 14mm; font: 700 22pt/1.15 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.nuit|default:couleurs.principale }}; }
+.couverture .sous { margin-top: 2mm; color: #6E7593; }
+.sommaire { list-style: none; margin: 9mm 0 0; padding: 0; border-top: .3mm solid #E3E6EF; }
+.sommaire li { display: flex; gap: 3mm; align-items: baseline; padding: 2.2mm 0; border-bottom: .3mm solid #E3E6EF; }
+.sommaire a { color: inherit; text-decoration: none; font-weight: 600; }
+.sommaire .rubrique { color: #6E7593; font-size: 8.5pt; }
+.sommaire .page { margin-left: auto; color: #6E7593; font-size: 8.5pt; }
+.sommaire .page::after { content: target-counter(attr(data-cible), page); }
+
+/* Article */
+.article { margin-top: 10mm; }
+.recueil .article { page-break-before: always; margin-top: 0; }
+.article > .tete h1 { margin: 1.5mm 0 0; font: 700 18pt/1.2 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.nuit|default:couleurs.principale }}; }
+.article > .tete .resume { margin-top: 2.5mm; font-size: 10.5pt; color: #3A4160; }
+.article > .tete .meta { margin-top: 3mm; display: flex; flex-wrap: wrap; gap: 1.8mm; }
+.pastille { font-size: 7.8pt; font-weight: 600; border-radius: 10mm; padding: .7mm 2.6mm; background: #F0F2F7; color: #3A4160; }
+.pastille.publie { background: {{ couleurs.principale }}; color: #fff; }
+
+.contenu { margin-top: 7mm; overflow-wrap: anywhere; }
+.contenu p { margin: 0 0 3mm; }
+.contenu h1, .contenu h2, .contenu h3, .contenu h4 { font-family: PdfMontserrat, PdfInter, sans-serif; line-height: 1.25; margin: 6mm 0 2.5mm; page-break-after: avoid; }
+.contenu h1 { font-size: 15pt; } .contenu h2 { font-size: 13pt; } .contenu h3 { font-size: 11.5pt; } .contenu h4 { font-size: 10.5pt; }
+.contenu ul, .contenu ol { margin: 0 0 3mm; padding-left: 6mm; }
+.contenu li { margin-bottom: 1mm; }
+.contenu a { color: {{ couleurs.principale }}; }
+.contenu img { max-width: 100%; height: auto; }
+.contenu table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; }
+.contenu th, .contenu td { border: .3mm solid #E3E6EF; padding: 1.8mm 2.4mm; text-align: left; vertical-align: top; }
+.contenu th { background: #F5F6FA; font-weight: 600; }
+.contenu tr { page-break-inside: avoid; }
+.contenu blockquote { margin: 0 0 3mm; border-left: 1mm solid {{ couleurs.principale }}; background: #F9FAFD; padding: 2.5mm 4mm; }
+.contenu pre, .contenu code, .contenu kbd { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; }
+.contenu pre { white-space: pre-wrap; background: #F5F6FA; border-radius: 2mm; padding: 3mm 4mm; }
+.mots-cles { margin-top: 6mm; font-size: 8pt; color: #6E7593; }
+.pied-doc { margin-top: 9mm; font-size: 7.8pt; color: #6E7593; border-top: .3mm solid #E3E6EF; padding-top: 2.5mm; }
+</style>
+</head>
+<body{% if recueil %} class="recueil"{% endif %}>
+<div class="entete">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ societe }}">{% else %}<div class="logo-texte">{{ societe }}</div>{% endif %}
+  <div class="droite">
+    <div class="etiquette">{% if recueil %}{% translate "Base de connaissances" %}{% else %}{% translate "Article d'aide" %}{% endif %}</div>
+    {% if interne %}<div class="interne">{% translate "Export interne" %}</div>{% endif %}
+  </div>
+</div>
+
+{% if recueil %}
+<div class="couverture">
+  <h1>{{ titre }}</h1>
+  <div class="sous">{% blocktranslate with quand=exporte_le count n=fiches|length %}{{ n }} article, exporté le {{ quand }}{% plural %}{{ n }} articles, exportés le {{ quand }}{% endblocktranslate %}</div>
+  <ol class="sommaire">{% for f in fiches %}
+    <li><a href="#{{ f.ancre }}">{{ f.titre }}</a>{% if f.rubrique %}<span class="rubrique">{{ f.rubrique }}</span>{% endif %}<span class="page" data-cible="#{{ f.ancre }}"></span></li>
+  {% endfor %}</ol>
+</div>
+{% endif %}
+
+{% for f in fiches %}
+<article class="article" id="{{ f.ancre }}">
+  <div class="tete">
+    {% if f.rubrique %}<div class="etiquette">{{ f.rubrique }}</div>{% endif %}
+    <h1>{{ f.titre }}</h1>
+    {% if f.resume %}<div class="resume">{{ f.resume }}</div>{% endif %}
+    <div class="meta">
+      {% if interne %}<span class="pastille{% if f.a.statut == 'publie' %} publie{% endif %}">{{ f.statut }}</span><span class="pastille">{{ f.visibilite }}</span>{% endif %}
+      <span class="pastille">{% blocktranslate with quand=f.modifie_le %}Mis à jour le {{ quand }}{% endblocktranslate %}</span>
+    </div>
+  </div>
+  <div class="contenu">{{ f.html }}</div>
+  {% if interne and f.mots_cles %}<div class="mots-cles">{% translate "Mots-clés :" %} {{ f.mots_cles }}</div>{% endif %}
+</article>
+{% endfor %}
+
+<div class="pied-doc">{% blocktranslate with quand=exporte_le societe=societe %}Exporté le {{ quand }} depuis le logiciel de support de {{ societe }}.{% endblocktranslate %}</div>
+</body>
+</html>

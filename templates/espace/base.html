@@ -13,12 +13,12 @@
 <link rel="stylesheet" href="{% static 'zapram/crm.css' %}">
 {% include "commun/theme.html" %}
 {% block tete %}{% endblock %}
-<script>try{var d=document.documentElement,t=localStorage.getItem("zapram-theme");if(t)d.dataset.theme=t;if(localStorage.getItem("zapram-barre")==="courte")d.dataset.barre="courte"}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("zapram-theme");if(t)d.dataset.theme=t;if(localStorage.getItem("zapram-barre")==="courte")d.dataset.barre="courte";var l=parseInt(localStorage.getItem("zapram-barre-largeur"),10);if(l>=200&&l<=400)d.style.setProperty("--barre-large",l+"px")}catch(e){}</script>
 </head>
 <body>
 {% with r=request.resolver_match.url_name %}
 <div class="app">
-  <aside class="barre" aria-label="{% translate 'Menu' %}">
+  <aside class="barre" id="barre-menu" aria-label="{% translate 'Menu' %}">
     <a class="marque" href="{% url 'accueil' %}" aria-label="{% translate 'Vigie PSA, tableau de bord' %}">
       {% if theme.en_ligne.symbole_anime %}{{ theme.en_ligne.symbole_anime }}{% elif theme.symbole_blanc %}<img src="{{ theme.symbole_blanc }}" alt="">{% endif %}
       <span class="libelle"><b>{{ theme.sigle }}</b><small>Vigie PSA</small></span>
@@ -58,6 +58,7 @@
       <div class="nav-groupe{% if 'support' in menu_replis %} nav-groupe--replie{% endif %}" data-module="support" style="order:{{ ordre_menu.support }}">
         <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'support' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate "Support : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre" %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Support" %}</span>{% icone 'poignee' 14 'poignee' %}</div>
         <a href="{% url 'tickets' %}" data-libelle="{% translate 'Tickets' %}" {% if r == 'tickets' or 'ticket' in r %}aria-current="page"{% endif %}>{% icone 'support' %}<span class="libelle">{% translate "Tickets" %}</span>{% if nav_tickets %}<span class="compte{% if nav_tickets_retard %} compte--alerte{% endif %}">{{ nav_tickets }}</span>{% endif %}</a>
+        <a href="{% url 'support_taches' %}" data-libelle="{% translate 'Tâches de tickets' %}" {% if r == 'support_taches' %}aria-current="page"{% endif %}>{% icone 'tache' %}<span class="libelle">{% translate "Tâches" %}</span>{% if nav_taches_ticket %}<span class="compte{% if nav_taches_ticket_retard %} compte--alerte{% endif %}">{{ nav_taches_ticket }}</span>{% endif %}</a>
         <a href="{% url 'problemes' %}" data-libelle="{% translate 'Problèmes' %}" {% if 'probleme' in r %}aria-current="page"{% endif %}>{% icone 'probleme' %}<span class="libelle">{% translate "Problèmes" %}</span>{% if nav_problemes %}<span class="compte">{{ nav_problemes }}</span>{% endif %}</a>
         <a href="{% url 'articles' %}" data-libelle="{% translate 'Base de connaissances' %}" {% if 'article' in r and r != 'aide_guide' %}aria-current="page"{% endif %}>{% icone 'aide' %}<span class="libelle">{% translate "Base de connaissances" %}</span></a>
         <a href="{% url 'rapports_support' %}" data-libelle="{% translate 'Rapports' %}" {% if r == 'rapports_support' %}aria-current="page"{% endif %}>{% icone 'rapports' %}<span class="libelle">{% translate "Rapports" %}</span></a>
@@ -91,6 +92,7 @@
       <div class="nav-groupe nav-groupe--fin{% if 'reglages' in menu_replis %} nav-groupe--replie{% endif %}" data-repli-code="reglages">
         <div class="nav-titre" data-repli tabindex="0" role="button" aria-expanded="{% if 'reglages' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate 'Réglages : Entrée pour replier ou déplier' %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Réglages" %}</span></div>
         <a href="{% url 'utilisateurs' %}" data-libelle="{% translate 'Utilisateurs' %}" {% if r == 'utilisateurs' or r == 'utilisateur' or r == 'utilisateur_inviter' %}aria-current="page"{% endif %}>{% icone 'utilisateurs' %}<span class="libelle">{% translate "Utilisateurs" %}</span></a>
+        <a href="{% url 'reglages_categories' %}" data-libelle="{% translate 'Catégories de tickets' %}" {% if r|slice:':19' == 'reglages_categories' or r == 'reglages_categorie' %}aria-current="page"{% endif %}>{% icone 'categorie' %}<span class="libelle">{% translate "Catégories de tickets" %}</span></a>
         <a href="{% url 'droits' %}" data-libelle="{% translate "Droits d'accès" %}" {% if r == 'droits' %}aria-current="page"{% endif %}>{% icone 'droits' %}<span class="libelle">{% translate "Droits d'accès" %}</span></a>
         <a href="{% url 'integrations' %}" data-libelle="{% translate 'Intégrations' %}" {% if r|slice:':11' == 'integration' %}aria-current="page"{% endif %}>{% icone 'integration' %}<span class="libelle">{% translate "Intégrations" %}</span></a>
         <a href="{% url 'installation' %}" data-libelle="{% translate 'Installation' %}" {% if r|slice:':12' == 'installation' %}aria-current="page"{% endif %}>{% icone 'reglages' %}<span class="libelle">{% translate "Installation" %}</span></a>
@@ -99,7 +101,7 @@
       </div>
       {% endif %}
       <div class="nav-groupe nav-groupe--fin">
-        <a href="{% url 'aide' %}" data-libelle="{% translate "Centre d'aide" %}" {% if r == 'aide' or r == 'aide_guide' %}aria-current="page"{% endif %}>{% icone 'documentation' %}<span class="libelle">{% translate "Centre d'aide" %}</span></a>
+        <a href="{% url 'aide' %}" data-libelle="{% translate "Centre d'aide" %}" {% if r == 'aide' or r == 'aide_guide' or r == 'aide_journal' %}aria-current="page"{% endif %}>{% icone 'documentation' %}<span class="libelle">{% translate "Centre d'aide" %}</span></a>
       </div>
       <p class="visuel-masque" aria-live="polite" data-menu-annonce></p>
     </nav>
@@ -117,8 +119,13 @@
       <form class="si-courte" method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button title="{% translate 'Se déconnecter' %}" aria-label="{% translate 'Se déconnecter' %}">{% icone 'sortie' 17 %}</button></form>
       <button type="button" data-theme-bascule title="{% translate 'Thème clair ou sombre' %}" aria-label="{% translate 'Changer de thème' %}">{% icone 'lune' 17 %}</button>
     </div>
-    {% if editeur %}{% include "commun/editeur.html" with classe="editeur--barre" blanc=True %}{% endif %}
+    <div class="barre-signature">
+      {% if editeur %}{% include "commun/editeur.html" with classe="editeur--barre" blanc=True %}{% endif %}
+      <a class="barre-version" href="{% url 'aide_journal' %}" title="{% blocktranslate %}Vigie PSA {{ version }} : voir le journal des versions{% endblocktranslate %}"><span class="visuel-masque">{% translate "Vigie PSA, version" %} </span>v{{ version }}</a>
+    </div>
   </aside>
+  <div class="barre-poignee" data-barre-poignee role="separator" aria-orientation="vertical" tabindex="0" aria-controls="barre-menu"
+       aria-label="{% translate 'Largeur du menu' %}" title="{% translate 'Glisser pour régler la largeur du menu. Double-clic : largeur d’origine.' %}"></div>
 
   <div class="principal">
     <header class="haut">
@@ -188,6 +195,7 @@
       <a href="{% url 'integrations' %}">{% icone 'integration' 20 %}{% translate "Intégrations" %}</a>
       <a href="{% url 'importation' %}">{% icone 'importer' 20 %}{% translate "Importation" %}</a>
       <a href="/admin/">{% icone 'reglages' 20 %}{% translate "Administration" %}</a>{% endif %}
+      <a class="feuille-version" href="{% url 'aide_journal' %}">{% blocktranslate %}Vigie PSA {{ version }} · Journal des versions{% endblocktranslate %}</a>
     </div>
   </details>
 </nav>

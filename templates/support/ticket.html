@@ -15,7 +15,7 @@
       {% if t.fusionne_dans %}<span>{% icone 'lien' 15 %}{% translate "Fusionné dans" %} <a href="{% url 'ticket' t.fusionne_dans.numero %}">{{ t.fusionne_dans.reference }}</a></span>{% endif %}
     </div>
   </div>
-  <div class="boutons">{% include "support/_menu_export.html" %}<a class="bouton aller-note" href="#note-privee">{% icone 'cadenas' 16 %} {% translate "Note privée" %}</a><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
+  <div class="boutons">{% include "support/_menu_export.html" %}<a class="bouton aller-note" href="#note-privee">{% icone 'cadenas' 16 %} {% translate "Note privée" %}</a><a class="bouton" href="#taches" data-aller-tache>{% icone 'tache' 16 %} {% translate "Tâche" %}</a><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
 </div>
 
 {% if qualification_form %}{% with f=qualification_form %}
@@ -64,6 +64,7 @@
         <label title="{% translate "S'ajoute à la fin de la note privée, daté et signé" %}"><input type="radio" name="interne" value="1"><span>{% translate "Note privée" %}</span></label>
         {% if proposition_rdv %}<button type="button" class="bouton bouton--discret bouton--petit" data-rdv="{{ proposition_rdv }}" title="{% translate 'Ajoute à la réponse un lien pour réserver 15 minutes dans votre agenda' %}" style="margin-left:auto">{% icone 'horloge' 14 %} {% translate "Proposer un créneau de 15 min" %}</button>
         {% else %}<a class="discret petit" href="{% url 'mon_agenda' %}?suivant={{ request.path|urlencode }}" style="margin-left:auto;align-self:center">{% translate "Régler mon créneau de support" %}</a>{% endif %}
+        {% if articles_publies %}<button type="button" class="bouton bouton--discret bouton--petit" data-article-ouvrir aria-haspopup="dialog" title="{% translate 'Insérer un article de la base de connaissances' %}">{% icone 'livre' 14 %} {% translate "Article" %}</button>{% endif %}
         {% if reponses_types %}<select class="champ" data-reponse-type aria-label="{% translate 'Insérer une réponse type' %}" style="width:auto;min-height:30px;height:30px;padding-top:2px;padding-bottom:2px;font-size:13px">
           <option value="">{% translate "Réponse type…" %}</option>
           {% for titre, texte in reponses_types %}<option value="{{ forloop.counter0 }}" data-texte="{{ texte }}">{{ titre }}</option>{% endfor %}
@@ -95,6 +96,36 @@
         </div>
       </div>
     </form>
+    {% if articles_publies %}<dialog class="dialogue-article" data-article-dialogue aria-labelledby="article-titre" data-url="{% url 'ticket_articles' t.numero %}">
+      <div class="dialogue-tete">
+        <h2 id="article-titre">{% icone 'livre' 18 %} {% translate "Insérer un article" %}</h2>
+        <button type="button" class="bouton bouton--petit bouton--discret bouton--icone" data-article-fermer aria-label="{% translate 'Fermer' %}">{% translate "×" %}</button>
+      </div>
+      <div class="dialogue-recherche">
+        <label class="visuellement-cache" for="article-q">{% translate "Rechercher dans la base de connaissances" %}</label>
+        <span class="champ-icone">{% icone 'recherche' 16 %}<input class="champ" type="search" id="article-q" autocomplete="off" placeholder="{% translate 'Rechercher un article : VPN, imprimante, Outlook…' %}" data-article-q></span>
+      </div>
+      <p class="discret petit dialogue-legende" data-article-legende aria-live="polite"
+         data-suggestion="{% translate "Suggestions d'après le sujet du ticket, puis les plus lus." %}"
+         data-resultats="{% translate 'Résultats de la recherche.' %}"
+         data-aucun="{% translate 'Aucun article publié ne correspond.' %}"
+         data-erreur="{% translate "La recherche n'a pas abouti. Réessayez." %}"></p>
+      <ul class="liste dialogue-liste" data-article-liste></ul>
+      <template data-article-modele>
+        <li class="article-choix">
+          <div class="corps">
+            <span class="titre" data-champ="titre"></span> <span class="pastille pastille--attention" data-champ="interne" hidden>{% translate "Interne" %}</span>
+            <div class="meta" data-champ="rubrique"></div>
+            <div class="article-resume" data-champ="resume"></div>
+          </div>
+          <div class="article-boutons">
+            <button type="button" class="bouton bouton--petit bouton--principal" data-inserer="texte">{% translate "Insérer le contenu" %}</button>
+            <button type="button" class="bouton bouton--petit" data-inserer="lien">{% icone 'lien' 14 %} {% translate "Insérer le lien" %}</button>
+          </div>
+        </li>
+      </template>
+      <p class="discret petit dialogue-pied">{% translate "Le contenu est collé en texte dans votre message, que vous pouvez retoucher avant l'envoi. Le lien n'est proposé que si le client peut lire l'article sur le portail." %}</p>
+    </dialog>{% endif %}
     {% else %}
     <div class="reserve">{% icone 'autre' %}<span>{% translate "Ticket fermé. Si le client écrit à nouveau, un nouveau ticket lié sera ouvert." %}</span></div>
     {% endif %}
@@ -102,6 +133,7 @@
 
   <div class="pile pile--laterale">
     {% include "support/_note_privee.html" %}
+    {% include "support/_panneau_taches.html" %}
     {% if probleme or repetitions %}{% include "support/_panneau_probleme.html" %}{% endif %}
     <section class="panneau">
       <div class="panneau-tete"><h2>{% translate "Échéances" %}</h2>{% if t.sla %}<span class="discret petit">{{ t.sla.nom }}</span>{% endif %}</div>
@@ -229,6 +261,15 @@
 {% endblock %}
 {% block scripts %}<script>
 (function () {
+  // Bouton « Tâche » de l'en-tête : descend au panneau Tâches et place le curseur dans le champ.
+  var allerTache = document.querySelector("[data-aller-tache]"), champTache = document.getElementById("id_tache_titre");
+  if (allerTache && champTache) allerTache.addEventListener("click", function (e) {
+    e.preventDefault();
+    document.getElementById("taches").scrollIntoView({ behavior: "smooth", block: "center" });
+    champTache.focus({ preventScroll: true });
+  });
+})();
+(function () {
   var f = document.querySelector("[data-reponse]");
   if (!f) return;
   var zone = f.querySelector("textarea"), bouton = f.querySelector(".envoyer span");
@@ -256,6 +297,67 @@
       zone.value = zone.value ? zone.value.replace(/\s*$/, "\n\n") + rdv.dataset.rdv : rdv.dataset.rdv;
     zone.focus();
   });
+  // Insérer un article de la base de connaissances (façon « Insérer une solution » de Freshservice) :
+  // le contenu (texte) ou le lien du portail s'ajoute à la fin du message, à la place du curseur s'il y en a un.
+  var dlg = document.querySelector("[data-article-dialogue]"), ouvrirArticle = f.querySelector("[data-article-ouvrir]");
+  if (dlg && ouvrirArticle && dlg.showModal) {
+    var champQ = dlg.querySelector("[data-article-q]"), liste = dlg.querySelector("[data-article-liste]");
+    var legende = dlg.querySelector("[data-article-legende]"), modele = dlg.querySelector("[data-article-modele]");
+    var minuterie = null, requete = 0;
+    function inserer(texte) {
+      var v = zone.value, garde = zone.dataset.curseur !== undefined;
+      var debut = garde ? +zone.dataset.curseurDebut : v.length, fin = garde ? +zone.dataset.curseur : v.length;
+      var avant = v.slice(0, debut), apres = v.slice(fin);
+      if (avant && !/\n\n$/.test(avant)) avant = avant.replace(/\s*$/, "\n\n");
+      zone.value = avant + texte + (apres ? "\n\n" + apres.replace(/^\s*/, "") : "");
+      var pos = (avant + texte).length;
+      zone.focus();
+      zone.setSelectionRange(pos, pos);
+      zone.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function afficher(donnees) {
+      liste.innerHTML = "";
+      legende.textContent = donnees.articles.length ? legende.dataset[donnees.suggestion ? "suggestion" : "resultats"] : legende.dataset.aucun;
+      donnees.articles.forEach(function (a) {
+        var li = modele.content.firstElementChild.cloneNode(true);
+        li.querySelector("[data-champ=titre]").textContent = a.titre;
+        li.querySelector("[data-champ=rubrique]").textContent = a.rubrique;
+        li.querySelector("[data-champ=resume]").textContent = a.resume;
+        li.querySelector("[data-champ=interne]").hidden = !a.interne;
+        var bLien = li.querySelector("[data-inserer=lien]");
+        if (!a.lien) bLien.remove();
+        li.querySelector("[data-inserer=texte]").addEventListener("click", function () {
+          inserer(a.titre + "\n\n" + a.texte); dlg.close();
+        });
+        if (a.lien) bLien.addEventListener("click", function () {
+          inserer(a.titre + " : " + a.lien); dlg.close();
+        });
+        liste.appendChild(li);
+      });
+    }
+    function chercher() {
+      var n = ++requete;
+      fetch(dlg.dataset.url + "?q=" + encodeURIComponent(champQ.value.trim()), { headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (d) { if (n === requete) afficher(d); })
+        .catch(function () { if (n === requete) { liste.innerHTML = ""; legende.textContent = legende.dataset.erreur; } });
+    }
+    // Garder la place du curseur : le clic sur « Article » fait perdre le focus à la zone de texte.
+    zone.addEventListener("blur", function () {
+      zone.dataset.curseurDebut = zone.selectionStart; zone.dataset.curseur = zone.selectionEnd;
+    });
+    ouvrirArticle.addEventListener("click", function () {
+      dlg.showModal();
+      champQ.select();
+      chercher();
+    });
+    champQ.addEventListener("input", function () { clearTimeout(minuterie); minuterie = setTimeout(chercher, 200); });
+    champQ.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); var b = liste.querySelector("[data-inserer]"); if (b) b.focus(); }
+    });
+    dlg.querySelector("[data-article-fermer]").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  }
   // Chrono : le panneau du haut annonce l'arrêt à l'envoi. « Résolu » ou « Fermé » (menu d'envoi)
   // l'arrête de toute façon côté serveur : le travail est fini.
   var arret = f.querySelector("[data-arret-chrono]");
