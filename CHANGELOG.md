@@ -5,6 +5,25 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.4.0] - 2026-12-18
+
+Version mineure. Une migration `facturation` (0004), appliquée au démarrage. Aucune dépendance ni variable nouvelle.
+
+### Ajouté
+
+- Contrats récurrents, gérés comme les services d'un contrat Dolibarr :
+  - **lignes depuis le catalogue** : choisir un article reprend son libellé, son prix (un prix annuel
+    est ramené au mois) et son unité ; remise en % par ligne. Supprimer l'article ne touche pas la ligne ;
+  - **dates propres à chaque ligne** (« en service du … au … ») : un service ouvert ou fermé en cours de
+    contrat est facturé au prorata des jours ;
+  - **mise en pause** d'une ligne ou de tout le contrat, avec date d'effet et motif, puis reprise : les
+    jours suspendus ne sont pas facturés, une période sans aucun service en cours est sautée ;
+  - **fermer / rouvrir** une ligne ; état de chaque service (en service, suspendu, à venir, fermé) ;
+  - **date de renouvellement** modifiable à la main, et bouton **Renouveler le contrat** qui repousse
+    l'échéance d'un cycle (et la fin du contrat si elle est fixée) ;
+  - prochaine date de facturation affichée. Une pause ou une fermeture sur une période déjà préparée
+    le signale (avoir à faire).
+
 ## [2.3.0] - 2026-12-18
 
 Version mineure, compatible avec la 2.2.0 : aucune migration, dépendance ni variable nouvelle.
@@ -400,7 +419,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...v2.1.0

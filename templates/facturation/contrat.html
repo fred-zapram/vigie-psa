@@ -9,13 +9,40 @@
   </div>
 </div>
 <div class="indicateurs">
-  <div class="indicateur"><div class="libelle">Par mois</div><div class="valeur">{{ conditions.total_mensuel|euros }}</div><div class="detail">HT, {{ conditions.lignes.count }} ligne{{ conditions.lignes.count|pluralize }}</div></div>
+  <div class="indicateur"><div class="libelle">Par mois</div><div class="valeur">{{ conditions.total_mensuel|euros }}</div><div class="detail">HT, {{ statuts.en_service }} service{{ statuts.en_service|pluralize }} en service{% if prochaine %}, prochaine facture le {{ prochaine|date:"d/m/Y" }}{% endif %}</div></div>
   <div class="indicateur"><div class="libelle">Par échéance</div><div class="valeur">{{ conditions.total_periode|euros }}</div><div class="detail">{{ conditions.get_periodicite_display|lower }}, {{ conditions.get_terme_display|lower }}</div></div>
   <div class="indicateur"><div class="libelle">Engagement</div><div class="valeur">{% if conditions.engagement_mois %}{{ conditions.engagement_mois }} mois{% else %}Sans{% endif %}</div><div class="detail">échéance le {{ echeance|date:"d/m/Y" }}{% if conditions.reconduction_tacite %}, reconduction tacite{% endif %}</div></div>
   <div class="indicateur"><div class="libelle">Résiliation</div><div class="valeur">{{ limite|date:"d/m/Y" }}</div><div class="detail">au plus tard ({{ conditions.preavis_mois }} mois de préavis)</div></div>
   <div class="indicateur{% if ecarts %} indicateur--alerte{% endif %}"><div class="libelle">Échéances dues</div><div class="valeur">{{ dues|length }}</div><div class="detail">{% if ecarts %}écart avec le parc{% elif not conditions.facturer %}facturation arrêtée{% else %}pas encore préparées{% endif %}</div></div>
 </div>
 
+<section class="panneau" style="margin-bottom:18px">
+      <div class="panneau-tete"><h2>Services du contrat <span class="compteur">{{ lignes_contrat|length }}</span></h2>
+        <span class="discret petit">{{ statuts.en_service }} en service{% if statuts.suspendue %} · {{ statuts.suspendue }} suspendu{{ statuts.suspendue|pluralize }}{% endif %}{% if statuts.a_venir %} · {{ statuts.a_venir }} à venir{% endif %}{% if statuts.fermee %} · {{ statuts.fermee }} fermé{{ statuts.fermee|pluralize }}{% endif %}</span></div>
+      <form id="etat-lignes" method="post" action="{% url 'facturation_contrat_action' c.pk %}">{% csrf_token %}</form>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Service</th><th class="nombre">Qté</th><th class="nombre">Par mois HT</th><th class="masque-mobile">En service</th><th>État</th><th></th></tr></thead>
+        <tbody>{% for l in lignes_contrat %}{% with st=l.statut_du_jour s=l.suspension_en_cours %}<tr>
+          <td>{{ l.libelle }}{% if l.article %}<div class="sous-ligne">{{ l.article.reference }}</div>{% endif %}{% for p in l.suspensions.all %}<div class="sous-ligne">Pause du {{ p.du|date:"d/m/Y" }}{% if p.au %} au {{ p.au|date:"d/m/Y" }}{% else %}, sans date de reprise{% endif %}{% if p.motif %} · {{ p.motif }}{% endif %}</div>{% endfor %}</td>
+          <td class="nombre">{{ l.quantite|floatformat:"-2" }}</td>
+          <td class="nombre">{{ l.total_mensuel|euros }}{% if l.remise %}<div class="sous-ligne">remise {{ l.remise|floatformat:"-2" }} %</div>{% endif %}</td>
+          <td class="masque-mobile">{% if l.debut %}du {{ l.debut|date:"d/m/Y" }}{% else %}dès le début{% endif %}{% if l.fin %} au {{ l.fin|date:"d/m/Y" }}{% elif c.fin %} au {{ c.fin|date:"d/m/Y" }}{% endif %}</td>
+          <td>{% if st == "en_service" %}<span class="pastille pastille--ok">En service</span>{% elif st == "suspendue" %}<span class="pastille pastille--attention">Suspendue</span>{% elif st == "fermee" %}<span class="pastille pastille--neutre">Fermée</span>{% else %}<span class="pastille pastille--info">Pas encore ouverte</span>{% endif %}</td>
+          <td style="white-space:nowrap;text-align:right">
+            {% if st == "fermee" %}<button class="bouton bouton--petit" form="etat-lignes" name="cible" value="rouvrir:{{ l.pk }}">Rouvrir</button>
+            {% else %}{% if st == "suspendue" or s %}<button class="bouton bouton--petit" form="etat-lignes" name="cible" value="reprendre:{{ l.pk }}">Reprendre</button>{% elif st == "en_service" %}<button class="bouton bouton--petit" form="etat-lignes" name="cible" value="suspendre:{{ l.pk }}">Suspendre</button>{% endif %}
+            <button class="bouton bouton--petit" form="etat-lignes" name="cible" value="fermer:{{ l.pk }}" data-confirmer="Fermer « {{ l.libelle }} » ? Elle ne sera plus facturée après la date d'effet.">Fermer</button>{% endif %}
+          </td>
+        </tr>{% endwith %}{% empty %}<tr><td colspan="6" class="vide">Aucun service : en ajouter dans « Conditions du contrat ».</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if lignes_contrat %}<div class="panneau-corps" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+        <div class="zone" style="margin:0"><label for="date-effet">Date d'effet</label><input id="date-effet" class="champ" type="date" name="date" form="etat-lignes" value="{{ aujourdhui|date:'Y-m-d' }}"></div>
+        <div class="zone" style="flex:1;min-width:160px;margin:0"><label for="motif">Motif de la pause (facultatif)</label><input id="motif" class="champ" name="motif" form="etat-lignes" maxlength="200"></div>
+        <button class="bouton" form="etat-lignes" name="cible" value="suspendre:" data-confirmer="Suspendre tous les services en cours à la date d'effet ?">Tout suspendre</button>
+        <button class="bouton" form="etat-lignes" name="cible" value="reprendre:">Tout reprendre</button>
+        <p class="aide" style="width:100%;margin:0">Suspendre : la pause commence à la date d'effet. Reprendre : le service repart à la date d'effet. Fermer : la date d'effet est le dernier jour facturé. Les jours en pause ou hors service ne sont pas facturés (prorata de l'échéance).</p>
+      </div>{% endif %}
+    </section>
 <div class="grille grille--fiche">
   <div class="pile">
     {% if ecarts %}<div class="bandeau bandeau--attention">{% icone 'alerte' 18 %}<span>Les quantités ne correspondent pas au parc : l'échéance n'est pas préparée automatiquement. Aligner les lignes sur le parc, ou préparer quand même.</span></div>{% endif %}
@@ -34,6 +61,10 @@
             <select id="bon" class="champ" name="bon">{% for b in bons %}<option value="{{ b.pk }}">{{ b.numero }}{% if b.objet %} · {{ b.objet }}{% endif %}</option>{% endfor %}</select></div>
           <button class="bouton">Reprendre</button>
         </form>{% endif %}
+        <form method="post" action="{% url 'facturation_contrat_action' c.pk %}" style="margin:0">{% csrf_token %}
+          <button class="bouton" style="width:100%" name="action" value="renouveler" data-confirmer="Repousser la prochaine échéance du {{ echeance|date:'d/m/Y' }} de {{ conditions.duree_cycle }} mois ?">Renouveler le contrat</button>
+          <div class="aide" style="margin-top:6px">Prochaine échéance le {{ echeance|date:"d/m/Y" }} : la repousse de {{ conditions.duree_cycle }} mois{% if c.fin %}, fin du contrat comprise{% endif %}. La date se modifie aussi à la main dans « Engagement ».</div>
+        </form>
       </div>
     </section>
     {% if comparaison %}
@@ -62,13 +93,16 @@
       {{ lignes.management_form }}
       {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
       <div class="tableau-cadre"><table class="tableau">
-        <thead><tr><th>Libellé</th><th>Quantité</th><th>Prix mensuel HT</th><th>Unité</th>{% if controle %}<th>Contrôle parc</th>{% endif %}<th>Retirer</th></tr></thead>
+        <thead><tr><th>Article</th><th>Libellé</th><th>Quantité</th><th>Prix mensuel HT</th><th>Remise %</th><th>Unité</th><th>Du</th><th>Au</th>{% if controle %}<th>Contrôle parc</th>{% endif %}<th>Retirer</th></tr></thead>
         <tbody>{% for l in lignes %}<tr>{% for h in l.hidden_fields %}{{ h }}{% endfor %}
-          <td>{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
-          <td style="width:90px">{{ l.quantite }}</td><td style="width:120px">{{ l.prix_mensuel }}{% for e in l.prix_mensuel.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
-          <td style="width:90px">{{ l.unite }}</td>{% if controle %}<td style="width:170px">{{ l.compteur }}</td>{% endif %}<td>{% if l.instance.pk %}{{ l.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody>
+          <td style="min-width:170px">{{ l.article }}</td>
+          <td style="min-width:220px">{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+          <td style="min-width:90px">{{ l.quantite }}</td><td style="width:120px">{{ l.prix_mensuel }}{% for e in l.prix_mensuel.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+          <td style="min-width:90px">{{ l.remise }}{% for e in l.remise.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+          <td style="width:90px">{{ l.unite }}</td>
+          <td style="min-width:150px">{{ l.debut }}</td><td style="min-width:150px">{{ l.fin }}{% for e in l.fin.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>{% if controle %}<td style="width:170px">{{ l.compteur }}</td>{% endif %}<td>{% if l.instance.pk %}{{ l.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody>
       </table></div>
-      <p class="aide" style="padding:8px 22px 0">Toutes les lignes suivent les dates du contrat. Une échéance trimestrielle facture 3 mois, une annuelle 12 mois. Enregistrer avec la ligne vide remplie pour en ajouter une autre.</p>
+      <p class="aide" style="padding:8px 22px 0">Choisir un article suffit : libellé, prix mensuel et unité en sont repris s'ils sont laissés vides. Sans dates, une ligne suit les dates du contrat ; « Du » et « Au » ouvrent ou ferment un service en cours de contrat (facturé au prorata). Une échéance trimestrielle facture 3 mois, une annuelle 12 mois. Cocher « Retirer » supprime la ligne (les factures déjà faites ne changent pas). Enregistrer avec la ligne vide remplie pour en ajouter une autre.</p>
     </div>
     {% include "espace/_formulaire.html" %}
     <div class="form-pied"><button class="bouton bouton--principal">Enregistrer</button></div>

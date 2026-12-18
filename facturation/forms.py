@@ -1,4 +1,7 @@
+from decimal import Decimal
+
 from django import forms
+from django.db import models
 
 from espace.forms import Disposition
 
@@ -52,12 +55,13 @@ class ConditionsContratForm(Disposition, forms.ModelForm):
     class Meta:
         model = ConditionsContrat
         fields = ["facturer", "periodicite", "terme", "facturation_debut", "prorata", "taux_tva", "delai_paiement",
-                  "finaliser", "engagement_mois", "reconduction_tacite", "preavis_mois", "arrondi_minutes",
+                  "finaliser", "engagement_mois", "reconduction_tacite", "preavis_mois", "renouvellement_le",
+                  "arrondi_minutes",
                   "minimum_distance_minutes", "minimum_sur_place_minutes", "controle_parc", "detail_perimetre"]
     sections = [
         ("Facturation", [("periodicite", "terme"), ("facturation_debut", "delai_paiement", "taux_tva"),
                          ("prorata",), ("finaliser",), ("facturer",)]),
-        ("Engagement", [("engagement_mois", "preavis_mois"), ("reconduction_tacite",)]),
+        ("Engagement", [("engagement_mois", "preavis_mois"), ("renouvellement_le",), ("reconduction_tacite",)]),
         ("Temps passé sur les tickets", [("arrondi_minutes", "minimum_distance_minutes",
                                           "minimum_sur_place_minutes")]),
         ("Parc", [("controle_parc",), ("detail_perimetre",)]),
@@ -82,9 +86,51 @@ class ConditionsContratForm(Disposition, forms.ModelForm):
 
 
 class LigneContratForm(Disposition, forms.ModelForm):
+    """Ligne de contrat : choisir un article du catalogue suffit, le libellé, le prix mensuel et l'unité
+    en sont repris s'ils sont laissés vides (un prix annuel est ramené au mois)."""
+
     class Meta:
         model = LigneContrat
-        fields = ["libelle", "quantite", "prix_mensuel", "unite", "compteur"]
+        fields = ["article", "libelle", "quantite", "prix_mensuel", "remise", "unite", "debut", "fin", "compteur"]
+        widgets = {"debut": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "fin": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from catalogue.models import Article
+        actuel = self.instance.article_id if self.instance.pk else None
+        qs = Article.objects.filter(models.Q(actif=True) | models.Q(pk=actuel))
+        self.fields["article"].queryset = qs.order_by("-recurrent", "libelle")
+        self.fields["article"].required = False
+        self.fields["libelle"].required = False
+        self.fields["prix_mensuel"].required = False
+        self.fields["remise"].required = False
+
+    def clean(self):
+        donnees = super().clean()
+        article = donnees.get("article")
+        if article is not None:
+            if not donnees.get("libelle"):
+                donnees["libelle"] = article.libelle[:250]
+            if donnees.get("prix_mensuel") is None and article.prix_vente_ht is not None:
+                prix = article.prix_vente_ht
+                if article.unite == article.Unite.AN:
+                    prix = (prix / 12).quantize(Decimal("0.01"))
+                donnees["prix_mensuel"] = prix
+            if not donnees.get("unite"):
+                donnees["unite"] = article.get_unite_display()[:30]
+        if not self.has_changed() and not self.instance.pk:
+            return donnees
+        if not donnees.get("libelle"):
+            self.add_error("libelle", "Libellé ou article du catalogue requis.")
+        if donnees.get("prix_mensuel") is None:
+            self.add_error("prix_mensuel", "Prix mensuel requis (l'article n'a pas de prix de vente).")
+        if donnees.get("remise") is None:
+            donnees["remise"] = Decimal("0")
+        debut, fin = donnees.get("debut"), donnees.get("fin")
+        if debut and fin and fin < debut:
+            self.add_error("fin", "La fin vient avant le début.")
+        return donnees
 
 
 LignesContratFormSet = forms.inlineformset_factory(

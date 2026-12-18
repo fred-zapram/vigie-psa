@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 09:23+0100\n"
+"POT-Creation-Date: 2026-12-18 19:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10085,6 +10085,12 @@ msgstr "online"
 msgid "en pause depuis"
 msgstr "paused since"
 
+msgid "en service du"
+msgstr "in service from"
+
+msgid "en service jusqu'au"
+msgstr "in service until"
+
 msgid "encodage"
 msgstr "encoding"
 
@@ -10382,6 +10388,9 @@ msgstr "modules"
 msgid "montant"
 msgstr "amount"
 
+msgid "motif"
+msgstr "reason"
+
 msgid "mouvement de stock"
 msgstr "stock movement"
 
@@ -10507,6 +10516,9 @@ msgstr "problem"
 
 msgid "problèmes"
 msgstr "problems"
+
+msgid "prochaine échéance (renouvellement)"
+msgstr "next term end (renewal)"
 
 msgid "produit"
 msgstr "product"
@@ -10669,6 +10681,15 @@ msgstr "tracked by serial number"
 
 msgid "sujet"
 msgstr "subject"
+
+msgid "suspendue du"
+msgstr "suspended from"
+
+msgid "suspension de ligne de contrat"
+msgstr "contract line suspension"
+
+msgid "suspensions de lignes de contrat"
+msgstr "contract line suspensions"
 
 msgid "synchronisation"
 msgstr "synchronization"
