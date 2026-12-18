@@ -4,7 +4,8 @@
   {% if contacts_cles.contacts %}<ul class="liste liste--contacts">
     {% for p in contacts_cles.contacts %}{% include "espace/clients/_ligne_contact.html" %}{% endfor %}
   </ul>
-  {% if not contacts_cles.choisis and contacts|length > contacts_cles.contacts|length %}<p class="contacts-astuce">{% translate "Choisissez les contacts à garder ici avec l'étoile de l'onglet Contacts." %}</p>{% endif %}
+  {% elif contacts %}<div class="vide">{% translate "Aucun contact clé désigné." %}</div>
+  <p class="contacts-astuce">{% translate "Choisissez les contacts à garder ici avec l'étoile de l'onglet Contacts." %}</p>
   {% else %}<div class="vide">{% translate "Aucun contact rattaché." %}</div>{% endif %}
   {% if contacts %}<a class="contacts-tous" href="{% url 'client_contacts' client.pk %}">{% blocktranslate with contacts=contacts|length %}Tous les contacts ({{ contacts }}){% endblocktranslate %} <span>{% icone 'fleche' 14 %}</span></a>{% endif %}
 </section>
