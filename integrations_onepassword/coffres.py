@@ -78,7 +78,7 @@ def _perms(op, niveau):
 
 def _elements_de_depart(op, coffre_id, client):
     volume = f"{client.code_client}-IDs"
-    etiquette = nomenclature.PAR_NOM["Zapram"].etiquette
+    etiquette = nomenclature.PAR_NOM[nomenclature.DOMAINE_PSA].etiquette
     elements = [op.ItemCreateParams(
         vault_id=coffre_id, category=op.ItemCategory.SECURENOTE, title=nomenclature.TITRE_LISEZ_MOI,
         notes=nomenclature.texte_lisez_moi(client.code_client), tags=[etiquette])]

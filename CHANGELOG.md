@@ -33,6 +33,10 @@ Aucune dépendance ni variable nouvelle.
 - Le menu Clients s'ouvre sur **Tous les clients**, sans les archivés, qui ont leur propre onglet.
 - Fiche client : le panneau **Contacts clés** ne montre plus que les contacts désignés à la main
   (étoile, contrat ou facturation dans l'onglet Contacts) ; plus de choix automatique.
+- 1Password : les éléments posés par le PSA dans un nouveau coffre client s'appellent « Vigie PSA -
+  Lisez-moi », « Vigie PSA - DMG … » et « Vigie PSA - PDF … » (étiquette `psa/vigie-psa`). Les
+  anciens titres « Zapram - … » restent reconnus pour l'image disque et la copie PDF : on peut les
+  renommer dans 1Password à son rythme.
 
 ### Corrigé
 

@@ -24,7 +24,7 @@ class Domaine:
 
     @property
     def etiquette(self):
-        return "psa/" + self.nom.lower().replace("é", "e")
+        return "psa/" + self.nom.lower().replace("é", "e").replace(" ", "-")
 
 
 DOMAINES = (
@@ -45,9 +45,11 @@ DOMAINES = (
             "SoftwareLicense", _("Licence logicielle"), "Logiciel - Sage - Licence"),
     Domaine("API", _("Clés lues par les connecteurs du PSA (Mosyle, Datto…)"),
             "ApiCredentials", _("Identifiant API"), "API - Mosyle"),
-    Domaine("Zapram", _("Éléments gérés par le PSA : mots de passe de l'image disque et de la copie PDF"),
-            "Password", _("Mot de passe"), "Zapram - DMG CU2611-0004-IDs"),
+    Domaine("Vigie PSA", _("Éléments gérés par le PSA : mots de passe de l'image disque et de la copie PDF"),
+            "Password", _("Mot de passe"), "Vigie PSA - DMG CU2611-0004-IDs"),
 )
+DOMAINE_PSA = "Vigie PSA"
+ANCIEN_DOMAINE_PSA = "Zapram"  # nom d'avant la 2.0 : encore reconnu, plus jamais écrit
 PAR_NOM = {d.nom: d for d in DOMAINES}
 ROLES = (_("Admin"), _("Admin local"), _("Utilisateur"), _("Récupération"), _("Licence"))
 
@@ -58,28 +60,33 @@ def titre(domaine, objet, role=""):
 
 def domaine_de(titre_element):
     """Le domaine d'un titre « Domaine - … », ou None (ancien nom, à renommer au fil de l'eau)."""
-    return PAR_NOM.get(str(titre_element).split(SEPARATEUR, 1)[0].strip())
+    premier = str(titre_element).split(SEPARATEUR, 1)[0].strip()
+    if premier == ANCIEN_DOMAINE_PSA:
+        premier = DOMAINE_PSA
+    return PAR_NOM.get(premier)
 
 
-# Mots de passe gérés par le PSA (domaine Zapram), avec les anciens noms encore reconnus.
+# Mots de passe gérés par le PSA (domaine Vigie PSA), avec les anciens noms encore reconnus
+# (« Zapram - … » d'avant la 2.0, puis dmg_/pdf_).
 def mot_de_passe_image(volume):
-    return titre("Zapram", f"DMG {volume}")
+    return titre(DOMAINE_PSA, f"DMG {volume}")
 
 
 def mot_de_passe_copie_pdf(volume):
-    return titre("Zapram", f"PDF {volume}")
+    return titre(DOMAINE_PSA, f"PDF {volume}")
 
 
 def noms_image(volume):
-    return [mot_de_passe_image(volume), f"dmg_{volume}"]
+    return [mot_de_passe_image(volume), titre(ANCIEN_DOMAINE_PSA, f"DMG {volume}"), f"dmg_{volume}"]
 
 
 def noms_copie_pdf(volume):
     """Ordre de recherche du mot de passe de la copie client : PDF, puis celui de l'image."""
-    return [mot_de_passe_copie_pdf(volume), f"pdf_{volume}", *noms_image(volume)]
+    return [mot_de_passe_copie_pdf(volume), titre(ANCIEN_DOMAINE_PSA, f"PDF {volume}"), f"pdf_{volume}",
+            *noms_image(volume)]
 
 
-TITRE_LISEZ_MOI = titre("Zapram", "Lisez-moi")
+TITRE_LISEZ_MOI = titre(DOMAINE_PSA, "Lisez-moi")
 
 
 def texte_lisez_moi(code_client):
