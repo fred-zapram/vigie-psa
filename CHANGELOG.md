@@ -5,6 +5,47 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.4.0] - 2026-12-18
+
+Version mineure, compatible avec la 2.3.0. Une migration `facturation` (0004), appliquée au démarrage.
+Aucune dépendance ni variable nouvelle.
+
+### Ajouté
+
+- Contrats récurrents, gérés comme les services d'un contrat Dolibarr :
+  - **lignes depuis le catalogue** : choisir un article reprend son libellé, son prix (un prix annuel
+    est ramené au mois) et son unité ; remise en % par ligne. Supprimer l'article ne touche pas la ligne ;
+  - **dates propres à chaque ligne** (« en service du … au … ») : un service ouvert ou fermé en cours de
+    contrat est facturé au prorata des jours ;
+  - **mise en pause** d'une ligne ou de tout le contrat, avec date d'effet et motif, puis reprise : les
+    jours suspendus ne sont pas facturés, une période sans aucun service en cours est sautée ;
+  - **fermer / rouvrir** une ligne ; état de chaque service (en service, suspendu, à venir, fermé) ;
+  - **date de renouvellement** modifiable à la main, et bouton **Renouveler le contrat** qui repousse
+    l'échéance d'un cycle (et la fin du contrat si elle est fixée) ;
+  - prochaine date de facturation affichée. Une pause ou une fermeture sur une période déjà préparée
+    le signale (avoir à faire).
+- Clients › **Archivés** (anciens clients, dont les tiers clos repris de Dolibarr) : bouton
+  **Modifier** qui affiche des cases à cocher pour **supprimer définitivement** plusieurs clients
+  d'un coup. Leurs sites, notes, domaines et les contacts qui ne suivaient qu'eux partent avec eux.
+
+### Modifié
+
+- Le menu Clients s'ouvre sur **Tous les clients**, sans les archivés, qui ont leur propre onglet.
+- Fiche client : le panneau **Contacts clés** ne montre plus que les contacts désignés à la main
+  (étoile, contrat ou facturation dans l'onglet Contacts) ; plus de choix automatique.
+- 1Password : les éléments posés par le PSA dans un nouveau coffre client s'appellent « Vigie PSA -
+  Lisez-moi », « Vigie PSA - DMG … » et « Vigie PSA - PDF … » (étiquette `psa/vigie-psa`). Les
+  anciens titres « Zapram - … » restent reconnus pour l'image disque et la copie PDF : on peut les
+  renommer dans 1Password à son rythme.
+
+### Corrigé
+
+- Supprimer un client (écran, administration ou script) n'emporte plus jamais ses **devis** ni ses
+  **contrats** : la suppression est refusée tant qu'il a des devis, contrats, factures, échéanciers,
+  bons de commande ou de livraison, tickets ou projets. Supprimer un article du catalogue laisse
+  intacts les devis, commandes et factures qui le citaient (libellé, quantité et prix sont recopiés
+  sur chaque ligne).
+
 ## [2.3.0] - 2026-12-18
 
 Version mineure, compatible avec la 2.2.0 : aucune migration, dépendance ni variable nouvelle.
@@ -400,7 +441,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...v2.1.0

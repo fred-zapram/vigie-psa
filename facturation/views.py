@@ -329,7 +329,8 @@ def contrat(request, pk):
     conditions = recurrents.ouvrir_conditions(c)
     controle = option_active("controle_parc")
     form = ConditionsContratForm(request.POST or None, instance=conditions, controle_parc=controle)
-    lignes = LignesContratFormSet(request.POST or None, instance=conditions, prefix="lignes")
+    lignes = LignesContratFormSet(request.POST or None, instance=conditions, prefix="lignes",
+                                  queryset=conditions.lignes.select_related("article").prefetch_related("suspensions"))
     if request.method == "POST" and form.is_valid() and lignes.is_valid():
         with transaction.atomic():
             form.save()
@@ -344,7 +345,22 @@ def contrat(request, pk):
         "comparaison": recurrents.comparaison(conditions) if controle else [],
         "ecarts": recurrents.ecarts(conditions), "dues": conditions.periodes_a_facturer(),
         "echeance": conditions.echeance_engagement(), "limite": conditions.date_limite_resiliation(),
-        "factures": c.factures_psa.select_related("client").prefetch_related("lignes"), "bons": bons})
+        "factures": c.factures_psa.select_related("client").prefetch_related("lignes"), "bons": bons,
+        "lignes_contrat": list(conditions.lignes.select_related("article").prefetch_related("suspensions")),
+        "aujourdhui": timezone.localdate(), "statuts": conditions.compte_statuts(),
+        "prochaine": conditions.prochaine_facturation()})
+
+
+def _date_effet(request):
+    from django.utils.dateparse import parse_date
+    texte = request.POST.get("date") or ""
+    try:
+        jour = parse_date(texte) if texte else timezone.localdate()
+    except ValueError:
+        jour = None
+    if jour is None:
+        raise ValidationError("Date d'effet invalide.")
+    return jour
 
 
 @ecran
@@ -355,6 +371,9 @@ def contrat_action(request, pk):
     c = get_object_or_404(Contrat, pk=pk)
     conditions = recurrents.ouvrir_conditions(c)
     action = request.POST.get("action")
+    ligne_cible = None
+    if request.POST.get("cible"):  # boutons de la liste des services : « suspendre:12 », « reprendre: »…
+        action, _sep, ligne_cible = request.POST["cible"].partition(":")
     try:
         if action in ("preparer", "forcer"):
             with transaction.atomic():
@@ -366,6 +385,34 @@ def contrat_action(request, pk):
             changees = recurrents.aligner_sur_parc(conditions)
             messages.success(request, f"{len(changees)} ligne(s) alignée(s) sur le parc." if changees
                              else "Les quantités correspondent déjà au parc.")
+        elif action in ("suspendre", "reprendre", "fermer"):
+            jour = _date_effet(request)
+            ligne = ligne_cible or request.POST.get("ligne") or None
+            if action == "suspendre":
+                faites = recurrents.suspendre(conditions, jour, ligne, request.POST.get("motif", ""), request.user)
+                texte = f"suspendue{'s' if len(faites) > 1 else ''} à partir du {jour:%d/%m/%Y}"
+                effet = jour
+            elif action == "reprendre":
+                faites = recurrents.reprendre(conditions, jour, ligne)
+                texte = f"remise{'s' if len(faites) > 1 else ''} en service le {jour:%d/%m/%Y}"
+                effet = jour
+            else:
+                faites = recurrents.fermer(conditions, jour, ligne)
+                texte = f"fermée{'s' if len(faites) > 1 else ''} après le {jour:%d/%m/%Y}"
+                effet = jour + timedelta(days=1)
+            noms = ", ".join(f"« {l} »" for l in faites)
+            messages.success(request, f"{noms} {texte}.")
+            factures = recurrents.deja_facture_apres(conditions, effet)
+            if factures and action != "reprendre":
+                messages.warning(request, "Échéance(s) déjà préparée(s) sur cette période, non modifiée(s) : "
+                                 + ", ".join(f.numero or f.reference for f in factures)
+                                 + ". Faire un avoir si elles ont été émises.")
+        elif action == "rouvrir":
+            l = recurrents.rouvrir(conditions, ligne_cible or request.POST.get("ligne"))
+            messages.success(request, f"« {l} » rouverte : elle suit de nouveau la fin du contrat.")
+        elif action == "renouveler":
+            nouvelle = conditions.renouveler()
+            messages.success(request, f"Contrat renouvelé : prochaine échéance le {nouvelle:%d/%m/%Y}.")
         elif action == "commande":
             from commandes.models import BonCommande
             bon = get_object_or_404(BonCommande, pk=request.POST.get("bon"))

@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import user_passes_test
 from django.core.paginator import Paginator
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Max, ProtectedError, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -160,9 +160,13 @@ def clients_liste(request):
                            | Q(telephone__icontains=q) | Q(sites__commune__icontains=q)
                            | Q(contacts__nom__icontains=q) | Q(secteur__icontains=q)).distinct()
     compteurs = dict(base.values_list("statut").annotate(n=Count("id", distinct=True)))
-    onglets = [("", _("Toutes"), sum(compteurs.values()))] + [
-        (k, v, compteurs.get(k, 0)) for k, v in Client.Statut.choices]
-    liste = base.filter(statut=statut) if statut else base
+    archives = Client.Statut.ANCIEN
+    # « Tous les clients » laisse de côté les archivés (anciens clients) : ils ont leur onglet.
+    onglets = ([("", _("Tous les clients"), sum(n for k, n in compteurs.items() if k != archives))]
+               + [(k, v, compteurs.get(k, 0)) for k, v in Client.Statut.choices if k != archives]
+               + [(archives, _("Archivés"), compteurs.get(archives, 0))])
+    liste = base.filter(statut=statut) if statut else base.exclude(statut=archives)
+    modifier = statut == archives and request.GET.get("modifier") == "1"
     liste = (liste.annotate(
                 affaires=Count("opportunites", filter=Q(opportunites__etape__nature="en_cours"), distinct=True),
                 dernier=Max("historique__date"))
@@ -170,7 +174,45 @@ def clients_liste(request):
     page = Paginator(liste, 50).get_page(request.GET.get("page"))
     return render(request, "espace/clients/liste.html", {
         "page": page, "q": q, "statut": statut, "type": type_, "onglets": onglets,
+        "archives": statut == archives, "modifier": modifier, "modifier_param": "&modifier=1" if modifier else "",
         "types": [(k, v) for k, v in Client.Categorie.choices]})
+
+
+@ecran
+@require_POST
+def clients_supprimer(request):
+    """Suppression définitive des clients archivés cochés dans la liste (mode Modifier).
+
+    Seuls les archivés (anciens clients) peuvent partir, et jamais avec leurs pièces : un client
+    qui a des devis, contrats, factures, bons, tickets ou projets est gardé, avec la raison.
+    """
+    retour = suivant(request, "/clients/?statut=ancien&modifier=1")
+    choisis = Client.objects.filter(pk__in=[pk for pk in request.POST.getlist("client") if pk.isdigit()],
+                                    statut=Client.Statut.ANCIEN)
+    supprimes, gardes = [], []
+    for client in choisis:
+        nom = str(client)
+        pieces = client.pieces_liees()
+        if pieces:
+            gardes.append(_("%(client)s (%(pieces)s)") % {"client": nom, "pieces": ", ".join(pieces)})
+            continue
+        try:
+            client.supprimer_definitivement()
+        except ProtectedError:
+            gardes.append(_("%(client)s (encore cité ailleurs)") % {"client": nom})
+        else:
+            supprimes.append(nom)
+    if supprimes:
+        messages.success(request, ngettext("%(n)s client supprimé définitivement : %(noms)s.",
+                                           "%(n)s clients supprimés définitivement : %(noms)s.",
+                                           len(supprimes)) % {"n": len(supprimes), "noms": ", ".join(supprimes)})
+    if gardes:
+        messages.warning(request, ngettext(
+            "Gardé pour ne pas toucher à ses pièces : %(liste)s.",
+            "Gardés pour ne pas toucher à leurs pièces : %(liste)s.", len(gardes)) % {"liste": " ; ".join(gardes)})
+    if not supprimes and not gardes:
+        messages.info(request, _("Aucun client archivé sélectionné."))
+    return redirect(retour)
 
 
 def _frise(client, commercial=True):
@@ -239,8 +281,6 @@ def client_fiche(request, pk):
     return render(request, "espace/clients/fiche.html", contexte)
 
 
-NB_CONTACTS_CLES_PAR_DEFAUT = 3
-
 # Rôles d'un contact chez un client : étoile de la vue d'ensemble, contrat, facturation.
 ROLES_CONTACT = {"cle": "contacts_cles", "contrat": "contacts_contrat", "facturation": "contacts_facturation"}
 
@@ -255,17 +295,15 @@ def _roles(client):
 
 
 def _contacts_cles(client):
-    """Contacts de la vue d'ensemble : étoilés, contrat ou facturation ; sinon les managers du
-    portail puis les premiers contacts, pour ne jamais montrer un panneau vide à un client qui en a."""
+    """Contacts de la vue d'ensemble : seulement ceux désignés à la main (étoile, contrat ou
+    facturation dans l'onglet Contacts). Aucun choix automatique : sans désignation, le panneau
+    invite à en faire une."""
     roles = _roles(client)
-    contacts = list(client.contacts.prefetch_related("acces_portail").select_related("invitation_portail"))
+    contacts = list(client.contacts.filter(pk__in=roles)
+                    .prefetch_related("acces_portail").select_related("invitation_portail"))
     for p in contacts:
-        p.roles = roles.get(p.pk, set())
-    choisis = [p for p in contacts if p.roles]
-    if choisis:
-        return {"contacts": choisis, "choisis": True}
-    contacts.sort(key=lambda p: not any(a.actif and a.manager for a in p.acces_portail.all()))
-    return {"contacts": contacts[:NB_CONTACTS_CLES_PAR_DEFAUT], "choisis": False}
+        p.roles = roles[p.pk]
+    return {"contacts": contacts}
 
 
 def _etat_portail(contact):

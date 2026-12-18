@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Clients" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>{% translate "Clients" %}</h1><div class="sous">{% translate "Suspects, prospects, clients et anciens clients, professionnels comme particuliers." %}</div></div>
+  <div><h1>{% translate "Clients" %}</h1><div class="sous">{% translate "Suspects, prospects et clients, professionnels comme particuliers. Les anciens clients sont dans « Archivés »." %}</div></div>
   <div class="boutons"><a class="bouton bouton--principal" href="{% url 'client_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau client" %}</a></div>
 </div>
 <form class="filtres" method="get">
@@ -14,12 +14,28 @@
     {% for k, v in types %}<option value="{{ k }}" {% if k == type %}selected{% endif %}>{{ v }}s</option>{% endfor %}
   </select>
 </form>
+{% if archives %}<div class="barre-selection">
+  {% if modifier %}
+  <span class="discret">{% translate "Cochez les clients archivés à supprimer définitivement. Ceux qui ont des devis, contrats, factures, bons, tickets ou projets sont gardés." %}</span>
+  <span class="boutons">
+    <a class="bouton bouton--petit bouton--discret" href="?statut={{ statut }}&q={{ q|urlencode }}&type={{ type }}">{% translate "Terminer" %}</a>
+    <button class="bouton bouton--petit bouton--danger" form="clients-suppression" data-selection-bouton disabled
+      data-confirmer="{% translate 'Supprimer définitivement les clients cochés ? Leurs sites, notes et contacts propres seront effacés. Cette action est irréversible.' %}">{% translate "Supprimer définitivement" %}<span data-selection-nb></span></button>
+  </span>
+  {% else %}
+  <span class="discret">{% translate "Les clients archivés n'apparaissent pas dans « Tous les clients »." %}</span>
+  <a class="bouton bouton--petit" href="?statut={{ statut }}&q={{ q|urlencode }}&type={{ type }}&modifier=1">{% icone 'crayon' 15 %} {% translate "Modifier" %}</a>
+  {% endif %}
+</div>{% endif %}
+{% if modifier %}<form id="clients-suppression" method="post" action="{% url 'clients_supprimer' %}" data-selection>{% csrf_token %}
+  <input type="hidden" name="suivant" value="{{ request.get_full_path }}">{% endif %}
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>{% translate "Client" %}</th><th class="masque-mobile">{% translate "Contact principal" %}</th><th>{% translate "Statut" %}</th><th class="nombre masque-mobile">{% translate "Affaires en cours" %}</th><th class="masque-mobile">{% translate "Dernier échange" %}</th></tr></thead>
+    <thead><tr>{% if modifier %}<th class="col-case"><input type="checkbox" class="case" aria-label="{% translate 'Tout sélectionner' %}" data-selection-tout></th>{% endif %}<th>{% translate "Client" %}</th><th class="masque-mobile">{% translate "Contact principal" %}</th><th>{% translate "Statut" %}</th><th class="nombre masque-mobile">{% translate "Affaires en cours" %}</th><th class="masque-mobile">{% translate "Dernier échange" %}</th></tr></thead>
     <tbody>
     {% for c in page %}{% with contact=c.contacts.all.0 site=c.sites.all.0 %}
       <tr>
+        {% if modifier %}<td class="col-case"><input type="checkbox" class="case" name="client" value="{{ c.pk }}" aria-label="{% translate 'Sélectionner' %} {{ c.nom }}"></td>{% endif %}
         <td><div class="cellule-nom"><span class="avatar{% if c.est_particulier %} avatar--part{% endif %}">{{ c.nom|initiales }}</span>
           <div><a class="lien-ligne" href="{% url 'client' c.pk %}">{{ c.nom }}</a>
           <div class="sous-ligne"><span class="code-client">{{ c.code_client }}</span> · {% if c.est_particulier %}{% translate "Particulier" %}{% else %}{{ c.get_categorie_display|default:_("Professionnel") }}{% if c.secteur %} · {{ c.secteur }}{% endif %}{% endif %}{% if site.commune %} · {{ site.commune }}{% endif %}</div></div></div></td>
@@ -29,10 +45,11 @@
         <td class="masque-mobile discret">{{ c.dernier|relatif }}</td>
       </tr>{% endwith %}
     {% empty %}
-      <tr><td colspan="5" class="vide">{% if q or statut or type %}{% translate "Aucun client ne correspond à ces filtres." %}{% else %}{% translate "Pas encore de client." %} <a href="{% url 'client_nouveau' %}">{% translate "Créer le premier" %}</a>{% endif %}</td></tr>
+      <tr><td colspan="{% if modifier %}6{% else %}5{% endif %}" class="vide">{% if q or statut or type %}{% translate "Aucun client ne correspond à ces filtres." %}{% else %}{% translate "Pas encore de client." %} <a href="{% url 'client_nouveau' %}">{% translate "Créer le premier" %}</a>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  {% with reste="&q="|add:q|add:"&statut="|add:statut|add:"&type="|add:type %}{% include "espace/_pagination.html" %}{% endwith %}
+  {% with reste="&q="|add:q|add:"&statut="|add:statut|add:"&type="|add:type|add:modifier_param %}{% include "espace/_pagination.html" %}{% endwith %}
 </div>
+{% if modifier %}</form>{% endif %}
 {% endblock %}

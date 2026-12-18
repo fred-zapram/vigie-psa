@@ -346,3 +346,227 @@ class Ecrans(TestCase):
         self.assertEqual(self.client.get(f"/facturation/contrats/{self.c.pk}/").status_code, 404)
         self.assertNotContains(self.client.get("/contrats/"), "/facturation/contrats/")
         self.assertNotContains(self.client.get("/facturation/"), "Contrats récurrents")
+
+
+@override_settings(PSA_OPTIONS=TOUTES)
+class ViesDesLignes(TestCase):
+    """Services d'un contrat comme dans Dolibarr : ajout depuis le catalogue, dates propres, pause, fermeture,
+    renouvellement."""
+
+    def setUp(self):
+        self.pro = Client.objects.create(nom="Menuiserie Duval", statut="client")
+        self.c, self.cond = contrat(self.pro)  # mensuel, à échoir, depuis le 01/01/2027
+        self.poste = ligne(self.cond)  # 3 × 20 €
+        self.sauvegarde = ligne(self.cond, "Licence sauvegarde", 1, "10")
+
+    def prix(self, debut, fin):
+        f = recurrents.preparer_echeance(self.cond, debut, fin)
+        return {l.libelle.split(" : ")[0].split(" (")[0]: l.prix_unitaire for l in f.lignes.all()}
+
+    def test_ligne_ouverte_en_cours_de_periode_au_prorata(self):
+        self.sauvegarde.debut = date(2027, 1, 17)  # 15 jours sur 31
+        self.sauvegarde.save()
+        prix = self.prix(date(2027, 1, 1), date(2027, 1, 31))
+        self.assertEqual(prix, {"Supervision poste": Decimal("20.00"), "Licence sauvegarde": Decimal("4.84")})
+        self.assertEqual(self.sauvegarde.statut(date(2027, 1, 10)), LigneContrat.Statut.A_VENIR)
+
+    def test_ligne_pas_encore_ouverte_absente_de_la_facture(self):
+        self.sauvegarde.debut = date(2027, 3, 1)
+        self.sauvegarde.save()
+        self.assertEqual(list(self.prix(date(2027, 1, 1), date(2027, 1, 31))), ["Supervision poste"])
+
+    def test_suspendre_et_reprendre(self):
+        recurrents.suspendre(self.cond, date(2027, 2, 15), self.sauvegarde.pk, "Client en travaux")
+        self.assertEqual(self.sauvegarde.statut(date(2027, 2, 20)), LigneContrat.Statut.SUSPENDUE)
+        # Février : 14 jours sur 28 en service
+        self.assertEqual(self.prix(date(2027, 2, 1), date(2027, 2, 28))["Licence sauvegarde"], Decimal("5.00"))
+        # Mars : toujours suspendue, la ligne n'est pas facturée
+        self.assertNotIn("Licence sauvegarde", self.prix(date(2027, 3, 1), date(2027, 3, 31)))
+        recurrents.reprendre(self.cond, date(2027, 4, 11), self.sauvegarde.pk)
+        s = self.sauvegarde.suspensions.get()
+        self.assertEqual((s.du, s.au, s.motif), (date(2027, 2, 15), date(2027, 4, 10), "Client en travaux"))
+        self.assertEqual(self.sauvegarde.statut(date(2027, 4, 11)), LigneContrat.Statut.EN_SERVICE)
+        self.assertEqual(self.sauvegarde.jours_en_service(date(2027, 4, 1), date(2027, 4, 30)), 20)
+        with self.assertRaises(ValidationError):
+            recurrents.reprendre(self.cond, date(2027, 5, 1), self.sauvegarde.pk)
+
+    def test_mettre_tout_le_contrat_en_pause_saute_les_periodes(self):
+        recurrents.suspendre(self.cond, date(2027, 2, 1))
+        self.assertEqual(self.cond.lignes.filter(suspensions__au__isnull=True).count(), 2)
+        dues = [p[0] for p in self.cond.periodes_a_facturer(date(2027, 4, 15))]
+        self.assertEqual(dues, [date(2027, 1, 1)])  # février, mars, avril : rien en service
+        with self.assertRaises(ValidationError):
+            recurrents.preparer_echeance(self.cond, date(2027, 2, 1), date(2027, 2, 28))
+        recurrents.reprendre(self.cond, date(2027, 4, 1))
+        dues = [p[0] for p in self.cond.periodes_a_facturer(date(2027, 4, 15))]
+        self.assertEqual(dues, [date(2027, 1, 1), date(2027, 4, 1)])
+        creees, alertes = recurrents.generer_echeances(date(2027, 4, 15))
+        self.assertEqual((len(creees), alertes), (2, []))
+
+    def test_reprise_avant_le_debut_annule_la_pause(self):
+        recurrents.suspendre(self.cond, date(2027, 6, 1), self.poste.pk)
+        recurrents.reprendre(self.cond, date(2027, 5, 20), self.poste.pk)
+        self.assertFalse(self.poste.suspensions.exists())
+
+    def test_suspendre_une_ligne_deja_suspendue_refuse(self):
+        recurrents.suspendre(self.cond, date(2027, 2, 1), self.poste.pk)
+        with self.assertRaises(ValidationError):
+            recurrents.suspendre(self.cond, date(2027, 2, 10), self.poste.pk)
+
+    def test_fermer_et_rouvrir(self):
+        recurrents.fermer(self.cond, date(2027, 1, 15), self.sauvegarde.pk)
+        self.sauvegarde.refresh_from_db()
+        self.assertEqual(self.sauvegarde.fin, date(2027, 1, 15))
+        self.assertEqual(self.sauvegarde.statut(date(2027, 1, 16)), LigneContrat.Statut.FERMEE)
+        self.assertEqual(self.prix(date(2027, 1, 1), date(2027, 1, 31))["Licence sauvegarde"], Decimal("4.84"))
+        self.assertNotIn("Licence sauvegarde", self.prix(date(2027, 2, 1), date(2027, 2, 28)))
+        recurrents.rouvrir(self.cond, self.sauvegarde.pk)
+        self.sauvegarde.refresh_from_db()
+        self.assertIsNone(self.sauvegarde.fin)
+
+    def test_fermer_clot_une_pause_ouverte(self):
+        recurrents.suspendre(self.cond, date(2027, 2, 1), self.poste.pk)
+        recurrents.fermer(self.cond, date(2027, 3, 31), self.poste.pk)
+        self.assertEqual(self.poste.suspensions.get().au, date(2027, 3, 31))
+
+    def test_total_mensuel_sans_les_lignes_suspendues(self):
+        jour = timezone.localdate()
+        self.assertEqual(self.cond.total_mensuel, Decimal("70.00"))
+        recurrents.suspendre(self.cond, jour, self.sauvegarde.pk)
+        self.assertEqual(self.cond.total_mensuel, Decimal("60.00"))
+
+    def test_supprimer_l_article_garde_la_ligne(self):
+        from catalogue.models import Article
+        a = Article.objects.create(libelle="Antivirus géré", prix_vente_ht=Decimal("4"), recurrent=True)
+        l = ligne(self.cond, "Antivirus géré", 5, "4", article=a)
+        a.delete()
+        l.refresh_from_db()
+        self.assertEqual((l.article, l.libelle, l.prix_mensuel), (None, "Antivirus géré", Decimal("4")))
+
+    def test_renouveler_repousse_l_echeance(self):
+        self.cond.engagement_mois = 12
+        self.cond.save()
+        jour = date(2027, 6, 1)
+        self.assertEqual(self.cond.echeance_engagement(jour), date(2027, 12, 31))
+        self.assertEqual(self.cond.renouveler(jour), date(2028, 12, 31))
+        self.assertEqual(self.cond.echeance_engagement(jour), date(2028, 12, 31))
+        self.assertEqual(self.cond.date_limite_resiliation(jour), date(2028, 12, 1))
+
+    def test_date_de_renouvellement_saisie(self):
+        self.cond.engagement_mois = 12
+        self.cond.renouvellement_le = date(2027, 9, 30)
+        self.cond.save()
+        self.assertEqual(self.cond.echeance_engagement(date(2027, 6, 1)), date(2027, 9, 30))
+        # Reconduction tacite : les cycles suivants partent de la date saisie
+        self.assertEqual(self.cond.echeance_engagement(date(2027, 10, 5)), date(2028, 9, 30))
+        self.cond.reconduction_tacite = False
+        self.assertEqual(self.cond.fin_facturation, date(2027, 9, 30))
+
+    def test_remise_de_ligne(self):
+        self.sauvegarde.remise = Decimal("10")
+        self.sauvegarde.save()
+        self.assertEqual(self.sauvegarde.total_mensuel, Decimal("9.00"))
+        f = recurrents.preparer_echeance(self.cond, date(2027, 1, 1), date(2027, 1, 31))
+        l = f.lignes.get(libelle__startswith="Licence sauvegarde")
+        self.assertEqual(l.prix_unitaire, Decimal("9.00"))
+        self.assertIn("(remise 10 %)", l.libelle)
+
+    def test_prochaine_facturation_et_compteur(self):
+        jour = date(2027, 2, 10)
+        self.assertEqual(self.cond.prochaine_facturation(jour), date(2027, 1, 1))
+        recurrents.generer_echeances(jour)
+        self.assertEqual(self.cond.prochaine_facturation(jour), date(2027, 3, 1))
+        recurrents.suspendre(self.cond, date(2027, 2, 1), self.sauvegarde.pk)
+        recurrents.fermer(self.cond, date(2027, 1, 31), self.poste.pk)
+        compte = self.cond.compte_statuts(jour)
+        self.assertEqual((compte["en_service"], compte["suspendue"], compte["fermee"]), (0, 1, 1))
+        self.cond.facturer = False
+        self.assertIsNone(self.cond.prochaine_facturation(jour))
+
+    def test_renouveler_repousse_aussi_la_fin_du_contrat(self):
+        self.c.fin = date(2027, 12, 31)
+        self.c.save()
+        self.cond.renouveler(date(2027, 6, 1))
+        self.c.refresh_from_db()
+        self.assertEqual(self.c.fin, date(2028, 12, 31))
+
+
+@override_settings(PSA_OPTIONS=TOUTES)
+class EcranLignes(TestCase):
+    def setUp(self):
+        self.pro = Client.objects.create(nom="Menuiserie Duval", statut="client")
+        self.c, self.cond = contrat(self.pro, debut=timezone.localdate().replace(day=1))
+        self.l = ligne(self.cond)
+        camille = User.objects.create_user("camille", password="x", is_staff=True)
+        GroupeAuthentik.objects.get_or_create(nom="Sales")[0].membres.add(camille)
+        self.client.force_login(camille)
+        self.url = f"/facturation/contrats/{self.c.pk}/action/"
+
+    def test_page_montre_les_services_et_leurs_boutons(self):
+        r = self.client.get(f"/facturation/contrats/{self.c.pk}/")
+        self.assertContains(r, "Services du contrat")
+        self.assertContains(r, f'value="suspendre:{self.l.pk}"')
+        self.assertContains(r, "Renouveler le contrat")
+
+    def test_suspendre_reprendre_fermer_rouvrir(self):
+        jour = timezone.localdate()
+        self.client.post(self.url, {"cible": f"suspendre:{self.l.pk}", "date": jour.isoformat(), "motif": "Congés"})
+        self.assertEqual(self.l.statut(), LigneContrat.Statut.SUSPENDUE)
+        r = self.client.get(f"/facturation/contrats/{self.c.pk}/")
+        self.assertContains(r, "Suspendue")
+        self.assertContains(r, f'value="reprendre:{self.l.pk}"')
+        self.client.post(self.url, {"cible": f"reprendre:{self.l.pk}", "date": jour.isoformat()})
+        self.assertEqual(self.l.statut(), LigneContrat.Statut.EN_SERVICE)
+        hier = jour - timedelta(days=1)
+        self.client.post(self.url, {"cible": f"fermer:{self.l.pk}", "date": hier.isoformat()})
+        self.l.refresh_from_db()
+        self.assertEqual(self.l.statut(), LigneContrat.Statut.FERMEE)
+        self.client.post(self.url, {"cible": f"rouvrir:{self.l.pk}"})
+        self.l.refresh_from_db()
+        self.assertIsNone(self.l.fin)
+
+    def test_tout_suspendre_et_alerte_si_deja_facture(self):
+        self.client.post(self.url, {"action": "preparer"})
+        r = self.client.post(self.url, {"cible": "suspendre:", "date": timezone.localdate().isoformat()}, follow=True)
+        self.assertContains(r, "suspendue à partir du")
+        self.assertContains(r, "Faire un avoir")
+
+    def test_date_invalide_et_ligne_inconnue(self):
+        r = self.client.post(self.url, {"cible": f"suspendre:{self.l.pk}", "date": "2027-02-31"}, follow=True)
+        self.assertContains(r, "Date d&#x27;effet invalide")
+        r = self.client.post(self.url, {"cible": "suspendre:abc"}, follow=True)
+        self.assertContains(r, "Ligne inconnue")
+        self.assertFalse(self.l.suspensions.exists())
+
+    def test_renouveler_depuis_l_ecran(self):
+        avant = self.cond.echeance_engagement()
+        self.client.post(self.url, {"action": "renouveler"})
+        self.cond.refresh_from_db()
+        self.assertGreater(self.cond.echeance_engagement(), avant)
+
+    def test_ajouter_une_ligne_depuis_le_catalogue(self):
+        from catalogue.models import Article
+        a = Article.objects.create(libelle="Sauvegarde cloud 1 To", prix_vente_ht=Decimal("120"),
+                                   unite=Article.Unite.AN, recurrent=True)
+        donnees = {"periodicite": "1", "terme": "echoir", "taux_tva": "FR_200", "delai_paiement": "30",
+                   "engagement_mois": "0", "preavis_mois": "1", "facturer": "on", "reconduction_tacite": "on",
+                   "lignes-TOTAL_FORMS": "2", "lignes-INITIAL_FORMS": "1", "lignes-MIN_NUM_FORMS": "0",
+                   "lignes-MAX_NUM_FORMS": "1000",
+                   "lignes-0-id": str(self.l.pk), "lignes-0-conditions": str(self.cond.pk),
+                   "lignes-0-libelle": self.l.libelle, "lignes-0-quantite": "3", "lignes-0-prix_mensuel": "20",
+                   "lignes-0-unite": "", "lignes-0-compteur": "", "lignes-0-DELETE": "on",
+                   "lignes-1-article": str(a.pk), "lignes-1-quantite": "2", "lignes-1-debut": "2027-03-01"}
+        r = self.client.post(f"/facturation/contrats/{self.c.pk}/", donnees)
+        self.assertEqual(r.status_code, 302, getattr(r, "context", None) and r.context["lignes"].errors)
+        l, = self.cond.lignes.all()
+        self.assertEqual((l.article, l.libelle, l.prix_mensuel, l.unite, l.debut),
+                         (a, "Sauvegarde cloud 1 To", Decimal("10.00"), "an", date(2027, 3, 1)))
+
+    def test_ligne_sans_libelle_ni_article_refusee(self):
+        donnees = {"periodicite": "1", "terme": "echoir", "taux_tva": "FR_200", "delai_paiement": "30",
+                   "engagement_mois": "0", "preavis_mois": "1", "facturer": "on",
+                   "lignes-TOTAL_FORMS": "1", "lignes-INITIAL_FORMS": "0", "lignes-MIN_NUM_FORMS": "0",
+                   "lignes-MAX_NUM_FORMS": "1000", "lignes-0-quantite": "2", "lignes-0-prix_mensuel": "5"}
+        r = self.client.post(f"/facturation/contrats/{self.c.pk}/", donnees)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Libellé ou article du catalogue requis")

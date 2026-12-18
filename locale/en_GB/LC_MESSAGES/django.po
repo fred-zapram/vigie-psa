@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 09:23+0100\n"
+"POT-Creation-Date: 2026-12-18 19:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -840,6 +840,58 @@ msgid "Un particulier n'a pas de SIREN."
 msgstr ""
 
 msgid "Impossible d'attribuer un code client unique."
+msgstr ""
+
+#, python-format
+msgid "%(n)s devis"
+msgid_plural "%(n)s devis"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s contrat"
+msgid_plural "%(n)s contrats"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s facture"
+msgid_plural "%(n)s factures"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s échéancier"
+msgid_plural "%(n)s échéanciers"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s bon de commande"
+msgid_plural "%(n)s bons de commande"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s bon de livraison"
+msgid_plural "%(n)s bons de livraison"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s ticket"
+msgid_plural "%(n)s tickets"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s projet"
+msgid_plural "%(n)s projets"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(client)s garde des pièces : %(pieces)s."
 msgstr ""
 
 msgid "jusqu'à (km aller-retour, exclu)"
@@ -2597,6 +2649,35 @@ msgstr ""
 
 msgctxt "format de date : mois abrégé"
 msgid "N"
+msgstr ""
+
+msgid "Tous les clients"
+msgstr ""
+
+msgid "Archivés"
+msgstr ""
+
+#, python-format
+msgid "%(client)s (%(pieces)s)"
+msgstr ""
+
+#, python-format
+msgid "%(client)s (encore cité ailleurs)"
+msgstr ""
+
+#, python-format
+msgid "%(n)s client supprimé définitivement : %(noms)s."
+msgid_plural "%(n)s clients supprimés définitivement : %(noms)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Gardé pour ne pas toucher à ses pièces : %(liste)s."
+msgid_plural "Gardés pour ne pas toucher à leurs pièces : %(liste)s."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Aucun client archivé sélectionné."
 msgstr ""
 
 msgid "Contrat"
@@ -9462,6 +9543,12 @@ msgstr ""
 msgid "en pause depuis"
 msgstr ""
 
+msgid "en service du"
+msgstr ""
+
+msgid "en service jusqu'au"
+msgstr ""
+
 msgid "encodage"
 msgstr ""
 
@@ -9759,6 +9846,9 @@ msgstr ""
 msgid "montant"
 msgstr ""
 
+msgid "motif"
+msgstr ""
+
 msgid "mouvement de stock"
 msgstr ""
 
@@ -9883,6 +9973,9 @@ msgid "probleme"
 msgstr ""
 
 msgid "problèmes"
+msgstr ""
+
+msgid "prochaine échéance (renouvellement)"
 msgstr ""
 
 msgid "produit"
@@ -10045,6 +10138,15 @@ msgid "suivi par numéro de série"
 msgstr ""
 
 msgid "sujet"
+msgstr ""
+
+msgid "suspendue du"
+msgstr ""
+
+msgid "suspension de ligne de contrat"
+msgstr ""
+
+msgid "suspensions de lignes de contrat"
 msgstr ""
 
 msgid "synchronisation"
@@ -15699,6 +15801,9 @@ msgstr ""
 msgid "Contacts clés"
 msgstr ""
 
+msgid "Aucun contact clé désigné."
+msgstr ""
+
 msgid ""
 "Choisissez les contacts à garder ici avec l'étoile de l'onglet Contacts."
 msgstr ""
@@ -15944,14 +16049,30 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Suspects, prospects, clients et anciens clients, professionnels comme "
-"particuliers."
+"Suspects, prospects et clients, professionnels comme particuliers. Les "
+"anciens clients sont dans « Archivés »."
 msgstr ""
 
 msgid "Nom, code client, commune, contact…"
 msgstr ""
 
 msgid "Tous les types"
+msgstr ""
+
+msgid ""
+"Cochez les clients archivés à supprimer définitivement. Ceux qui ont des "
+"devis, contrats, factures, bons, tickets ou projets sont gardés."
+msgstr ""
+
+msgid ""
+"Supprimer définitivement les clients cochés ? Leurs sites, notes et contacts "
+"propres seront effacés. Cette action est irréversible."
+msgstr ""
+
+msgid "Supprimer définitivement"
+msgstr ""
+
+msgid "Les clients archivés n'apparaissent pas dans « Tous les clients »."
 msgstr ""
 
 msgid "Affaires en cours"
@@ -16604,12 +16725,6 @@ msgstr[1] ""
 
 msgid "particulier"
 msgstr ""
-
-#, python-format
-msgid "%(n)s ticket"
-msgid_plural "%(n)s tickets"
-msgstr[0] ""
-msgstr[1] ""
 
 #, python-format
 msgid "%(distance_min_minutes)s à distance"
@@ -18129,9 +18244,6 @@ msgid "Utile"
 msgstr ""
 
 msgid "Sans rubrique"
-msgstr ""
-
-msgid "Tous les clients"
 msgstr ""
 
 msgid "Aucun article ne correspond."

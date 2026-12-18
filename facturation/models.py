@@ -380,6 +380,10 @@ class ConditionsContrat(models.Model):
     preavis_mois = models.PositiveSmallIntegerField(
         "préavis de résiliation (mois)", default=1,
         help_text="Avant l'échéance de l'engagement en cours.")
+    renouvellement_le = models.DateField(
+        "prochaine échéance (renouvellement)", null=True, blank=True,
+        help_text="Dernier jour de l'engagement en cours, à saisir pour décaler le renouvellement. "
+                  "Vide : calculée depuis le début du contrat et la durée d'engagement.")
     # Arrondis du temps passé sur les tickets du contrat
     arrondi_minutes = models.PositiveSmallIntegerField(
         "arrondi du temps (min)", null=True, blank=True,
@@ -421,16 +425,25 @@ class ConditionsContrat(models.Model):
         return self.engagement_mois or 12
 
     def echeance_engagement(self, jour=None):
-        """Fin de l'engagement en cours au jour donné (None si le contrat a une fin fixée avant)."""
+        """Fin de l'engagement en cours au jour donné (la fin du contrat si elle vient avant).
+
+        Une date de renouvellement saisie (renouvellement_le) sert de point de départ : les cycles
+        suivants en partent, comme quand on prolonge les dates de fin d'un contrat Dolibarr."""
         jour = jour or timezone.localdate()
-        n = 1
-        while True:
-            fin = ajouter_mois(self.contrat.debut, n * self.duree_cycle) - timedelta(days=1)
-            if fin >= jour or not self.reconduction_tacite:
-                break
-            n += 1
-            if n > 100:
-                break
+        if self.renouvellement_le:
+            fin, n = self.renouvellement_le, 0
+            while fin < jour and self.reconduction_tacite and n < 100:
+                fin = ajouter_mois(fin + timedelta(days=1), self.duree_cycle) - timedelta(days=1)
+                n += 1
+        else:
+            n = 1
+            while True:
+                fin = ajouter_mois(self.contrat.debut, n * self.duree_cycle) - timedelta(days=1)
+                if fin >= jour or not self.reconduction_tacite:
+                    break
+                n += 1
+                if n > 100:
+                    break
         if self.contrat.fin and self.contrat.fin < fin:
             return self.contrat.fin
         return fin
@@ -445,8 +458,23 @@ class ConditionsContrat(models.Model):
         if self.contrat.fin:
             return self.contrat.fin
         if self.engagement_mois and not self.reconduction_tacite:
+            if self.renouvellement_le:
+                return self.renouvellement_le
             return ajouter_mois(self.contrat.debut, self.engagement_mois) - timedelta(days=1)
         return None
+
+    def renouveler(self, jour=None):
+        """Repousse l'échéance d'un cycle (durée d'engagement, 12 mois sans engagement), comme le
+        renouvellement d'un contrat Dolibarr. Une fin de contrat déjà fixée est repoussée d'autant."""
+        actuelle = self.echeance_engagement(jour)
+        nouvelle = ajouter_mois(actuelle + timedelta(days=1), self.duree_cycle) - timedelta(days=1)
+        self.renouvellement_le = nouvelle
+        self.save(update_fields=["renouvellement_le", "modifie_le"])
+        contrat = self.contrat
+        if contrat.fin and contrat.fin < nouvelle:
+            contrat.fin = nouvelle
+            contrat.save(update_fields=["fin"])
+        return nouvelle
 
     def periodes(self, jusquau=None):
         """Périodes (début, fin, fraction) dues au jour donné. fraction < 1 : période coupée au prorata."""
@@ -472,13 +500,47 @@ class ConditionsContrat(models.Model):
         return resultat
 
     def periodes_a_facturer(self, jusquau=None):
+        """Périodes dues pas encore préparées. Une période où aucune ligne n'est en service (contrat
+        suspendu, lignes pas encore ouvertes ou fermées) n'a rien à facturer : elle est sautée."""
         faites = set(self.contrat.factures_psa.filter(genre=Facture.Genre.CONTRAT)
                      .exclude(statut=Facture.Statut.ANNULEE).values_list("periode_debut", flat=True))
-        return [p for p in self.periodes(jusquau) if p[0] not in faites]
+        lignes = list(self.lignes.all())
+        return [p for p in self.periodes(jusquau) if p[0] not in faites
+                and (not lignes or any(l.jours_en_service(p[0], p[1]) for l in lignes))]
+
+    def prochaine_facturation(self, jour=None):
+        """Début de la prochaine période à préparer (None si la facturation est arrêtée ou terminée)."""
+        if not self.facturer:
+            return None
+        dues = self.periodes_a_facturer(jour)
+        if dues:
+            return dues[0][0]
+        jour = jour or timezone.localdate()
+        derniere = self.fin_facturation
+        faites = set(self.contrat.factures_psa.filter(genre=Facture.Genre.CONTRAT)
+                     .exclude(statut=Facture.Statut.ANNULEE).values_list("periode_debut", flat=True))
+        for n in range(601):
+            debut = ajouter_mois(self.debut, n * self.periodicite)
+            if derniere and debut > derniere:
+                return None
+            if debut > jour and debut not in faites:
+                return debut
+        return None
+
+    def compte_statuts(self, jour=None):
+        """Nombre de lignes par statut, comme le compteur « Services » de Dolibarr."""
+        compte = {s: 0 for s in LigneContrat.Statut.values}
+        for l in self.lignes.all():
+            compte[l.statut(jour)] += 1
+        return compte
+
+    def lignes_en_service(self, jour=None):
+        return [l for l in self.lignes.all() if l.statut(jour) == LigneContrat.Statut.EN_SERVICE]
 
     @property
     def total_mensuel(self):
-        return sum((l.total_mensuel for l in self.lignes.all()), Decimal("0"))
+        """Total mensuel HT des lignes en service aujourd'hui (sans les lignes suspendues ou fermées)."""
+        return sum((l.total_mensuel for l in self.lignes_en_service()), Decimal("0"))
 
     @property
     def total_periode(self):
@@ -509,7 +571,17 @@ class ConditionsContrat(models.Model):
 
 
 class LigneContrat(models.Model):
-    """Ligne d'un contrat récurrent (prestation, licences…). Prix mensuel HT, dates communes au contrat."""
+    """Ligne d'un contrat récurrent (prestation, licences…), comme un service d'un contrat Dolibarr.
+
+    Prix mensuel HT. La ligne suit les dates du contrat, sauf si elle a ses propres dates : ouverte
+    plus tard (`debut`), fermée avant la fin (`fin`). Elle peut être suspendue (SuspensionLigne) :
+    les jours suspendus ne sont pas facturés, au prorata de la période."""
+
+    class Statut(models.TextChoices):
+        A_VENIR = "a_venir", "Pas encore ouverte"
+        EN_SERVICE = "en_service", "En service"
+        SUSPENDUE = "suspendue", "Suspendue"
+        FERMEE = "fermee", "Fermée"
 
     class Compteur(models.TextChoices):
         AUCUN = "", "Pas de contrôle"
@@ -523,13 +595,23 @@ class LigneContrat(models.Model):
         SERVICES = "services", "Services couverts (quantités)"
 
     conditions = models.ForeignKey(ConditionsContrat, on_delete=models.CASCADE, related_name="lignes")
+    article = models.ForeignKey(
+        "catalogue.Article", on_delete=models.SET_NULL, null=True, blank=True, related_name="lignes_contrat",
+        verbose_name="article du catalogue",
+        help_text="Préremplit le libellé, le prix et l'unité. La ligne garde ses valeurs si l'article change "
+                  "ou disparaît.")
     libelle = models.CharField("libellé", max_length=250)
     quantite = models.DecimalField("quantité", max_digits=10, decimal_places=2, default=1)
     prix_mensuel = models.DecimalField("prix unitaire mensuel HT", max_digits=12, decimal_places=2)
+    remise = models.DecimalField("remise (%)", max_digits=5, decimal_places=2, default=0)
     unite = models.CharField("unité", max_length=30, blank=True)
     compteur = models.CharField(
         "contrôle avec le parc", max_length=12, choices=Compteur.choices, blank=True,
         help_text="La quantité doit correspondre à ce compteur du périmètre du contrat.")
+    debut = models.DateField("en service du", null=True, blank=True,
+                             help_text="Vide : dès le début de la facturation du contrat.")
+    fin = models.DateField("en service jusqu'au", null=True, blank=True,
+                           help_text="Dernier jour facturé de la ligne. Vide : jusqu'à la fin du contrat.")
     ordre = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -540,6 +622,74 @@ class LigneContrat(models.Model):
     def __str__(self):
         return self.libelle
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.debut and self.fin and self.fin < self.debut:
+            raise ValidationError({"fin": "La fin vient avant le début."})
+        if self.remise is not None and not 0 <= self.remise <= 100:
+            raise ValidationError({"remise": "De 0 à 100 %."})
+
+    @property
+    def prix_net(self):
+        """Prix unitaire mensuel HT après remise."""
+        if not self.remise:
+            return self.prix_mensuel
+        return arrondi(self.prix_mensuel * (1 - self.remise / 100))
+
     @property
     def total_mensuel(self):
-        return arrondi(self.quantite * self.prix_mensuel)
+        return arrondi(self.quantite * self.prix_net)
+
+    def suspension_en_cours(self, jour=None):
+        jour = jour or timezone.localdate()
+        for s in self.suspensions.all():
+            if s.du <= jour and (s.au is None or s.au >= jour):
+                return s
+        return None
+
+    def statut(self, jour=None):
+        jour = jour or timezone.localdate()
+        if self.fin and self.fin < jour:
+            return self.Statut.FERMEE
+        if self.debut and self.debut > jour:
+            return self.Statut.A_VENIR
+        if self.suspension_en_cours(jour):
+            return self.Statut.SUSPENDUE
+        return self.Statut.EN_SERVICE
+
+    @property
+    def statut_du_jour(self):
+        return self.statut()
+
+    def jours_en_service(self, debut, fin):
+        """Jours facturables de la ligne entre `debut` et `fin` inclus (hors jours suspendus)."""
+        d = max(debut, self.debut) if self.debut else debut
+        f = min(fin, self.fin) if self.fin else fin
+        if f < d:
+            return 0
+        jours = (f - d).days + 1
+        for s in self.suspensions.all():
+            sd, sf = max(d, s.du), min(f, s.au) if s.au else f
+            if sf >= sd:
+                jours -= (sf - sd).days + 1
+        return max(jours, 0)
+
+
+class SuspensionLigne(models.Model):
+    """Suspension (mise en pause) d'une ligne de contrat : les jours du `du` au `au` ne sont pas facturés.
+    `au` vide : suspendue jusqu'à la reprise."""
+    ligne = models.ForeignKey(LigneContrat, on_delete=models.CASCADE, related_name="suspensions")
+    du = models.DateField("suspendue du")
+    au = models.DateField("au", null=True, blank=True, help_text="Vide : jusqu'à la reprise.")
+    motif = models.CharField(max_length=200, blank=True)
+    cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="+")
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["du", "pk"]
+        verbose_name = "suspension de ligne de contrat"
+        verbose_name_plural = "suspensions de lignes de contrat"
+
+    def __str__(self):
+        return f"{self.ligne} suspendue du {self.du:%d/%m/%Y}" + (f" au {self.au:%d/%m/%Y}" if self.au else "")

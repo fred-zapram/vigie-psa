@@ -118,7 +118,7 @@ class CoffresTests(TestCase):
         self.assertEqual(faux.droits, [("v1", "grp-tech", 1 | 2 | 4 | 8 | 16)])
         titres = sorted(e.title for e in faux.items.values())
         self.assertEqual(titres, sorted([nomenclature.TITRE_LISEZ_MOI,
-                                         f"Zapram - DMG {c.code_client}-IDs", f"Zapram - PDF {c.code_client}-IDs"]))
+                                         f"Vigie PSA - DMG {c.code_client}-IDs", f"Vigie PSA - PDF {c.code_client}-IDs"]))
         mdp = [e.fields[0].value for e in faux.items.values() if e.fields]
         self.assertEqual(len(mdp), 2)
         self.assertNotEqual(mdp[0], mdp[1])
@@ -220,7 +220,7 @@ class CoffresTests(TestCase):
             self.integration.save()
             self.assertTrue(doc_op.actif())
             elements = {e.cle: e for e in doc_op.elements(f"{c.code_client} - Menuiserie Duval")}
-            e = elements[f"Zapram - DMG {c.code_client}-IDs"]
+            e = elements[f"Vigie PSA - DMG {c.code_client}-IDs"]
             self.assertEqual(len(doc_op.valeur(e.coffre_id, e.id)), 32)
             with self.assertRaises(doc_op.ErreurConnect):
                 doc_op.elements("CU9999-9999 - Inconnu")
@@ -233,7 +233,7 @@ class NomenclatureTests(TestCase):
         self.assertEqual(nomenclature.domaine_de("Réseau - Wi-Fi").etiquette, "psa/reseau")
         self.assertIsNone(nomenclature.domaine_de("nas_admin"))
         self.assertEqual(nomenclature.noms_copie_pdf("X-IDs"),
-                         ["Zapram - PDF X-IDs", "pdf_X-IDs", "Zapram - DMG X-IDs", "dmg_X-IDs"])
+                         ["Vigie PSA - PDF X-IDs", "Zapram - PDF X-IDs", "pdf_X-IDs", "Vigie PSA - DMG X-IDs", "Zapram - DMG X-IDs", "dmg_X-IDs"])
 
     def test_sans_client_pas_d_erreur(self):
         creer_si_besoin(999999)  # client inexistant, connecteur absent : silencieux

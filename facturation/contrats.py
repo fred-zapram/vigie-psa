@@ -17,7 +17,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .models import ConditionsContrat, Echeancier, Facture, LigneContrat, arrondi, option_active
+from .models import ConditionsContrat, Echeancier, Facture, LigneContrat, SuspensionLigne, arrondi, option_active
 
 DETAIL_MAX = 60  # lignes de périmètre au plus dans le texte libre de la facture
 
@@ -64,7 +64,7 @@ def quantites_parc(contrat):
 
 def comparaison(conditions):
     """[(ligne, quantité facturée, quantité remontée, écart)] des lignes liées à un compteur."""
-    lignes = [l for l in conditions.lignes.all() if l.compteur]
+    lignes = [l for l in conditions.lignes.all() if l.compteur and l.statut() != LigneContrat.Statut.FERMEE]
     if not lignes:
         return []
     parc = quantites_parc(conditions.contrat)
@@ -136,6 +136,11 @@ def preparer_echeance(conditions, debut, fin, fraction=Decimal("1"), utilisateur
     lignes_contrat = list(conditions.lignes.all())
     if not lignes_contrat:
         raise ValidationError("Le contrat n'a aucune ligne à facturer.")
+    jours_periode = (fin - debut).days + 1
+    en_service = [(l, l.jours_en_service(debut, fin)) for l in lignes_contrat]
+    en_service = [(l, j) for l, j in en_service if j]
+    if not en_service:
+        raise ValidationError(f"Aucune ligne n'est en service du {_date(debut)} au {_date(fin)}.")
     if not forcer and ecarts(conditions):
         raise ValidationError("Les quantités du contrat ne correspondent pas au parc : aligner ou forcer.")
     mois = conditions.periodicite
@@ -143,9 +148,15 @@ def preparer_echeance(conditions, debut, fin, fraction=Decimal("1"), utilisateur
     if fraction != 1:
         periode += f" (prorata {fraction * 100:.0f} %)".replace(".", ",")
     lignes = []
-    for l in lignes_contrat:
-        prix = arrondi(l.prix_mensuel * mois * fraction)
+    for l, jours in en_service:
+        # Ligne ouverte, fermée ou suspendue en cours de période : facturée au prorata de ses jours.
+        part = fraction if jours == jours_periode else fraction * Decimal(jours) / Decimal(jours_periode)
+        prix = arrondi(l.prix_net * mois * part)
         libelle = l.libelle + (f" ({_mois_texte(mois)})" if mois > 1 else "") + periode
+        if l.remise:
+            libelle += f" (remise {_nb(l.remise)} %)"
+        if jours != jours_periode:
+            libelle += f" ({jours} j en service sur {jours_periode})"
         lignes.append((libelle, l.quantite, prix, l.unite, conditions.taux_tva))
     titre = contrat.intitule or contrat.get_type_display()
     mentions = f"Contrat « {titre} » du {_date(contrat.debut)}, période du {_date(debut)} au {_date(fin)}."
@@ -228,9 +239,99 @@ def reprendre_commande(conditions, bon):
         if l.remise:
             prix = arrondi(prix * (1 - Decimal(l.remise) / 100))
         creees.append(LigneContrat.objects.create(
-            conditions=conditions, libelle=l.libelle[:250], quantite=quantite, prix_mensuel=prix,
+            conditions=conditions, article=l.article, libelle=l.libelle[:250], quantite=quantite, prix_mensuel=prix,
             unite=l.prestation.get_unite_display() if l.prestation_id else "", ordre=depart + i))
     return creees
+
+
+# --- Vie des lignes (comme les services d'un contrat Dolibarr) ----------------------------------
+
+def _lignes_visees(conditions, ligne_pk):
+    lignes = conditions.lignes.all()
+    if ligne_pk:
+        if not str(ligne_pk).isdigit():
+            raise ValidationError("Ligne inconnue.")
+        lignes = lignes.filter(pk=ligne_pk)
+        if not lignes:
+            raise ValidationError("Cette ligne n'appartient pas au contrat.")
+    return list(lignes.prefetch_related("suspensions"))
+
+
+def deja_facture_apres(conditions, jour):
+    """Échéances déjà préparées qui couvrent des jours à partir de `jour` (à corriger par un avoir)."""
+    return list(conditions.contrat.factures_psa.filter(genre=Facture.Genre.CONTRAT, periode_fin__gte=jour)
+                .exclude(statut=Facture.Statut.ANNULEE).order_by("periode_debut"))
+
+
+@transaction.atomic
+def suspendre(conditions, jour, ligne_pk=None, motif="", utilisateur=None):
+    """Met en pause une ligne (ou toutes les lignes en service) à partir de `jour`. Renvoie les lignes suspendues."""
+    faites = []
+    for l in _lignes_visees(conditions, ligne_pk):
+        if l.statut(jour) != LigneContrat.Statut.EN_SERVICE:
+            if ligne_pk:
+                raise ValidationError(f"« {l} » n'est pas en service le {_date(jour)}.")
+            continue
+        if l.suspensions.filter(du__gt=jour).exists():
+            raise ValidationError(f"« {l} » a déjà une suspension après le {_date(jour)}.")
+        SuspensionLigne.objects.create(ligne=l, du=jour, motif=motif[:200], cree_par=utilisateur)
+        faites.append(l)
+    if not faites:
+        raise ValidationError(f"Aucune ligne en service le {_date(jour)}.")
+    return faites
+
+
+@transaction.atomic
+def reprendre(conditions, jour, ligne_pk=None):
+    """Remet en service à partir de `jour` (inclus) les lignes suspendues. Renvoie les lignes reprises."""
+    faites = []
+    for l in _lignes_visees(conditions, ligne_pk):
+        ouverte = l.suspensions.filter(au__isnull=True).first() or l.suspensions.filter(au__gte=jour).first()
+        if ouverte is None:
+            if ligne_pk:
+                raise ValidationError(f"« {l} » n'est pas suspendue.")
+            continue
+        if jour <= ouverte.du:
+            ouverte.delete()  # reprise avant même le début de la pause : la pause n'a pas lieu
+        else:
+            ouverte.au = jour - timedelta(days=1)
+            ouverte.save(update_fields=["au"])
+        faites.append(l)
+    if not faites:
+        raise ValidationError("Aucune ligne suspendue.")
+    return faites
+
+
+@transaction.atomic
+def fermer(conditions, jour, ligne_pk=None):
+    """Ferme une ligne (ou toutes) : `jour` est son dernier jour facturé. Renvoie les lignes fermées."""
+    faites = []
+    for l in _lignes_visees(conditions, ligne_pk):
+        if l.fin and l.fin <= jour:
+            continue
+        if l.debut and jour < l.debut:
+            raise ValidationError(f"« {l} » ne peut pas fermer avant son ouverture ({_date(l.debut)}).")
+        l.fin = jour
+        l.save(update_fields=["fin"])
+        l.suspensions.filter(au__isnull=True).update(au=jour)
+        l.suspensions.filter(du__gt=jour).delete()
+        faites.append(l)
+    if not faites:
+        raise ValidationError("Aucune ligne à fermer.")
+    return faites
+
+
+@transaction.atomic
+def rouvrir(conditions, ligne_pk):
+    """Rouvre une ligne fermée : elle suit de nouveau la fin du contrat."""
+    if not ligne_pk:
+        raise ValidationError("Choisir la ligne à rouvrir.")
+    l = _lignes_visees(conditions, ligne_pk)[0]
+    if not l.fin:
+        raise ValidationError(f"« {l} » n'est pas fermée.")
+    l.fin = None
+    l.save(update_fields=["fin"])
+    return l
 
 
 def a_echeance(jours=90, jour=None):

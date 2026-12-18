@@ -13,7 +13,7 @@ from django.db.models import IntegerField, Max
 from django.db.models.functions import Cast, Substr
 from django.utils import timezone
 from django.utils.text import slugify
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
 
 from langues.nombres import montant
 
@@ -177,6 +177,65 @@ class Client(models.Model):
                 if dossier_auto:
                     self.dossier_nextcloud = ""
         raise IntegrityError(_("Impossible d'attribuer un code client unique."))
+
+    def pieces_liees(self):
+        """Pièces commerciales et comptables du client, que sa suppression ne doit jamais emporter.
+
+        Liste de libellés (« 2 devis », « 1 facture »…), vide quand le client peut être supprimé
+        sans rien perdre. Les factures, échéanciers, bons, tickets et projets sont déjà protégés
+        par leur clé étrangère ; les devis (par l'affaire) et les contrats partiraient avec le
+        client : le signal de suppression les protège à leur tour (clients/apps.py).
+        """
+        from commercial.models import Proposition
+        comptes = [
+            (Proposition.objects.filter(opportunite__client=self).count(),
+             lambda n: ngettext("%(n)s devis", "%(n)s devis", n)),
+            (self.contrats.count(), lambda n: ngettext("%(n)s contrat", "%(n)s contrats", n)),
+        ]
+        for relation, libelle in (
+                ("factures_psa", lambda n: ngettext("%(n)s facture", "%(n)s factures", n)),
+                ("echeanciers", lambda n: ngettext("%(n)s échéancier", "%(n)s échéanciers", n)),
+                ("bons_commande", lambda n: ngettext("%(n)s bon de commande", "%(n)s bons de commande", n)),
+                ("bons_livraison", lambda n: ngettext("%(n)s bon de livraison", "%(n)s bons de livraison", n)),
+                ("tickets", lambda n: ngettext("%(n)s ticket", "%(n)s tickets", n)),
+                ("projets", lambda n: ngettext("%(n)s projet", "%(n)s projets", n))):
+            gestionnaire = getattr(self, relation, None)
+            if gestionnaire is not None:
+                comptes.append((gestionnaire.count(), libelle))
+        return [libelle(n) % {"n": n} for n, libelle in comptes if n]
+
+    def _refuser_si_pieces(self):
+        pieces = self.pieces_liees()
+        if pieces:
+            raise models.ProtectedError(
+                _("%(client)s garde des pièces : %(pieces)s.") % {"client": self, "pieces": ", ".join(pieces)}, {self})
+
+    def delete(self, *args, **kwargs):
+        # Contrôle avant d'ouvrir la suppression ; le signal de clients/apps.py couvre aussi
+        # les suppressions en lot (QuerySet.delete, action de l'administration).
+        self._refuser_si_pieces()
+        return super().delete(*args, **kwargs)
+
+    def supprimer_definitivement(self):
+        """Supprime le client, ses sites, notes et domaines, et les contacts qui ne suivent que lui.
+
+        Refuse (ProtectedError) dès qu'une pièce commerciale ou comptable s'y rattache : on garde
+        alors le client archivé. Renvoie le nombre de contacts supprimés avec lui.
+        """
+        self._refuser_si_pieces()
+        with transaction.atomic():
+            seuls = list(Contact.objects.filter(pk__in=list(self.contacts.values_list("pk", flat=True)))
+                         .annotate(n=models.Count("clients")).filter(n=1))
+            self.delete()
+            supprimes = 0
+            for contact in seuls:
+                try:
+                    with transaction.atomic():
+                        contact.delete()
+                    supprimes += 1
+                except models.ProtectedError:
+                    pass  # contact encore cité ailleurs (ticket…) : on le garde, sans client
+        return supprimes
 
 
 class TrancheDeplacement(models.Model):

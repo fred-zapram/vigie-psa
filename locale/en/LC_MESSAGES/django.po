@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 09:23+0100\n"
+"POT-Creation-Date: 2026-12-18 19:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -892,6 +892,58 @@ msgstr "An individual has no SIREN number."
 
 msgid "Impossible d'attribuer un code client unique."
 msgstr "Could not assign a unique client code."
+
+#, python-format
+msgid "%(n)s devis"
+msgid_plural "%(n)s devis"
+msgstr[0] "%(n)s quote"
+msgstr[1] "%(n)s quotes"
+
+#, python-format
+msgid "%(n)s contrat"
+msgid_plural "%(n)s contrats"
+msgstr[0] "%(n)s contract"
+msgstr[1] "%(n)s contracts"
+
+#, python-format
+msgid "%(n)s facture"
+msgid_plural "%(n)s factures"
+msgstr[0] "%(n)s invoice"
+msgstr[1] "%(n)s invoices"
+
+#, python-format
+msgid "%(n)s échéancier"
+msgid_plural "%(n)s échéanciers"
+msgstr[0] "%(n)s billing schedule"
+msgstr[1] "%(n)s billing schedules"
+
+#, python-format
+msgid "%(n)s bon de commande"
+msgid_plural "%(n)s bons de commande"
+msgstr[0] "%(n)s sales order"
+msgstr[1] "%(n)s sales orders"
+
+#, python-format
+msgid "%(n)s bon de livraison"
+msgid_plural "%(n)s bons de livraison"
+msgstr[0] "%(n)s delivery note"
+msgstr[1] "%(n)s delivery notes"
+
+#, python-format
+msgid "%(n)s ticket"
+msgid_plural "%(n)s tickets"
+msgstr[0] "%(n)s ticket"
+msgstr[1] "%(n)s tickets"
+
+#, python-format
+msgid "%(n)s projet"
+msgid_plural "%(n)s projets"
+msgstr[0] "%(n)s project"
+msgstr[1] "%(n)s projects"
+
+#, python-format
+msgid "%(client)s garde des pièces : %(pieces)s."
+msgstr "%(client)s still has documents: %(pieces)s."
 
 msgid "jusqu'à (km aller-retour, exclu)"
 msgstr "up to (km round trip, exclusive)"
@@ -2727,6 +2779,35 @@ msgstr "Individual client (prices incl. VAT)"
 msgctxt "format de date : mois abrégé"
 msgid "N"
 msgstr "M"
+
+msgid "Tous les clients"
+msgstr "All clients"
+
+msgid "Archivés"
+msgstr "Archived"
+
+#, python-format
+msgid "%(client)s (%(pieces)s)"
+msgstr "%(client)s (%(pieces)s)"
+
+#, python-format
+msgid "%(client)s (encore cité ailleurs)"
+msgstr "%(client)s (still referenced elsewhere)"
+
+#, python-format
+msgid "%(n)s client supprimé définitivement : %(noms)s."
+msgid_plural "%(n)s clients supprimés définitivement : %(noms)s."
+msgstr[0] "%(n)s client permanently deleted: %(noms)s."
+msgstr[1] "%(n)s clients permanently deleted: %(noms)s."
+
+#, python-format
+msgid "Gardé pour ne pas toucher à ses pièces : %(liste)s."
+msgid_plural "Gardés pour ne pas toucher à leurs pièces : %(liste)s."
+msgstr[0] "Kept so its documents stay untouched: %(liste)s."
+msgstr[1] "Kept so their documents stay untouched: %(liste)s."
+
+msgid "Aucun client archivé sélectionné."
+msgstr "No archived client selected."
 
 msgid "Contrat"
 msgstr "Contract"
@@ -10085,6 +10166,12 @@ msgstr "online"
 msgid "en pause depuis"
 msgstr "paused since"
 
+msgid "en service du"
+msgstr "in service from"
+
+msgid "en service jusqu'au"
+msgstr "in service until"
+
 msgid "encodage"
 msgstr "encoding"
 
@@ -10382,6 +10469,9 @@ msgstr "modules"
 msgid "montant"
 msgstr "amount"
 
+msgid "motif"
+msgstr "reason"
+
 msgid "mouvement de stock"
 msgstr "stock movement"
 
@@ -10507,6 +10597,9 @@ msgstr "problem"
 
 msgid "problèmes"
 msgstr "problems"
+
+msgid "prochaine échéance (renouvellement)"
+msgstr "next term end (renewal)"
 
 msgid "produit"
 msgstr "product"
@@ -10669,6 +10762,15 @@ msgstr "tracked by serial number"
 
 msgid "sujet"
 msgstr "subject"
+
+msgid "suspendue du"
+msgstr "suspended from"
+
+msgid "suspension de ligne de contrat"
+msgstr "contract line suspension"
+
+msgid "suspensions de lignes de contrat"
+msgstr "contract line suspensions"
 
 msgid "synchronisation"
 msgstr "synchronization"
@@ -16683,6 +16785,9 @@ msgstr "Invite"
 msgid "Contacts clés"
 msgstr "Key contacts"
 
+msgid "Aucun contact clé désigné."
+msgstr "No key contact chosen."
+
 msgid ""
 "Choisissez les contacts à garder ici avec l'étoile de l'onglet Contacts."
 msgstr "Choose the contacts to keep here with the star on the Contacts tab."
@@ -16936,17 +17041,37 @@ msgstr ""
 "For an individual, enter the details below."
 
 msgid ""
-"Suspects, prospects, clients et anciens clients, professionnels comme "
-"particuliers."
+"Suspects, prospects et clients, professionnels comme particuliers. Les "
+"anciens clients sont dans « Archivés »."
 msgstr ""
-"Suspects, prospects, clients and former clients, businesses and individuals "
-"alike."
+"Suspects, prospects and clients, businesses and individuals alike. Former "
+"clients are under “Archived”."
 
 msgid "Nom, code client, commune, contact…"
 msgstr "Name, client code, town, contact…"
 
 msgid "Tous les types"
 msgstr "All types"
+
+msgid ""
+"Cochez les clients archivés à supprimer définitivement. Ceux qui ont des "
+"devis, contrats, factures, bons, tickets ou projets sont gardés."
+msgstr ""
+"Tick the archived clients to delete permanently. Those with quotes, "
+"contracts, invoices, orders, tickets or projects are kept."
+
+msgid ""
+"Supprimer définitivement les clients cochés ? Leurs sites, notes et contacts "
+"propres seront effacés. Cette action est irréversible."
+msgstr ""
+"Permanently delete the ticked clients? Their sites, notes and own contacts "
+"will be erased. This cannot be undone."
+
+msgid "Supprimer définitivement"
+msgstr "Delete permanently"
+
+msgid "Les clients archivés n'apparaissent pas dans « Tous les clients »."
+msgstr "Archived clients do not appear in “All clients”."
 
 msgid "Affaires en cours"
 msgstr "Deals in progress"
@@ -17626,12 +17751,6 @@ msgstr[1] "service invoices"
 
 msgid "particulier"
 msgstr "individual"
-
-#, python-format
-msgid "%(n)s ticket"
-msgid_plural "%(n)s tickets"
-msgstr[0] "%(n)s ticket"
-msgstr[1] "%(n)s tickets"
 
 #, python-format
 msgid "%(distance_min_minutes)s à distance"
@@ -19261,9 +19380,6 @@ msgstr "Helpful"
 
 msgid "Sans rubrique"
 msgstr "No topic"
-
-msgid "Tous les clients"
-msgstr "All clients"
 
 msgid "Aucun article ne correspond."
 msgstr "No articles match."
