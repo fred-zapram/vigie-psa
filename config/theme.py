@@ -34,6 +34,7 @@ from django.templatetags.static import static
 from django.utils.safestring import mark_safe
 
 from config.editeur import EDITEUR
+from config.version import VERSION
 
 COULEURS_NEUTRES = {"principale": "#002395", "nuit": "#001A75", "ciel": "#7DA2FF", "pale": "#E6E9FF",
                     "accent_sombre": "#7DA2FF", "accent_fond_sombre": "#1B2550"}
@@ -159,7 +160,7 @@ def preambule_latex():
 
 
 def contexte(request):
-    """Variables `theme`, `societe`, `source_url` et `editeur` des gabarits."""
+    """Variables `theme`, `societe`, `source_url`, `editeur` et `version` des gabarits."""
     i = _installation()
     t = theme_actif(i)
     nom = societe_nom(i)
@@ -171,6 +172,7 @@ def contexte(request):
         "source_url": settings.PSA_SOURCE_URL,
         "essai_local": settings.PSA_ESSAI_LOCAL,
         "editeur": EDITEUR,
+        "version": VERSION,
         "groupe_utilisateurs": settings.PSA_GROUPE_UTILISATEURS,
         "theme": {**t, **urls, "sigle": t["sigle"] or nom.upper()},
     }

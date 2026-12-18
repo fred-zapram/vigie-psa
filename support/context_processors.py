@@ -11,10 +11,13 @@ def navigation(request):
         return {}
     if "support" not in getattr(request, "modules", ()):
         return {}
-    from .models import Probleme, Ticket
+    from .models import Probleme, TacheTicket, Ticket
     maintenant = timezone.now()
+    mes_taches = TacheTicket.ouvertes().filter(assigne=user)
     actifs = Ticket.objects.exclude(statut__in=Ticket.STATUTS_TERMINES).exclude(statut__in=Ticket.STATUTS_EN_PAUSE)
     return {"nav_tickets": actifs.count(),
+            "nav_taches_ticket": mes_taches.count(),
+            "nav_taches_ticket_retard": mes_taches.filter(echeance__lt=timezone.localdate()).exists(),
             "nav_problemes": Probleme.objects.exclude(statut=Probleme.Statut.RESOLU).count(),
             # Pastille en alerte : échéance dépassée, ou ticket nouveau pas encore qualifié ni assigné.
             "nav_tickets_retard": actifs.filter(Q(resolution_due__lt=maintenant) | Q(

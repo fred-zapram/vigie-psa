@@ -62,6 +62,9 @@ class Categorie(models.Model):
                                related_name="sous_categories", verbose_name=gettext_lazy("catégorie parente"))
     visible_portail = models.BooleanField(gettext_lazy("proposée sur le portail"), default=True)
     ordre = models.PositiveSmallIntegerField(default=0)
+    actif = models.BooleanField(gettext_lazy("active"), default=True,
+                                help_text=gettext_lazy("Désactivée : plus proposée pour les nouveaux tickets ; "
+                                                       "les tickets déjà classés la gardent."))
 
     class Meta:
         ordering = ["parent__nom", "ordre", "nom"]
@@ -74,6 +77,16 @@ class Categorie(models.Model):
     def clean(self):
         if self.parent_id and self.parent.parent_id:
             raise ValidationError({"parent": _("Deux niveaux au plus.")})
+        if self.parent_id and self.pk and self.sous_categories.exists():
+            raise ValidationError({"parent": _("Cette catégorie a des sous-catégories : elle reste au premier niveau.")})
+
+    @classmethod
+    def proposees(cls, actuelle=None):
+        """Catégories à proposer dans un formulaire : les actives, plus celle déjà choisie (même désactivée)."""
+        filtre = Q(actif=True) & (Q(parent__isnull=True) | Q(parent__actif=True))
+        if actuelle:
+            filtre |= Q(pk=getattr(actuelle, "pk", actuelle))
+        return cls.objects.filter(filtre).select_related("parent")
 
 
 class Niveau(models.IntegerChoices):
@@ -742,20 +755,33 @@ class Article(models.Model):
         PUBLIE = "publie", gettext_lazy("Publié")
 
     class Visibilite(models.TextChoices):
-        CLIENTS = "clients", gettext_lazy("Clients (portail)")
+        CLIENTS = "clients", gettext_lazy("Tous les clients (portail)")
+        CERTAINS = "certains", gettext_lazy("Certains clients seulement")
         INTERNE = "interne", gettext_lazy("Interne seulement")
+
+    class Format(models.TextChoices):
+        TEXTE = "texte", gettext_lazy("Texte simple")
+        HTML = "html", gettext_lazy("HTML mis en forme")
 
     titre = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     rubrique = models.ForeignKey(CategorieArticle, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="articles")
     resume = models.CharField(gettext_lazy("résumé"), max_length=300, blank=True)
-    contenu = models.TextField(help_text=gettext_lazy("Texte simple : une ligne vide sépare les paragraphes."))
+    format = models.CharField(gettext_lazy("format du contenu"), max_length=5, choices=Format.choices,
+                              default=Format.TEXTE)
+    contenu = models.TextField(help_text=gettext_lazy(
+        "Texte simple : une ligne vide sépare les paragraphes. HTML : collé ou importé, il est nettoyé "
+        "(aucun script, styles de mise en forme seulement)."))
     mots_cles = models.CharField(gettext_lazy("mots-clés"), max_length=200, blank=True,
                                  help_text=gettext_lazy("Servent à suggérer l'article quand un client écrit sa demande."))
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.BROUILLON)
     visibilite = models.CharField(gettext_lazy("visibilité"), max_length=10, choices=Visibilite.choices,
                                   default=Visibilite.CLIENTS)
+    clients = models.ManyToManyField(Client, blank=True, related_name="articles_aide",
+                                     verbose_name=gettext_lazy("clients qui voient l'article"),
+                                     help_text=gettext_lazy("Seulement si la visibilité est « Certains clients "
+                                                            "seulement » : leur portail affiche l'article."))
     vues = models.PositiveIntegerField(default=0, editable=False)
     utile_oui = models.PositiveIntegerField("utile", default=0, editable=False)
     utile_non = models.PositiveIntegerField(gettext_lazy("pas utile"), default=0, editable=False)
@@ -779,12 +805,50 @@ class Article(models.Model):
         super().save(*args, **kwargs)
 
     @classmethod
-    def publics(cls):
-        return cls.objects.filter(statut=cls.Statut.PUBLIE, visibilite=cls.Visibilite.CLIENTS)
+    def publics(cls, acces=None):
+        """Articles publiés lisibles sur le portail.
+
+        Sans compte (acces=None) : seulement ceux ouverts à tous les clients. Avec un AccesPortail : aussi
+        ceux réservés à l'une des entreprises du contact (cloisonnement du portail).
+        """
+        qs = cls.objects.filter(statut=cls.Statut.PUBLIE)
+        filtre = Q(visibilite=cls.Visibilite.CLIENTS)
+        if acces is not None:
+            reserves = cls.clients.through.objects.filter(client__in=acces.clients()).values("article_id")
+            filtre |= Q(visibilite=cls.Visibilite.CERTAINS, pk__in=reserves)
+        return qs.filter(filtre)
+
+    def visible_pour_client(self, client):
+        """L'article peut-il être lu sur le portail par les contacts de ce client ?"""
+        if self.statut != self.Statut.PUBLIE or self.visibilite == self.Visibilite.INTERNE:
+            return False
+        if self.visibilite == self.Visibilite.CLIENTS:
+            return True
+        return bool(client) and self.clients.filter(pk=client.pk).exists()
+
+    def contenu_html(self):
+        """Contenu prêt à afficher : HTML nettoyé (de nouveau, au cas où il aurait été saisi ailleurs) ou texte
+        mis en paragraphes."""
+        from django.utils.html import linebreaks
+        from django.utils.safestring import mark_safe
+
+        from .contenu_html import nettoyer
+
+        if self.format == self.Format.HTML:
+            return mark_safe(nettoyer(self.contenu))
+        return mark_safe(linebreaks(self.contenu, autoescape=True))  # linebreaks échappe déjà le texte
+
+    def texte_brut(self):
+        """Contenu en texte simple (réponse de ticket, mail), quel que soit son format."""
+        from .contenu_html import en_texte, nettoyer
+
+        if self.format == self.Format.HTML:
+            return en_texte(nettoyer(self.contenu))
+        return self.contenu.strip()
 
     @classmethod
-    def rechercher(cls, texte, qs=None):
-        qs = cls.publics() if qs is None else qs
+    def rechercher(cls, texte, qs=None, acces=None):
+        qs = cls.publics(acces) if qs is None else qs
         mots = [m for m in re.findall(r"\w+", texte.lower()) if len(m) > 3][:8]
         if not mots:
             return qs.none()
@@ -1030,3 +1094,42 @@ class TempsProbleme(models.Model):
     @property
     def duree_texte(self):
         return duree_lisible(self.duree_min)
+
+
+class TacheTicket(models.Model):
+    """Tâche de ticket : petite action à faire pour ce ticket (vérifier la mise à jour, retirer la licence VPN…).
+
+    À ne pas confondre avec les tâches de projet (projets.Tache) : pas d'étape ni de planning, juste
+    un intitulé, une personne et une échéance, cochée une fois faite. Jamais visible du client.
+    """
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="taches")
+    titre = models.CharField(gettext_lazy("tâche"), max_length=200)
+    assigne = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="taches_ticket", verbose_name=gettext_lazy("pour"))
+    echeance = models.DateField(gettext_lazy("échéance"), null=True, blank=True)
+    faite_le = models.DateTimeField(gettext_lazy("faite le"), null=True, blank=True)
+    faite_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                  related_name="+", verbose_name=gettext_lazy("cochée par"))
+    cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="+", verbose_name=gettext_lazy("créée par"))
+    cree_le = models.DateTimeField(gettext_lazy("créée le"), default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = [models.F("faite_le").asc(nulls_first=True), models.F("echeance").asc(nulls_last=True), "cree_le"]
+        verbose_name = gettext_lazy("tâche de ticket")
+        verbose_name_plural = gettext_lazy("tâches de ticket")
+
+    def __str__(self):
+        return self.titre
+
+    @property
+    def faite(self):
+        return self.faite_le is not None
+
+    @property
+    def en_retard(self):
+        return not self.faite and self.echeance is not None and self.echeance < timezone.localdate()
+
+    @classmethod
+    def ouvertes(cls):
+        return cls.objects.filter(faite_le__isnull=True)

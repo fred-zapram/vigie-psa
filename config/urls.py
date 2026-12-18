@@ -23,6 +23,7 @@ urlpatterns = [
     path("documentation/", include("documentation.urls")),
     path("reglages/integrations/", include("integrations.urls_reglages")),
     path("reglages/importation/", include("importation.urls")),
+    path("reglages/tickets/", include("support.urls_reglages")),
     path("reglages/installation/", include("installation.urls")),
     path("installation/logo/<slug:cle>/", installation_vues.logo, name="installation_logo"),
     path("reglages/", include("droits.urls")),

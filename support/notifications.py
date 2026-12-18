@@ -140,3 +140,13 @@ def lien_inscription(email, prenom, lien):
 def inscription_non_reconnue(email, prenom):
     return _envoyer((_("Votre demande de compte sur l'espace support %(PSA_SOCIETE_NOM)s") % {"PSA_SOCIETE_NOM": societe_nom()}), "inscription_non_reconnue",
                     {"prenom": prenom, "email": email}, [email])
+
+
+@en_langue_documents
+def tache_ticket(tache, auteur=None):
+    """Prévient la personne à qui un collègue confie une tâche de ticket."""
+    if not (tache.assigne and tache.assigne.email):
+        return None
+    ticket = tache.ticket
+    return _envoyer((_("Tâche pour vous sur %(reference)s : %(titre)s") % {"reference": ticket.reference, "titre": tache.titre}),
+                    "equipe_tache", {"ticket": ticket, "tache": tache, "auteur": auteur}, [tache.assigne.email])

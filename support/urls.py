@@ -2,6 +2,7 @@ from django.urls import include, path
 
 from . import views as v
 from . import views_problemes as vp
+from . import views_taches as vt
 
 urlpatterns = [
     path("", v.tickets, name="tickets"),
@@ -18,6 +19,12 @@ urlpatterns = [
     path("<int:numero>/niveau-1/", v.ticket_niveau1, name="ticket_niveau1"),
     path("<int:numero>/commercial/", v.ticket_commercial, name="ticket_commercial"),
     path("<int:numero>/lier/", v.ticket_lier, name="ticket_lier"),
+    path("<int:numero>/articles/", v.ticket_articles, name="ticket_articles"),
+    path("<int:numero>/taches/", vt.ajouter, name="ticket_tache_ajouter"),
+    path("taches/", vt.taches, name="support_taches"),
+    path("taches/<int:pk>/cocher/", vt.basculer, name="tache_ticket_cocher"),
+    path("taches/<int:pk>/modifier/", vt.modifier, name="tache_ticket_modifier"),
+    path("taches/<int:pk>/supprimer/", vt.supprimer, name="tache_ticket_supprimer"),
     path("temps/<int:pk>/supprimer/", v.temps_supprimer, name="temps_supprimer"),
     path("fichiers/<int:pk>/", v.piece_jointe, name="piece_jointe"),
     path("contacts/<int:pk>/inviter/", v.contact_inviter, name="contact_inviter"),
@@ -26,6 +33,9 @@ urlpatterns = [
     path("aide/", v.articles, name="articles"),
     path("aide/nouveau/", v.article_formulaire, name="article_nouveau"),
     path("aide/<int:pk>/", v.article_formulaire, name="article_modifier"),
+    path("aide/apercu/", v.article_apercu, name="article_apercu"),
+    path("aide/<int:pk>/export/<str:format_>/", v.article_export, name="article_export"),
+    path("aide/export/<str:format_>/", v.articles_export, name="articles_export"),
     path("rapports/", v.rapports, name="rapports_support"),
     path("<int:numero>/probleme/", vp.ticket_probleme, name="ticket_probleme"),
     path("postes/", include("prise_en_main.urls")),

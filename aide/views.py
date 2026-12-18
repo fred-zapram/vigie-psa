@@ -25,3 +25,12 @@ def article(request, chemin):
     rubrique, precedent, suivant = rendu.voisins(a.chemin)
     return render(request, "aide/article.html", {
         "article": a, "rubrique": rubrique, "precedent": precedent, "suivant": suivant})
+
+
+@ecran
+def journal(request):
+    """Journal des versions (CHANGELOG.md) : ce qui a changé, version par version."""
+    a = rendu.journal()
+    if a is None:
+        raise Http404("Journal des versions absent")
+    return render(request, "aide/journal.html", {"article": a})

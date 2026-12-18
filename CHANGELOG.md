@@ -5,6 +5,47 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.2.0] - 2026-12-18
+
+Deux nouvelles migrations `support` (0013 base de connaissances, 0014 tâches et catégories), appliquées
+au démarrage. Nouvelles dépendances Python : `nh3`, `css-inline` et `markdownify` (aucune bibliothèque
+système). Aucune nouvelle variable.
+
+### Ajouté
+
+- Numéro de la version installée en bas du menu, à droite de « Développé par » (et dans le menu
+  **Plus** sur téléphone). Il mène au **journal des versions**, lisible dans le centre d'aide
+  (`/aide/versions/`) : ce fichier CHANGELOG.md mis en page, version par version.
+- Largeur du menu réglable à la souris : glisser son bord droit (entre 200 et 400 px). Glissé
+  plus étroit, le menu passe en icônes seules, comme avec **Réduire le menu** ; tiré depuis les
+  icônes, il se déplie. Double-clic sur le bord : largeur d'origine. Au clavier : flèches gauche et
+  droite sur le bord. La largeur est mémorisée dans le navigateur, comme le repli.
+- Le contrôle de santé (`/sante/`) indique aussi la version : `{"etat": "ok", "version": "2.2.0"}`,
+  pour vérifier après une mise à jour que la bonne version est en ligne.
+- Base de connaissances : visibilité **Certains clients seulement**, en plus de « Tous les clients » et
+  « Interne seulement ». Seul le portail des clients choisis affiche l'article (liste, recherche,
+  suggestions pendant la saisie d'une demande).
+- Base de connaissances : contenu en **HTML mis en forme**. Zone de collage (navigateur, Word,
+  Freshservice, IA), import d'un fichier `.html` ou code source collé, avec un aperçu. Les feuilles de
+  style de la page sont recopiées sur chaque élément (variables CSS comprises), puis le HTML est nettoyé
+  sur le serveur par liste blanche : ni script, ni formulaire, ni cadre, ni attribut `on*`, ni `url()`,
+  liens et images en http(s) seulement, styles de mise en forme seulement. Nettoyé de nouveau à
+  l'affichage. L'auteur est prévenu quand quelque chose a été retiré.
+- Base de connaissances : **Exporter** un article en PDF (mis en page sur le serveur, comme le ticket) ou en
+  Markdown (en-tête YAML), ou toute la base (ou le résultat d'une recherche) en un PDF avec sommaire ou en
+  archive `.zip` d'un fichier `.md` par article, rangé par rubrique. Sur le portail, « Télécharger en PDF »
+  sous chaque guide. Le PDF ne charge jamais de ressource distante.
+- Fiche ticket : panneau **Tâches** et bouton **Tâche** dans l'en-tête. Une tâche de ticket
+  (« vérifier la mise à jour », « retirer la licence VPN »…) a une personne et une échéance, se coche
+  une fois faite et n'est jamais visible du client. Elle reste distincte des tâches de projet. Un mail
+  prévient le collègue à qui on la confie ; écran **Support › Tâches** (les miennes, toute l'équipe,
+  faites) avec pastille dans le menu.
+- Fiche ticket : bouton **Article** pour insérer un article de la base de connaissances dans la
+  réponse (contenu en texte, ou lien vers le portail si le client peut le lire), façon Freshservice.
+- **Réglages › Catégories de tickets** : ajouter, renommer, ranger, masquer du portail, désactiver ou
+  supprimer (si inutilisée) les catégories, sur deux niveaux. Une catégorie désactivée n'est plus
+  proposée mais les tickets qui l'ont la gardent.
+
 ## [2.1.0] - 2026-12-15
 
 Nouvelles migrations (catalogue, clients, commandes, commercial), appliquées au démarrage. Aucune
@@ -346,7 +387,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/fred-zapram/vigie-psa/compare/v1.0.0...v1.1.0

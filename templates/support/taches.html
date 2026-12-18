@@ -1,0 +1,47 @@
+{% extends "espace/base.html" %}{% load espace support i18n %}
+{% block titre %}{% translate "Tâches de tickets" %}{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'tickets' %}">{% translate "Tickets" %}</a></div>
+    <h1>{% translate "Tâches de tickets" %}</h1>
+    <div class="sous">{% translate "Les petites actions à faire pour un ticket : vérifier une mise à jour, déployer une application, retirer une licence… Elles se créent depuis la fiche du ticket." %}</div></div>
+</div>
+<form class="filtres" method="get">
+  {% include "espace/_onglets.html" with param="vue" actif=vue reste="&agent="|add:agent %}
+  <input type="hidden" name="vue" value="{{ vue }}">
+  {% if vue == 'toutes' and agents|length > 1 %}<select class="champ" name="agent" data-auto aria-label="{% translate 'Pour qui' %}">
+    <option value="">{% translate "Toute l'équipe" %}</option>
+    <option value="aucun" {% if agent == 'aucun' %}selected{% endif %}>{% translate "Pour personne" %}</option>
+    {% for u in agents %}<option value="{{ u.pk }}" {% if u.pk|stringformat:'s' == agent %}selected{% endif %}>{{ u|personne }}</option>{% endfor %}
+  </select>{% endif %}
+</form>
+<div class="pile taches-liste">
+{% for titre, cle, lot in groupes %}
+  <section class="panneau">
+    <div class="panneau-tete"><h2{% if cle == 'retard' %} class="echeance--retard"{% endif %}>{{ titre }} <span class="compteur">{{ lot|length }}</span></h2></div>
+    <ul class="liste liste-taches">
+      {% for k in lot %}
+      <li class="tache-ligne{% if k.faite %} tache-ligne--faite{% endif %}">
+        <form method="post" action="{% url 'tache_ticket_cocher' k.pk %}" class="tache-case">{% csrf_token %}
+          <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+          <button class="case-tache{% if k.faite %} case-tache--faite{% endif %}" aria-pressed="{% if k.faite %}true{% else %}false{% endif %}"
+                  title="{% if k.faite %}{% translate 'Rouvrir' %}{% else %}{% translate 'Marquer comme faite' %}{% endif %}"
+                  aria-label="{% if k.faite %}{% blocktranslate with titre=k.titre %}Rouvrir « {{ titre }} »{% endblocktranslate %}{% else %}{% blocktranslate with titre=k.titre %}Marquer « {{ titre }} » comme faite{% endblocktranslate %}{% endif %}">{% if k.faite %}{% icone 'coche' 14 %}{% endif %}</button>
+        </form>
+        <div class="corps">
+          <a class="titre" href="{% url 'ticket' k.ticket.numero %}#taches">{{ k.titre }}</a>
+          <div class="sous-ligne"><a href="{% url 'ticket' k.ticket.numero %}">{{ k.ticket.reference }}</a> · <span>{{ k.ticket.sujet|truncatechars:70 }}</span>{% if k.ticket.client %} · <span>{{ k.ticket.client.nom }}</span>{% endif %}
+            {% if k.faite %} · {% blocktranslate with quand=k.faite_le|date:_("j M") nom=k.faite_par|personne %}faite le {{ quand }} par {{ nom }}{% endblocktranslate %}
+            {% else %}{% if vue != 'miennes' %} · <span>{% if k.assigne %}{% blocktranslate with nom=k.assigne|personne %}pour {{ nom }}{% endblocktranslate %}{% else %}{% translate "pour personne" %}{% endif %}</span>{% endif %}{% if k.echeance %} · <span{% if k.en_retard %} class="echeance--retard"{% endif %}>{{ k.echeance|date:_("D j M") }}</span>{% endif %}{% endif %}</div>
+        </div>
+        <div class="droite">{% statut k.ticket %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% empty %}
+  <div class="panneau vide">{% if vue == 'miennes' %}{% translate "Aucune tâche ouverte ne vous est confiée. Pour en créer une, ouvrez un ticket : panneau « Tâches », ou bouton « Tâche » en haut de la fiche." %}{% elif vue == 'faites' %}{% translate "Aucune tâche faite ces 30 derniers jours." %}{% else %}{% translate "Aucune tâche ouverte dans l'équipe." %}{% endif %}</div>
+{% endfor %}
+</div>
+{% endblock %}

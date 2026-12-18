@@ -1,0 +1,8 @@
+{% load espace i18n %}<details class="menu menu-export">
+  <summary class="bouton" aria-label="{% translate 'Exporter la base de connaissances' %}">{% icone 'importer' 16 %} <span class="masque-mobile">{% translate "Exporter" %}</span> {% icone 'chevron' 14 %}</summary>
+  <div class="menu-liste" role="menu">
+    <div class="menu-export-groupe">{% if q %}{% blocktranslate %}Résultats de « {{ q }} »{% endblocktranslate %}{% else %}{% translate "Tous les articles" %}{% endif %}</div>
+    <a role="menuitem" href="{% url 'articles_export' 'pdf' %}{% if q %}?q={{ q|urlencode }}{% endif %}"><span class="menu-export-texte"><span>{% translate "Un PDF avec sommaire" %}</span><span class="menu-export-aide">{% translate "Un article par page, brouillons et articles internes compris" %}</span></span></a>
+    <a role="menuitem" href="{% url 'articles_export' 'zip' %}{% if q %}?q={{ q|urlencode }}{% endif %}"><span class="menu-export-texte"><span>{% translate "Fichiers Markdown (.zip)" %}</span><span class="menu-export-aide">{% translate "Un fichier .md par article, rangé par rubrique" %}</span></span></a>
+  </div>
+</details>

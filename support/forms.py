@@ -6,14 +6,14 @@ from django import forms
 from django.conf import settings
 from django.utils import timezone
 from django.contrib.auth.models import User
-from django.db.models import Value
+from django.db.models import Q, Value
 from django.db.models.functions import Coalesce
 from django.core import signing
 
 from clients.models import Client, Contact, Contrat, Site
 from espace.forms import Disposition
 
-from .models import Article, Categorie, Message, Niveau, Probleme, ProfilAgent, SaisieTemps, Ticket
+from .models import Article, Categorie, Message, Niveau, Probleme, ProfilAgent, SaisieTemps, TacheTicket, Ticket
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, gettext_lazy
 
@@ -92,7 +92,7 @@ class TicketForm(_ChampsEquipe, Disposition, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["client"].queryset = Client.objects.order_by("nom")
-        self.fields["categorie"].queryset = Categorie.objects.select_related("parent")
+        self.fields["categorie"].queryset = Categorie.proposees(self.instance.categorie_id)
         client = self.initial.get("client") or (self.instance.client_id if self.instance.pk else None)
         if self.data.get("client"):
             client = self.data.get("client")
@@ -143,6 +143,7 @@ class ProprietesForm(_ChampsEquipe, Disposition, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._regler_equipe(self.instance.client_id)
+        self.fields["categorie"].queryset = Categorie.proposees(self.instance.categorie_id)
         limiter_contrats(self.fields["contrat"], self.instance.client_id, self.instance.contrat_id)
         self.fields["contrat"].help_text = ""
         self.fields["facturable"].help_text = _("Sans contrat ou forfait épuisé : temps facturé en fin de mois.")
@@ -171,7 +172,7 @@ class QualificationForm(Disposition, forms.ModelForm):
         self.fields["client"].required = True
         self.fields["client"].queryset = Client.objects.order_by("nom")
         self.fields["client"].help_text = ""
-        self.fields["categorie"].queryset = Categorie.objects.select_related("parent")
+        self.fields["categorie"].queryset = Categorie.proposees(t.categorie_id)
         self.fields["assigne"].queryset = equipe_par_niveau()
         self.fields["assigne"].label_from_instance = nom_agent
         self.fields["assigne"].initial = t.assigne_id or (utilisateur.pk if utilisateur else None)
@@ -184,7 +185,7 @@ class QualificationForm(Disposition, forms.ModelForm):
 
     def clean_categorie(self):
         categorie = self.cleaned_data.get("categorie")
-        if not categorie and Categorie.objects.exists():
+        if not categorie and Categorie.objects.filter(actif=True).exists():
             raise forms.ValidationError(_("Choisissez une catégorie."))
         return categorie
 
@@ -288,9 +289,37 @@ class TempsForm(Disposition, forms.ModelForm):
 class ArticleForm(Disposition, forms.ModelForm):
     class Meta:
         model = Article
-        fields = ["titre", "rubrique", "resume", "contenu", "mots_cles", "statut", "visibilite"]
-        widgets = {"contenu": forms.Textarea(attrs={"rows": 14})}
-    rangs = [("titre",), ("rubrique", "statut", "visibilite"), ("resume",), ("contenu",), ("mots_cles",)]
+        fields = ["titre", "rubrique", "resume", "format", "contenu", "mots_cles", "statut", "visibilite", "clients"]
+        widgets = {"contenu": forms.Textarea(attrs={"rows": 16, "spellcheck": "true"}),
+                   "clients": forms.CheckboxSelectMultiple, "format": forms.RadioSelect}
+    # Le format et le contenu ont leur propre bloc (support/article_formulaire.html) : bascule, collage, aperçu.
+    rangs = [("titre",), ("rubrique", "statut", "visibilite"), ("clients",), ("resume",), ("mots_cles",)]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["clients"].queryset = Client.objects.order_by("nom")
+        self.fields["format"].widget.attrs.pop("class", None)
+        self.nettoye = False  # vrai si le nettoyage du HTML a retiré quelque chose (message à l'auteur)
+
+    def clean_contenu(self):
+        from .contenu_html import a_perdu, nettoyer
+
+        contenu = self.cleaned_data.get("contenu", "")
+        if self.data.get(self.add_prefix("format")) != Article.Format.HTML:
+            return contenu
+        propre = nettoyer(contenu)
+        if not propre:
+            raise forms.ValidationError(_("Le HTML collé ne contient aucun texte affichable."))
+        self.nettoye = a_perdu(contenu, propre)
+        return propre
+
+    def clean(self):
+        donnees = super().clean()
+        if donnees.get("visibilite") == Article.Visibilite.CERTAINS and not donnees.get("clients"):
+            self.add_error("clients", _("Choisissez au moins un client, ou rendez l'article visible de tous."))
+        elif donnees.get("visibilite") != Article.Visibilite.CERTAINS:
+            donnees["clients"] = Client.objects.none()
+        return donnees
 
 
 # --- Portail -------------------------------------------------------------------
@@ -309,7 +338,8 @@ class IncidentForm(forms.Form):
     sujet = forms.CharField(max_length=200, label=gettext_lazy("En quelques mots"),
                             widget=forms.TextInput(attrs={"class": "champ", "autocomplete": "off",
                                                           "placeholder": gettext_lazy("Ex. : l'imprimante du bureau ne répond plus")}))
-    categorie = forms.ModelChoiceField(queryset=Categorie.objects.filter(visible_portail=True), required=False,
+    categorie = forms.ModelChoiceField(queryset=Categorie.objects.filter(visible_portail=True, actif=True).filter(
+                                          Q(parent__isnull=True) | Q(parent__actif=True)), required=False,
                                       label=gettext_lazy("Domaine"), empty_label=gettext_lazy("Je ne sais pas"),
                                       widget=forms.Select(attrs={"class": "champ"}))
     urgence = forms.ChoiceField(choices=URGENCES, initial="2", widget=forms.RadioSelect, label=gettext_lazy("Urgence"))
@@ -654,6 +684,7 @@ class ProblemeForm(Disposition, forms.ModelForm):
     def __init__(self, *args, candidats=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["responsable"].queryset = equipe()
+        self.fields["categorie"].queryset = Categorie.proposees()
         ids = [t.pk for t in candidats]
         self.fields["tickets"].queryset = Ticket.objects.filter(pk__in=ids).select_related("client").order_by("numero")
         self.fields["tickets"].label_from_instance = lambda t: (
@@ -670,6 +701,7 @@ class SuiviProblemeForm(Disposition, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["responsable"].queryset = equipe()
+        self.fields["categorie"].queryset = Categorie.proposees(self.instance.categorie_id)
         # La résolution passe par le bouton « Résoudre », qui propose de résoudre aussi les incidents.
         self.fields["statut"].choices = [c for c in Probleme.Statut.choices
                                          if c[0] != Probleme.Statut.RESOLU or self.instance.statut == c[0]]
@@ -681,3 +713,48 @@ class ResolutionProblemeForm(forms.Form):
                                    label=gettext_lazy("Résoudre aussi les incidents encore ouverts"))
     message = forms.CharField(required=False, label=gettext_lazy("Message aux clients"),
                               widget=forms.Textarea(attrs={"rows": 6, "class": "champ"}))
+
+
+class TacheTicketForm(Disposition, forms.ModelForm):
+    """Panneau « Tâches » de la fiche ticket : une action à faire, pour soi ou un collègue."""
+    class Meta:
+        model = TacheTicket
+        fields = ["titre", "assigne", "echeance"]
+        widgets = {"titre": forms.TextInput(attrs={
+            "placeholder": gettext_lazy("Ex. : vérifier la mise à jour"), "autocomplete": "off"})}
+
+    def __init__(self, *args, utilisateur=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["assigne"].queryset = equipe()
+        self.fields["assigne"].empty_label = _("Personne")
+        if utilisateur and not self.instance.pk and not self.is_bound:
+            self.fields["assigne"].initial = utilisateur.pk
+
+
+class CategorieForm(Disposition, forms.ModelForm):
+    """Réglages > Catégories de tickets : ajouter ou modifier une catégorie (deux niveaux au plus)."""
+    class Meta:
+        model = Categorie
+        fields = ["nom", "parent", "visible_portail", "actif", "ordre"]
+        labels = {"parent": gettext_lazy("Dans la catégorie"), "ordre": gettext_lazy("Rang"),
+                  "actif": gettext_lazy("Proposée dans les formulaires")}
+        help_texts = {"parent": gettext_lazy("Vide : catégorie de premier niveau."),
+                      "ordre": gettext_lazy("Les plus petits d'abord, puis par nom.")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        parents = Categorie.objects.filter(parent__isnull=True).order_by("ordre", "nom")
+        if self.instance.pk:
+            parents = parents.exclude(pk=self.instance.pk)
+        self.fields["parent"].queryset = parents
+        self.fields["parent"].empty_label = _("Aucune (premier niveau)")
+        self.fields["parent"].required = False
+
+    def clean(self):
+        donnees = super().clean()
+        nom, parent = (donnees.get("nom") or "").strip(), donnees.get("parent")
+        if nom:
+            doublon = Categorie.objects.filter(nom__iexact=nom, parent=parent).exclude(pk=self.instance.pk)
+            if doublon.exists():
+                self.add_error("nom", _("Cette catégorie existe déjà à cet endroit."))
+        return donnees

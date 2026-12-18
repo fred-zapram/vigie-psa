@@ -3,6 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div><h1>{% translate "Centre d'aide" %}</h1><div class="sous">{% translate "Installer, régler et brancher Vigie PSA, pas à pas. Les mêmes guides se lisent sur le dépôt du logiciel." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--discret" href="{% url 'aide_journal' %}">{% blocktranslate %}Version {{ version }} · nouveautés{% endblocktranslate %}</a></div>
 </div>
 <form class="filtres" method="get" role="search">
   <input class="champ cherche-liste" type="search" name="q" value="{{ q_aide }}" placeholder="{% translate 'Rechercher dans les guides…' %}" aria-label="{% translate 'Rechercher dans les guides' %}">

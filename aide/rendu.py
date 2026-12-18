@@ -31,14 +31,17 @@ class Article:
     html: str
     plan: tuple      # ((ancre, titre), …) des titres de niveau 2
     texte: str       # texte brut, pour la recherche
+    fichier: str = ""  # chemin dans le dépôt, si l'article n'est pas dans docs/ (CHANGELOG.md)
 
     @property
     def url(self):
+        if self.fichier:
+            return reverse("aide_journal")
         return reverse("aide_guide", args=[self.chemin])
 
     @property
     def source(self):
-        return f"{settings.PSA_SOURCE_URL.rstrip('/')}/blob/main/docs/{self.chemin}.md"
+        return f"{settings.PSA_SOURCE_URL.rstrip('/')}/blob/main/{self.fichier or f'docs/{self.chemin}.md'}"
 
 
 def sans_accents(texte):
@@ -66,6 +69,11 @@ class _Liens(Treeprocessor):
             fichier, _, ancre = cible.partition("#")
             absolu = posixpath.normpath(posixpath.join(self.dossier, fichier))
             suffixe = f"#{ancre}" if ancre else ""
+            if absolu.startswith("../docs/"):  # depuis la racine du dépôt (journal des versions)
+                absolu = absolu[len("../docs/"):]
+            if absolu == "../CHANGELOG.md":
+                a.set("href", reverse("aide_journal") + suffixe)
+                continue
             if absolu.endswith(".md") and not absolu.startswith(".."):
                 a.set("href", reverse("aide_guide", args=[absolu[:-3]]) + suffixe)
             else:
@@ -111,10 +119,15 @@ def article(chemin):
     connu = _cache.get(chemin)
     if connu and connu[0] == date:
         return connu[1]
-    source = fichier.read_text(encoding="utf-8")
+    resultat = _convertir(chemin, fichier.read_text(encoding="utf-8"), posixpath.dirname(chemin))
+    _cache[chemin] = (date, resultat)
+    return resultat
+
+
+def _convertir(chemin, source, dossier, depot=""):
     md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists", "attr_list"],
                            extension_configs={"toc": {"slugify": _ancre, "toc_depth": "2-3"}})
-    md.treeprocessors.register(_Liens(md, posixpath.dirname(chemin)), "liens_aide", 5)
+    md.treeprocessors.register(_Liens(md, dossier), "liens_aide", 5)
     html = md.convert(_blocs_en_retrait(source))
     titre = chemin.rsplit("/", 1)[-1]
     trouve = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
@@ -126,8 +139,27 @@ def article(chemin):
     resume = re.sub(r"\s+", " ", resume)
     plan = tuple((t["id"], unescape(t["name"])) for t in md.toc_tokens)
     texte = re.sub(r"\s+", " ", unescape(strip_tags(html)))
-    resultat = Article(chemin, titre, resume, html, plan, texte)
-    _cache[chemin] = (date, resultat)
+    return Article(chemin, titre, resume, html, plan, texte, depot)
+
+
+JOURNAL = settings.BASE_DIR / "CHANGELOG.md"
+_NON_PUBLIE_VIDE = re.compile(r"^## \[Non publié\][ \t]*\n\s*(?=^## )", re.M)
+
+
+def journal():
+    """Le journal des versions (CHANGELOG.md à la racine du dépôt), ou None s'il manque.
+
+    Une section « Non publié » vide n'est pas affichée. Les liens vers docs/ deviennent des liens
+    du centre d'aide, les autres fichiers du dépôt partent vers PSA_SOURCE_URL."""
+    if not JOURNAL.is_file():
+        return None
+    date = JOURNAL.stat().st_mtime_ns
+    connu = _cache.get(":journal")
+    if connu and connu[0] == date:
+        return connu[1]
+    source = _NON_PUBLIE_VIDE.sub("", JOURNAL.read_text(encoding="utf-8"))
+    resultat = _convertir("journal", source, "..", depot="CHANGELOG.md")
+    _cache[":journal"] = (date, resultat)
     return resultat
 
 

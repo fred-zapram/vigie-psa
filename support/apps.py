@@ -46,6 +46,11 @@ def ajouter_icones():
         "horloge": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         "lien": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/>'
                 '<path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        # Article de la base de connaissances : un livre ouvert
+        "livre": '<path d="M12 7v13"/><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4H9a3 3 0 0 1 3 3 3 3 0 0 1 3-3h4.5'
+                 'A1.5 1.5 0 0 1 21 5.5v11a1.5 1.5 0 0 1-1.5 1.5H15a3 3 0 0 0-3 3 3 3 0 0 0-3-3H4.5A1.5 1.5 0 0 1 3 16.5z"/>',
+        # Catégories de tickets : une étiquette
+        "categorie": '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
         "envoyer": '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
         # Problème : une cause commune au centre, reliée aux incidents
         "probleme": '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>'

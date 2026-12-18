@@ -18,7 +18,7 @@ from integrations.panneaux import panneaux_ticket
 from . import authentik, notifications, rendezvous, services
 from .forms import (ArticleForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, NotePriveeForm,
                     ProfilAgentForm, ProprietesForm, QualificationForm, ReponseForm,
-                    RetourNiveau1Form, TempsForm, TicketForm, equipe)
+                    RetourNiveau1Form, TacheTicketForm, TempsForm, TicketForm, equipe)
 from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAgent, Categorie, PieceJointe, Priorite,
                      ReponseType, SaisieTemps, Ticket,
                      numero_de_reference,
@@ -176,6 +176,7 @@ def ticket(request, numero):
     forfait = t.contrat if t.mode_facturation == "forfait" else (
         t.forfait_actif() if t.mode_facturation == "mensuel" and not t.contrat_id else None)
     saisies = t.saisies_temps.select_related("intervenant", "forfait", "facture", "ticket__contrat")
+    taches = list(t.taches.select_related("assigne", "faite_par"))
     reponses = [(r.titre, r.rendre(t)) for r in ReponseType.objects.filter(
         Q(categorie__isnull=True) | Q(categorie=t.categorie_id) | Q(categorie__parent=t.categorie_id)
         | Q(categorie=getattr(t.categorie, "parent_id", None)))]
@@ -196,6 +197,10 @@ def ticket(request, numero):
         "qualification_form": (QualificationForm(instance=t, utilisateur=request.user)
                                if t.a_qualifier and t.est_ouvert else None),
         "proposition_rdv": rendezvous.texte_proposition(t, request.user),
+        "taches": taches, "taches_faites": sum(1 for k in taches if k.faite),
+        "tache_form": TacheTicketForm(utilisateur=request.user, auto_id="id_tache_%s"),
+        "equipe_taches": equipe(),
+        "articles_publies": Article.objects.filter(statut=Article.Statut.PUBLIE).exists(),
         **_contexte_note(t, request.user),
         "panneaux_integrations": panneaux_ticket(t, request)})
 
@@ -477,12 +482,17 @@ def _servir(pj):
 
 # --- Base de connaissances ----------------------------------------------------
 
-@ecran
-def articles(request):
+def _articles_filtres(request):
     q = request.GET.get("q", "").strip()
-    qs = Article.objects.select_related("rubrique")
+    qs = Article.objects.select_related("rubrique").prefetch_related("clients")
     if q:
         qs = qs.filter(Q(titre__icontains=q) | Q(contenu__icontains=q) | Q(mots_cles__icontains=q))
+    return qs, q
+
+
+@ecran
+def articles(request):
+    qs, q = _articles_filtres(request)
     return render(request, "support/articles.html", {"articles": qs, "q": q})
 
 
@@ -496,14 +506,72 @@ def article_formulaire(request, pk=None):
             messages.success(request, _("Article supprimé."))
             return redirect("articles")
         if form.is_valid():
-            form.save()
-            messages.success(request, _("Article enregistré."))
+            article = form.save()
+            if form.nettoye:
+                messages.warning(request, _("Article enregistré. Des éléments non autorisés (scripts, formulaires, "
+                                            "cadres ou styles de positionnement) ont été retirés du HTML."))
+            else:
+                messages.success(request, _("Article enregistré."))
+            if request.POST.get("rester"):
+                return redirect("article_modifier", pk=article.pk)
             return redirect("articles")
-    return render(request, "espace/formulaire.html", {
-        "form": form, "titre": article.titre if article else _("Nouvel article"), "retour": "/support/aide/",
-        "fil": [(_("Support"), "/support/"), (_("Base de connaissances"), "/support/aide/")], "supprimable": bool(article),
-        "aide": _("Les articles publiés et visibles des clients apparaissent sur le portail, et sont suggérés "
-                "quand un client décrit un problème proche de leurs mots-clés.")})
+    return render(request, "support/article_formulaire.html", {
+        "form": form, "article": article, "titre": article.titre if article else _("Nouvel article"),
+        "retour": "/support/aide/", "fil": [(_("Support"), "/support/"), (_("Base de connaissances"), "/support/aide/")],
+    })
+
+
+@ecran
+@require_POST
+def article_apercu(request):
+    """Aperçu du HTML tel qu'il sera enregistré et affiché (après nettoyage)."""
+    from .contenu_html import a_perdu, nettoyer
+
+    source = request.POST.get("contenu", "")
+    propre = nettoyer(source)
+    return JsonResponse({"html": propre, "nettoye": a_perdu(source, propre)})
+
+
+def _telecharger(contenu, type_, nom):
+    from django.http import HttpResponse
+
+    reponse = HttpResponse(contenu, content_type=type_)
+    reponse["Content-Disposition"] = f'attachment; filename="{nom}"'
+    reponse["Cache-Control"] = "no-store"
+    return reponse
+
+
+@ecran
+def article_export(request, pk, format_):
+    """Un article en PDF (mis en page sur le serveur) ou en Markdown."""
+    from . import export_aide
+
+    a = get_object_or_404(Article.objects.select_related("rubrique").prefetch_related("clients"), pk=pk)
+    if format_ == "pdf":
+        return _telecharger(export_aide.pdf_articles([a]), "application/pdf", export_aide.nom_fichier(a, "pdf"))
+    if format_ == "md":
+        return _telecharger(export_aide.markdown_article(a), "text/markdown; charset=utf-8",
+                            export_aide.nom_fichier(a, "md"))
+    raise Http404
+
+
+@ecran
+def articles_export(request, format_):
+    """Toute la base (ou le résultat de la recherche) : un PDF avec sommaire, ou un .zip de fichiers .md."""
+    from . import export_aide
+
+    qs, q = _articles_filtres(request)
+    articles = list(qs)
+    if not articles:
+        messages.info(request, _("Aucun article à exporter."))
+        return redirect("articles")
+    if format_ == "pdf":
+        titre = _("Base de connaissances · « %(q)s »") % {"q": q} if q else ""
+        return _telecharger(export_aide.pdf_articles(articles, titre=titre), "application/pdf",
+                            export_aide.nom_recueil("pdf"))
+    if format_ == "zip":
+        return _telecharger(export_aide.zip_markdown(articles), "application/zip", export_aide.nom_recueil("zip"))
+    raise Http404
 
 
 # --- Rapports ----------------------------------------------------------------
@@ -634,3 +702,44 @@ def mon_agenda(request):
         return redirect(suivant or "mon_agenda")
     return render(request, "support/mon_agenda.html", {
         "form": form, "base": (settings.CALDIY_URL or "").rstrip("/"), "suivant": suivant})
+
+
+# --- Insérer un article de la base de connaissances dans la réponse ---------------
+
+def _texte_article(a):
+    """Texte brut de l'article, prêt à coller dans une réponse (le fil du ticket est en texte simple)."""
+    return a.texte_brut()
+
+
+def _lien_portail(a, client):
+    """Adresse de l'article sur le portail, si le client du ticket peut le lire ; sinon None."""
+    from django.conf import settings
+    from django.urls import reverse
+    if not a.visible_pour_client(client):
+        return None
+    chemin = reverse("portail_article", urlconf="support.urls_portail", args=[a.slug])
+    return settings.SUPPORT_PORTAIL_URL.rstrip("/") + chemin
+
+
+@ecran
+def ticket_articles(request, numero):
+    """Articles à insérer dans la réponse (façon « Insérer une solution » de Freshservice).
+
+    Sans recherche : les articles qui ressemblent au sujet du ticket, sinon les plus lus.
+    Les brouillons ne sont pas proposés ; les articles internes le sont, marqués comme tels.
+    """
+    t = get_object_or_404(Ticket.objects.select_related("client"), numero=numero)
+    q = request.GET.get("q", "").strip()[:100]
+    publies = Article.objects.filter(statut=Article.Statut.PUBLIE).select_related("rubrique")
+    if q:
+        filtre = Q(titre__icontains=q) | Q(mots_cles__icontains=q) | Q(resume__icontains=q) | Q(contenu__icontains=q)
+        resultats = list(publies.filter(filtre).order_by("-vues", "titre")[:12])
+    else:
+        resultats = list(Article.rechercher(t.sujet, qs=publies).order_by("-vues")[:8])
+        if len(resultats) < 8:
+            deja = [a.pk for a in resultats]
+            resultats += list(publies.exclude(pk__in=deja).order_by("-vues", "titre")[:8 - len(resultats)])
+    return JsonResponse({"suggestion": not q, "articles": [{
+        "id": a.pk, "titre": a.titre, "resume": a.resume, "rubrique": a.rubrique.nom if a.rubrique_id else "",
+        "interne": a.visibilite == Article.Visibilite.INTERNE, "lien": _lien_portail(a, t.client),
+        "texte": _texte_article(a)} for a in resultats]})

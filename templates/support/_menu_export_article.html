@@ -1,0 +1,7 @@
+{% load espace i18n %}<details class="menu menu-export">
+  <summary class="bouton" aria-label="{% translate "Exporter l'article" %}">{% icone 'importer' 16 %} <span class="masque-mobile">{% translate "Exporter" %}</span> {% icone 'chevron' 14 %}</summary>
+  <div class="menu-liste" role="menu">
+    <a role="menuitem" href="{% url 'article_export' article.pk 'pdf' %}"><span class="menu-export-texte"><span>{% translate "PDF" %}</span><span class="menu-export-aide">{% translate "Mis en page avec le logo, prêt à envoyer ou imprimer" %}</span></span></a>
+    <a role="menuitem" href="{% url 'article_export' article.pk 'md' %}"><span class="menu-export-texte"><span>{% translate "Markdown" %}</span><span class="menu-export-aide">{% translate "Fichier .md pour un autre outil ou une IA" %}</span></span></a>
+  </div>
+</details>

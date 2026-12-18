@@ -171,24 +171,37 @@ def fichier(request, pk):
 @client_portail
 def aide(request):
     q = request.GET.get("q", "").strip()
-    articles = Article.publics().select_related("rubrique")
+    visibles = Article.publics(request.acces)
+    articles = visibles.select_related("rubrique")
     if q:
         articles = articles.filter(Q(titre__icontains=q) | Q(contenu__icontains=q) | Q(mots_cles__icontains=q)
                                    | Q(resume__icontains=q))
-    rubriques = CategorieArticle.objects.filter(articles__in=Article.publics()).distinct()
+    rubriques = CategorieArticle.objects.filter(articles__in=visibles).distinct()
     return render(request, "support/portail/aide.html", {"articles": articles, "q": q, "rubriques": rubriques})
 
 
 @client_portail
 def article(request, slug):
-    a = get_object_or_404(Article.publics(), slug=slug)
-    Article.objects.filter(pk=a.pk).update(vues=F("vues") + 1)
+    a = get_object_or_404(Article.publics(request.acces), slug=slug)
     if request.method == "POST" and request.POST.get("utile") in ("oui", "non"):
         champ = "utile_oui" if request.POST["utile"] == "oui" else "utile_non"
         Article.objects.filter(pk=a.pk).update(**{champ: F(champ) + 1})
         messages.success(request, _("Merci pour votre retour."))
         return redirect("portail_article", slug=slug)
+    Article.objects.filter(pk=a.pk).update(vues=F("vues") + 1)
     return render(request, "support/portail/article.html", {"a": a})
+
+
+@client_portail
+def article_pdf(request, slug):
+    """Le guide en PDF pour le client (sans statut, visibilité ni mots-clés internes)."""
+    from . import export_aide
+
+    a = get_object_or_404(Article.publics(request.acces).select_related("rubrique"), slug=slug)
+    reponse = HttpResponse(export_aide.pdf_articles([a], interne=False), content_type="application/pdf")
+    reponse["Content-Disposition"] = f'attachment; filename="{export_aide.nom_fichier(a, "pdf")}"'
+    reponse["Cache-Control"] = "no-store"
+    return reponse
 
 
 @client_portail
@@ -196,7 +209,7 @@ def suggestions(request):
     q = request.GET.get("q", "")
     return JsonResponse({"articles": [
         {"titre": a.titre, "resume": a.resume, "url": reverse("portail_article", args=[a.slug])}
-        for a in Article.rechercher(q)[:3]]})
+        for a in Article.rechercher(q, acces=request.acces)[:3]]})
 
 
 # --- Demandes de changement et rendez-vous ----------------------------------------
