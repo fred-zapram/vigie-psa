@@ -7,7 +7,9 @@
     <h1>{% translate "Journal des versions" %}</h1>
     <div class="sous">{% blocktranslate %}Version installée : {{ version }}. Ce qui a changé, version par version, de la plus récente à la plus ancienne.{% endblocktranslate %}</div>
   </div>
-  <div class="boutons"><a class="bouton bouton--discret" href="{{ article.source }}" target="_blank" rel="noopener noreferrer">{% translate "Voir sur le dépôt" %}</a></div>
+  <div class="boutons"><a class="bouton bouton--discret" href="{{ article.source }}" target="_blank" rel="noopener noreferrer">{% translate "Voir sur le dépôt" %}</a>
+    {% if user.is_superuser %}<form method="post" action="{% url 'mises_a_jour_verifier' %}">{% csrf_token %}<input type="hidden" name="suivant" value="{% url 'mises_a_jour' %}">
+      <button class="bouton bouton--principal">{% icone 'actualiser' 16 %} {% translate "Rechercher des mises à jour" %}</button></form>{% endif %}</div>
 </div>
 <div class="aide-article">
   <article class="panneau aide-prose" lang="fr">{{ article.html|safe }}</article>

@@ -26,6 +26,9 @@ x-psa: &psa
   volumes:
     - ${PSA_SECRETS_HOTE:-./secrets}:/run/secrets/psa:ro
     - media:/app/media
+  # Serveur de webhooks de la machine (mises à jour depuis l'écran, docs/mises-a-jour.md).
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   depends_on:
     db:
       condition: service_healthy

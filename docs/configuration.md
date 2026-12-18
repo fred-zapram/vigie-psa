@@ -44,6 +44,7 @@ remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installatio
 | `PSA_ASSISTANT` | `1` | Ouvre l'assistant d'installation aux administrateurs au premier lancement. `0` pour une installation entièrement décrite par l'environnement. |
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
+| `PSA_MISES_A_JOUR_JOURNAL` | `CHANGELOG.md` du dépôt de `PSA_SOURCE_URL` | Journal des versions publiées, lu par *Réglages › Mises à jour* (texte brut). Voir [mises-a-jour.md](mises-a-jour.md). |
 
 ### Thème par défaut (`neutre`)
 

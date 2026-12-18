@@ -19,7 +19,7 @@ RUBRIQUES = (
         "integrations/README",
     )),
     ("exploiter", _("Régler et exploiter"), _("Variables, secrets, sauvegardes, mises à jour."), (
-        "configuration", "secrets", "exploitation", "langues",
+        "configuration", "secrets", "exploitation", "mises-a-jour", "langues",
     )),
     ("metier", _("Fonctionnement"), _("Ce que fait le logiciel, écran par écran."), (
         "fonctionnalites", "contrats-recurrents", "reprise-dolibarr", "developpement",

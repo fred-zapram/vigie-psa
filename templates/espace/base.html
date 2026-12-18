@@ -97,6 +97,7 @@
         <a href="{% url 'integrations' %}" data-libelle="{% translate 'Intégrations' %}" {% if r|slice:':11' == 'integration' %}aria-current="page"{% endif %}>{% icone 'integration' %}<span class="libelle">{% translate "Intégrations" %}</span></a>
         <a href="{% url 'installation' %}" data-libelle="{% translate 'Installation' %}" {% if r|slice:':12' == 'installation' %}aria-current="page"{% endif %}>{% icone 'reglages' %}<span class="libelle">{% translate "Installation" %}</span></a>
         <a href="{% url 'importation' %}" data-libelle="{% translate 'Importation' %}" {% if r|slice:':11' == 'importation' %}aria-current="page"{% endif %}>{% icone 'importer' %}<span class="libelle">{% translate "Importation" %}</span></a>
+        <a href="{% url 'mises_a_jour' %}" data-libelle="{% translate 'Mises à jour' %}" {% if r|slice:':12' == 'mises_a_jour' %}aria-current="page"{% endif %}>{% icone 'actualiser' %}<span class="libelle">{% translate "Mises à jour" %}</span>{% if nav_mise_a_jour %}<span class="compte" title="{% blocktranslate with v=nav_mise_a_jour %}Version {{ v }} disponible{% endblocktranslate %}">{{ nav_mise_a_jour }}</span>{% endif %}</a>
         <a href="/admin/" data-libelle="{% translate 'Administration' %}">{% icone 'reglages' %}<span class="libelle">{% translate "Administration" %}</span></a>
       </div>
       {% endif %}
@@ -194,6 +195,7 @@
       <a href="{% url 'droits' %}">{% icone 'droits' 20 %}{% translate "Droits d'accès" %}</a>
       <a href="{% url 'integrations' %}">{% icone 'integration' 20 %}{% translate "Intégrations" %}</a>
       <a href="{% url 'importation' %}">{% icone 'importer' 20 %}{% translate "Importation" %}</a>
+      <a href="{% url 'mises_a_jour' %}">{% icone 'actualiser' 20 %}{% translate "Mises à jour" %}{% if nav_mise_a_jour %} <span class="compte">{{ nav_mise_a_jour }}</span>{% endif %}</a>
       <a href="/admin/">{% icone 'reglages' 20 %}{% translate "Administration" %}</a>{% endif %}
       <a class="feuille-version" href="{% url 'aide_journal' %}">{% blocktranslate %}Vigie PSA {{ version }} · Journal des versions{% endblocktranslate %}</a>
     </div>

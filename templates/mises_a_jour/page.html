@@ -1,0 +1,104 @@
+{% extends "espace/base.html" %}{% load espace i18n tz %}
+{% block titre %}{% translate "Mises à jour" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">{% translate "Réglages" %}</div>
+    <h1>{% translate "Mises à jour" %}</h1>
+    <div class="sous">{% blocktranslate %}Version installée : {{ version }}.{% endblocktranslate %}
+      {% if reglage.verifie_le %}<span title="{{ reglage.verifie_le|date:'DATETIME_FORMAT' }}">{% blocktranslate with quand=reglage.verifie_le|relatif %}Dernière recherche {{ quand }}.{% endblocktranslate %}</span>{% else %}{% translate "Aucune recherche pour l'instant." %}{% endif %}</div>
+  </div>
+  <div class="boutons">
+    <a class="bouton bouton--discret" href="{% url 'aide_journal' %}">{% translate "Journal des versions" %}</a>
+    <form method="post" action="{% url 'mises_a_jour_verifier' %}">{% csrf_token %}
+      <button class="bouton bouton--principal">{% icone 'actualiser' 16 %} {% translate "Rechercher des mises à jour" %}</button>
+    </form>
+  </div>
+</div>
+
+{% if reglage.erreur %}<div class="bandeau bandeau--attention maj-bandeau" role="alert">{% icone 'alerte' 18 %}<span>{{ reglage.erreur }}</span></div>{% endif %}
+
+{% if actif %}
+<div class="bandeau maj-bandeau maj-bandeau--{{ actif.statut }}" role="status">
+  {% icone 'rdv' 18 %}
+  <span>{% if actif.statut == 'programme' %}{% blocktranslate with v=actif.version_cible quand=actif.prevu_le|date:'DATETIME_FORMAT' %}Déploiement de la version <b>{{ v }}</b> programmé le <b>{{ quand }}</b>.{% endblocktranslate %}
+    {% else %}{% blocktranslate with v=actif.version_cible %}Déploiement de la version <b>{{ v }}</b> lancé : la plateforme reconstruit et redémarre le logiciel. Cette page affichera « Installé » dès que la version {{ v }} sera en ligne.{% endblocktranslate %}{% endif %}</span>
+  {% if actif.statut == 'programme' %}<form method="post" action="{% url 'mises_a_jour_annuler' actif.pk %}">{% csrf_token %}<button class="bouton bouton--petit" data-confirmer="{% translate 'Annuler ce déploiement programmé ?' %}">{% translate "Annuler" %}</button></form>{% endif %}
+</div>
+{% endif %}
+
+<div class="grille maj-grille">
+  <section class="panneau" aria-labelledby="titre-nouveautes" id="nouveautes">
+    <div class="panneau-tete"><h2 id="titre-nouveautes">{% translate "Nouveautés" %}{% if nouveautes %} <span class="compteur">{% blocktranslate count n=nouveautes|length %}{{ n }} version{% plural %}{{ n }} versions{% endblocktranslate %}</span>{% endif %}</h2></div>
+    {% if nouveautes %}
+    {% for s in nouveautes %}
+    <article class="maj-version" aria-labelledby="maj-{{ forloop.counter }}">
+      <header>
+        <h3 id="maj-{{ forloop.counter }}">{% blocktranslate with v=s.version %}Version {{ v }}{% endblocktranslate %}</h3>
+        {% if s.date %}<span class="meta">{% blocktranslate with d=s.date %}publiée le {{ d }}{% endblocktranslate %}</span>{% endif %}
+        {% if forloop.first %}<span class="pastille pastille--marque">{% translate "La plus récente" %}</span>{% endif %}
+      </header>
+      <div class="aide-prose maj-prose" lang="fr">{{ s.html|safe }}</div>
+    </article>
+    {% endfor %}
+    {% elif reglage.verifie_le and not reglage.erreur %}
+    <div class="vide maj-a-jour">{% icone 'coche' 22 %}<div><b>{% translate "Vigie PSA est à jour." %}</b><br>{% blocktranslate %}Aucune version publiée après la {{ version }}.{% endblocktranslate %}</div></div>
+    {% else %}
+    <div class="vide">{% translate "Cliquez sur « Rechercher des mises à jour » pour lire les versions publiées et leurs nouveautés." %}</div>
+    {% endif %}
+  </section>
+
+  <div class="maj-colonne">
+    <section class="panneau" aria-labelledby="titre-programmer">
+      <div class="panneau-tete"><h2 id="titre-programmer">{% translate "Déployer" %}</h2></div>
+      <div class="panneau-corps">
+      {% if not derniere %}
+        <p class="discret">{% translate "Rien à déployer pour l'instant." %}</p>
+      {% elif not webhook_pret %}
+        <p>{% blocktranslate with v=derniere.version %}La version {{ v }} est disponible.{% endblocktranslate %}</p>
+        <p class="discret">{% translate "Pour la déployer d'ici, réglez d'abord le webhook de redéploiement de votre plateforme." %} <a href="#webhook">{% translate "Régler le webhook" %}</a></p>
+      {% else %}
+        <p class="maj-cible">{% blocktranslate with v=derniere.version %}Passer de la {{ version }} à la <b>{{ v }}</b>{% endblocktranslate %}</p>
+        <p class="petit discret">{% translate "Avant : lisez les nouveautés (nouvelles variables, opérations particulières) et vérifiez que la sauvegarde de la nuit a réussi. Le logiciel est indisponible quelques minutes pendant le redémarrage." %}</p>
+        <form method="post" action="{% url 'mises_a_jour_programmer' %}" class="maj-programmer">{% csrf_token %}
+          <div class="zone{% if form_programmer.quand.errors %} erreur{% endif %}">
+            <label for="{{ form_programmer.quand.id_for_label }}">{{ form_programmer.quand.label }}</label>
+            {{ form_programmer.quand }}
+            {% for e in form_programmer.quand.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+            <div class="aide">{% get_current_timezone as fuseau %}{% blocktranslate %}Fuseau horaire : {{ fuseau }}. Le webhook est appelé à la première tâche planifiée qui suit, en général dans la minute.{% endblocktranslate %}</div>
+          </div>
+          <button class="bouton bouton--principal">{% icone 'rdv' 16 %} {% if actif.statut == 'programme' %}{% translate "Reprogrammer" %}{% else %}{% translate "Programmer" %}{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'mises_a_jour_maintenant' %}" class="maj-maintenant">{% csrf_token %}
+          <button class="bouton bouton--discret" data-confirmer="{% blocktranslate with v=derniere.version %}Déployer la version {{ v }} maintenant ? Le logiciel sera indisponible quelques minutes, pour tous les utilisateurs.{% endblocktranslate %}">{% translate "Déployer maintenant" %}</button>
+        </form>
+      {% endif %}
+      </div>
+    </section>
+
+    {% if historique %}
+    <section class="panneau" aria-labelledby="titre-historique">
+      <div class="panneau-tete"><h2 id="titre-historique">{% translate "Historique" %}</h2></div>
+      <ul class="liste maj-historique">
+        {% for d in historique %}
+        <li><div class="corps">
+          <div class="titre">{{ d.version_depart }} → {{ d.version_cible }}</div>
+          <div class="meta">{{ d.prevu_le|date:'DATETIME_FORMAT' }}{% if d.par %} · {{ d.par|personne }}{% endif %}</div>
+          {% if d.message %}<div class="meta">{{ d.message|truncatechars:160 }}</div>{% endif %}
+        </div>
+        <span class="droite pastille {% if d.statut == 'installe' %}pastille--ok{% elif d.statut == 'echec' %}pastille--alerte{% elif d.statut == 'a_verifier' %}pastille--attention{% else %}pastille--neutre{% endif %}">{{ d.get_statut_display }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <form class="panneau proprietes" method="post" action="{% url 'mises_a_jour_reglages' %}" id="webhook" aria-labelledby="titre-webhook">{% csrf_token %}
+      <div class="panneau-tete"><h2 id="titre-webhook">{% translate "Webhook de redéploiement" %}</h2>
+        {% if webhook_pret %}<span class="pastille pastille--ok">{% translate "Réglé" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Pas encore réglé" %}</span>{% endif %}</div>
+      <div class="panneau-corps petit discret" style="padding-bottom:0">{% translate "Réservé aux administrateurs. Le PSA appelle cette adresse à l'heure programmée ; votre plateforme récupère alors la dernière version et redémarre le logiciel." %} <a href="{% url 'aide_guide' 'mises-a-jour' %}">{% translate "Guide pas à pas" %}</a></div>
+      {% include "espace/_formulaire.html" with form=form_reglage %}
+      <div class="panneau-corps" style="padding-top:0"><button class="bouton bouton--principal">{% translate "Enregistrer" %}</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

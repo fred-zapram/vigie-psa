@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 19:33+0100\n"
+"POT-Creation-Date: 2026-12-18 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9980,6 +9980,9 @@ msgstr "clients"
 msgid "code"
 msgstr "code"
 
+msgid "code http"
+msgstr "HTTP code"
+
 msgid "code postal"
 msgstr "ZIP code"
 
@@ -10319,6 +10322,9 @@ msgstr "integrations"
 msgid "jeton"
 msgstr "token"
 
+msgid "jeton chiffre"
+msgstr "encrypted token"
+
 msgid "jeton cree le"
 msgstr "token created on"
 
@@ -10327,6 +10333,9 @@ msgstr "token fingerprint"
 
 msgid "justificatif attendu"
 msgstr "receipt expected"
+
+msgid "lance le"
+msgstr "started on"
 
 msgid "le"
 msgstr "on"
@@ -10501,6 +10510,9 @@ msgstr "notes (printed)"
 
 msgid "notre n° de client"
 msgstr "our customer no."
+
+msgid "nouveautes"
+msgstr "what’s new"
 
 msgid "numéros de série"
 msgstr "serial numbers"
@@ -10799,6 +10811,9 @@ msgstr "problem time entries"
 msgid "terme"
 msgstr "term"
 
+msgid "termine le"
+msgstr "finished on"
+
 msgid "texte"
 msgstr "text"
 
@@ -10856,6 +10871,9 @@ msgstr "vCard ETag"
 msgid "vcard href"
 msgstr "vCard href"
 
+msgid "verifie le"
+msgstr "checked on"
+
 msgid "version"
 msgstr "version"
 
@@ -10867,6 +10885,9 @@ msgstr "video calls"
 
 msgid "vues"
 msgstr "views"
+
+msgid "webhook chiffre"
+msgstr "encrypted webhook"
 
 msgid "émettre sans relecture"
 msgstr "issue without review"
@@ -10900,6 +10921,204 @@ msgstr[1] "in %(n)s days"
 
 msgid "Tableau de bord"
 msgstr "Dashboard"
+
+msgid "Mises à jour"
+msgstr "Updates"
+
+msgid "Date et heure du déploiement"
+msgstr "Deployment date and time"
+
+msgid ""
+"Cette heure est déjà passée : pour déployer tout de suite, utilisez « "
+"Déployer maintenant »."
+msgstr "This time has already passed: to deploy right away, use “Deploy now”."
+
+msgid "Programmez le déploiement dans les 60 jours."
+msgstr "Schedule the deployment within the next 60 days."
+
+msgid "Adresse du webhook de redéploiement"
+msgstr "Redeploy webhook URL"
+
+msgid ""
+"L'adresse qui relance le déploiement sur votre plateforme (Coolify, "
+"Portainer, serveur de webhooks…). Rangée chiffrée ; vide : l'adresse "
+"enregistrée est gardée."
+msgstr ""
+"The URL that triggers a new deployment on your platform (Coolify, Portainer, "
+"webhook server…). Stored encrypted; leave empty to keep the saved URL."
+
+msgid "Jeton"
+msgstr "Token"
+
+msgid ""
+"Envoyé dans l'en-tête ci-dessus (« Bearer » ajouté pour Authorization). "
+"Rangé chiffré ; vide : le jeton enregistré est gardé."
+msgstr ""
+"Sent in the header above (“Bearer” is added for Authorization). Stored "
+"encrypted; leave empty to keep the saved token."
+
+msgid "Effacer le webhook et le jeton enregistrés"
+msgstr "Clear the saved webhook and token"
+
+#, python-format
+msgid "Le CHANGELOG.md publié, en texte brut. Vide : %(defaut)s"
+msgstr "The published CHANGELOG.md, as plain text. Empty: %(defaut)s"
+
+msgid "aucun"
+msgstr "none"
+
+msgid ""
+"Authorization pour Coolify, ou l'en-tête attendu par votre serveur de "
+"webhooks."
+msgstr "Authorization for Coolify, or the header your webhook server expects."
+
+#, python-format
+msgid "Enregistré : %(hote)s…"
+msgstr "Saved: %(hote)s…"
+
+msgid "Lettres, chiffres et tirets seulement."
+msgstr "Letters, digits and hyphens only."
+
+msgid "journal des versions publiées"
+msgstr "published release notes"
+
+msgid "méthode"
+msgstr "method"
+
+msgid "en-tête du jeton"
+msgstr "token header"
+
+msgid "réglage des mises à jour"
+msgstr "update settings"
+
+msgid "réglages des mises à jour"
+msgstr "update settings"
+
+msgid "Programmé"
+msgstr "Scheduled"
+
+msgid "Lancement…"
+msgstr "Starting…"
+
+msgid "Lancé, en attente de la nouvelle version"
+msgstr "Started, waiting for the new version"
+
+msgid "Installé"
+msgstr "Installed"
+
+msgid "À vérifier"
+msgstr "To verify"
+
+msgid "version visée"
+msgstr "target version"
+
+msgid "version de départ"
+msgstr "starting version"
+
+msgid "prévu le"
+msgstr "scheduled for"
+
+msgid "déploiement"
+msgstr "deployment"
+
+msgid "déploiements"
+msgstr "deployments"
+
+msgid "Adresse invalide : seules les adresses http(s) sont acceptées."
+msgstr "Invalid URL: only http(s) URLs are accepted."
+
+#, python-format
+msgid "Le journal des versions a répondu %(code)s."
+msgstr "The release notes server responded %(code)s."
+
+#, python-format
+msgid "Journal des versions injoignable : %(raison)s."
+msgstr "Release notes unreachable: %(raison)s."
+
+msgid ""
+"Aucun journal des versions à lire : indiquez son adresse dans les réglages "
+"ci-dessous."
+msgstr "No release notes to read: enter their URL in the settings below."
+
+msgid "Le journal lu ne contient aucune version numérotée (## [x.y.z])."
+msgstr "The release notes contain no numbered version (## [x.y.z])."
+
+#, python-format
+msgid "Version %(v)s en ligne."
+msgstr "Version %(v)s is live."
+
+#, python-format
+msgid ""
+"Toujours en version %(v)s une heure après l'appel du webhook : voir les "
+"journaux de la plateforme d'hébergement."
+msgstr ""
+"Still on version %(v)s an hour after the webhook call: check your hosting "
+"platform’s logs."
+
+msgid "Aucun webhook de redéploiement réglé."
+msgstr "No redeploy webhook set."
+
+#, python-format
+msgid "Le webhook a répondu %(code)s."
+msgstr "The webhook responded %(code)s."
+
+#, python-format
+msgid "Webhook injoignable : %(raison)s."
+msgstr "Webhook unreachable: %(raison)s."
+
+#, python-format
+msgid "Version %(v)s déjà en ligne : webhook non appelé."
+msgstr "Version %(v)s is already live: webhook not called."
+
+msgid "Remplacé par un déploiement plus récent."
+msgstr "Replaced by a more recent deployment."
+
+#, python-format
+msgid "Version %(v)s disponible."
+msgstr "Version %(v)s is available."
+
+#, python-format
+msgid "Vigie PSA est à jour : la version %(v)s est la plus récente publiée."
+msgstr "Vigie PSA is up to date: version %(v)s is the latest release."
+
+msgid "Réglez d'abord le webhook de redéploiement (plus bas sur cette page)."
+msgstr "Set up the redeploy webhook first (further down this page)."
+
+msgid ""
+"Aucune nouvelle version à déployer : recherchez d'abord les mises à jour."
+msgstr "No new version to deploy: check for updates first."
+
+msgid "Un déploiement est déjà en cours : attendez qu'il se termine."
+msgstr "A deployment is already in progress: wait for it to finish."
+
+msgid "Remplacé par une nouvelle programmation."
+msgstr "Replaced by a new schedule."
+
+#, python-format
+msgid "Déploiement de la version %(v)s programmé le %(quand)s."
+msgstr "Deployment of version %(v)s scheduled for %(quand)s."
+
+#, python-format
+msgid "Le déploiement n'a pas pu être lancé : %(message)s"
+msgstr "The deployment could not be started: %(message)s"
+
+#, python-format
+msgid ""
+"Déploiement de la version %(v)s lancé. Le logiciel redémarre dans quelques "
+"minutes ; rechargez ensuite la page."
+msgstr ""
+"Deployment of version %(v)s started. The software will restart within a few "
+"minutes; reload the page afterwards."
+
+#, python-format
+msgid "Annulé par %(nom)s."
+msgstr "Cancelled by %(nom)s."
+
+msgid "Déploiement programmé annulé."
+msgstr "Scheduled deployment cancelled."
+
+msgid "Réglages des mises à jour enregistrés."
+msgstr "Update settings saved."
 
 msgid "Parc et périmètre des contrats"
 msgstr "Devices and contract scope"
@@ -11195,9 +11414,6 @@ msgstr "Users"
 
 msgid "contacts couverts"
 msgstr "covered contacts"
-
-msgid "aucun"
-msgstr "none"
 
 msgid "Services"
 msgstr "Services"
@@ -11561,9 +11777,6 @@ msgstr "Manage"
 #, python-format
 msgid "pris en main %(derniere_prise_le_relatif)s"
 msgstr "controlled %(derniere_prise_le_relatif)s"
-
-msgid "À vérifier"
-msgstr "To verify"
 
 msgid ""
 "Aucun poste enregistré. Ajoutez l'ID des postes du client pour les prendre "
@@ -14020,6 +14233,9 @@ msgid ""
 "plus récente à la plus ancienne."
 msgstr ""
 "Installed version: %(version)s. What changed in each version, newest first."
+
+msgid "Rechercher des mises à jour"
+msgstr "Check for updates"
 
 msgid "Versions"
 msgstr "Versions"
@@ -16676,6 +16892,10 @@ msgstr "Settings: Enter to collapse or expand"
 msgid "Catégories de tickets"
 msgstr "Ticket categories"
 
+#, python-format
+msgid "Version %(v)s disponible"
+msgstr "Version %(v)s available"
+
 msgid "Administration"
 msgstr "Administration"
 
@@ -18518,6 +18738,141 @@ msgid "Changer"
 msgstr "Change"
 
 #, python-format
+msgid "Version installée : %(version)s."
+msgstr "Installed version: %(version)s."
+
+#, python-format
+msgid "Dernière recherche %(quand)s."
+msgstr "Last checked %(quand)s."
+
+msgid "Aucune recherche pour l'instant."
+msgstr "Not checked yet."
+
+#, python-format
+msgid "Déploiement de la version <b>%(v)s</b> programmé le <b>%(quand)s</b>."
+msgstr "Deployment of version <b>%(v)s</b> scheduled for <b>%(quand)s</b>."
+
+#, python-format
+msgid ""
+"Déploiement de la version <b>%(v)s</b> lancé : la plateforme reconstruit et "
+"redémarre le logiciel. Cette page affichera « Installé » dès que la version "
+"%(v)s sera en ligne."
+msgstr ""
+"Deployment of version <b>%(v)s</b> started: the platform is rebuilding and "
+"restarting the software. This page will show “Installed” as soon as version "
+"%(v)s is live."
+
+msgid "Annuler ce déploiement programmé ?"
+msgstr "Cancel this scheduled deployment?"
+
+msgid "Nouveautés"
+msgstr "What’s new"
+
+#, python-format
+msgid "%(n)s version"
+msgid_plural "%(n)s versions"
+msgstr[0] "%(n)s version"
+msgstr[1] "%(n)s versions"
+
+#, python-format
+msgid "Version %(v)s"
+msgstr "Version %(v)s"
+
+#, python-format
+msgid "publiée le %(d)s"
+msgstr "released on %(d)s"
+
+msgid "La plus récente"
+msgstr "Latest"
+
+msgid "Vigie PSA est à jour."
+msgstr "Vigie PSA is up to date."
+
+#, python-format
+msgid "Aucune version publiée après la %(version)s."
+msgstr "No version released after %(version)s."
+
+msgid ""
+"Cliquez sur « Rechercher des mises à jour » pour lire les versions publiées "
+"et leurs nouveautés."
+msgstr ""
+"Click “Check for updates” to read the released versions and what’s new in "
+"them."
+
+msgid "Déployer"
+msgstr "Deploy"
+
+msgid "Rien à déployer pour l'instant."
+msgstr "Nothing to deploy for now."
+
+#, python-format
+msgid "La version %(v)s est disponible."
+msgstr "Version %(v)s is available."
+
+msgid ""
+"Pour la déployer d'ici, réglez d'abord le webhook de redéploiement de votre "
+"plateforme."
+msgstr "To deploy it from here, first set up your platform’s redeploy webhook."
+
+msgid "Régler le webhook"
+msgstr "Set up the webhook"
+
+#, python-format
+msgid "Passer de la %(version)s à la <b>%(v)s</b>"
+msgstr "Move from %(version)s to <b>%(v)s</b>"
+
+msgid ""
+"Avant : lisez les nouveautés (nouvelles variables, opérations particulières) "
+"et vérifiez que la sauvegarde de la nuit a réussi. Le logiciel est "
+"indisponible quelques minutes pendant le redémarrage."
+msgstr ""
+"Before you start: read what’s new (new variables, special steps) and check "
+"that last night’s backup succeeded. The software is unavailable for a few "
+"minutes while it restarts."
+
+#, python-format
+msgid ""
+"Fuseau horaire : %(fuseau)s. Le webhook est appelé à la première tâche "
+"planifiée qui suit, en général dans la minute."
+msgstr ""
+"Time zone: %(fuseau)s. The webhook is called by the next scheduled task run, "
+"usually within a minute."
+
+msgid "Reprogrammer"
+msgstr "Reschedule"
+
+msgid "Programmer"
+msgstr "Schedule"
+
+#, python-format
+msgid ""
+"Déployer la version %(v)s maintenant ? Le logiciel sera indisponible "
+"quelques minutes, pour tous les utilisateurs."
+msgstr ""
+"Deploy version %(v)s now? The software will be unavailable for a few "
+"minutes, for all users."
+
+msgid "Déployer maintenant"
+msgstr "Deploy now"
+
+msgid "Webhook de redéploiement"
+msgstr "Redeploy webhook"
+
+msgid "Réglé"
+msgstr "Set up"
+
+msgid "Pas encore réglé"
+msgstr "Not set up yet"
+
+msgid ""
+"Réservé aux administrateurs. Le PSA appelle cette adresse à l'heure "
+"programmée ; votre plateforme récupère alors la dernière version et "
+"redémarre le logiciel."
+msgstr ""
+"Administrators only. The PSA calls this URL at the scheduled time; your "
+"platform then fetches the latest version and restarts the software."
+
+#, python-format
 msgid "ex-%(ancien)s"
 msgstr "formerly %(ancien)s"
 
@@ -18798,9 +19153,6 @@ msgstr "Failing"
 
 msgid "Synchronisé"
 msgstr "Synced"
-
-msgid "Pas encore réglé"
-msgstr "Not set up yet"
 
 msgid ""
 "Aucun agenda d'entreprise n'est connecté : la synchronisation est impossible."
