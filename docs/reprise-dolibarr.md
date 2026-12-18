@@ -8,7 +8,8 @@ Dolibarr sans jamais y écrire.
 | Produits et services | Catalogue des articles (référence, libellé, prix HT, TVA, EAN, actif) |
 | Tiers clients et prospects | Clients (statut, type, SIREN, e-mail, téléphone, notes) et leur site principal |
 | Tiers fermés | Anciens clients |
-| Tiers seulement fournisseurs | Ignorés |
+| Tiers fournisseurs | Fournisseurs (Achats) : SIREN, TVA intracommunautaire, e-mail, téléphone, site, adresse, notes et code fournisseur Dolibarr ; un tiers client et fournisseur devient les deux |
+| Prix d'achat des produits | Prix fournisseurs des articles (référence fournisseur, prix d'achat HT, fournisseur habituel) |
 | Contacts | Contacts rattachés à leur client ; un contact désactivé est marqué « parti » |
 | Contrats | Contrats (type choisi par `--type-contrat`), chaque ligne devient un service couvert |
 | Parc (CSV à part) | Appareils du client |
@@ -20,10 +21,16 @@ est remplacé par un nouveau code, signalé dans le rapport ; `--nouveaux-codes`
 Le code Dolibarr est toujours copié dans l'« ancien numéro client ». Les contrats en brouillon
 sont ignorés. Les factures ne sont pas reprises : elles restent dans la comptabilité.
 
+Prix d'achat : le PSA garde un prix par article et par fournisseur. Quand Dolibarr a plusieurs
+paliers de quantité, seul le plus petit est repris (les autres sont signalés dans le rapport). Le
+fournisseur « favori » de Dolibarr, ou le seul fournisseur d'un article, devient son fournisseur
+habituel. Chaque prix repris entre dans l'historique des prix d'achat de l'article (source Import).
+
 ## Préparer
 
 1. Dans Dolibarr, activer le module « API REST » et créer une clé d'API pour un utilisateur qui a
-   seulement le droit de lire les tiers, contacts, contrats et produits.
+   seulement le droit de lire les tiers (clients et fournisseurs), contacts, contrats et produits
+   (prix d'achat compris).
 2. Sur le serveur du PSA, ajouter `reprise_dolibarr` à `PSA_OPTIONS`, renseigner
    `PSA_DOLIBARR_URL` et ranger la clé : `sudo psa-secrets ajouter PSA_DOLIBARR_CLE_API`.
 3. Facultatif : le parc n'existe pas dans Dolibarr de base. S'il est tenu ailleurs (module

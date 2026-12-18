@@ -4,13 +4,15 @@
 
 - les produits et services → catalogue des articles ;
 - les tiers clients et prospects → clients, avec leur site principal ;
+- les tiers fournisseurs → fournisseurs (Achats), et leurs prix d'achat par produit → prix
+  fournisseurs des articles ;
 - les contacts → contacts, rattachés à leur client ;
 - les contrats → contrats, chaque ligne devenant un service couvert ;
 - le parc, qui n'existe pas dans Dolibarr de base, depuis un CSV à part (voir CHAMPS_PARC).
 
 Deux sources possibles : l'API REST de Dolibarr (lecture seule, clé d'un utilisateur Dolibarr)
 ou un dossier de fichiers JSON au même format (produits.json, tiers.json, contacts.json,
-contrats.json), que la commande sait produire avec --exporter pour garder une archive et
+contrats.json, prix_achat.json), que la commande sait produire avec --exporter pour garder une archive et
 répéter les essais hors ligne.
 
 Chaque objet repris est noté dans ObjetRepris (identifiant Dolibarr → objet du PSA) : relancer
@@ -29,11 +31,12 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
+from django.core.validators import URLValidator, validate_email
 from django.db import transaction
 from django.utils import timezone
 
-from catalogue.models import Article
+from achats.models import ArticleFournisseur, Devise, Fournisseur
+from catalogue.models import Article, PrixAchat
 from clients.models import Client, Contact, Contrat, Site
 from parc.models import Appareil, ServiceCouvert
 
@@ -48,6 +51,10 @@ CODE_CLIENT = re.compile(r"^CU\d{4}-\d{4}$")
 # Unité de durée d'un service Dolibarr (duration_unit) → unité du catalogue.
 UNITES = {"h": "heure", "d": "jour", "m": "mois", "y": "an"}
 RESSOURCES = {"produits": "products", "tiers": "thirdparties", "contacts": "contacts", "contrats": "contracts"}
+# Prix d'achat : lus produit par produit (products/{id}/purchase_prices), chacun marqué de son
+# « produit_id ». Dans un export, prix_achat.json.
+PRIX_ACHAT = "prix_achat"
+EXPORTEES = [*RESSOURCES, PRIX_ACHAT]
 
 
 class ErreurDolibarr(Exception):
@@ -69,6 +76,7 @@ class SourceApi:
             raise ErreurDolibarr("Clé d'API Dolibarr absente (secret PSA_DOLIBARR_CLE_API).")
         self.racine, self.cle, self.timeout = url, cle, timeout
         self._ouvrir = ouvrir or urllib.request.urlopen
+        self._lus = {}
 
     def _get(self, chemin, params):
         url = f"{self.racine}/{chemin}?{urllib.parse.urlencode(params)}"
@@ -88,6 +96,25 @@ class SourceApi:
             raise ErreurDolibarr(f"Réponse illisible de Dolibarr sur {chemin}.") from e
 
     def lister(self, ressource):
+        if ressource not in self._lus:
+            self._lus[ressource] = self._prix_achat() if ressource == PRIX_ACHAT else self._pages(ressource)
+        return self._lus[ressource]
+
+    def _prix_achat(self):
+        tout = []
+        for produit in self.lister("produits"):
+            ident = produit.get("id")
+            if ident in (None, ""):
+                continue
+            lot = self._get(f"products/{int(ident)}/purchase_prices", {})
+            if isinstance(lot, dict):  # certaines versions renvoient un objet indexé
+                lot = list(lot.values())
+            if not isinstance(lot, list):
+                raise ErreurDolibarr(f"Réponse inattendue de Dolibarr sur les prix d'achat du produit {ident}.")
+            tout.extend(dict(prix, produit_id=str(ident)) for prix in lot if isinstance(prix, dict))
+        return tout
+
+    def _pages(self, ressource):
         chemin, page, tout = RESSOURCES[ressource], 0, []
         while True:
             lot = self._get(chemin, {"sortfield": "t.rowid", "sortorder": "ASC", "limit": PAR_PAGE, "page": page})
@@ -125,7 +152,7 @@ def exporter(source, dossier):
     dossier = Path(dossier)
     dossier.mkdir(parents=True, exist_ok=True)
     comptes = {}
-    for ressource in RESSOURCES:
+    for ressource in EXPORTEES:
         donnees = source.lister(ressource)
         (dossier / f"{ressource}.json").write_text(json.dumps(donnees, ensure_ascii=False, indent=1),
                                                     encoding="utf-8")
@@ -226,6 +253,53 @@ def valeurs_client(tiers):
             "code_postal": _coupe(Site, "code_postal", _t(tiers, "zip")),
             "commune": _coupe(Site, "commune", _t(tiers, "town"))}
     return client, {k: v for k, v in site.items() if v}
+
+
+def _url(v):
+    v = (v or "").strip()
+    if v and not re.match(r"^https?://", v, re.I):
+        v = f"https://{v}"
+    try:
+        URLValidator()(v)
+    except ValidationError:
+        return ""
+    return v
+
+
+def valeurs_fournisseur(tiers):
+    """Champs Fournisseur (Achats) d'un tiers fournisseur Dolibarr."""
+    siren = re.sub(r"\D", "", _t(tiers, "idprof1")) or re.sub(r"\D", "", _t(tiers, "idprof2"))[:9]
+    ville = " ".join(t for t in (_t(tiers, "zip"), _t(tiers, "town")) if t)
+    adresse = "\n".join(t for t in (_t(tiers, "address"), ville) if t)
+    code = _t(tiers, "code_fournisseur")
+    notes = "\n\n".join(t for t in (_sans_html(_t(tiers, "note_public")), _sans_html(_t(tiers, "note_private")),
+                                     f"Code fournisseur Dolibarr : {code}" if code else "") if t)
+    devise = _t(tiers, "multicurrency_code").upper()
+    return {"nom": _coupe(Fournisseur, "nom", _t(tiers, "name", "nom") or f"Tiers {tiers.get('id')}"),
+            "siren": siren if len(siren) == 9 else "",
+            "tva_intracom": _coupe(Fournisseur, "tva_intracom", re.sub(r"\s", "", _t(tiers, "tva_intra")).upper()),
+            "email": _email(_t(tiers, "email")),
+            "telephone": _coupe(Fournisseur, "telephone", _t(tiers, "phone")),
+            "site_web": _url(_t(tiers, "url")),
+            "adresse": adresse,
+            "devise": devise if devise in Devise.values else "",
+            "notes": notes,
+            "actif": _entier(tiers.get("status"), 1) == 1}
+
+
+def valeurs_prix_achat(prix):
+    """(identifiant du produit, du tiers fournisseur, référence, prix unitaire HT, quantité minimale,
+    favori) d'un prix d'achat Dolibarr ; prix None s'il est illisible."""
+    quantite = _decimal(prix.get("fourn_qty") or prix.get("quantity")) or Decimal(1)
+    unitaire = _decimal(prix.get("fourn_unitprice") or prix.get("unitprice"))
+    if unitaire is None:
+        total = _decimal(prix.get("fourn_price") or prix.get("price"))
+        unitaire = (total / quantite).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if total is not None and quantite else None
+    return (_t(prix, "produit_id", "fk_product"),
+            _t(prix, "fourn_id", "fourn_socid", "fk_soc", "socid"),
+            _coupe(ArticleFournisseur, "reference", _t(prix, "ref_supplier", "fourn_ref", "ref_fourn")),
+            unitaire, quantite,
+            _t(prix, "supplier_reputation", "fourn_reputation").upper() == "FAVORITE")
 
 
 def valeurs_contact(contact):
@@ -370,6 +444,7 @@ class Reprise:
         self.nouveaux_codes = nouveaux_codes
         self.rapport = Rapport()
         self.clients = {}  # identifiant Dolibarr du tiers → Client
+        self.fournisseurs = {}  # identifiant Dolibarr du tiers → Fournisseur
         self.codes = {}    # code client Dolibarr → Client
 
     def lancer(self, appliquer=False, parc=None):
@@ -378,6 +453,7 @@ class Reprise:
             point = transaction.savepoint()
             self.produits()
             self.tiers()
+            self.prix_achat()
             self.contacts()
             self.contrats()
             if parc is not None:
@@ -427,9 +503,17 @@ class Reprise:
         for tiers in self.source.lister("tiers"):
             ident = tiers.get("id")
             nature = _entier(tiers.get("client"))
+            if _entier(tiers.get("fournisseur")) == 1:
+                fournisseur = self._une("fournisseurs", ident, self._fournisseur, ident, tiers)
+                if fournisseur:
+                    self.fournisseurs[str(ident)] = fournisseur
+                if nature == 0:
+                    self.rapport.compter("tiers", "ignores", ident, _t(tiers, "name"),
+                                         "fournisseur seul, repris dans Achats › Fournisseurs")
+                    continue
             if nature == 0 or (nature == 2 and not self.prospects):
                 self.rapport.compter("tiers", "ignores", ident, _t(tiers, "name"),
-                                     "fournisseur seul" if nature == 0 else "prospect écarté")
+                                     "ni client ni fournisseur" if nature == 0 else "prospect écarté")
                 continue
             client = self._une("tiers", ident, self._tiers, ident, tiers)
             if client:
@@ -485,6 +569,100 @@ class Reprise:
                 site.save()
         _noter_repris("tiers", ident, client)
         return client
+
+    # Tiers fournisseurs → fournisseurs
+    def _fournisseur(self, ident, tiers):
+        v = valeurs_fournisseur(tiers)
+        pk = _repris("fournisseur", ident)
+        fournisseur = Fournisseur.objects.filter(pk=pk).first() if pk else None
+        if fournisseur is None:
+            deja = ObjetRepris.objects.filter(source=SOURCE, type="fournisseur").values("objet_id")
+            libres = Fournisseur.objects.exclude(pk__in=deja)
+            if v["siren"]:
+                fournisseur = libres.filter(siren=v["siren"]).first()
+            fournisseur = fournisseur or libres.filter(nom__iexact=v["nom"]).first()
+        if fournisseur is None:
+            message = ""
+            if Fournisseur.objects.filter(nom__iexact=v["nom"]).exists():  # homonyme déjà repris
+                v["nom"] = _coupe(Fournisseur, "nom", f"{v['nom']} ({ident})")
+                message = "nom déjà pris, identifiant Dolibarr ajouté au nom"
+            if not v["devise"]:
+                v.pop("devise")
+            fournisseur = Fournisseur(**v)
+            fournisseur.full_clean()
+            fournisseur.save()
+            self.rapport.compter("fournisseurs", "crees", ident, fournisseur, message)
+        else:
+            v.pop("nom")
+            v.pop("actif")
+            v.pop("devise")
+            if v["notes"] and fournisseur.notes and v["notes"] in fournisseur.notes:
+                v.pop("notes")
+            if _affecter(fournisseur, v, self.maj):
+                fournisseur.full_clean()
+                fournisseur.save()
+                self.rapport.compter("fournisseurs", "completes", ident, fournisseur)
+            else:
+                self.rapport.compter("fournisseurs", "inchanges", ident, fournisseur)
+        _noter_repris("fournisseur", ident, fournisseur)
+        return fournisseur
+
+    def _fournisseur_de(self, socid):
+        if str(socid) in self.fournisseurs:
+            return self.fournisseurs[str(socid)]
+        pk = _repris("fournisseur", socid)
+        return Fournisseur.objects.filter(pk=pk).first() if pk else None
+
+    # Prix d'achat → prix fournisseurs des articles
+    def prix_achat(self):
+        retenus = {}  # (produit, fournisseur) → prix à la plus petite quantité
+        for prix in self.source.lister(PRIX_ACHAT):
+            produit, socid, reference, unitaire, quantite, favori = valeurs_prix_achat(prix)
+            ident = _t(prix, "product_fourn_price_id", "id") or f"{produit}-{socid}"
+            if not produit or not socid or unitaire is None:
+                self.rapport.noter("prix d'achat", ident, "produit, fournisseur ou prix manquant, ignoré")
+                continue
+            # Le PSA garde un prix par article et par fournisseur : celui du plus petit palier.
+            cle = (produit, socid)
+            if cle in retenus:
+                ecarte = (ident, quantite) if retenus[cle][3] <= quantite else (retenus[cle][0], retenus[cle][3])
+                self.rapport.noter("prix d'achat", ecarte[0], f"palier de {ecarte[1].normalize():f} unités non repris "
+                                                             "(un seul prix par fournisseur : le plus petit palier)")
+                if ecarte[0] == ident:
+                    continue
+            retenus[cle] = (ident, reference, unitaire, quantite, favori)
+        par_produit = {}
+        for produit, _socid in retenus:
+            par_produit[produit] = par_produit.get(produit, 0) + 1
+        for (produit, socid), (ident, reference, unitaire, _quantite, favori) in retenus.items():
+            pk = _repris("produit", produit)
+            article = Article.objects.filter(pk=pk).first() if pk else None
+            fournisseur = self._fournisseur_de(socid)
+            if article is None or fournisseur is None:
+                self.rapport.noter("prix d'achat", ident, "produit ou fournisseur non repris, ignoré")
+                continue
+            principal = favori or par_produit[produit] == 1
+            self._une("prix d'achat", ident, self._prix, ident, article, fournisseur, reference, unitaire, principal)
+
+    def _prix(self, ident, article, fournisseur, reference, unitaire, principal):
+        tarif = ArticleFournisseur.objects.filter(article=article, fournisseur=fournisseur).first()
+        objet = f"{article.reference or article.libelle} · {fournisseur}"
+        if tarif is None:
+            if principal:
+                principal = not article.tarifs_fournisseurs.filter(principal=True).exists()
+            tarif = ArticleFournisseur(article=article, fournisseur=fournisseur, reference=reference,
+                                       prix_achat=unitaire, principal=principal)
+            if fournisseur.devise:
+                tarif.devise = fournisseur.devise
+            tarif._source_prix = PrixAchat.Source.IMPORT
+            tarif.save()
+            self.rapport.compter("prix d'achat", "crees", ident, objet)
+        elif _affecter(tarif, {"reference": reference, "prix_achat": unitaire}, self.maj):
+            tarif._source_prix = PrixAchat.Source.IMPORT
+            tarif.save()
+            self.rapport.compter("prix d'achat", "completes", ident, objet)
+        else:
+            self.rapport.compter("prix d'achat", "inchanges", ident, objet)
 
     def _client_de(self, socid):
         if str(socid) in self.clients:
