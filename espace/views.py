@@ -572,8 +572,14 @@ def contrats_liste(request):
     }
     noms = {"en_cours": _("En cours"), "echeance": _("Fin sous 60 jours"), "termines": _("Terminés"), "tous": _("Tous")}
     onglets = [(k, noms[k], Contrat.objects.filter(f).count()) for k, f in filtres.items()]
-    liste = Contrat.objects.filter(filtres.get(vue, Q())).select_related("client")
+    liste = list(Contrat.objects.filter(filtres.get(vue, Q())).select_related("client")
+                 .prefetch_related("conditions__lignes__article"))
     total = sum((c.montant_ht or 0 for c in liste), Decimal(0))
+    for c in liste:
+        # Ce que couvre le contrat : ses lignes encore en service (articles du catalogue).
+        conditions = getattr(c, "conditions", None)
+        c.lignes_en_cours = [l for l in (conditions.lignes.all() if conditions else [])
+                             if not (l.fin and l.fin < aujourdhui)]
     return render(request, "espace/contrats/liste.html", {
         "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
         "contrats_recurrents": option_active("contrats_recurrents")})
@@ -582,7 +588,9 @@ def contrats_liste(request):
 @ecran
 def contrat_formulaire(request, pk=None):
     contrat = get_object_or_404(Contrat, pk=pk) if pk else None
-    initial = {"debut": timezone.localdate()}
+    # La date du jour ne préremplit qu'un nouveau contrat : passée en « initial » à un contrat existant,
+    # elle remplacerait sa date de début à l'affichage, puis à l'enregistrement.
+    initial = {} if contrat else {"debut": timezone.localdate()}
     if not contrat and request.GET.get("client"):
         initial["client"] = request.GET["client"]
     if not contrat and request.GET.get("opportunite"):

@@ -50,6 +50,27 @@ class EcransSocleTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 200)
         self.assertContains(self.client.get(f"/clients/{self.c.pk}/"), "39,00")
 
+    def test_modifier_un_contrat_garde_sa_date_de_debut(self):
+        contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2025-10-01")
+        r = self.client.get(f"/contrats/{contrat.pk}/")
+        self.assertContains(r, 'value="2025-10-01"')
+
+    def test_liste_des_contrats_montre_les_lignes(self):
+        from catalogue.models import Article
+        from facturation.models import ConditionsContrat, LigneContrat
+        contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2025-10-01",
+                                         intitule="CLT0000290405 · Infogérance Spexi Plus")
+        conditions = ConditionsContrat.objects.create(contrat=contrat, facturer=False)
+        article = Article.objects.create(reference="SPE-SPEXI-USER-PLUS", libelle="Spexi Plus", prix_vente_ht=29.9)
+        LigneContrat.objects.create(conditions=conditions, article=article, libelle="Spexi Plus", quantite=24,
+                                    prix_mensuel="29.90")
+        LigneContrat.objects.create(conditions=conditions, libelle="Poste partagé", quantite=2,
+                                    prix_mensuel="14.90", fin="2026-06-30")
+        r = self.client.get("/contrats/?vue=tous")
+        self.assertContains(r, "Spexi Plus × 24")
+        self.assertContains(r, "SPE-SPEXI-USER-PLUS")
+        self.assertNotContains(r, "Poste partagé")  # ligne fermée
+
     def test_creer_une_societe(self):
         r = self.client.post("/clients/nouveau/", {"categorie": "particulier", "statut": "prospect",
                                                   "nom": "DURAND Marie"})
