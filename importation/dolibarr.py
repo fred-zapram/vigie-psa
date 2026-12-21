@@ -434,10 +434,13 @@ def lignes_contrat(contrat, mois_produits=None):
 
     # Les dates d'une ligne ouverte bornent sa période de facturation ; celles d'une ligne clôturée
     # couvrent toute sa vie : sa période se déduit du service, ou de celle des autres lignes.
-    periodes = [_mois(_debut_ligne(l), _fin_ligne(l)) or mois_produits.get(produit_de(l)) or 1
-                for l in lignes if not _close(l)]
     options = contrat.get("array_options") if isinstance(contrat.get("array_options"), dict) else {}
+    # Avec Contrat Plus, le prix d'une ligne vaut pour une échéance de facturation (le montant des
+    # services du contrat est la somme des prix × quantités) : la fréquence l'emporte sur les dates
+    # des lignes, qui peuvent couvrir deux ans d'un contrat facturé chaque année.
     frequence = _frequence(options.get("options_frequency_billing"))
+    periodes = [frequence or _mois(_debut_ligne(l), _fin_ligne(l)) or mois_produits.get(produit_de(l)) or 1
+                for l in lignes if not _close(l)]
     if frequence:
         periodicite = frequence  # fréquence de facturation de Contrat Plus
     elif periodes:
@@ -450,12 +453,14 @@ def lignes_contrat(contrat, mois_produits=None):
         libelle = _libelle_ligne(l) or _t(l, "product_ref")
         if not libelle:
             continue
-        if _close(l):
+        if frequence:
+            mois = frequence
+        elif _close(l):
             mois = mois_produits.get(produit_de(l)) or periodicite
         else:
             mois = _mois(_debut_ligne(l), _fin_ligne(l)) or mois_produits.get(produit_de(l)) or 1
-            if _debut_ligne(l):
-                en_cours.append(_debut_ligne(l))
+        if not _close(l) and _debut_ligne(l):
+            en_cours.append(_debut_ligne(l))
         qte = _decimal(l.get("qty")) or Decimal(1)
         prix = _decimal(l.get("subprice") if l.get("subprice") not in (None, "") else l.get("price_ht"))
         if prix is None:
@@ -481,22 +486,26 @@ def lignes_contrat(contrat, mois_produits=None):
     # Engagement des lignes ouvertes (Contrat Plus : durée en mois, date de fin d'engagement).
     ouvertes = [l for l in lignes if not _close(l)]
     lopts = [l.get("array_options") for l in ouvertes if isinstance(l.get("array_options"), dict)]
-    durees = [d for o in lopts for d in [_entier(o.get("options_serv_duree"))] if d > 0]
+    # La durée (options_serv_duree) est un code de liste (1 pour « 12 mois ») : l'engagement se
+    # déduit des dates d'activation et de fin d'engagement.
+    durees = [m for o in lopts for m in [_mois(_date(o.get("options_serv_date_start")),
+                                               _date(o.get("options_serv_date_end")))] if m]
     fins = [d for o in lopts for d in [_date(o.get("options_serv_date_end"))] if d]
     conditions = {"periodicite": periodicite, "facturation_debut": facturation_debut,
-                  "engagement_mois": max(durees) if durees else 0,
+                  "engagement_mois": max(set(durees), key=durees.count) if durees else 0,
                   "renouvellement_le": max(fins) if fins else None}
     return resultat, conditions
 
 
 def _frequence(valeur):
-    """Fréquence de facturation de Contrat Plus (« Mensuel », « Trimestriel »…, ou sa clé) → mois."""
+    """Fréquence de facturation de Contrat Plus (sa clé 4, 5, 6, 7 ou son libellé) → mois."""
     texte = normaliser(str(valeur or ""))
     if not texte:
         return None
     if texte.isdigit():
-        mois = int(texte)
-        return mois if mois in PERIODICITES else None
+        # Clés de la liste de Contrat Plus, vérifiées sur les dates des lignes des contrats Spexi
+        # (0 : non renseignée).
+        return {4: 1, 5: 3, 6: 6, 7: 12}.get(int(texte))
     for debut, mois in (("mens", 1), ("month", 1), ("trim", 3), ("quart", 3), ("sem", 6), ("ann", 12),
                         ("year", 12), ("an", 12)):
         if texte.startswith(debut):
