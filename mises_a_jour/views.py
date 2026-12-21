@@ -81,8 +81,14 @@ def _nouveau(request, quand):
     if not derniere or not services.plus_recente(derniere["version"]):
         messages.error(request, _("Aucune nouvelle version à déployer : recherchez d'abord les mises à jour."))
         return None
+    # Un lancement qui n'a rien donné au bout de quelques minutes (image pas encore publiée, script arrêté
+    # sur la machine) ne bloque plus l'écran pendant une heure : il passe « à vérifier » et l'on peut relancer.
+    seuil = timezone.now() - services.RELANCE_POSSIBLE
+    Deploiement.objects.filter(statut=Deploiement.Statut.LANCE, lance_le__lt=seuil).update(
+        statut=Deploiement.Statut.A_VERIFIER, termine_le=timezone.now(),
+        message=_("Pas de nouvelle version en ligne : remplacé par un nouveau lancement."))
     if Deploiement.objects.filter(statut__in=(Deploiement.Statut.EN_COURS, Deploiement.Statut.LANCE)).exists():
-        messages.error(request, _("Un déploiement est déjà en cours : attendez qu'il se termine."))
+        messages.error(request, _("Un déploiement vient d'être lancé : attendez quelques minutes avant de relancer."))
         return None
     Deploiement.objects.filter(statut=Deploiement.Statut.PROGRAMME).update(
         statut=Deploiement.Statut.ANNULE, message=_("Remplacé par une nouvelle programmation."))
