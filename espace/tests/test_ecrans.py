@@ -59,16 +59,16 @@ class EcransSocleTests(TestCase):
         from catalogue.models import Article
         from facturation.models import ConditionsContrat, LigneContrat
         contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2025-10-01",
-                                         intitule="CLT0000000101 · Infogérance Exemple Plus")
+                                         intitule="CLT0000000101 · Infogérance Offre Plus")
         conditions = ConditionsContrat.objects.create(contrat=contrat, facturer=False)
-        article = Article.objects.create(reference="SPE-OFFRE-USER-PLUS", libelle="Exemple Plus", prix_vente_ht=29.9)
-        LigneContrat.objects.create(conditions=conditions, article=article, libelle="Exemple Plus", quantite=24,
+        article = Article.objects.create(reference="EX-OFFRE-USER-PLUS", libelle="Offre Plus", prix_vente_ht=29.9)
+        LigneContrat.objects.create(conditions=conditions, article=article, libelle="Offre Plus", quantite=24,
                                     prix_mensuel="29.90")
         LigneContrat.objects.create(conditions=conditions, libelle="Poste partagé", quantite=2,
                                     prix_mensuel="14.90", fin="2026-06-30")
         r = self.client.get("/contrats/?vue=tous")
-        self.assertContains(r, "Exemple Plus × 24")
-        self.assertContains(r, "SPE-OFFRE-USER-PLUS")
+        self.assertContains(r, "Offre Plus × 24")
+        self.assertContains(r, "EX-OFFRE-USER-PLUS")
         self.assertNotContains(r, "Poste partagé")  # ligne fermée
 
     def test_liste_des_contrats_montre_l_echeance(self):

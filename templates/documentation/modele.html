@@ -1,0 +1,12 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ modele.nom }}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'doc_liste' %}">{% translate "Documentation" %}</a> <span>›</span> <a href="{% url 'doc_modeles' %}">{% translate "Modèles" %}</a></div>
+    <h1>{{ modele.nom }}{% if not modele.actif %} <span class="pastille pastille--neutre">{% translate "Retiré" %}</span>{% endif %}</h1>
+    <div class="sous">{% translate "Un changement ici vaut pour les prochains clients. Les documentations déjà commencées ne bougent pas." %}</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'doc_modele_reglages' modele.pk %}">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a></div>
+</div>
+{% include "documentation/_plan.html" %}
+{% endblock %}

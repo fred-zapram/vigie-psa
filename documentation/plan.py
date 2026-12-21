@@ -1,36 +1,9 @@
-"""Plan de la « Documentation permanente » (modèle LaTeX du thème) et trames de départ.
+"""Trames de départ de la documentation : le squelette Markdown proposé dans une section vide.
 
-Chaque entrée : (clé, partie, chapitre, section). Une section vide signifie que le
-contenu se range directement sous le chapitre, comme dans le modèle .tex.
+Une trame est rattachée à la clé d'une section ; les modèles de départ (modeles_depart.py) la
+recopient, puis elle se modifie dans « Documentation › Modèles ».
 """
-PHILO, ETAT, PROC = "Philosophie", "Documentation d'état", "Procédures"
-
-PLAN = [
-    ("vision", PHILO, "Règles et objectifs IT", "Vision globale"),
-    ("regles", PHILO, "Règles et objectifs IT", "Règles de documentation"),
-    ("normes", PHILO, "Régulations et normes", ""),
-    ("nommage", PHILO, "Règles et conventions de nommage applicables", ""),
-    ("pssi", PHILO, "Politique de sécurité SI", ""),
-    ("infos", PHILO, "Informations globales", ""),
-    ("decisions", PHILO, "Journal des décisions", ""),
-    ("m365", ETAT, "Services cloud", "Microsoft 365 / Google Workspace"),
-    ("mdm", ETAT, "Services cloud", "Solution MDM"),
-    ("abm", ETAT, "Services cloud", "Apple Business Manager"),
-    ("apns", ETAT, "Services cloud", "Apple Push Notification Services"),
-    ("reseau", ETAT, "Site principal", "Infrastructure réseau"),
-    ("serveurs", ETAT, "Site principal", "Serveurs"),
-    ("imprimantes", ETAT, "Site principal", "Imprimantes"),
-    ("configs", ETAT, "Configurations standardisées", ""),
-    ("gia", PROC, "Procédures opérationnelles", "Gestion des identités"),
-    ("terminaux", PROC, "Procédures opérationnelles", "Gestion des terminaux"),
-    ("apps", PROC, "Procédures opérationnelles", "Gestion des applications"),
-    ("comptes", PROC, "Mémos", "Comptes de services"),
-    ("pra", PROC, "Gestion des désastres", ""),
-]
-PARTIES = [PHILO, ETAT, PROC]
-
-# Sections ajoutées pour chaque site supplémentaire du client
-SECTIONS_SITE = [("reseau", "Infrastructure réseau"), ("serveurs", "Serveurs"), ("imprimantes", "Imprimantes")]
+import re
 
 TRAMES = {
     "reseau": (
@@ -47,6 +20,22 @@ TRAMES = {
         "Le compte Apple (géré) ci-dessous est utilisé pour l'obtention des certificats APNs du MDM.\n\n"
         "| Élément | Valeur |\n|---|---|\n| Identifiant | [[apns@domaine-du-client.fr]] |\n"
         "| Mot de passe | {{secret:appleid_apns_pwd}} |"),
+    "contacts": (
+        "| Rôle | Nom | Téléphone | Contrat ou n° de client |\n|---|---|---|---|\n"
+        "| Opérateur Internet | [[nom]] | [[téléphone]] | [[n° de client]] |\n"
+        "| Éditeur métier | [[nom]] | [[téléphone]] | [[n° de contrat]] |"),
+    "internet": (
+        "| Élément | Valeur |\n|---|---|\n| Opérateur | [[opérateur]] |\n| Box / routeur | [[modèle]] |\n"
+        "| Admin box | {{secret:box_admin}} |\n| Réseau Wi-Fi | [[nom]] |\n| Clé Wi-Fi | {{secret:wifi_bureau}} |"),
+    "sauvegardes": (
+        "| Données | Destination | Fréquence | Conservation |\n|---|---|---|---|\n"
+        "| [[quoi]] | [[où]] | [[fréquence]] | [[durée]] |\n\nDernier test de restauration : [[date et résultat]]"),
+    "decisions": "| Date | Décision | Raison |\n|---|---|---|\n| [[date]] | [[choix]] | [[raison]] |",
+    "depannage": "## [[Symptôme]]\n\nCause : [[cause]]\n\nSolution : [[solution]]",
+    "reste": "| Action | Priorité | Responsable |\n|---|---|---|\n| [[action]] | [[priorité]] | [[qui]] |",
+    "fiche": (
+        "| Élément | Valeur |\n|---|---|\n| Hébergement | [[serveur]] |\n| Adresse | [[adresse]] |\n"
+        "| Version | [[version]] |\n| Compte admin | {{secret:service_admin}} |"),
     "gia": (
         "## Arrivée d'un salarié\n\n1. Créer le compte [[annuaire]]\n2. Attribuer la licence\n3. Ajouter aux groupes\n\n"
         "## Départ d'un salarié\n\n1. Bloquer la connexion\n2. Transférer la boîte mail\n3. Retirer la licence"),
@@ -59,5 +48,5 @@ TRAMES = {
 
 
 def trame(cle):
-    """La trame d'une section, y compris pour les sections d'un site supplémentaire (site2-reseau…)."""
-    return TRAMES.get(cle.split("-", 1)[-1] if cle.startswith("site") else cle, "")
+    """La trame d'une section, y compris dans un chapitre ajouté (site2-reseau, service1-fiche…)."""
+    return TRAMES.get(re.sub(r"^[a-z]+\d+-", "", cle), "")

@@ -14,6 +14,7 @@
 </div>
 <div class="onglets" role="tablist" style="margin-bottom:16px">
   <a href="{% url 'doc_edition' client.pk %}" {% if onglet == 'edition' %}aria-current="true"{% endif %}>{% translate "Rédaction" %}</a>
+  <a href="{% url 'doc_plan' client.pk %}" {% if onglet == 'plan' %}aria-current="true"{% endif %}>{% translate "Plan" %}</a>
   <a href="{% url 'doc_secrets' client.pk %}" {% if onglet == 'secrets' %}aria-current="true"{% endif %}>{% translate "Secrets 1Password" %}</a>
   <a href="{% url 'doc_generer' client.pk %}" {% if onglet == 'generer' %}aria-current="true"{% endif %}>{% translate "Générer" %}</a>
 </div>

@@ -1,0 +1,6 @@
+{% load espace i18n %}{# Titres « ## » du texte d'une section. l : {section, titres} #}
+{% for rang, titre in l.titres %}{% with s=l.section %}<div class="plan-ligne plan-ligne--titre" id="l-titre-{{ s.pk }}-{{ rang }}">
+  <span class="plan-corps"><textarea class="plan-nom" rows="1" maxlength="120" data-renommer="titre:{{ s.pk }}:{{ rang }}" aria-label="{% translate 'Titre' %}">{{ titre }}</textarea></span>
+  <input type="hidden" name="ancien-{{ s.pk }}-{{ rang }}" value="{{ titre }}">
+  {% with r=rang|stringformat:"d" pk=s.pk|stringformat:"d" %}{% with cible=pk|add:":"|add:r %}{% include "documentation/_plan_actions.html" with niveau="titre" id=cible nom=titre sous="" confirmer=1 %}{% endwith %}{% endwith %}
+</div>{% endwith %}{% endfor %}

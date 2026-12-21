@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from clients.models import Client, Contact, Site
 from documentation import generation, onepassword, rendu
-from documentation.models import AccesSecret, Documentation
+from documentation.models import AccesSecret, Documentation, ModeleDocumentation
 
 
 class RenduTests(TestCase):
@@ -47,15 +47,23 @@ class DocumentationTests(TestCase):
         self.client.force_login(User.objects.create_user("client", password="x"))
         self.assertEqual(self.client.get(f"/documentation/{self.ferme.pk}/").status_code, 302)
 
-    def test_creation_avec_le_plan_type(self):
-        r = self.client.get(f"/documentation/{self.ferme.pk}/")
-        self.assertEqual(r.status_code, 200)
-        doc = self.ferme.documentation
-        self.assertEqual(doc.tlp, "red")
-        self.assertEqual(doc.sections.count(), 20)
+    def test_choisir_un_modele_puis_commencer(self):
+        url = f"/documentation/{self.ferme.pk}/"
+        r = self.client.get(url)
+        self.assertContains(r, "Choisir un modèle")
+        self.assertFalse(Documentation.objects.exists())  # une simple visite ne crée rien
+        essentielle = ModeleDocumentation.objects.get(nom="Essentielle")
+        self.client.post(url, {"modele": essentielle.pk})
+        doc = Documentation.objects.get(client=self.ferme)
+        self.assertEqual((doc.modele, doc.tlp, doc.sections.count()), (essentielle, "red", 11))
         self.assertEqual(doc.coffre, f"{self.ferme.code_client} - Ferme des Trois Chênes")
         self.assertEqual(doc.volume, f"{self.ferme.code_client}-IDs")
-        self.assertContains(r, "Vision globale")
+        self.assertContains(self.client.get(url), "Fiche du client")
+
+    def test_plan_complet_par_defaut(self):
+        doc = Documentation.pour(self.ferme)
+        self.assertEqual((doc.modele.nom, doc.sections.count()), ("Complète", 24))
+        self.assertContains(self.client.get(f"/documentation/{self.ferme.pk}/"), "Vision globale")
 
     def test_enregistrer_et_remplir_depuis_la_fiche(self):
         doc = Documentation.pour(self.ferme)
@@ -85,14 +93,6 @@ class DocumentationTests(TestCase):
         for texte in (infos.contenu, tex):
             self.assertNotIn("paie en retard", texte)
             self.assertNotIn("Note interne", texte)
-
-    def test_ajouter_un_site(self):
-        doc = Documentation.pour(self.ferme)
-        self.client.post(f"/documentation/{self.ferme.pk}/site/", {"nom": "Pusignan"})
-        cles = list(doc.sections.values_list("cle", flat=True))
-        self.assertEqual(len(cles), 23)
-        self.assertLess(cles.index("site2-reseau"), cles.index("configs"))
-        self.assertGreater(cles.index("site2-reseau"), cles.index("imprimantes"))
 
     def test_generation_sans_secret(self):
         doc = Documentation.pour(self.ferme)

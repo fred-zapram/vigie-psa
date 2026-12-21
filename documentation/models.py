@@ -12,6 +12,7 @@ from django.db import models, transaction
 from clients.models import Client
 
 from . import plan, rendu
+from .modeles_depart import MODELES, lignes
 from django.utils.translation import gettext as _, gettext_lazy
 
 
@@ -30,6 +31,73 @@ def ascii_simple(texte):
     return re.sub(r"\s+", " ", re.sub(r"[^A-Za-z0-9 _.-]", " ", t)).strip()
 
 
+class LigneDePlan(models.Model):
+    """Une ligne d'un plan : partie › chapitre › section. Une section sans titre porte le texte
+    rangé directement sous le chapitre. L'ordre se change par structure.Plan, jamais à la main."""
+    cle = models.SlugField(max_length=40)
+    partie = models.CharField(gettext_lazy("partie"), max_length=60)
+    chapitre = models.CharField(gettext_lazy("chapitre"), max_length=120)
+    titre = models.CharField(gettext_lazy("section"), max_length=120, blank=True)
+    ordre = models.PositiveIntegerField(default=0)
+    aide = models.CharField(gettext_lazy("ce qu'on y met"), max_length=200, blank=True)
+    contenu = models.TextField(blank=True)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return self.intitule
+
+    @property
+    def intitule(self):
+        return self.titre or self.chapitre
+
+
+class ModeleDocumentation(models.Model):
+    """Plan type proposé au moment de commencer la documentation d'un client."""
+    nom = models.CharField(gettext_lazy("nom"), max_length=80, unique=True)
+    pour_qui = models.CharField(gettext_lazy("pour qui"), max_length=120, blank=True)
+    description = models.CharField(gettext_lazy("description"), max_length=250, blank=True)
+    categories = models.JSONField(gettext_lazy("conseillé pour"), default=list, blank=True)
+    actif = models.BooleanField(gettext_lazy("proposé"), default=True)
+    ordre = models.PositiveIntegerField(default=100)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["ordre", "nom"]
+        verbose_name = gettext_lazy("modèle de documentation")
+        verbose_name_plural = gettext_lazy("modèles de documentation")
+
+    def __str__(self):
+        return self.nom
+
+    @classmethod
+    def conseille(cls, client):
+        """Le modèle proposé d'office : celui du type de client, sinon celui des PME."""
+        actifs = list(cls.objects.filter(actif=True))
+        souhait = client.categorie or ("particulier" if client.est_particulier else "pme")
+        for categorie in (souhait, "pme"):
+            for m in actifs:
+                if categorie in m.categories:
+                    return m
+        return actifs[0] if actifs else None
+
+
+class SectionModele(LigneDePlan):
+    """Section d'un modèle ; `contenu` est la trame proposée au rédacteur."""
+    modele = models.ForeignKey(ModeleDocumentation, on_delete=models.CASCADE, related_name="sections")
+
+    class Meta:
+        ordering = ["ordre", "id"]
+        constraints = [models.UniqueConstraint(fields=["modele", "cle"], name="section_unique_par_modele")]
+        verbose_name = gettext_lazy("section de modèle")
+        verbose_name_plural = gettext_lazy("sections de modèle")
+
+    @property
+    def trame(self):
+        return self.contenu
+
+
 class Documentation(models.Model):
     class TLP(models.TextChoices):
         CLEAR = "clear", "TLP:CLEAR"
@@ -39,6 +107,8 @@ class Documentation(models.Model):
         RED = "red", "TLP:RED"
 
     client = models.OneToOneField(Client, on_delete=models.CASCADE, related_name="documentation")
+    modele = models.ForeignKey(ModeleDocumentation, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="documentations", verbose_name=gettext_lazy("modèle de documentation"))
     tlp = models.CharField(gettext_lazy("diffusion (TLP)"), max_length=12, choices=TLP.choices, default=TLP.RED)
     coffre_1password = models.CharField(
         gettext_lazy("coffre 1Password"), max_length=100, blank=True,
@@ -57,14 +127,19 @@ class Documentation(models.Model):
         return (_("Documentation · %(client)s") % {"client": self.client})
 
     @classmethod
-    def pour(cls, client):
-        """La documentation du client, créée avec le plan type au premier accès."""
+    def pour(cls, client, modele=None):
+        """La documentation du client, créée au premier accès avec `modele` (à défaut, le conseillé)."""
         with transaction.atomic():
             doc, cree = cls.objects.get_or_create(client=client)
             if cree:
-                Section.objects.bulk_create([
-                    Section(documentation=doc, cle=cle, partie=p, chapitre=c, titre=s, ordre=i * 10)
-                    for i, (cle, p, c, s) in enumerate(plan.PLAN)])
+                doc.modele = modele or ModeleDocumentation.conseille(client)
+                doc.save(update_fields=["modele"])
+                if doc.modele:
+                    sections = [Section.depuis(s, doc) for s in doc.modele.sections.all()]
+                else:  # aucun modèle actif : le plan complet livré avec le logiciel
+                    sections = [Section(documentation=doc, cle=cle, partie=p, chapitre=c, titre=t, aide=a, ordre=i * 10)
+                                for i, (cle, p, c, t, a) in enumerate(lignes(MODELES[0]))]
+                Section.objects.bulk_create(sections)
         return doc
 
     @property
@@ -98,27 +173,10 @@ class Documentation(models.Model):
         return {"total": len(etats), "redigees": redigees, "a_completer": a_completer,
                 "vides": etats.count("vide"), "pourcent": round((redigees + a_completer / 2) * 100 / total)}
 
-    def ajouter_site(self, nom):
-        """Un chapitre « Site : nom » (réseau, serveurs, imprimantes) avant les configurations."""
-        n = 2
-        while self.sections.filter(cle__startswith=f"site{n}-").exists():
-            n += 1
-        avant = self.sections.filter(cle="configs").first()
-        base = (avant.ordre - 9) if avant else 1000
-        self.sections.filter(ordre__gte=base).update(ordre=models.F("ordre") + 10)
-        Section.objects.bulk_create([
-            Section(documentation=self, cle=f"site{n}-{cle}", partie=plan.ETAT, chapitre=f"Site : {nom}",
-                    titre=titre, ordre=base + i * 3) for i, (cle, titre) in enumerate(plan.SECTIONS_SITE)])
 
-
-class Section(models.Model):
+class Section(LigneDePlan):
     documentation = models.ForeignKey(Documentation, on_delete=models.CASCADE, related_name="sections")
-    cle = models.SlugField(max_length=40)
-    partie = models.CharField(max_length=60)
-    chapitre = models.CharField(max_length=120)
-    titre = models.CharField("section", max_length=120, blank=True)
-    ordre = models.PositiveIntegerField(default=0)
-    contenu = models.TextField(blank=True)
+    trame = models.TextField(gettext_lazy("trame"), blank=True)
     modifie_le = models.DateTimeField(gettext_lazy("modifiée le"), auto_now=True)
     modifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+", editable=False)
@@ -127,16 +185,29 @@ class Section(models.Model):
         ordering = ["ordre", "id"]
         constraints = [models.UniqueConstraint(fields=["documentation", "cle"], name="section_unique_par_doc")]
 
-    def __str__(self):
-        return self.intitule
-
-    @property
-    def intitule(self):
-        return self.titre or self.chapitre
+    @classmethod
+    def depuis(cls, s, documentation):
+        """Copie vide d'une section de modèle dans la documentation d'un client."""
+        return cls(documentation=documentation, cle=s.cle, partie=s.partie, chapitre=s.chapitre, titre=s.titre,
+                   ordre=s.ordre, aide=s.aide, trame=s.contenu)
 
     @property
     def etat(self):
         return rendu.etat(self.contenu)
+
+
+class SectionSupprimee(LigneDePlan):
+    """Corbeille : le texte d'une section retirée du plan, tant qu'il n'est pas effacé."""
+    documentation = models.ForeignKey(Documentation, on_delete=models.CASCADE, related_name="corbeille")
+    trame = models.TextField(blank=True)
+    supprimee_le = models.DateTimeField(gettext_lazy("supprimée le"), auto_now_add=True)
+    supprimee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+                                      related_name="+", editable=False, verbose_name=gettext_lazy("supprimée par"))
+
+    class Meta:
+        ordering = ["-supprimee_le", "-id"]
+        verbose_name = gettext_lazy("section supprimée")
+        verbose_name_plural = gettext_lazy("sections supprimées")
 
 
 class AccesSecret(models.Model):
