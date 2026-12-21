@@ -363,11 +363,15 @@ CONTRATS_LIGNES = {
     "tiers": [{"id": "10", "name": "Dumas-Decaux", "client": "1", "status": "1", "code_client": "CU2001-0010"}],
     "contrats": [
         {"id": "1179", "socid": "10", "ref": "CLT0000290405", "ref_customer": "Infogérance Spexi Plus",
-         "statut": "1", "date_contrat": ts(date(2025, 10, 1)), "lines": [
+         "statut": "1", "date_contrat": ts(date(2025, 10, 1)),
+         "array_options": {"options_frequency_billing": "Mensuel", "options_date_next_bill": ts(date(2027, 1, 1))},
+         "lines": [
              {"id": "9001", "fk_product": "655", "product_ref": "SPE-SPEXI-RESEAU",
               "product_label": "Réseau Zen by Spexi", "qty": "15", "subprice": "40.00000000",
               "remise_percent": "0", "total_ht": "600", "statut": "4",
-              "date_start": ts(date(2026, 12, 1)), "date_end": ts(date(2026, 12, 31))},
+              "date_start": ts(date(2026, 12, 1)), "date_end": ts(date(2026, 12, 31)),
+              "array_options": {"options_serv_date_start": ts(date(2025, 10, 1)), "options_serv_duree": "12",
+                                "options_serv_date_end": ts(date(2026, 9, 30))}},
              {"id": "9002", "fk_product": "686", "product_ref": "SPE-SPEXI-USER-PLUS",
               "product_label": "Spexi Plus", "qty": "24", "subprice": "29.9", "remise_percent": "10",
               "total_ht": "645.84", "statut": "4",
@@ -393,14 +397,18 @@ class LignesContratTests(TestCase):
         return dolibarr.Reprise(SourceMemoire(donnees), **options).lancer(appliquer=True)
 
     def test_prix_ramene_au_mois(self):
-        lignes, periodicite, facturation_debut = dolibarr.lignes_contrat(CONTRATS_LIGNES["contrats"][1])
-        self.assertEqual((lignes[0]["prix_mensuel"], periodicite), (Decimal("29.00"), 12))
-        self.assertEqual(facturation_debut, date(2026, 2, 27))
+        lignes, conditions = dolibarr.lignes_contrat(CONTRATS_LIGNES["contrats"][1])
+        self.assertEqual((lignes[0]["prix_mensuel"], conditions["periodicite"]), (Decimal("29.00"), 12))
+        self.assertEqual(conditions["facturation_debut"], date(2026, 2, 27))
 
     def test_duree_du_service_sans_dates(self):
         contrat = {"lines": [{"fk_product": "700", "label": "Forfait", "qty": "1", "subprice": "120"}]}
-        lignes, periodicite, _ = dolibarr.lignes_contrat(contrat, {"700": 12})
-        self.assertEqual((lignes[0]["prix_mensuel"], periodicite), (Decimal("10.00"), 12))
+        lignes, conditions = dolibarr.lignes_contrat(contrat, {"700": 12})
+        self.assertEqual((lignes[0]["prix_mensuel"], conditions["periodicite"]), (Decimal("10.00"), 12))
+
+    def test_frequence_contrat_plus(self):
+        self.assertEqual([dolibarr._frequence(v) for v in ("Mensuel", "trimestriel", "Annuel", "12", "", "x")],
+                         [1, 3, 12, 12, None, None])
 
     def test_contrat_sans_fin_tant_qu_une_ligne_court(self):
         v, _ = dolibarr.valeurs_contrat(CONTRATS_LIGNES["contrats"][0], "maintenance")
@@ -411,7 +419,10 @@ class LignesContratTests(TestCase):
         contrat = Contrat.objects.get(intitule="CLT0000290405 · Infogérance Spexi Plus")
         conditions = contrat.conditions
         self.assertFalse(conditions.facturer)  # Dolibarr facture encore
-        self.assertEqual((conditions.periodicite, conditions.facturation_debut), (1, date(2026, 12, 1)))
+        self.assertEqual((conditions.periodicite, conditions.facturation_debut), (1, date(2027, 1, 1)))
+        self.assertEqual((conditions.engagement_mois, conditions.renouvellement_le), (12, date(2026, 9, 30)))
+        self.assertEqual(conditions.echeance_engagement(date(2026, 12, 21)), date(2027, 9, 30))
+        self.assertEqual(conditions.prochaine_echeance(date(2026, 12, 21)), date(2026, 12, 31))
         lignes = list(conditions.lignes.order_by("ordre"))
         self.assertEqual([(l.article.reference if l.article else None, l.quantite, l.prix_mensuel, l.remise)
                           for l in lignes],

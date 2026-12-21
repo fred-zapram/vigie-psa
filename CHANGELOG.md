@@ -14,7 +14,10 @@ Version corrective, compatible avec la 2.4.0. Aucune migration. Pour relier les 
 
 - Contrats repris de Dolibarr : chaque ligne du contrat devient une ligne des conditions du contrat,
   reliée à son article du catalogue (produit Dolibarr), avec sa quantité, sa remise et son prix
-  ramené au mois (un forfait annuel de 348 € donne 29 €/mois). La périodicité suit celle des lignes.
+  ramené au mois (un forfait annuel de 348 € donne 29 €/mois). Avec Contrat Plus, la fréquence de
+  facturation donne la périodicité, la prochaine facture le début de la facturation dans le PSA, et
+  la durée et la date de fin d'engagement des lignes l'engagement du contrat (reconduction tacite).
+  Sans Contrat Plus, la périodicité suit la période des lignes.
   Les conditions créées ne facturent pas tant que Dolibarr facture. Relancer `dolibarr_reprendre`
   complète les contrats déjà repris.
 - Contrats repris : la date initiale du contrat Dolibarr devient son début, et le contrat reste sans
