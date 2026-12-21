@@ -1,4 +1,5 @@
 """Automatismes temporels, lancés toutes les 15 minutes (commande support_automatismes)."""
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -6,8 +7,10 @@ from django.db.models import Q
 from django.utils import timezone
 
 from . import notifications, services
-from .models import Ticket
+from .models import Ticket, TicketRecurrent
 from django.utils.translation import gettext as _
+
+log = logging.getLogger(__name__)
 
 
 def relancer_clients(maintenant):
@@ -54,7 +57,19 @@ def alerter_sla(maintenant):
     return n
 
 
+def ouvrir_recurrents(maintenant):
+    """Tickets récurrents arrivés à leur date. Un échec n'empêche ni les autres ni la suite des automatismes."""
+    jour = timezone.localdate(maintenant)
+    n = 0
+    for pk in TicketRecurrent.objects.filter(actif=True, prochain_le__lte=jour).values_list("pk", flat=True):
+        try:
+            n += services.ouvrir_ticket_recurrent(pk, jour) is not None
+        except Exception:  # noqa: BLE001 — réessayé au prochain passage
+            log.exception("Ticket récurrent %s : ouverture impossible", pk)
+    return n
+
+
 def lancer(maintenant=None):
     maintenant = maintenant or timezone.now()
     return {"relances": relancer_clients(maintenant), "fermetures": fermer_resolus(maintenant),
-            "alertes": alerter_sla(maintenant)}
+            "alertes": alerter_sla(maintenant), "recurrents": ouvrir_recurrents(maintenant)}

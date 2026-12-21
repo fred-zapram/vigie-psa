@@ -11,6 +11,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import Max, Q, Sum
 from django.utils import timezone
@@ -22,7 +23,7 @@ from clients.models import Client, Contact, Contrat, Site
 from . import heures_ouvrees
 from .stockage import chemin_piece_jointe, stockage_pieces_jointes
 from django.utils.formats import date_format
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
 
 
 
@@ -1133,3 +1134,91 @@ class TacheTicket(models.Model):
     @classmethod
     def ouvertes(cls):
         return cls.objects.filter(faite_le__isnull=True)
+
+
+class TicketRecurrent(models.Model):
+    """Ticket ouvert tout seul à intervalle régulier : changer un mot de passe tous les 3 mois, vérifier une
+    sauvegarde chaque semaine, renouveler un certificat chaque année…
+
+    Les dates se comptent depuis la première : un rappel fixé au 31 revient au 31 dès que le mois en a un.
+    """
+    class Unite(models.TextChoices):
+        JOUR = "jour", gettext_lazy("jour(s)")
+        SEMAINE = "semaine", gettext_lazy("semaine(s)")
+        MOIS = "mois", gettext_lazy("mois")
+        AN = "an", gettext_lazy("an(s)")
+
+    sujet = models.CharField(gettext_lazy("sujet"), max_length=200)
+    description = models.TextField(gettext_lazy("à faire"), blank=True, help_text=gettext_lazy(
+        "Reprise dans chaque ticket : la marche à suivre, les liens utiles. Jamais de mot de passe."))
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, null=True, blank=True,
+                               related_name="tickets_recurrents", verbose_name=gettext_lazy("client"),
+                               help_text=gettext_lazy("Vide : ticket interne. Avec un client, le ticket peut "
+                                                      "apparaître sur son portail."))
+    type = models.CharField(gettext_lazy("type"), max_length=10, choices=Ticket.Type.choices,
+                            default=Ticket.Type.DEMANDE)
+    categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                                  verbose_name=gettext_lazy("catégorie"))
+    priorite = models.PositiveSmallIntegerField(gettext_lazy("priorité"), choices=Priorite.choices,
+                                                default=Priorite.NORMALE)
+    assigne = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="+", verbose_name=gettext_lazy("assigné à"))
+    facturable = models.BooleanField(gettext_lazy("facturable au mois"), default=False)
+    intervalle = models.PositiveSmallIntegerField(gettext_lazy("tous les"), default=1,
+                                                  validators=[MinValueValidator(1), MaxValueValidator(365)])
+    unite = models.CharField(gettext_lazy("unité"), max_length=10, choices=Unite.choices, default=Unite.MOIS)
+    premier_le = models.DateField(gettext_lazy("premier ticket le"), default=timezone.localdate)
+    prochain_le = models.DateField(gettext_lazy("prochain ticket le"), editable=False, db_index=True)
+    actif = models.BooleanField(gettext_lazy("actif"), default=True, editable=False)
+    dernier_le = models.DateField(gettext_lazy("dernier passage le"), null=True, blank=True, editable=False)
+    dernier_ticket = models.ForeignKey(Ticket, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                                       editable=False, verbose_name=gettext_lazy("dernier ticket"))
+    cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="+", editable=False, verbose_name=gettext_lazy("créé par"))
+
+    class Meta:
+        ordering = ["-actif", "prochain_le", "sujet"]
+        verbose_name = gettext_lazy("ticket récurrent")
+        verbose_name_plural = gettext_lazy("tickets récurrents")
+
+    def __str__(self):
+        return self.sujet
+
+    def occurrence(self, rang):
+        """Date du passage n° `rang` (0 = le premier)."""
+        n = rang * self.intervalle
+        if self.unite == self.Unite.JOUR:
+            return self.premier_le + timedelta(days=n)
+        if self.unite == self.Unite.SEMAINE:
+            return self.premier_le + timedelta(weeks=n)
+        from facturation.models import ajouter_mois
+        return ajouter_mois(self.premier_le, n * (12 if self.unite == self.Unite.AN else 1))
+
+    def a_partir_du(self, jour):
+        """Premier passage prévu ce jour-là ou après."""
+        if jour <= self.premier_le:
+            return self.premier_le
+        # Rang estimé par défaut (mois de 31 jours, années de 366), puis on avance.
+        jours = {self.Unite.JOUR: 1, self.Unite.SEMAINE: 7, self.Unite.MOIS: 31, self.Unite.AN: 366}[self.unite]
+        rang = (jour - self.premier_le).days // (jours * self.intervalle)
+        while self.occurrence(rang) < jour:
+            rang += 1
+        return self.occurrence(rang)
+
+    def programmer(self, jour=None):
+        """Recalcule le prochain passage, jamais deux fois le même jour."""
+        jour = jour or timezone.localdate()
+        if self.dernier_le and self.dernier_le >= jour:
+            jour = self.dernier_le + timedelta(days=1)
+        self.prochain_le = self.a_partir_du(jour)
+
+    @property
+    def frequence(self):
+        n = self.intervalle
+        textes = {
+            self.Unite.JOUR: ngettext("chaque jour", "tous les %(n)s jours", n),
+            self.Unite.SEMAINE: ngettext("chaque semaine", "toutes les %(n)s semaines", n),
+            self.Unite.MOIS: ngettext("chaque mois", "tous les %(n)s mois", n),
+            self.Unite.AN: ngettext("chaque année", "tous les %(n)s ans", n),
+        }
+        return textes[self.unite] % {"n": n}

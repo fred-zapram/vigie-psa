@@ -1,5 +1,7 @@
 """Réglages › Mises à jour : rechercher les versions publiées, lire leurs nouveautés, programmer le
 déploiement (appel d'un webhook de redéploiement réglé par un administrateur)."""
+import logging
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import formats, timezone
@@ -13,6 +15,8 @@ from droits.views import administrateur
 from . import services
 from .forms import ProgrammerForm, ReglageForm, heure_proposee
 from .models import Deploiement, Reglage
+
+log = logging.getLogger(__name__)
 
 
 def _source_par_defaut():
@@ -44,12 +48,18 @@ def page(request, form_reglage=None, form_programmer=None):
 
 
 @administrateur
-@require_POST
 def verifier(request):
+    """POST : recherche puis retour à la page. GET (adresse ouverte à la main, retour de connexion,
+    rechargement) : simple retour à la page, jamais une page blanche « 405 »."""
+    if request.method != "POST":
+        return redirect("mises_a_jour")
     try:
         nouvelles = services.rechercher()
     except services.ErreurMiseAJour as e:
         messages.error(request, str(e))
+    except Exception:  # noqa: BLE001 — une panne imprévue s'affiche, elle ne casse pas la page
+        log.exception("Recherche des mises à jour en échec")
+        messages.error(request, _("La recherche des mises à jour a échoué. Le détail est dans les journaux du serveur."))
     else:
         if nouvelles:
             messages.success(request, _("Version %(v)s disponible.") % {"v": nouvelles[0]["version"]})
