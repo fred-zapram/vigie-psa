@@ -414,7 +414,8 @@ PERIODICITES = (1, 3, 6, 12)
 
 
 def lignes_contrat(contrat, mois_produits=None):
-    """Lignes d'un contrat Dolibarr pour les conditions du contrat (LigneContrat), et la périodicité.
+    """Lignes d'un contrat Dolibarr pour les conditions du contrat (LigneContrat), et les valeurs des
+    conditions : périodicité, début de la facturation, engagement.
 
     Dolibarr donne le prix unitaire (subprice) de la période d'une ligne : un mois pour un service
     mensuel (01/12 → 31/12), un an pour un forfait annuel (27/02 → 26/02). Le PSA tient des prix
@@ -435,7 +436,11 @@ def lignes_contrat(contrat, mois_produits=None):
     # couvrent toute sa vie : sa période se déduit du service, ou de celle des autres lignes.
     periodes = [_mois(_debut_ligne(l), _fin_ligne(l)) or mois_produits.get(produit_de(l)) or 1
                 for l in lignes if not _close(l)]
-    if periodes:
+    options = contrat.get("array_options") if isinstance(contrat.get("array_options"), dict) else {}
+    frequence = _frequence(options.get("options_frequency_billing"))
+    if frequence:
+        periodicite = frequence  # fréquence de facturation de Contrat Plus
+    elif periodes:
         courante = max(set(periodes), key=periodes.count)
         periodicite = min(PERIODICITES, key=lambda p: abs(p - courante))
     else:
@@ -468,9 +473,35 @@ def lignes_contrat(contrat, mois_produits=None):
             "ordre": ordre,
         })
     # Début de la période en cours des lignes ouvertes : premier jour pas encore facturé par Dolibarr.
-    facturation_debut = min(en_cours) if en_cours else None
-    return resultat, periodicite, (facturation_debut if facturation_debut and debut_contrat
-                                   and facturation_debut > debut_contrat else None)
+    # Prochaine facture de Contrat Plus, sinon début de la période en cours des lignes ouvertes :
+    # premier jour que Dolibarr n'a pas encore facturé.
+    facturation_debut = _date(options.get("options_date_next_bill")) or (min(en_cours) if en_cours else None)
+    if not (facturation_debut and debut_contrat and facturation_debut > debut_contrat):
+        facturation_debut = None
+    # Engagement des lignes ouvertes (Contrat Plus : durée en mois, date de fin d'engagement).
+    ouvertes = [l for l in lignes if not _close(l)]
+    lopts = [l.get("array_options") for l in ouvertes if isinstance(l.get("array_options"), dict)]
+    durees = [d for o in lopts for d in [_entier(o.get("options_serv_duree"))] if d > 0]
+    fins = [d for o in lopts for d in [_date(o.get("options_serv_date_end"))] if d]
+    conditions = {"periodicite": periodicite, "facturation_debut": facturation_debut,
+                  "engagement_mois": max(durees) if durees else 0,
+                  "renouvellement_le": max(fins) if fins else None}
+    return resultat, conditions
+
+
+def _frequence(valeur):
+    """Fréquence de facturation de Contrat Plus (« Mensuel », « Trimestriel »…, ou sa clé) → mois."""
+    texte = normaliser(str(valeur or ""))
+    if not texte:
+        return None
+    if texte.isdigit():
+        mois = int(texte)
+        return mois if mois in PERIODICITES else None
+    for debut, mois in (("mens", 1), ("month", 1), ("trim", 3), ("quart", 3), ("sem", 6), ("ann", 12),
+                        ("year", 12), ("an", 12)):
+        if texte.startswith(debut):
+            return mois
+    return None
 
 
 # --- Parc (CSV) -------------------------------------------------------------------------------
@@ -884,7 +915,7 @@ class Reprise:
             article = Article.objects.filter(reference=ligne["reference"]).first()
         return article
 
-    def _lignes(self, ident, contrat, lignes, periodicite, facturation_debut):
+    def _lignes(self, ident, contrat, lignes, valeurs):
         """Lignes du contrat Dolibarr → lignes des conditions du contrat, reliées aux articles du catalogue.
 
         Les conditions créées ici ne facturent pas (« facturer les échéances » décoché) : tant que
@@ -895,8 +926,8 @@ class Reprise:
         if not ConditionsContrat.objects.filter(contrat=contrat).exists():
             conditions = ouvrir_conditions(contrat)
             conditions.facturer = False
-            conditions.periodicite = periodicite
-            conditions.facturation_debut = facturation_debut
+            for champ, valeur in valeurs.items():
+                setattr(conditions, champ, valeur)
             conditions.save()
         conditions = contrat.conditions
         for ligne in lignes:

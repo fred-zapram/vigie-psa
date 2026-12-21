@@ -453,10 +453,12 @@ class ConditionsContrat(models.Model):
         active ou non : la ligne d'un contrat Dolibarr se renouvelle à la fin de cette période
         (échéance). None avant le début ou après la fin de la facturation."""
         jour = jour or timezone.localdate()
-        if jour < self.debut:
+        if jour < self.contrat.debut:
             return None
         derniere = self.fin_facturation
-        n = max(0, ((jour.year - self.debut.year) * 12 + jour.month - self.debut.month) // self.periodicite - 1)
+        # Les périodes partent du début de la facturation, avant comme après (une facturation qui
+        # reprend au 01/01 d'un contrat mensuel en cours : la période en cours finit le 31/12).
+        n = ((jour.year - self.debut.year) * 12 + jour.month - self.debut.month) // self.periodicite - 1
         for _ in range(4):
             debut = ajouter_mois(self.debut, n * self.periodicite)
             fin = ajouter_mois(self.debut, (n + 1) * self.periodicite) - timedelta(days=1)

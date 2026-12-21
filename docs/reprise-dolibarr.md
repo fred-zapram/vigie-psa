@@ -25,8 +25,11 @@ Contrats : la date initiale du contrat Dolibarr devient son début. Un contrat D
 de fin : ses lignes se renouvellent et leur « fin prévue » n'est que celle de la période en cours.
 Le contrat repris reste donc sans fin tant qu'une ligne n'est pas clôturée. Chaque ligne garde son
 article (produit Dolibarr), sa quantité et sa remise. Son prix unitaire, qui vaut pour la période de
-la ligne (un mois pour un service mensuel, un an pour un forfait annuel), est ramené au mois ; la
-périodicité de facturation suit celle des lignes. Ces conditions sont créées avec « facturer les
+la ligne (un mois pour un service mensuel, un an pour un forfait annuel), est ramené au mois. Avec
+le module Contrat Plus, sa fréquence de facturation donne la périodicité, sa date de prochaine
+facture le début de la facturation dans le PSA, et la durée et la date de fin d'engagement des
+lignes l'engagement du contrat ; sans lui, la périodicité suit la période des lignes. La liste des
+contrats affiche la prochaine échéance : la fin de la période en cours, où les lignes se renouvellent. Ces conditions sont créées avec « facturer les
 échéances » décoché, pour que le PSA ne facture pas en double tant que Dolibarr facture : à cocher
 contrat par contrat au moment de basculer. Un contrat déjà repris sans ses lignes les reçoit à la
 relance de la reprise.
