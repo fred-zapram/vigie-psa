@@ -13,7 +13,7 @@ from django.core import signing
 from clients.models import Client, Contact, Contrat, Site
 from espace.forms import Disposition
 
-from .models import Article, Categorie, Message, Niveau, Probleme, ProfilAgent, SaisieTemps, TacheTicket, Ticket
+from .models import Article, Categorie, Message, Niveau, Probleme, ProfilAgent, SaisieTemps, TacheTicket, Ticket, TicketRecurrent
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, gettext_lazy
 
@@ -758,3 +758,32 @@ class CategorieForm(Disposition, forms.ModelForm):
             if doublon.exists():
                 self.add_error("nom", _("Cette catégorie existe déjà à cet endroit."))
         return donnees
+
+
+class TicketRecurrentForm(Disposition, forms.ModelForm):
+    """Support > Tickets récurrents : ce que contiendra chaque ticket, et quand il s'ouvre."""
+    class Meta:
+        model = TicketRecurrent
+        fields = ["sujet", "description", "client", "type", "categorie", "priorite", "assigne", "facturable",
+                  "intervalle", "unite", "premier_le"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 6}),
+                   "sujet": forms.TextInput(attrs={"placeholder": gettext_lazy("Ex. : changer le mot de passe Mosyle")})}
+        help_texts = {"premier_le": gettext_lazy("Les suivants se comptent depuis cette date. Prenez un peu "
+                                                 "d'avance sur l'échéance réelle.")}
+    sections = [
+        (gettext_lazy("Ticket"), [("sujet",), ("description",)]),
+        (gettext_lazy("Répétition"), [("intervalle", "unite"), ("premier_le",)]),
+        (gettext_lazy("Classement"), [("client", "assigne"), ("type", "priorite"), ("categorie",), ("facturable",)]),
+    ]
+
+    def __init__(self, *args, utilisateur=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["client"].queryset = Client.objects.order_by("nom")
+        self.fields["categorie"].queryset = Categorie.proposees(self.instance.categorie_id)
+        self.fields["assigne"].queryset = equipe()
+        if utilisateur and not self.instance.pk and not self.is_bound:
+            self.fields["assigne"].initial = utilisateur.pk
+
+    def save(self, commit=True):
+        self.instance.programmer()
+        return super().save(commit)

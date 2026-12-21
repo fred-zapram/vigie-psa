@@ -7,6 +7,8 @@ import json
 import re
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeout
 from datetime import timedelta
 from urllib.parse import urlsplit
 
@@ -22,7 +24,9 @@ from config.version import VERSION
 from .models import Deploiement, Reglage
 
 TAILLE_MAX = 2_000_000  # octets lus au plus dans le journal distant
-DELAI = 15  # secondes, pour le journal comme pour le webhook
+DELAI = 10  # secondes par opération réseau, pour le journal comme pour le webhook
+ECHEANCE = 20  # secondes au plus pour tout l'appel, bien sous le délai de gunicorn (60 s)
+_executeur = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mises-a-jour")
 ATTENTE_MAX = timedelta(minutes=60)  # au-delà, un déploiement lancé sans nouvelle version passe « à vérifier »
 VERIFICATION_AUTO = timedelta(hours=24)
 
@@ -72,12 +76,28 @@ def _verifier_adresse(url):
         raise ErreurMiseAJour(_("Adresse invalide : seules les adresses http(s) sont acceptées."))
 
 
+def _avant_echeance(fonction, *args):
+    """Lance `fonction` avec une échéance globale : le délai de urllib ne couvre ni la résolution DNS
+    ni un serveur qui envoie au compte-gouttes, et un écran bloqué au-delà du délai de gunicorn
+    finit en page blanche (erreur 502 du proxy)."""
+    execution = _executeur.submit(fonction, *args)
+    try:
+        return execution.result(timeout=ECHEANCE)
+    except FuturesTimeout:
+        raise ErreurMiseAJour(_("Pas de réponse au bout de %(s)s secondes : accès sortant bloqué ou serveur trop lent.")
+                              % {"s": ECHEANCE}) from None
+
+
+def _lire(requete):
+    with _ouvreur.open(requete, timeout=DELAI) as r:
+        return r.read(TAILLE_MAX).decode("utf-8", "replace")
+
+
 def _telecharger(url):
     _verifier_adresse(url)
     requete = urllib.request.Request(url, headers={"User-Agent": f"Vigie-PSA/{VERSION}", "Accept": "text/plain, text/markdown, */*"})
     try:
-        with _ouvreur.open(requete, timeout=DELAI) as r:
-            return r.read(TAILLE_MAX).decode("utf-8", "replace")
+        return _avant_echeance(_lire, requete)
     except urllib.error.HTTPError as e:
         raise ErreurMiseAJour(_("Le journal des versions a répondu %(code)s.") % {"code": e.code}) from e
     except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -178,9 +198,12 @@ def appeler_webhook(reglage, deploiement):
         corps = json.dumps({"evenement": "mise_a_jour", "version_installee": VERSION,
                             "version_visee": deploiement.version_cible}).encode()
     requete = urllib.request.Request(url, data=corps, headers=entetes, method=reglage.methode)
-    try:
+
+    def appeler():
         with _ouvreur.open(requete, timeout=DELAI) as r:
             return r.status, r.read(2000).decode("utf-8", "replace")
+    try:
+        return _avant_echeance(appeler)
     except urllib.error.HTTPError as e:
         raise ErreurMiseAJour(_("Le webhook a répondu %(code)s.") % {"code": e.code}) from e
     except (urllib.error.URLError, TimeoutError, OSError) as e:

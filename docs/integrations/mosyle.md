@@ -28,7 +28,8 @@ mot de passe d'un administrateur. N'y mettez pas votre compte personnel.
 
 ### 2. Le jeton d'accès
 
-1. *Organization › API Integration* : activez l'intégration, puis **Add new token**.
+1. *Organization › Integrations › Activate New Integration › Mosyle API Integration*, puis **Add new token**.
+   Accès **Public** : Vigie PSA n'a pas besoin d'une adresse IP fixe autorisée.
 2. Copiez le jeton tout de suite dans votre coffre : Mosyle ne le montre qu'une fois.
 
 ### 3. Les deux secrets sur le serveur
@@ -70,11 +71,16 @@ secrets 1Password ([1Password](onepassword.md)).
 
 Synchronisation toutes les six heures, ou bouton « Synchroniser » du panneau pour ce client seul.
 
+Mosyle peut imposer de changer les mots de passe d'administrateur à intervalle régulier (*Admin
+Authentication Policy*, tous les 3 mois par exemple). Le mot de passe du compte « Vigie PSA » expire alors
+aussi et la synchronisation s'arrête : créez un ticket dans *Support › Récurrents*, une à deux semaines avant
+l'échéance, pour changer le mot de passe dans Mosyle, dans votre coffre et sur le serveur.
+
 ## Dépannage
 
 | Symptôme | Cause probable |
 | --- | --- |
-| « Mosyle a refusé les identifiants » | jeton recopié incomplet ou supprimé, mot de passe changé, double authentification ou SSO imposé à l'administrateur dédié |
+| « Mosyle a refusé les identifiants » | jeton recopié incomplet ou supprimé, mot de passe changé ou expiré, compte créé à l'instant (réessayez quelques minutes plus tard), double authentification ou SSO imposé à l'administrateur dédié |
 | « Mosyle a répondu 404 » | adresse de l'API modifiée : `https://businessapi.mosyle.com/v1` pour Business |
 | Connexion réussie, mais 0 Mac visible | le rôle de l'administrateur ne lui montre pas les appareils |
 | Aucun appareil pour un client | étiquette absente ou différente du code client dans Mosyle |
