@@ -5,6 +5,35 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.5.0] - 2026-12-21
+
+Version mineure, compatible avec la 2.4.2 : aucune dépendance ni variable nouvelle. Deux migrations
+appliquées au démarrage (`documentation` 0004 et 0005). Les documentations existantes gardent leur plan et leurs
+textes ; elles sont rattachées au modèle « Complète ».
+
+### Ajouté
+
+- Documentation des clients : onglet « Plan » pour ajouter, renommer, déplacer et supprimer les parties,
+  chapitres, sections et titres, client par client. Six chapitres prêts à l'emploi (site, service hébergé,
+  application métier, fiche d'alerte, téléphonie, migration).
+- Six modèles de documentation (Complète, Essentielle, Particulier, SI hébergé, Infogérance par fiches,
+  Cartographie et sécurité), modifiables, avec indications et trames. On peut en créer d'autres, y compris à
+  partir du plan d'un client.
+- Corbeille : une section rédigée retirée du plan garde son texte et se remet en place.
+
+### Modifié
+
+- Ouvrir la documentation d'un nouveau client propose de choisir un modèle au lieu de créer le plan unique.
+- « Ajouter un site » devient un chapitre prêt à l'emploi de l'onglet « Plan ».
+- Fiche d'aide Mosyle : pas à pas complet (administrateur dédié aux droits limités, jeton, secrets,
+  réglages, étiquettes des appareils) et dépannage.
+
+### Corrigé
+
+- Mosyle Business : la liste des appareils était demandée à la mauvaise adresse de l'API (celle de
+  Mosyle Manager) et avec une colonne inconnue de Mosyle. Les deux produits ont maintenant chacun leur
+  forme d'appel, et une colonne refusée par Mosyle ne bloque plus la synchronisation.
+
 ## [2.4.2] - 2026-12-21
 
 Version corrective, compatible avec la 2.4.1. Aucune migration.
@@ -490,7 +519,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.2...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.2...v2.5.0
 [2.4.2]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...v2.4.0

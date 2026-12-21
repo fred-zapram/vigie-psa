@@ -8,6 +8,7 @@ import re
 from django.contrib.auth.models import User
 from django.test import TestCase
 
+from documentation.models import Documentation, ModeleDocumentation
 from clients.models import Client, Contact, Contrat, Site, creer_grille_exemple
 from commercial.models import Activite, Etape, LigneProposition, Opportunite, Piste, Proposition
 from langues.models import PreferenceLangue
@@ -99,6 +100,8 @@ class EcransSupportEnAnglaisTests(TestCase):
         self.projet = Projet.objects.create(nom="Network", client=self.pro)
         self.tache = Tache.objects.create(projet=self.projet, titre="Cabling")
         self.contrat = Contrat.objects.create(client=self.pro, type="maintenance", debut="2026-01-01")
+        self.doc_client = Client.objects.create(nom="Oak Farm", statut="client")
+        Documentation.pour(self.doc_client)
 
     def adresses(self):
         n, c = self.ticket.numero, self.pro.pk
@@ -107,7 +110,9 @@ class EcransSupportEnAnglaisTests(TestCase):
                 "/projets/", "/projets/nouveau/", "/projets/mes-taches/", "/projets/modeles/",
                 "/projets/modeles/nouveau/", f"/projets/{self.projet.pk}/", f"/projets/taches/{self.tache.pk}/",
                 f"/clients/{c}/parc/", f"/contrats/{self.contrat.pk}/perimetre/", "/documentation/",
-                "/documentation/journal/"]
+                "/documentation/journal/", f"/documentation/{c}/", f"/documentation/{self.doc_client.pk}/",
+                f"/documentation/{self.doc_client.pk}/plan/", "/documentation/modeles/",
+                f"/documentation/modeles/{ModeleDocumentation.objects.first().pk}/"]
 
     def rapporter(self, r, url, rapport):
         if os.environ.get("PSA_I18N_RAPPORT"):

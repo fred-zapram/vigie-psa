@@ -1,0 +1,20 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with nom=client.nom %}Documentation · {{ nom }}{% endblocktranslate %}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'doc_liste' %}">{% translate "Documentation" %}</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client.nom }}</a></div>
+    <h1>{% translate "Choisir un modèle" %}</h1>
+    <div class="sous">{% translate "Ce n'est qu'un point de départ : tout s'ajoute, se renomme et se supprime ensuite pour ce client." %}</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'doc_modeles' %}">{% icone 'copie' 16 %} {% translate "Gérer les modèles" %}</a></div>
+</div>
+<form method="post" class="panneau modele-choix">{% csrf_token %}
+  {% for m in modeles %}<label class="modele-ligne">
+    <input type="radio" name="modele" value="{{ m.pk }}"{% if m == conseille %} checked{% endif %}>
+    <span><b>{{ m.nom }}</b>{% if m == conseille %} <span class="pastille pastille--info">{% translate "Conseillé" %}</span>{% endif %}
+      <span class="modele-pour">{{ m.pour_qui }}</span>{% if m.description %}<span class="petit discret">{{ m.description }}</span>{% endif %}</span>
+    <span class="modele-nb">{% blocktranslate count n=m.sections.all|length %}{{ n }} section{% plural %}{{ n }} sections{% endblocktranslate %}</span>
+  </label>{% empty %}<p class="vide">{% translate "Aucun modèle n'est proposé : le plan complet livré avec Vigie PSA sera utilisé." %}</p>{% endfor %}
+  <div class="form-pied"><button class="bouton bouton--principal">{% translate "Commencer la documentation" %}</button></div>
+</form>
+{% endblock %}

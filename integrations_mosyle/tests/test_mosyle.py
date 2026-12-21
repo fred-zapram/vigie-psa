@@ -1,6 +1,7 @@
 """Connecteur Mosyle : toutes les réponses de l'API sont simulées (aucun appel réseau)."""
 import io
 import json
+from dataclasses import replace
 from unittest import mock
 from urllib.error import HTTPError
 
@@ -50,12 +51,18 @@ def appareil(udid, nom, tags="", os_="mac", **autres):
 
 
 class FauxMosyle:
-    """Simule l'API : /login renvoie un JWT en en-tête, /listdevices pagine par système."""
+    """Simule l'API : /login renvoie un JWT en en-tête, la liste des appareils pagine par système.
 
-    def __init__(self, appareils_par_os=None, forme_liste=False, refuser_login=False):
+    Comme la vraie : Business (défaut) répond sur /devices avec « operation », Manager sur /listdevices ;
+    une colonne inconnue fait échouer l'appel."""
+
+    def __init__(self, appareils_par_os=None, forme_liste=True, refuser_login=False,
+                 manager=False, inconnues=()):
         self.par_os = appareils_par_os or {}
         self.forme_liste = forme_liste
         self.refuser_login = refuser_login
+        self.manager = manager
+        self.inconnues = set(inconnues)
         self.appels = []
 
     def __call__(self, req, timeout=None):
@@ -66,7 +73,13 @@ class FauxMosyle:
             if self.refuser_login:
                 raise HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b""))
             return Reponse({"status": "OK"}, {"Authorization": "Bearer jwt-simule"})
+        attendu = ("listdevices", None) if self.manager else ("devices", "list")
+        if (chemin, corps.get("operation")) != attendu:
+            raise HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b""))
         opts = corps["options"]
+        inconnues = [c for c in opts["specific_columns"] if c in self.inconnues]
+        if inconnues:
+            return Reponse({"status": "OK", "response": [{"status": "UNKNOWN_COLUMNS", "unknown_columns": inconnues}]})
         lot_complet = self.par_os.get(opts["os"], [])
         taille, page = opts["page_size"], opts["page"]
         lot = lot_complet[(page - 1) * taille: page * taille]
@@ -88,20 +101,38 @@ class ApiTests(TestCase):
         self.assertEqual(corps_login["email"], "admin@exemple.example")
         self.assertEqual(entetes_login["Accesstoken"], "jeton-test")
         chemin, entetes, corps = faux.appels[1]
-        self.assertEqual(chemin, "listdevices")
+        self.assertEqual((chemin, corps["operation"]), ("devices", "list"))
         self.assertEqual(entetes["Authorization"], "Bearer jwt-simule")
-        self.assertEqual(corps["accessToken"], "jeton-test")
+        self.assertEqual(entetes["Accesstoken"], "jeton-test")
+        self.assertNotIn("accessToken", corps)
         self.assertEqual(corps["options"]["os"], "mac")
 
-    def test_pagination_et_reponse_sous_forme_de_liste(self):
+    def test_pagination_et_reponse_sous_forme_d_objet(self):
         macs = [appareil(str(i), f"Mac {i}") for i in range(450)]
-        faux = FauxMosyle({"mac": macs}, forme_liste=True)
+        faux = FauxMosyle({"mac": macs}, forme_liste=False)
         with mock.patch.object(api, "urlopen", faux):
             client = api.ClientMosyle(IDS)
             self.assertEqual(len(client.appareils("mac")), 450)
             self.assertEqual(client.appareils("ios"), [])
         self.assertEqual([c[0] for c in faux.appels].count("login"), 1, "le JWT est réutilisé")
-        self.assertEqual([c[2]["options"]["page"] for c in faux.appels if c[0] == "listdevices"], [1, 2, 3, 1])
+        self.assertEqual([c[2]["options"]["page"] for c in faux.appels if c[0] == "devices"], [1, 2, 3, 1])
+
+    def test_mosyle_manager(self):
+        ids = replace(IDS, url="https://managerapi.mosyle.com/v2")
+        faux = FauxMosyle({"mac": [appareil("1", "Mac du lycée")]}, manager=True)
+        with mock.patch.object(api, "urlopen", faux):
+            self.assertEqual(len(api.ClientMosyle(ids).appareils("mac")), 1)
+        self.assertEqual([c[0] for c in faux.appels], ["login", "listdevices"])
+        self.assertTrue(all(c[2]["accessToken"] == "jeton-test" for c in faux.appels))
+
+    def test_colonne_inconnue_retiree(self):
+        faux = FauxMosyle({"mac": [appareil("1", "Mac")], "ios": [appareil("2", "iPhone")]}, inconnues=["battery"])
+        with mock.patch.object(api, "urlopen", faux):
+            client = api.ClientMosyle(IDS)
+            self.assertEqual(len(client.appareils("mac")) + len(client.appareils("ios")), 2)
+        listes = [c for c in faux.appels if c[0] == "devices"]
+        self.assertEqual(len(listes), 3, "la colonne refusée n'est plus redemandée")
+        self.assertNotIn("battery", listes[-1][2]["options"]["specific_columns"])
 
     def test_identifiants_refuses(self):
         with mock.patch.object(api, "urlopen", FauxMosyle(refuser_login=True)):
@@ -203,7 +234,7 @@ class SynchroTests(TestCase):
             self.lancer(self.garage)
         lu.assert_called_once_with(f"{self.garage.code_client} - {self.garage.nom}", "Mosyle API")
         self.assertEqual(list(self.garage.appareils_mosyle.values_list("nom", flat=True)), ["Mac du garage"])
-        self.assertEqual(faux.appels[0][2]["accessToken"], "jeton-garage")
+        self.assertEqual(faux.appels[0][1]["Accesstoken"], "jeton-garage")
         self.assertEqual(faux.appels[0][2]["email"], "it@garage.example")
 
     @override_settings(ONEPASSWORD_CONNECT_URL="", ONEPASSWORD_CONNECT_JETON="")

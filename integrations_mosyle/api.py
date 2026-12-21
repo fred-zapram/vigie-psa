@@ -1,16 +1,18 @@
-"""Client de l'API Mosyle Business (MDM Apple), version 1.
+"""Client de l'API Mosyle (MDM Apple) : Mosyle Business v1, et Mosyle Manager v2 (écoles).
 
-Fonctionnement de l'API (documentation Mosyle, « Organisation > API Integration ») :
-- un jeton d'accès (accessToken) est créé dans la console Mosyle ;
+Fonctionnement de l'API :
+- un jeton d'accès (accessToken) est créé dans la console Mosyle (Organization > API Integration) ;
 - depuis le 8 février 2024, chaque appel exige aussi un JWT : POST /login avec l'e-mail et le
   mot de passe d'un administrateur Mosyle, le JWT revient dans l'en-tête « Authorization » de la
-  réponse et vaut environ 24 h ;
+  réponse et vaut 24 h ;
 - toutes les opérations sont des POST JSON ; la liste des appareils est paginée par système
   (mac, ios, tvos, visionos).
 
-Les sources publiques divergent sur quelques détails (accessToken en en-tête ou dans le corps,
-réponse sous forme d'objet ou de liste). Le client envoie donc le jeton aux deux endroits et
-accepte les deux formes de réponse.
+Les deux produits n'ont pas la même forme d'appel pour la liste des appareils :
+- Business : POST /devices, {"operation": "list", "options": {...}}, jeton en en-tête ;
+- Manager : POST /listdevices, {"accessToken": ..., "options": {...}}, jeton dans le corps.
+Une colonne inconnue dans « specific_columns » fait échouer tout l'appel (UNKNOWN_COLUMNS) : le client
+la retire et recommence.
 
 Le JWT revenant dans un en-tête de réponse, ce client a son propre transport (Connecteur.requete
 ne rend que le corps). Rien n'est écrit sur le disque ni dans les journaux : les identifiants viennent
@@ -20,6 +22,7 @@ import json
 import time
 from dataclasses import dataclass
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from integrations.base import ErreurConnecteur
@@ -34,9 +37,9 @@ DUREE_JWT = 23 * 3600  # renouvelé un peu avant les 24 h annoncées
 
 # Colonnes demandées : seulement ce que le PSA affiche (pas de localisation ni de code de déverrouillage).
 COLONNES = [
-    "deviceudid", "serial_number", "device_name", "device_model", "model_name", "os", "osversion",
+    "deviceudid", "serial_number", "device_name", "device_model", "device_model_name", "model_name", "os", "osversion",
     "device_type", "asset_tag", "userid", "username", "useremail", "tags", "date_last_beat",
-    "is_supervised", "enrollment_type", "available_disk", "total_disk", "battery",
+    "is_supervised", "available_disk", "total_disk", "battery",
 ]
 
 
@@ -61,6 +64,8 @@ class ClientMosyle:
             raise ErreurMosyle(_("Identifiants Mosyle incomplets (jeton d'accès, e-mail et mot de passe)."))
         self.ids = identifiants
         self.racine = (identifiants.url or URL_PAR_DEFAUT).rstrip("/")
+        self.manager = (urlsplit(self.racine).hostname or "").startswith("managerapi.")
+        self.colonnes = list(COLONNES)
         self.delai = delai
         self._jwt = ""
         self._jwt_expire = 0.0
@@ -71,7 +76,9 @@ class ClientMosyle:
                    "accessToken": self.ids.jeton_acces}
         if jwt:
             entetes["Authorization"] = jwt if jwt.lower().startswith("bearer ") else f"Bearer {jwt}"
-        donnees = json.dumps({"accessToken": self.ids.jeton_acces, **corps}).encode()
+        if self.manager:
+            corps = {"accessToken": self.ids.jeton_acces, **corps}
+        donnees = json.dumps(corps).encode()
         req = Request(f"{self.racine}/{chemin.lstrip('/')}", data=donnees, headers=entetes, method="POST")
         try:
             with urlopen(req, timeout=self.delai) as r:  # noqa: S310 (URL fixée par les réglages)
@@ -104,12 +111,29 @@ class ClientMosyle:
         return reponse
 
     # --- Opérations -------------------------------------------------------------------
+    def _lister(self, options):
+        if self.manager:
+            return self.operation("listdevices", {"options": options})
+        return self.operation("devices", {"operation": "list", "options": options})
+
+    def _page(self, systeme, page):
+        """Une page d'appareils, sans les colonnes que ce compte Mosyle ne connaît pas."""
+        options = {"os": systeme, "page": page, "page_size": TAILLE_PAGE}
+        reponse = self._lister({**options, "specific_columns": self.colonnes})
+        bloc, statut = _bloc(reponse)
+        if statut == "UNKNOWN_COLUMNS":
+            inconnues = bloc.get("unknown_columns") or []
+            restantes = [c for c in self.colonnes if c not in inconnues]
+            if restantes and len(restantes) < len(self.colonnes):
+                self.colonnes = restantes
+                reponse = self._lister({**options, "specific_columns": restantes})
+        return reponse
+
     def appareils(self, systeme):
         """Tous les appareils d'un système (mac, ios, tvos, visionos), page après page."""
         tous = []
         for page in range(1, PAGES_MAX + 1):
-            reponse = self.operation("listdevices", {"options": {
-                "os": systeme, "page": page, "page_size": TAILLE_PAGE, "specific_columns": COLONNES}})
+            reponse = self._page(systeme, page)
             bloc, statut = _bloc(reponse)
             if _erreur_element(reponse):
                 raise ErreurMosyle(_erreur_element(reponse))

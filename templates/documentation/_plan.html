@@ -1,0 +1,59 @@
+{% load espace i18n %}{% translate "Ajouter un chapitre" as ajout_chapitre %}{% translate "Ajouter une section" as ajout_section %}{% translate "Ajouter un titre" as ajout_titre %}
+<div data-plan-cadre{% if point %} data-point="{{ point }}"{% endif %}{% if nommer %} data-nommer{% endif %}>
+<section class="panneau">
+  <form method="post" data-plan>{% csrf_token %}
+    <div class="plan-tete">
+      <p>{% translate "Cliquez sur un nom pour le changer. Les flèches ou la poignée déplacent, + ajoute un niveau en dessous." %}</p>
+      <button class="bouton bouton--principal" name="geste" value="ajouter:partie">{% icone 'plus' 16 %} {% translate "Ajouter une partie" %}</button>
+    </div>
+    <div class="plan-arbre">
+    {% for p in arbre %}
+      <div class="plan-ligne plan-ligne--partie" id="l-partie-{{ p.partie.id }}" data-niveau="partie" data-id="{{ p.partie.id }}">
+        <span class="plan-poignee" draggable="true" aria-hidden="true">{% icone 'poignee' 16 %}</span>
+        <span class="plan-corps"><textarea class="plan-nom" rows="1" maxlength="60" data-renommer="partie:{{ p.partie.id }}" aria-label="{% translate 'Partie' %}">{{ p.partie.nom }}</textarea></span>
+        {% include "documentation/_plan_actions.html" with niveau="partie" id=p.partie.id nom=p.partie.nom sous="chapitre" ajout=ajout_chapitre confirmer=1 %}
+      </div>
+      {% for c in p.chapitres %}
+      <div class="plan-ligne plan-ligne--chapitre" id="l-chapitre-{{ c.chapitre.id }}" data-niveau="chapitre" data-id="{{ c.chapitre.id }}">
+        <span class="plan-poignee" draggable="true" aria-hidden="true">{% icone 'poignee' 16 %}</span>
+        <span class="plan-corps"><textarea class="plan-nom" rows="1" maxlength="120" data-renommer="chapitre:{{ c.chapitre.id }}" aria-label="{% translate 'Chapitre' %}">{{ c.chapitre.nom }}</textarea>
+          {% if c.directe %}{% include "documentation/_plan_section.html" with s=c.directe.section %}{% endif %}</span>
+        {% include "documentation/_plan_actions.html" with niveau="chapitre" id=c.chapitre.id nom=c.chapitre.nom sous="section" ajout=ajout_section confirmer=c.nb|default:c.chapitre.rempli %}
+      </div>
+      {% if c.directe %}{% include "documentation/_plan_titres.html" with l=c.directe %}{% endif %}
+      {% for l in c.sections %}{% with s=l.section %}
+      <div class="plan-ligne plan-ligne--section" id="l-section-{{ s.pk }}" data-niveau="section" data-id="{{ s.pk }}">
+        <span class="plan-poignee" draggable="true" aria-hidden="true">{% icone 'poignee' 16 %}</span>
+        <span class="plan-corps"><textarea class="plan-nom" rows="1" maxlength="120" data-renommer="section:{{ s.pk }}" aria-label="{% translate 'Section' %}">{{ s.titre }}</textarea>
+          {% include "documentation/_plan_section.html" %}</span>
+        {% include "documentation/_plan_actions.html" with niveau="section" id=s.pk nom=s.titre sous="titre" ajout=ajout_titre confirmer=s.contenu|yesno:"1," %}
+      </div>
+      {% include "documentation/_plan_titres.html" %}{% endwith %}{% endfor %}
+      {% endfor %}
+    {% empty %}<p class="vide">{% translate "Ce plan est vide. Ajoutez une partie, ou un chapitre prêt à l'emploi ci-dessous." %}</p>
+    {% endfor %}
+    </div>
+  </form>
+  <form method="post" class="plan-bloc" data-plan>{% csrf_token %}
+    <h3>{% translate "Ajouter un chapitre prêt à l'emploi" %}</h3>
+    <div class="ligne-saisie">
+      <select class="champ" name="bloc" aria-label="{% translate 'Chapitre type' %}">{% for code, libelle in blocs %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select>
+      <span class="grandit"><input class="champ" name="bloc_nom" maxlength="80" list="plan-noms" placeholder="{% translate 'Nom du site, du service, du logiciel…' %}" aria-label="{% translate 'Nom' %}"></span>
+      <datalist id="plan-noms">{% for x in sites %}<option value="{{ x.nom }}">{% endfor %}</datalist>
+      {% if arbre|length > 1 %}<select class="champ" name="bloc_partie" aria-label="{% translate 'Partie' %}">{% for p in arbre %}<option value="{{ p.partie.id }}"{% if forloop.last %} selected{% endif %}>{{ p.partie.nom }}</option>{% endfor %}</select>{% endif %}
+      <button class="bouton" name="geste" value="bloc">{% icone 'plus' 16 %} {% translate "Ajouter" %}</button>
+    </div>
+    <p class="petit discret">{% translate "Un second site ou service se range à la suite du premier ; les autres chapitres vont à la fin de la partie choisie." %}</p>
+  </form>
+</section>
+{% if corbeille %}<section class="panneau plan-corbeille">
+  <div class="panneau-tete"><h2>{% icone 'corbeille' 16 %} {% translate "Corbeille" %}</h2><span class="petit discret">{% translate "Textes retirés du plan, absents du PDF" %}</span></div>
+  <form method="post" data-plan>{% csrf_token %}<ul class="liste">
+    {% for x in corbeille %}<li><div class="corps"><div class="titre">{{ x.intitule }}</div>
+      <div class="meta">{{ x.partie }} › {{ x.chapitre }} · {% blocktranslate with quand=x.supprimee_le|relatif %}supprimé {{ quand }}{% endblocktranslate %}{% if x.supprimee_par %} {% blocktranslate with nom=x.supprimee_par|personne %}par {{ nom }}{% endblocktranslate %}{% endif %}</div>
+      <details class="petit"><summary>{% translate "Lire le texte" %}</summary><pre class="plan-texte">{{ x.contenu }}</pre></details></div>
+      <span class="boutons"><button class="bouton bouton--petit" name="geste" value="restaurer::{{ x.pk }}">{% translate "Remettre" %}</button>
+      <button class="bouton bouton--petit bouton--discret bouton--danger" name="geste" value="effacer::{{ x.pk }}" data-plan-confirmer="{% translate 'Effacer ce texte définitivement ?' %}">{% translate "Effacer" %}</button></span></li>{% endfor %}
+  </ul></form>
+</section>{% endif %}
+</div>

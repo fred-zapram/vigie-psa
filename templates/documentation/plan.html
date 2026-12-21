@@ -1,0 +1,30 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with nom=client.nom %}Plan · {{ nom }}{% endblocktranslate %}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documentation/_entete.html" with onglet="plan" %}
+<div class="plan-grille">
+  {% include "documentation/_plan.html" %}
+  <aside class="pile" data-plan-cote>
+    <section class="panneau"><div class="panneau-tete"><h2>{% translate "Modèle" %}</h2></div>
+      <div class="panneau-corps">
+        <p>{% if doc.modele %}{% blocktranslate with nom=doc.modele.nom %}Ce plan est parti du modèle « {{ nom }} ».{% endblocktranslate %}{% else %}{% translate "Ce plan ne suit aucun modèle." %}{% endif %} {% translate "Vos changements ne concernent que ce client." %}</p>
+        {% if manquantes %}<details class="plan-volet"><summary>{% blocktranslate count n=manquantes|length %}{{ n }} section du modèle absente d'ici{% plural %}{{ n }} sections du modèle absentes d'ici{% endblocktranslate %}</summary>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="completer">
+            {% for s in manquantes %}<label class="doc-case"><input type="checkbox" class="case" name="section" value="{{ s.pk }}"> <span>{{ s.intitule }}<span class="petit discret"> · {{ s.partie }}</span></span></label>{% endfor %}
+            <button class="bouton bouton--petit">{% translate "Ajouter les sections cochées" %}</button></form></details>{% endif %}
+        {% if modeles %}<details class="plan-volet"><summary>{% translate "Changer de modèle" %}</summary>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="modele">
+            <p class="petit discret">{% translate "Les textes rédigés sont gardés : ils rejoignent la section équivalente, sinon la fin du plan. Les sections vides et vos changements de plan sont remplacés." %}</p>
+            <select class="champ" name="modele" aria-label="{% translate 'Modèle' %}">{% for m in modeles %}<option value="{{ m.pk }}"{% if m == doc.modele %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select>
+            <button class="bouton bouton--petit" data-confirmer="{% translate 'Remplacer le plan de ce client ?' %}">{% translate "Remplacer le plan" %}</button></form></details>{% endif %}
+        <details class="plan-volet"><summary>{% translate "En faire un modèle" %}</summary>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="enregistrer_modele">
+            <p class="petit discret">{% translate "Le modèle reprend les noms du plan et les trames, jamais les textes du client. Vérifiez qu'aucun nom ne désigne ce client." %}</p>
+            <input class="champ" name="nom" maxlength="80" required placeholder="{% translate 'Nom du modèle' %}" aria-label="{% translate 'Nom du modèle' %}">
+            <button class="bouton bouton--petit">{% translate "Créer le modèle" %}</button></form></details>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

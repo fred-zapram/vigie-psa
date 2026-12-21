@@ -16,9 +16,9 @@ class Mosyle(Connecteur):
                    "utilisateur, dernier contact."))
     icone = "ordinateur"
     site = "https://mosyle.com"
-    aide = (_("Dans Mosyle Business : Organisation › API Integration, activer l'API et créer un jeton d'accès. "
-            "L'API exige aussi l'e-mail et le mot de passe d'un administrateur Mosyle (sans double "
-            "authentification) : créez un administrateur dédié « Vigie PSA » en lecture seule. "
+    aide = (_("Dans Mosyle Business : Organization › API Integration › Add new token (le jeton n'est montré "
+            "qu'une fois). L'API exige aussi l'e-mail et le mot de passe d'un administrateur Mosyle, sans "
+            "code à usage unique : créez un administrateur dédié « Vigie PSA » aux droits limités. "
             "Sur la fiche d'un client, « Relier à Mosyle » choisit entre ce compte de votre société (appareils "
             "étiquetés du code client) et un compte Mosyle propre au client (identifiants dans son coffre 1Password)."))
     module = "support"
@@ -30,7 +30,7 @@ class Mosyle(Connecteur):
     )
     secrets = (
         Secret("jeton", _("Jeton d'accès (accessToken)"), obligatoire=False,
-               aide=_("Organisation › API Integration de la console Mosyle.")),
+               aide=_("Organization › API Integration de la console Mosyle.")),
         Secret("mot_de_passe", _("Mot de passe de l'administrateur Mosyle"), obligatoire=False),
     )
     synchros = (
