@@ -503,7 +503,7 @@ def _frequence(valeur):
     if not texte:
         return None
     if texte.isdigit():
-        # Clés de la liste de Contrat Plus, vérifiées sur les dates des lignes des contrats Spexi
+        # Clés de la liste de Contrat Plus, vérifiées sur les dates des lignes des contrats d'un prestataire
         # (0 : non renseignée).
         return {4: 1, 5: 3, 6: 6, 7: 12}.get(int(texte))
     for debut, mois in (("mens", 1), ("month", 1), ("trim", 3), ("quart", 3), ("sem", 6), ("ann", 12),

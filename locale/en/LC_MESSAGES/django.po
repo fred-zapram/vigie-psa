@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 10:02+0100\n"
+"POT-Creation-Date: 2026-12-21 21:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2104,6 +2104,1086 @@ msgstr "Final version (no watermark)"
 msgid "Garder les sections vides"
 msgstr "Keep empty sections"
 
+msgid "Conseillé pour"
+msgstr "Recommended for"
+
+msgid ""
+"Proposé d'office quand on commence la documentation d'un client de ce type."
+msgstr "Offered first when you start documenting a client of this type."
+
+msgid "Proposer ce modèle pour les nouveaux clients"
+msgstr "Offer this template for new clients"
+
+msgid "Trame"
+msgstr "Starter text"
+
+msgid "Une courte indication, affichée au rédacteur et dans le plan."
+msgstr "A short hint, shown to the writer and in the outline."
+
+msgid ""
+"Texte de départ en Markdown, inséré par « Insérer la trame ». « ## » fait un "
+"titre, [[texte]] une zone à compléter."
+msgstr ""
+"Starter text in Markdown, inserted with “Insert starter text”. “##” makes a "
+"heading, [[text]] marks a gap to fill in."
+
+msgid "Complète"
+msgstr "Complete"
+
+msgid "PME infogérée"
+msgstr "Managed SMB"
+
+msgid ""
+"Philosophie, documentation d'état et procédures : le plan complet d'une PME "
+"infogérée."
+msgstr ""
+"Philosophy, current state and procedures: the full outline for an SMB under "
+"managed services."
+
+msgid "Philosophie"
+msgstr "Philosophy"
+
+msgid "Règles et objectifs IT"
+msgstr "IT rules and goals"
+
+msgid "Vision globale"
+msgstr "Overall vision"
+
+msgid "Ce que l'informatique doit permettre au client"
+msgstr "What IT must enable for the client"
+
+msgid "Règles de documentation"
+msgstr "Documentation rules"
+
+msgid "Qui met à jour, quand, avec quelle diffusion"
+msgstr "Who updates it, when, and who may read it"
+
+msgid "Régulations et normes"
+msgstr "Regulations and standards"
+
+msgid "RGPD, obligations du métier, exigences d'assurance"
+msgstr "GDPR, industry obligations, insurance requirements"
+
+msgid "Règles et conventions de nommage applicables"
+msgstr "Naming rules and conventions"
+
+msgid "Postes, comptes, groupes, équipements"
+msgstr "Workstations, accounts, groups, equipment"
+
+msgid "Politique de sécurité SI"
+msgstr "IT security policy"
+
+msgid "Mots de passe, double authentification, mises à jour"
+msgstr "Passwords, two-factor authentication, updates"
+
+msgid "Informations globales"
+msgstr "General information"
+
+msgid "Identité, sites, contrat, remplis depuis la fiche client"
+msgstr "Identity, sites and contract, filled in from the client record"
+
+msgid "Contacts et prestataires"
+msgstr "Contacts and providers"
+
+msgid ""
+"Opérateur, éditeurs, téléphonie, qui appeler et avec quel numéro de contrat"
+msgstr ""
+"Carrier, software vendors, phone system: who to call and with which contract "
+"number"
+
+msgid "Journal des décisions"
+msgstr "Decision log"
+
+msgid "Date, choix fait, raison"
+msgstr "Date, choice made, reason"
+
+msgid "Documentation d'état"
+msgstr "Current state"
+
+msgid "Services cloud"
+msgstr "Cloud services"
+
+msgid "Microsoft 365 / Google Workspace"
+msgstr "Microsoft 365 / Google Workspace"
+
+msgid "Domaine, licences, réglages notables"
+msgstr "Domain, licenses, notable settings"
+
+msgid "Solution MDM"
+msgstr "MDM solution"
+
+msgid "Serveur, profils, groupes d'appareils"
+msgstr "Server, profiles, device groups"
+
+msgid "Apple Business Manager"
+msgstr "Apple Business Manager"
+
+msgid "Organisation, jetons, dates de renouvellement"
+msgstr "Organization, tokens, renewal dates"
+
+msgid "Apple Push Notification Services"
+msgstr "Apple Push Notification Services"
+
+msgid "Compte Apple et expiration du certificat"
+msgstr "Apple Account and certificate expiry"
+
+msgid "Site principal"
+msgstr "Main site"
+
+msgid "Infrastructure réseau"
+msgstr "Network infrastructure"
+
+msgid "Accès Internet, adressage, Wi-Fi"
+msgstr "Internet access, addressing, Wi-Fi"
+
+msgid "Serveurs"
+msgstr "Servers"
+
+msgid "Rôle, adresse, accès"
+msgstr "Role, address, access"
+
+msgid "Imprimantes"
+msgstr "Printers"
+
+msgid "Modèle, emplacement, adresse, pilote"
+msgstr "Model, location, address, driver"
+
+msgid "Configurations standardisées"
+msgstr "Standard configurations"
+
+msgid "Poste type, logiciels de base"
+msgstr "Standard workstation, base software"
+
+msgid "Sauvegardes"
+msgstr "Backups"
+
+msgid "Quoi, où, fréquence, conservation, dernier test de restauration"
+msgstr "What, where, how often, retention, last restore test"
+
+msgid "Procédures"
+msgstr "Procedures"
+
+msgid "Procédures opérationnelles"
+msgstr "Operating procedures"
+
+msgid "Gestion des identités"
+msgstr "Identity management"
+
+msgid "Gestion des terminaux"
+msgstr "Device management"
+
+msgid "Préparer, remplacer, effacer un appareil"
+msgstr "Prepare, replace, wipe a device"
+
+msgid "Gestion des applications"
+msgstr "Application management"
+
+msgid "Installer, mettre à jour, retirer"
+msgstr "Install, update, remove"
+
+msgid "Dépannage"
+msgstr "Troubleshooting"
+
+msgid "Pannes déjà vues chez ce client et leur solution"
+msgstr "Failures already seen at this client and how they were fixed"
+
+msgid "Mémos"
+msgstr "Reference notes"
+
+msgid "Comptes de services"
+msgstr "Service accounts"
+
+msgid "Usage de chaque compte et référence 1Password"
+msgstr "What each account is for and its 1Password reference"
+
+msgid "Gestion des désastres"
+msgstr "Disaster management"
+
+msgid "Scénarios, reprise, contacts d'urgence"
+msgstr "Scenarios, recovery, emergency contacts"
+
+msgid "Reste à faire"
+msgstr "To do"
+
+msgid "Actions ouvertes, par priorité"
+msgstr "Open actions, by priority"
+
+msgid "Essentielle"
+msgstr "Essential"
+
+msgid "TPE, association, moins de 10 postes"
+msgstr "Very small business, nonprofit, fewer than 10 workstations"
+
+msgid "Une version courte, pour dépanner le client sans le connaître."
+msgstr "A short version, to support the client without knowing them."
+
+msgid "Le client"
+msgstr "The client"
+
+msgid "Fiche du client"
+msgstr "Client record"
+
+msgid "Identité, adresse, horaires, remplis depuis la fiche"
+msgstr "Identity, address, opening hours, filled in from the record"
+
+msgid "Qui décide, qui appeler, opérateur, éditeurs"
+msgstr "Who decides, who to call, carrier, software vendors"
+
+msgid "Contrat et engagements"
+msgstr "Contract and commitments"
+
+msgid "Ce qui est couvert, délais"
+msgstr "What is covered, response times"
+
+msgid "Ce qui est en place"
+msgstr "What is in place"
+
+msgid "Internet et Wi-Fi"
+msgstr "Internet and Wi-Fi"
+
+msgid "Opérateur, box, réseaux, clés en référence 1Password"
+msgstr "Carrier, router, networks, keys as 1Password references"
+
+msgid "Postes et périphériques"
+msgstr "Workstations and peripherals"
+
+msgid "Postes, imprimantes, matériel réseau"
+msgstr "Workstations, printers, network equipment"
+
+msgid "Messagerie et comptes"
+msgstr "Email and accounts"
+
+msgid "Domaine, boîtes, licences, administrateurs"
+msgstr "Domain, mailboxes, licenses, administrators"
+
+msgid "Logiciels métier"
+msgstr "Business software"
+
+msgid "Éditeur, version, licence, support"
+msgstr "Vendor, version, license, support"
+
+msgid "Quoi, où, fréquence, dernier test"
+msgstr "What, where, how often, last test"
+
+msgid "Au quotidien"
+msgstr "Day to day"
+
+msgid "Arrivée et départ d'une personne"
+msgstr "Someone joins or leaves"
+
+msgid "La liste des gestes, dans l'ordre"
+msgstr "The list of steps, in order"
+
+msgid "Pannes fréquentes"
+msgstr "Common failures"
+
+msgid "Symptôme et solution"
+msgstr "Symptom and solution"
+
+msgid "En cas d'urgence"
+msgstr "In an emergency"
+
+msgid "Panne totale, vol, rançongiciel : premiers gestes"
+msgstr "Total outage, theft, ransomware: first steps"
+
+msgid "Foyer, indépendant à domicile"
+msgstr "Household, self-employed at home"
+
+msgid ""
+"Un carnet de la maison en mots simples, que le client peut lire lui-même."
+msgstr "A home notebook in plain words that the client can read on their own."
+
+msgid "La maison"
+msgstr "The home"
+
+msgid "Personnes et appareils"
+msgstr "People and devices"
+
+msgid "Qui utilise quoi, modèle, année"
+msgstr "Who uses what, model, year"
+
+msgid "Opérateur, emplacement de la box, nom du réseau"
+msgstr "Carrier, router location, network name"
+
+msgid "Imprimante, télévision et objets connectés"
+msgstr "Printer, television and connected devices"
+
+msgid "Comment ils sont reliés"
+msgstr "How they are connected"
+
+msgid "Comptes et données"
+msgstr "Accounts and data"
+
+msgid "Comptes et abonnements"
+msgstr "Accounts and subscriptions"
+
+msgid "Apple, Google, Microsoft, antivirus, dates d'échéance"
+msgstr "Apple, Google, Microsoft, antivirus, due dates"
+
+msgid "Mots de passe"
+msgstr "Passwords"
+
+msgid "Où ils sont rangés, qui peut les récupérer"
+msgstr "Where they are kept, who can recover them"
+
+msgid "Photos et sauvegardes"
+msgstr "Photos and backups"
+
+msgid "Où elles sont, comment les retrouver"
+msgstr "Where they are, how to find them again"
+
+msgid "Partage familial et contrôle parental"
+msgstr "Family sharing and parental controls"
+
+msgid "Réglages choisis"
+msgstr "Chosen settings"
+
+msgid "Aide"
+msgstr "Help"
+
+msgid "Interventions et réglages faits"
+msgstr "Service visits and settings made"
+
+msgid "Date, ce qui a changé"
+msgstr "Date, what changed"
+
+msgid "Gestes simples"
+msgstr "Simple steps"
+
+msgid "Redémarrer la box, changer une cartouche, reconnaître une arnaque"
+msgstr "Restart the router, change a cartridge, spot a scam"
+
+msgid "Personne de confiance"
+msgstr "Trusted person"
+
+msgid "Qui prévenir, accès en cas d'absence"
+msgstr "Who to notify, access if the client is away"
+
+msgid "SI hébergé"
+msgstr "Hosted IT system"
+
+msgid "Client avec serveurs et services auto-hébergés"
+msgstr "Client with self-hosted servers and services"
+
+msgid ""
+"Serveurs et services auto-hébergés, avec une fiche identique par service."
+msgstr ""
+"Self-hosted servers and services, with the same record for each service."
+
+msgid "Principes"
+msgstr "Principles"
+
+msgid "Objectifs et principes"
+msgstr "Goals and principles"
+
+msgid "But de l'infrastructure"
+msgstr "Purpose of the infrastructure"
+
+msgid "Principes d'architecture"
+msgstr "Architecture principles"
+
+msgid "Règles suivies à chaque choix"
+msgstr "Rules followed for every choice"
+
+msgid "Versions, diffusion, mise à jour"
+msgstr "Versions, distribution, updates"
+
+msgid "Nommage et adressage"
+msgstr "Naming and addressing"
+
+msgid "Domaines"
+msgstr "Domains"
+
+msgid "Bureau d'enregistrement, DNS, échéances"
+msgstr "Registrar, DNS, due dates"
+
+msgid "Plan d'adressage"
+msgstr "Addressing plan"
+
+msgid "Réseaux et adresses réservées"
+msgstr "Networks and reserved addresses"
+
+msgid "Noms publics"
+msgstr "Public names"
+
+msgid "Nom, service, destination"
+msgstr "Name, service, destination"
+
+msgid "Politique de sécurité du SI"
+msgstr "Information system security policy"
+
+msgid "Cloisonnement réseau"
+msgstr "Network segmentation"
+
+msgid "Zones et flux permis"
+msgstr "Zones and allowed flows"
+
+msgid "Exposition sur Internet"
+msgstr "Internet exposure"
+
+msgid "Ce qui est visible de l'extérieur"
+msgstr "What is visible from outside"
+
+msgid "Gestion des secrets"
+msgstr "Secrets management"
+
+msgid "Coffre, accès, renouvellement"
+msgstr "Vault, access, renewal"
+
+msgid "Mises à jour"
+msgstr "Updates"
+
+msgid "Rythme et responsable"
+msgstr "Schedule and owner"
+
+msgid "Date, choix, raison"
+msgstr "Date, choice, reason"
+
+msgid "Architecture"
+msgstr "Architecture"
+
+msgid "Architecture générale"
+msgstr "General architecture"
+
+msgid "Schéma général"
+msgstr "Overall diagram"
+
+msgid "Vue d'ensemble en une page"
+msgstr "One-page overview"
+
+msgid "Parcours d'une requête"
+msgstr "Path of a request"
+
+msgid "D'Internet jusqu'au service"
+msgstr "From the Internet to the service"
+
+msgid "Réseau"
+msgstr "Network"
+
+msgid "Accès Internet"
+msgstr "Internet access"
+
+msgid "Lien, adresse, secours"
+msgstr "Link, address, failover"
+
+msgid "Passerelle et VLAN"
+msgstr "Gateway and VLANs"
+
+msgid "Matériel, réseaux"
+msgstr "Equipment, networks"
+
+msgid "Pare-feu"
+msgstr "Firewall"
+
+msgid "Règles et raison de chacune"
+msgstr "Rules and the reason for each"
+
+msgid "Virtualisation"
+msgstr "Virtualization"
+
+msgid "Matériel et stockage"
+msgstr "Hardware and storage"
+
+msgid "Serveur, disques, capacité"
+msgstr "Server, disks, capacity"
+
+msgid "Machines et conteneurs"
+msgstr "Machines and containers"
+
+msgid "Nom, rôle, ressources"
+msgstr "Name, role, resources"
+
+msgid "Supervision"
+msgstr "Monitoring"
+
+msgid "Ce qui est surveillé, qui reçoit l'alerte"
+msgstr "What is monitored, who receives the alert"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Service : à nommer"
+msgstr "Service: to be named"
+
+msgid "Fiche"
+msgstr "Record"
+
+msgid "Hébergement, adresse, version, ressources"
+msgstr "Hosting, address, version, resources"
+
+msgid "Fonctionnalités"
+msgstr "Features"
+
+msgid "À quoi il sert, pour qui"
+msgstr "What it does, for whom"
+
+msgid "Architecture et fichiers"
+msgstr "Architecture and files"
+
+msgid "Composants, configuration, données"
+msgstr "Components, configuration, data"
+
+msgid "Intégration"
+msgstr "Integration"
+
+msgid "Proxy, DNS, connexion unique"
+msgstr "Proxy, DNS, single sign-on"
+
+msgid "Comptes et réglages"
+msgstr "Accounts and settings"
+
+msgid "Administrateurs, paramètres notables"
+msgstr "Administrators, notable parameters"
+
+msgid "Sauvegarde et mise à jour"
+msgstr "Backup and updates"
+
+msgid "Quoi sauvegarder, comment monter de version"
+msgstr "What to back up, how to upgrade"
+
+msgid "Services à venir"
+msgstr "Upcoming services"
+
+msgid "Feuille de route"
+msgstr "Roadmap"
+
+msgid "Exploitation"
+msgstr "Operations"
+
+msgid "Accès d'administration"
+msgstr "Administration access"
+
+msgid "Chemins d'accès et accès de secours"
+msgstr "Access paths and emergency access"
+
+msgid "Procédures courantes"
+msgstr "Routine procedures"
+
+msgid "Publier un service"
+msgstr "Publish a service"
+
+msgid "Étapes et contrôles"
+msgstr "Steps and checks"
+
+msgid "Arrêt et redémarrage"
+msgstr "Shutdown and restart"
+
+msgid "Ordre à respecter"
+msgstr "Order to follow"
+
+msgid "Contrôles de santé"
+msgstr "Health checks"
+
+msgid "Ce qu'on vérifie et comment"
+msgstr "What is checked and how"
+
+msgid "Symptôme, cause, solution, en signalant les cas vécus"
+msgstr "Symptom, cause, solution, flagging the cases already seen"
+
+msgid "Sauvegarde et reprise"
+msgstr "Backup and recovery"
+
+msgid "Tâches planifiées"
+msgstr "Scheduled tasks"
+
+msgid "Quoi, quand, conservation"
+msgstr "What, when, retention"
+
+msgid "Copie hors site"
+msgstr "Offsite copy"
+
+msgid "Où et comment"
+msgstr "Where and how"
+
+msgid "Tests de restauration"
+msgstr "Restore tests"
+
+msgid "Date et résultat"
+msgstr "Date and result"
+
+msgid "Scénarios de reprise"
+msgstr "Recovery scenarios"
+
+msgid "Panne, vol, rançongiciel"
+msgstr "Failure, theft, ransomware"
+
+msgid "Flux réseau, fichiers de configuration, comptes externes"
+msgstr "Network flows, configuration files, external accounts"
+
+msgid "Par priorité"
+msgstr "By priority"
+
+msgid "Infogérance par fiches"
+msgstr "Managed services by records"
+
+msgid "PME suivie par plusieurs techniciens"
+msgstr "SMB looked after by several technicians"
+
+msgid "Une fiche par sujet technique, pratique à plusieurs techniciens."
+msgstr ""
+"One record per technical topic, handy when several technicians are involved."
+
+msgid "Synthèse du site"
+msgstr "Site summary"
+
+msgid "Adresse, horaires, accès aux locaux, nombre de postes"
+msgstr "Address, opening hours, access to the premises, number of workstations"
+
+msgid "Contacts"
+msgstr "Contacts"
+
+msgid "Décideur, référent sur place, comptabilité"
+msgstr "Decision maker, on-site contact, accounting"
+
+msgid "Fournisseurs"
+msgstr "Suppliers"
+
+msgid "Contrat, support, numéro de client"
+msgstr "Contract, support, client number"
+
+msgid "Périmètre, délais, préférences"
+msgstr "Coverage, response times, preferences"
+
+msgid "Réseau et matériel"
+msgstr "Network and hardware"
+
+msgid "Opérateur, adresse IP, secours"
+msgstr "Carrier, IP address, failover"
+
+msgid "Réseau local et VLAN"
+msgstr "Local network and VLANs"
+
+msgid "Commutateurs, adressage"
+msgstr "Switches, addressing"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Bornes, réseaux, accès invités"
+msgstr "Access points, networks, guest access"
+
+msgid "Serveurs et virtualisation"
+msgstr "Servers and virtualization"
+
+msgid "Hôtes, machines, rôles"
+msgstr "Hosts, machines, roles"
+
+msgid "Téléphonie"
+msgstr "Phone system"
+
+msgid "Opérateur, standard, numéros"
+msgstr "Carrier, switchboard, numbers"
+
+msgid "Impression"
+msgstr "Printing"
+
+msgid "Imprimantes, files, contrat de maintenance"
+msgstr "Printers, queues, maintenance contract"
+
+msgid "Annuaire"
+msgstr "Directory"
+
+msgid "Domaine, groupes, règles"
+msgstr "Domain, groups, rules"
+
+msgid "Messagerie"
+msgstr "Email"
+
+msgid "Domaine, filtrage, boîtes partagées"
+msgstr "Domain, filtering, shared mailboxes"
+
+msgid "Partages de fichiers"
+msgstr "File shares"
+
+msgid "Emplacement, droits, lecteurs"
+msgstr "Location, permissions, drives"
+
+msgid "Applications"
+msgstr "Applications"
+
+msgid "Éditeur, version, responsable"
+msgstr "Vendor, version, owner"
+
+msgid "Licences"
+msgstr "Licenses"
+
+msgid "Nombre, échéance"
+msgstr "Number, due date"
+
+msgid "Accès distant"
+msgstr "Remote access"
+
+msgid "VPN, prise en main"
+msgstr "VPN, remote control"
+
+msgid "Sécurité"
+msgstr "Security"
+
+msgid "Pare-feu, antivirus, règles de mots de passe"
+msgstr "Firewall, antivirus, password rules"
+
+msgid "Sauvegarde"
+msgstr "Backup"
+
+msgid "Tâches, conservation, tests"
+msgstr "Jobs, retention, tests"
+
+msgid "Modes opératoires"
+msgstr "How-to guides"
+
+msgid "Arrivée d'un salarié"
+msgstr "New employee joins"
+
+msgid "Liste à cocher"
+msgstr "Checklist"
+
+msgid "Départ d'un salarié"
+msgstr "Employee leaves"
+
+msgid "Nouveau poste"
+msgstr "New computer"
+
+msgid "Demandes de changement"
+msgstr "Change requests"
+
+msgid "Demande, accord, date"
+msgstr "Request, approval, date"
+
+msgid "Projets"
+msgstr "Projects"
+
+msgid "En cours et archivés"
+msgstr "In progress and archived"
+
+msgid "Cartographie et sécurité"
+msgstr "Mapping and security"
+
+msgid "Client soumis à des exigences : santé, collectivité, assurance"
+msgstr ""
+"Client with specific requirements: healthcare, local government, insurance"
+
+msgid ""
+"Les six vues de la cartographie de l'ANSSI et un volet sécurité, pour un "
+"audit ou une assurance."
+msgstr ""
+"The six views of the ANSSI mapping guide plus a security part, for an audit "
+"or an insurer."
+
+msgid "Vision métier"
+msgstr "Business view"
+
+msgid "Écosystème"
+msgstr "Ecosystem"
+
+msgid "Partenaires, sous-traitants et liens avec le SI"
+msgstr "Partners, subcontractors and their links with the IT system"
+
+msgid "Métier"
+msgstr "Business"
+
+msgid "Processus essentiels"
+msgstr "Essential processes"
+
+msgid "Ce qui ne doit pas s'arrêter"
+msgstr "What must not stop"
+
+msgid "Informations sensibles"
+msgstr "Sensitive information"
+
+msgid "Lesquelles, où, pour qui"
+msgstr "Which, where, for whom"
+
+msgid "Vision applicative"
+msgstr "Application view"
+
+msgid "Inventaire"
+msgstr "Inventory"
+
+msgid "Responsable, éditeur, criticité"
+msgstr "Owner, vendor, criticality"
+
+msgid "Flux entre applications"
+msgstr "Flows between applications"
+
+msgid "Qui échange quoi"
+msgstr "Who exchanges what"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Annuaires et domaines"
+msgstr "Directories and domains"
+
+msgid "Domaines, zones d'administration"
+msgstr "Domains, administration zones"
+
+msgid "Comptes à privilèges"
+msgstr "Privileged accounts"
+
+msgid "Titulaires et revue des accès"
+msgstr "Holders and access review"
+
+msgid "Vision infrastructure"
+msgstr "Infrastructure view"
+
+msgid "Infrastructures logiques"
+msgstr "Logical infrastructure"
+
+msgid "Réseaux et sous-réseaux"
+msgstr "Networks and subnets"
+
+msgid "Adressage, passerelles"
+msgstr "Addressing, gateways"
+
+msgid "Équipements de sécurité"
+msgstr "Security equipment"
+
+msgid "Pare-feu, filtrage"
+msgstr "Firewall, filtering"
+
+msgid "Serveurs logiques"
+msgstr "Logical servers"
+
+msgid "Rôle, système"
+msgstr "Role, system"
+
+msgid "Infrastructures physiques"
+msgstr "Physical infrastructure"
+
+msgid "Sites et locaux"
+msgstr "Sites and premises"
+
+msgid "Baies, contrôle d'accès"
+msgstr "Racks, access control"
+
+msgid "Matériels"
+msgstr "Hardware"
+
+msgid "Serveurs, postes, stockage, téléphones"
+msgstr "Servers, workstations, storage, phones"
+
+msgid "Politique de sécurité"
+msgstr "Security policy"
+
+msgid "Règles applicables à tous"
+msgstr "Rules that apply to everyone"
+
+msgid "Gestion des accès"
+msgstr "Access management"
+
+msgid "Attribution, retrait, double authentification"
+msgstr "Granting, revoking, two-factor authentication"
+
+msgid "Mises à jour et vulnérabilités"
+msgstr "Updates and vulnerabilities"
+
+msgid "Rythme, suivi"
+msgstr "Schedule, follow-up"
+
+msgid "Copie déconnectée, tests"
+msgstr "Offline copy, tests"
+
+msgid "Registre des traitements"
+msgstr "Record of processing activities"
+
+msgid "Données personnelles, durée, base légale"
+msgstr "Personal data, retention, legal basis"
+
+msgid "Réaction"
+msgstr "Response"
+
+msgid "Incident de sécurité"
+msgstr "Security incident"
+
+msgid "Premiers gestes"
+msgstr "First steps"
+
+msgid "Isoler, ne pas éteindre, noter"
+msgstr "Isolate, do not power off, take notes"
+
+msgid "Qui prévenir"
+msgstr "Who to notify"
+
+msgid "Direction, assurance, autorités, clients"
+msgstr "Management, insurer, authorities, clients"
+
+msgid "Journal des incidents"
+msgstr "Incident log"
+
+msgid "Date, impact, suite donnée"
+msgstr "Date, impact, follow-up"
+
+msgid "Continuité et reprise"
+msgstr "Continuity and recovery"
+
+msgid "Priorités, délais, scénarios"
+msgstr "Priorities, time limits, scenarios"
+
+msgid "Site supplémentaire"
+msgstr "Additional site"
+
+#, python-format
+msgid "Site : %(nom)s"
+msgstr "Site: %(nom)s"
+
+msgid "Service hébergé"
+msgstr "Hosted service"
+
+#, python-format
+msgid "Service : %(nom)s"
+msgstr "Service: %(nom)s"
+
+msgid "Application métier"
+msgstr "Business application"
+
+#, python-format
+msgid "Application : %(nom)s"
+msgstr "Application: %(nom)s"
+
+msgid "Usage et responsable"
+msgstr "Use and owner"
+
+msgid "Qui s'en sert, pour quoi"
+msgstr "Who uses it, for what"
+
+msgid "Éditeur et licence"
+msgstr "Vendor and license"
+
+msgid "Support, échéance"
+msgstr "Support, due date"
+
+msgid "Installation et accès"
+msgstr "Installation and access"
+
+msgid "Serveur, postes, comptes"
+msgstr "Server, workstations, accounts"
+
+msgid "Données à garder"
+msgstr "Data to keep"
+
+msgid "Fiche d'alerte"
+msgstr "Alert record"
+
+#, python-format
+msgid "Alerte : %(nom)s"
+msgstr "Alert: %(nom)s"
+
+msgid "Gravité"
+msgstr "Severity"
+
+msgid "Impact pour le client"
+msgstr "Impact on the client"
+
+msgid "Vérification"
+msgstr "Review"
+
+msgid "Est-ce une vraie panne ?"
+msgstr "Is it a real failure?"
+
+msgid "Pistes à suivre, dans l'ordre"
+msgstr "Leads to follow, in order"
+
+msgid "Solution"
+msgstr "Solution"
+
+msgid "Gestes qui règlent le problème"
+msgstr "Steps that fix the problem"
+
+msgid "Escalade"
+msgstr "Escalation"
+
+msgid "Qui appeler ensuite"
+msgstr "Who to call next"
+
+#, python-format
+msgid "Téléphonie : %(nom)s"
+msgstr "Phone system: %(nom)s"
+
+msgid "Opérateur et numéros"
+msgstr "Carrier and numbers"
+
+msgid "Contrat, numéros"
+msgstr "Contract, numbers"
+
+msgid "Standard et postes"
+msgstr "Switchboard and extensions"
+
+msgid "Matériel, accès"
+msgstr "Equipment, access"
+
+msgid "Renvois et horaires"
+msgstr "Forwarding and hours"
+
+msgid "Règles d'appel"
+msgstr "Call rules"
+
+msgid "Migration"
+msgstr "Migration"
+
+#, python-format
+msgid "Migration : %(nom)s"
+msgstr "Migration: %(nom)s"
+
+msgid "Situation de départ"
+msgstr "Starting point"
+
+msgid "Ce qui existe"
+msgstr "What exists"
+
+msgid "Étapes"
+msgstr "Steps"
+
+msgid "Ordre et dates"
+msgstr "Order and dates"
+
+msgid "Retour arrière"
+msgstr "Rollback"
+
+msgid "Comment annuler"
+msgstr "How to undo it"
+
+msgid "Bilan"
+msgstr "Review"
+
+msgid "Résultat et reste à faire"
+msgstr "Result and what is left to do"
+
+msgid "partie"
+msgstr "part"
+
+msgid "chapitre"
+msgstr "chapter"
+
+msgid "section"
+msgstr "section"
+
+msgid "ce qu'on y met"
+msgstr "what goes in it"
+
+msgid "pour qui"
+msgstr "who it is for"
+
+msgid "description"
+msgstr "description"
+
+msgid "conseillé pour"
+msgstr "recommended for"
+
+msgid "proposé"
+msgstr "offered"
+
+msgid "modèle de documentation"
+msgstr "documentation template"
+
+msgid "modèles de documentation"
+msgstr "documentation templates"
+
+msgid "section de modèle"
+msgstr "template section"
+
+msgid "sections de modèle"
+msgstr "template sections"
+
 msgid "diffusion (TLP)"
 msgstr "distribution (TLP)"
 
@@ -2122,6 +3202,21 @@ msgstr "modified on"
 #, python-format
 msgid "Documentation · %(client)s"
 msgstr "Documentation · %(client)s"
+
+msgid "trame"
+msgstr "starter text"
+
+msgid "supprimée le"
+msgstr "deleted on"
+
+msgid "supprimée par"
+msgstr "deleted by"
+
+msgid "section supprimée"
+msgstr "deleted section"
+
+msgid "sections supprimées"
+msgstr "deleted sections"
 
 msgid "Secret affiché"
 msgstr "Secret shown"
@@ -2165,6 +3260,39 @@ msgstr "1Password vault “%(nom)s” not found or not authorized for this token
 msgid "Élément « %(titre)s » introuvable dans le coffre « %(nom_coffre)s »."
 msgstr "Item “%(titre)s” not found in the “%(nom_coffre)s” vault."
 
+msgid "Cet élément n'est plus dans le plan. La page a été remise à jour."
+msgstr "This item is no longer in the outline. The page has been refreshed."
+
+msgid "Nouvelle partie"
+msgstr "New part"
+
+msgid "Nouveau chapitre"
+msgstr "New chapter"
+
+msgid "Nouvelle section"
+msgstr "New section"
+
+msgid "Nouveau titre"
+msgstr "New heading"
+
+msgid "à rédiger"
+msgstr "to be written"
+
+msgid "Geste inconnu."
+msgstr "Unknown action."
+
+msgid "Le nom ne peut pas être vide."
+msgstr "The name cannot be empty."
+
+msgid "Chapitre type inconnu."
+msgstr "Unknown ready-made chapter."
+
+msgid "à nommer"
+msgstr "to be named"
+
+msgid "Ce titre a changé entre-temps. La page a été remise à jour."
+msgstr "This heading has changed in the meantime. The page has been refreshed."
+
 msgid "Absent du coffre 1Password"
 msgstr "Missing from the 1Password vault"
 
@@ -2175,9 +3303,8 @@ msgstr "Section filled in from the client record."
 msgid "« %(intitule)s » enregistrée."
 msgstr "“%(intitule)s” saved."
 
-#, python-format
-msgid "Chapitre « Site : %(nom)s » ajouté."
-msgstr "“Site: %(nom)s” chapter added."
+msgid "Choisissez un modèle."
+msgstr "Choose a template."
 
 msgid "Réglages de la documentation enregistrés."
 msgstr "Documentation settings saved."
@@ -2221,6 +3348,54 @@ msgstr ""
 #, python-format
 msgid "Copie chiffrée déposée dans %(serveur)s : %(chemin)s"
 msgstr "Encrypted copy uploaded to %(serveur)s: %(chemin)s"
+
+msgid "Supprimé du plan. Le texte est dans la corbeille, en bas de la page."
+msgstr ""
+"Removed from the outline. The text is in the trash, at the bottom of the "
+"page."
+
+msgid "Supprimé du plan."
+msgstr "Removed from the outline."
+
+#, python-format
+msgid "« %(nom)s » est de retour dans le plan."
+msgstr "“%(nom)s” is back in the outline."
+
+msgid "Texte effacé définitivement."
+msgstr "Text permanently deleted."
+
+#, python-format
+msgid "Le plan suit maintenant le modèle « %(nom)s »."
+msgstr "The outline now follows the “%(nom)s” template."
+
+#, python-format
+msgid "Sections ajoutées au plan : %(n)s."
+msgstr "Sections added to the outline: %(n)s."
+
+msgid "Donnez un nom au modèle."
+msgstr "Give the template a name."
+
+msgid "Un modèle porte déjà ce nom."
+msgstr "A template already has this name."
+
+#, python-format
+msgid "Modèle « %(nom)s » créé."
+msgstr "Template “%(nom)s” created."
+
+msgid "Modèle supprimé. Les documentations des clients ne changent pas."
+msgstr "Template deleted. Client documentation does not change."
+
+msgid "Modèle enregistré."
+msgstr "Template saved."
+
+msgid "Réglages du modèle"
+msgstr "Template settings"
+
+msgid "Modèles"
+msgstr "Templates"
+
+msgid "Les documentations déjà commencées gardent leur texte et leur trame."
+msgstr "Documentation already started keeps its text and starter text."
 
 msgid "Droits d'accès"
 msgstr "Access rights"
@@ -2928,9 +4103,6 @@ msgstr "Edit %(contact)s"
 msgid "Nouveau contact"
 msgstr "New contact"
 
-msgid "Contacts"
-msgstr "Contacts"
-
 msgid ""
 "La fiche iCloud sera reliée automatiquement quand la synchronisation "
 "arrivera (lot 6)."
@@ -3632,9 +4804,6 @@ msgstr ""
 
 msgid "Apporteur"
 msgstr "Referrer"
-
-msgid "Site principal"
-msgstr "Main site"
 
 msgid "Prénom du contact"
 msgstr "Contact first name"
@@ -5164,9 +6333,6 @@ msgstr ""
 msgid "Revenir à la fiche"
 msgstr "Back to the record"
 
-msgid "Annuaire"
-msgstr "Directory"
-
 msgid "Contacts tenus à jour par l'annuaire"
 msgstr "Contacts kept up to date by the directory"
 
@@ -5465,9 +6631,6 @@ msgstr "Datto RMM"
 
 msgid "Kaseya (Datto)"
 msgstr "Kaseya (Datto)"
-
-msgid "Supervision"
-msgstr "Monitoring"
 
 msgid ""
 "Postes et serveurs supervisés de chaque client sur sa fiche ; les alertes "
@@ -6501,9 +7664,6 @@ msgstr "Area"
 msgid "Hébergement web"
 msgstr "Web hosting"
 
-msgid "Messagerie"
-msgstr "Email"
-
 msgid "Serveur cloud"
 msgstr "Cloud server"
 
@@ -7395,21 +8555,21 @@ msgstr ""
 "user, last check-in."
 
 msgid ""
-"Dans Mosyle Business : Organisation › API Integration, activer l'API et "
-"créer un jeton d'accès. L'API exige aussi l'e-mail et le mot de passe d'un "
-"administrateur Mosyle (sans double authentification) : créez un "
-"administrateur dédié « Vigie PSA » en lecture seule. Sur la fiche d'un "
+"Dans Mosyle Business : Organization › API Integration › Add new token (le "
+"jeton n'est montré qu'une fois). L'API exige aussi l'e-mail et le mot de "
+"passe d'un administrateur Mosyle, sans code à usage unique : créez un "
+"administrateur dédié « Vigie PSA » aux droits limités. Sur la fiche d'un "
 "client, « Relier à Mosyle » choisit entre ce compte de votre société "
 "(appareils étiquetés du code client) et un compte Mosyle propre au client "
 "(identifiants dans son coffre 1Password)."
 msgstr ""
-"In Mosyle Business: Organization › API Integration, enable the API and "
-"create an access token. The API also requires the email and password of a "
-"Mosyle administrator (without two-factor authentication): create a dedicated "
-"read-only “Vigie PSA” administrator. On a client record, “Connect to Mosyle” "
-"lets you choose between your company's account (devices tagged with the "
-"client code) and a Mosyle account belonging to the client (credentials in "
-"its 1Password vault)."
+"In Mosyle Business: Organization › API Integration › Add new token (the "
+"token is shown only once). The API also requires the email and password of a "
+"Mosyle administrator, without a one-time code: create a dedicated “Vigie "
+"PSA” administrator with limited permissions. On a client record, “Connect to "
+"Mosyle” lets you choose between your company's account (devices tagged with "
+"the client code) and a Mosyle account belonging to the client (credentials "
+"in its 1Password vault)."
 
 msgid ""
 "Mosyle Business. Pour Mosyle Manager (écoles) : https://managerapi.mosyle."
@@ -7431,7 +8591,7 @@ msgstr ""
 msgid "Jeton d'accès (accessToken)"
 msgstr "Access token (accessToken)"
 
-msgid "Organisation › API Integration de la console Mosyle."
+msgid "Organization › API Integration de la console Mosyle."
 msgstr "Organization › API Integration in the Mosyle console."
 
 msgid "Mot de passe de l'administrateur Mosyle"
@@ -9145,9 +10305,6 @@ msgstr "All online"
 msgid "Intégration UniFi"
 msgstr "UniFi integration"
 
-msgid "Réseau"
-msgstr "Network"
-
 msgid ""
 "Sites et équipements réseau des clients (passerelles, commutateurs, bornes "
 "Wi-Fi) avec leur état en ligne, sur la fiche client."
@@ -9296,9 +10453,6 @@ msgstr "Organization"
 msgid "Clé"
 msgstr "Key"
 
-msgid "Vérification"
-msgstr "Review"
-
 #, python-format
 msgid "Ajoutée le %(quand)s"
 msgstr "Added on %(quand)s"
@@ -9394,9 +10548,6 @@ msgstr "Equipment"
 
 msgid "UniFi"
 msgstr "UniFi"
-
-msgid "Fiche"
-msgstr "Record"
 
 msgid "Aucun site lu pour l'instant. « Relire maintenant » interroge UniFi."
 msgstr "No sites read yet. “Refresh now” queries UniFi."
@@ -9562,6 +10713,9 @@ msgstr "Letters, digits, _ . - only."
 msgid "En stock"
 msgstr "In stock"
 
+msgid "Modification impossible. Rechargez la page."
+msgstr "Change not possible. Reload the page."
+
 msgid "Euro"
 msgstr "Euro"
 
@@ -9625,9 +10779,6 @@ msgstr "Calendar and contacts"
 msgid "Internet et réseau"
 msgstr "Internet and network"
 
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
-
 msgid "Box et routeur"
 msgstr "Router and modem"
 
@@ -9642,9 +10793,6 @@ msgstr "Nextcloud"
 
 msgid "Restauration"
 msgstr "Restore"
-
-msgid "Sécurité"
-msgstr "Security"
 
 msgid "Virus, piratage"
 msgstr "Virus, hacking"
@@ -9959,9 +11107,6 @@ msgstr "cause"
 msgid "champ"
 msgstr "field"
 
-msgid "chapitre"
-msgstr "chapter"
-
 msgid "chrono"
 msgstr "timer"
 
@@ -10093,9 +11238,6 @@ msgstr "requested on"
 
 msgid "derniere prise par"
 msgstr "last remote session by"
-
-msgid "description"
-msgstr "description"
 
 msgid "details"
 msgstr "details"
@@ -10568,9 +11710,6 @@ msgstr "by"
 msgid "participant"
 msgstr "participant"
 
-msgid "partie"
-msgstr "part"
-
 msgid "pdf"
 msgstr "PDF"
 
@@ -10708,9 +11847,6 @@ msgstr "satisfaction comment"
 
 msgid "score"
 msgstr "score"
-
-msgid "section"
-msgstr "section"
 
 msgid "sections"
 msgstr "sections"
@@ -10924,9 +12060,6 @@ msgstr[1] "in %(n)s days"
 
 msgid "Tableau de bord"
 msgstr "Dashboard"
-
-msgid "Mises à jour"
-msgstr "Updates"
 
 msgid "Date et heure du déploiement"
 msgstr "Deployment date and time"
@@ -11418,9 +12551,6 @@ msgstr "Users"
 msgid "contacts couverts"
 msgstr "covered contacts"
 
-msgid "Services"
-msgstr "Services"
-
 #, python-format
 msgid "%(n)s ligne"
 msgid_plural "%(n)s lignes"
@@ -11867,9 +12997,6 @@ msgstr ""
 "Ask the person for the password (code shown in their software window) or "
 "find it in 1Password. It is never stored here."
 
-msgid "Nouveau poste"
-msgstr "New computer"
-
 msgid "Postes de prise en main"
 msgstr "Remote-control computers"
 
@@ -11981,9 +13108,6 @@ msgstr "Team: %(equipe)s"
 #, python-format
 msgid "%(agenda)s a refusé la mise à jour de l'agenda : %(e)s"
 msgstr "%(agenda)s refused the calendar update: %(e)s"
-
-msgid "Projets"
-msgstr "Projects"
 
 msgid "cette tâche"
 msgstr "this task"
@@ -13458,9 +14582,6 @@ msgstr " (%(int)s min)"
 msgid "ticket inconnu"
 msgstr "unknown ticket"
 
-msgid "Le client"
-msgstr "The client"
-
 #, python-format
 msgid "%(qui)s a réservé un rendez-vous de support le %(quand)s."
 msgstr "%(qui)s booked a support appointment on %(quand)s."
@@ -14174,9 +15295,6 @@ msgstr "Done (30 days)"
 msgid "Aide : %(libelle)s"
 msgstr "Help: %(libelle)s"
 
-msgid "Aide"
-msgstr "Help"
-
 msgid "Lire le guide"
 msgstr "Read the guide"
 
@@ -14567,9 +15685,6 @@ msgstr[1] "Tracked · %(n)s units in stock"
 
 msgid "Non suivis"
 msgstr "Not tracked"
-
-msgid "Fournisseurs"
-msgstr "Suppliers"
 
 msgid "habituel"
 msgstr "usual"
@@ -16026,6 +17141,9 @@ msgstr ", %(a_completer)s to complete"
 msgid "Rédaction"
 msgstr "Writing"
 
+msgid "Plan"
+msgstr "Outline"
+
 msgid "Secrets 1Password"
 msgstr "1Password secrets"
 
@@ -16052,14 +17170,165 @@ msgstr "generate"
 msgid "Pas encore de documentation permanente."
 msgstr "No permanent documentation yet."
 
+msgid "Ajouter un chapitre"
+msgstr "Add a chapter"
+
+msgid "Ajouter une section"
+msgstr "Add a section"
+
+msgid "Ajouter un titre"
+msgstr "Add a heading"
+
+msgid ""
+"Cliquez sur un nom pour le changer. Les flèches ou la poignée déplacent, + "
+"ajoute un niveau en dessous."
+msgstr ""
+"Click a name to change it. The arrows or the handle move an item, + adds a "
+"level below it."
+
+msgid "Ajouter une partie"
+msgstr "Add a part"
+
+msgid "Partie"
+msgstr "Part"
+
+msgid "Chapitre"
+msgstr "Chapter"
+
+msgid "Section"
+msgstr "Section"
+
+msgid ""
+"Ce plan est vide. Ajoutez une partie, ou un chapitre prêt à l'emploi ci-"
+"dessous."
+msgstr "This outline is empty. Add a part, or a ready-made chapter below."
+
+msgid "Ajouter un chapitre prêt à l'emploi"
+msgstr "Add a ready-made chapter"
+
+msgid "Chapitre type"
+msgstr "Ready-made chapter"
+
+msgid "Nom du site, du service, du logiciel…"
+msgstr "Name of the site, service, software…"
+
+msgid ""
+"Un second site ou service se range à la suite du premier ; les autres "
+"chapitres vont à la fin de la partie choisie."
+msgstr ""
+"A second site or service goes right after the first; other chapters go at "
+"the end of the chosen part."
+
+msgid "Corbeille"
+msgstr "Trash"
+
+msgid "Textes retirés du plan, absents du PDF"
+msgstr "Text removed from the outline, not in the PDF"
+
+#, python-format
+msgid "supprimé %(quand)s"
+msgstr "deleted %(quand)s"
+
+#, python-format
+msgid "par %(nom)s"
+msgstr "by %(nom)s"
+
+msgid "Lire le texte"
+msgstr "Read the text"
+
+msgid "Remettre"
+msgstr "Restore"
+
+msgid "Effacer ce texte définitivement ?"
+msgstr "Permanently delete this text?"
+
+msgid "Effacer"
+msgstr "Delete"
+
+#, python-format
+msgid "Monter « %(nom)s »"
+msgstr "Move “%(nom)s” up"
+
+#, python-format
+msgid "Descendre « %(nom)s »"
+msgstr "Move “%(nom)s” down"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+#, python-format
+msgid "Supprimer « %(nom)s »"
+msgstr "Delete “%(nom)s”"
+
+#, python-format
+msgid "Supprimer « %(nom)s » et tout son contenu ?"
+msgstr "Delete “%(nom)s” and everything in it?"
+
+#, python-format
+msgid ""
+"Supprimer « %(nom)s » et tout son contenu ? Les textes rédigés vont dans la "
+"corbeille."
+msgstr "Delete “%(nom)s” and everything in it? Written text goes to the trash."
+
+msgid "Modifier la trame"
+msgstr "Edit the starter text"
+
+msgid "Écrire une trame"
+msgstr "Write a starter text"
+
+msgid "À rédiger"
+msgstr "To be written"
+
+msgid "À compléter"
+msgstr "To complete"
+
+msgid "Rédigée"
+msgstr "Written"
+
+msgid "Titre"
+msgstr "Heading"
+
+#, python-format
+msgid "Documentation · %(nom)s"
+msgstr "Documentation · %(nom)s"
+
+msgid "Choisir un modèle"
+msgstr "Choose a template"
+
+msgid ""
+"Ce n'est qu'un point de départ : tout s'ajoute, se renomme et se supprime "
+"ensuite pour ce client."
+msgstr ""
+"This is only a starting point: everything can then be added, renamed and "
+"deleted for this client."
+
+msgid "Gérer les modèles"
+msgstr "Manage templates"
+
+msgid "Conseillé"
+msgstr "Recommended"
+
+#, python-format
+msgid "%(n)s section"
+msgid_plural "%(n)s sections"
+msgstr[0] "%(n)s section"
+msgstr[1] "%(n)s sections"
+
+msgid ""
+"Aucun modèle n'est proposé : le plan complet livré avec Vigie PSA sera "
+"utilisé."
+msgstr ""
+"No template is offered: the complete outline shipped with Vigie PSA will be "
+"used."
+
+msgid "Commencer la documentation"
+msgstr "Start the documentation"
+
 msgid "Plan de la documentation"
 msgstr "Documentation outline"
 
-msgid "Autre site…"
-msgstr "Other site…"
-
-msgid "Nom du site"
-msgstr "Site name"
+msgid "Modifier le plan"
+msgstr "Edit the outline"
 
 #, python-format
 msgid "Modifiée %(modifie_le_relatif)s"
@@ -16072,14 +17341,14 @@ msgstr "by %(modifie_par_personne)s"
 msgid "Section vide"
 msgstr "Empty section"
 
+msgid "Sous-titre"
+msgstr "Subheading"
+
 msgid "Gras"
 msgstr "Bold"
 
 msgid "Tableau"
 msgstr "Table"
-
-msgid "À compléter"
-msgstr "To complete"
 
 #, python-format
 msgid ""
@@ -16090,7 +17359,7 @@ msgid "Secret 1Password"
 msgstr "1Password secret"
 
 msgid "Insérer la trame"
-msgstr "Insert template"
+msgstr "Insert starter text"
 
 msgid "Remplacer le contenu par les données de la fiche ?"
 msgstr "Replace the content with data from the record?"
@@ -16110,7 +17379,7 @@ msgid "Section vide."
 msgstr "Empty section."
 
 msgid "« Insérer la trame » pour partir du modèle."
-msgstr "“Insert template” to start from the template."
+msgstr "“Insert starter text” to start from the template."
 
 msgid "L'aperçu se met à jour à l'enregistrement (⌘S)."
 msgstr "The preview updates when you save (⌘S)."
@@ -16296,6 +17565,110 @@ msgstr "Not started yet"
 msgid "Aucun client."
 msgstr "No clients."
 
+msgid "Retiré"
+msgstr "Retired"
+
+msgid ""
+"Un changement ici vaut pour les prochains clients. Les documentations déjà "
+"commencées ne bougent pas."
+msgstr ""
+"A change here applies to future clients. Documentation already started does "
+"not change."
+
+msgid "Modèles de documentation"
+msgstr "Documentation templates"
+
+msgid ""
+"Le plan de départ d'un client. Chaque documentation se modifie ensuite "
+"librement, sans toucher au modèle."
+msgstr ""
+"A client's starting outline. Each documentation can then be changed freely, "
+"without touching the template."
+
+msgid "Modèle"
+msgstr "Template"
+
+msgid "Sections"
+msgstr "Sections"
+
+msgid "Proposé"
+msgstr "Offered"
+
+msgid "Aucun modèle. Créez le premier ci-dessous."
+msgstr "No templates. Create the first one below."
+
+msgid "Nom du nouveau modèle"
+msgstr "Name of the new template"
+
+msgid "Partir de"
+msgstr "Start from"
+
+msgid "Page blanche"
+msgstr "Blank page"
+
+#, python-format
+msgid "Copie de « %(nom)s »"
+msgstr "Copy of “%(nom)s”"
+
+msgid "Créer"
+msgstr "Create"
+
+#, python-format
+msgid "Plan · %(nom)s"
+msgstr "Outline · %(nom)s"
+
+#, python-format
+msgid "Ce plan est parti du modèle « %(nom)s »."
+msgstr "This outline started from the “%(nom)s” template."
+
+msgid "Ce plan ne suit aucun modèle."
+msgstr "This outline does not follow any template."
+
+msgid "Vos changements ne concernent que ce client."
+msgstr "Your changes only affect this client."
+
+#, python-format
+msgid "%(n)s section du modèle absente d'ici"
+msgid_plural "%(n)s sections du modèle absentes d'ici"
+msgstr[0] "%(n)s section of the template missing here"
+msgstr[1] "%(n)s sections of the template missing here"
+
+msgid "Ajouter les sections cochées"
+msgstr "Add the checked sections"
+
+msgid "Changer de modèle"
+msgstr "Change template"
+
+msgid ""
+"Les textes rédigés sont gardés : ils rejoignent la section équivalente, "
+"sinon la fin du plan. Les sections vides et vos changements de plan sont "
+"remplacés."
+msgstr ""
+"Written text is kept: it moves to the matching section, or else to the end "
+"of the outline. Empty sections and your outline changes are replaced."
+
+msgid "Remplacer le plan de ce client ?"
+msgstr "Replace this client's outline?"
+
+msgid "Remplacer le plan"
+msgstr "Replace the outline"
+
+msgid "En faire un modèle"
+msgstr "Make it a template"
+
+msgid ""
+"Le modèle reprend les noms du plan et les trames, jamais les textes du "
+"client. Vérifiez qu'aucun nom ne désigne ce client."
+msgstr ""
+"The template takes the outline's names and the starter text, never the "
+"client's text. Check that no name identifies this client."
+
+msgid "Nom du modèle"
+msgstr "Name of the template"
+
+msgid "Créer le modèle"
+msgstr "Create the template"
+
 #, python-format
 msgid "Secrets · %(nom)s"
 msgstr "Secrets · %(nom)s"
@@ -16462,9 +17835,6 @@ msgstr "New group"
 
 msgid "Commerciaux, Techniciens…"
 msgstr "Sales reps, Technicians…"
-
-msgid "Créer"
-msgstr "Create"
 
 msgid ""
 "Le groupe apparaît ensuite dans « Ajouter un groupe… » de chaque module."
@@ -16898,9 +18268,6 @@ msgstr "Ticket categories"
 #, python-format
 msgid "Version %(v)s disponible"
 msgstr "Version %(v)s available"
-
-msgid "Administration"
-msgstr "Administration"
 
 msgid "Déplier le menu"
 msgstr "Expand the menu"
@@ -17484,9 +18851,6 @@ msgstr "No site with a distance entered."
 
 msgid "Supprimer définitivement ?"
 msgstr "Delete permanently?"
-
-msgid "Supprimer"
-msgstr "Delete"
 
 msgid "Recherche"
 msgstr "Search"
@@ -19118,14 +20482,8 @@ msgstr ""
 msgid "Nouveau modèle"
 msgstr "New template"
 
-msgid "Modèle"
-msgstr "Template"
-
 msgid "Estimation"
 msgstr "Estimate"
-
-msgid "Retiré"
-msgstr "Retired"
 
 msgid ""
 "Aucun modèle. Commencez par le type de projet que vous faites le plus "
@@ -19407,10 +20765,6 @@ msgstr "Subcategory"
 
 msgid "Supprimer cette catégorie (et ses sous-catégories) ?"
 msgstr "Delete this category (and its subcategories)?"
-
-#, python-format
-msgid "Supprimer « %(nom)s »"
-msgstr "Delete “%(nom)s”"
 
 msgid "Exporter le ticket"
 msgstr "Export the ticket"

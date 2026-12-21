@@ -13,19 +13,51 @@ modèle, numéro de série, système, utilisateur, dernier contact. Un appareil 
 
 ## Mise en place pas à pas (compte de votre société)
 
-1. Dans Mosyle Business : *Organisation › API Integration*, activez l'API et créez un jeton d'accès.
-2. Créez un administrateur Mosyle dédié « Vigie PSA », en lecture seule, **sans** double
-   authentification : l'API exige son e-mail et son mot de passe.
-3. Sur le serveur :
+### 1. Un administrateur réservé à Vigie PSA
 
-    ```sh
-    sudo psa-secrets ajouter INTEGRATION_MOSYLE_JETON
-    sudo psa-secrets ajouter INTEGRATION_MOSYLE_MOT_DE_PASSE
-    sudo systemctl restart vigie-psa
-    ```
+L'API de Mosyle ne se contente pas d'un jeton : à chaque connexion, elle demande aussi l'e-mail et le
+mot de passe d'un administrateur. N'y mettez pas votre compte personnel.
 
-4. *Réglages › Intégrations › Mosyle* : e-mail de l'administrateur. Enregistrez, testez, activez.
-5. Sur la fiche de chaque client : **Relier à Mosyle**, « Compte Mosyle de la société ».
+1. Dans Mosyle Business : *Organization › Users & Groups › Administrators*, ajoutez un administrateur
+   « Vigie PSA », avec une adresse que vous relevez et un mot de passe long et unique.
+2. Dans ses réglages avancés, choisissez **Limit User Permission** et créez un rôle « Vigie PSA »
+   avec les droits **View**, plus ceux de **API Integration**.
+3. Connectez-vous une fois avec ce compte pour vérifier qu'il s'ouvre avec le mot de passe seul : la
+   connexion de l'API n'a pas de champ pour un code à usage unique, et un compte limité au SSO ne
+   convient pas.
+
+### 2. Le jeton d'accès
+
+1. *Organization › API Integration* : activez l'intégration, puis **Add new token**.
+2. Copiez le jeton tout de suite dans votre coffre : Mosyle ne le montre qu'une fois.
+
+### 3. Les deux secrets sur le serveur
+
+```sh
+sudo psa-secrets ajouter INTEGRATION_MOSYLE_JETON           # le jeton d'accès
+sudo psa-secrets ajouter INTEGRATION_MOSYLE_MOT_DE_PASSE    # le mot de passe de l'administrateur
+sudo systemctl restart vigie-psa
+```
+
+Avec Coolify ou Kubernetes : déclarez les deux variables comme secrets de l'application, puis
+redéployez ([Poser un secret](README.md#poser-un-secret)).
+
+### 4. Les réglages à l'écran
+
+1. *Réglages › Intégrations › Mosyle* : les deux secrets sont marqués « Présent ». Saisissez l'e-mail
+   de l'administrateur, laissez l'adresse de l'API telle quelle, enregistrez.
+2. **Tester la connexion** : la réponse attendue est « Connexion Mosyle réussie », avec le nombre de
+   Mac visibles.
+3. Activez l'interrupteur.
+
+### 5. Relier chaque client
+
+1. Dans Mosyle, posez sur les appareils du client une étiquette (*tag*) égale à son **code client**
+   (`CUAAMM-XXXX`, affiché sur sa fiche).
+2. Dans Vigie PSA, sur la fiche du client : **Relier à Mosyle**, « Compte Mosyle de la société ». Une
+   autre étiquette que le code client peut y être saisie.
+3. **Synchroniser** : les appareils apparaissent dans le panneau « Appareils Apple » et dans le parc
+   du client.
 
 ## Compte Mosyle propre à un client
 
@@ -42,7 +74,9 @@ Synchronisation toutes les six heures, ou bouton « Synchroniser » du panneau p
 
 | Symptôme | Cause probable |
 | --- | --- |
-| Refus au test | double authentification active sur l'administrateur dédié, ou API non activée |
+| « Mosyle a refusé les identifiants » | jeton recopié incomplet ou supprimé, mot de passe changé, double authentification ou SSO imposé à l'administrateur dédié |
+| « Mosyle a répondu 404 » | adresse de l'API modifiée : `https://businessapi.mosyle.com/v1` pour Business |
+| Connexion réussie, mais 0 Mac visible | le rôle de l'administrateur ne lui montre pas les appareils |
 | Aucun appareil pour un client | étiquette absente ou différente du code client dans Mosyle |
 | Mosyle Manager (écoles) | changez l'adresse de l'API : `https://managerapi.mosyle.com/v2` |
 
@@ -64,7 +98,7 @@ En gras : obligatoire avant d'activer.
 
 | Secret | Variable | Obligatoire | Précision |
 | --- | --- | --- | --- |
-| Jeton d'accès (accessToken) | `INTEGRATION_MOSYLE_JETON` | non | Organisation › API Integration de la console Mosyle. |
+| Jeton d'accès (accessToken) | `INTEGRATION_MOSYLE_JETON` | non | Organization › API Integration de la console Mosyle. |
 | Mot de passe de l'administrateur Mosyle | `INTEGRATION_MOSYLE_MOT_DE_PASSE` | non |  |
 
 Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).

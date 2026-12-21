@@ -1,5 +1,5 @@
 """Données de départ créées par les migrations (étapes du pipeline, SLA, catégories et réponses
-types du support, modèles de projets, articles du tarif horaire), dans la langue de l'installation.
+types du support, modèles de projets et de documentation, articles du tarif horaire), dans la langue de l'installation.
 
 Les migrations les créent en français. Quand l'assistant d'installation change la langue,
 `adapter(langue)` renomme celles qui n'ont pas été modifiées : une ligne dont le texte n'est plus
@@ -9,6 +9,8 @@ exactement celui de départ (dans aucune langue) est laissée telle quelle.
 from django.apps import apps
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop as _
+
+from documentation.modeles_depart import MODELES as MODELES_DOCUMENTATION, lignes as lignes_documentation
 
 from .catalogue import LANGUES
 
@@ -134,6 +136,38 @@ def _renommer(modele, champ, textes, langue, filtre=None):
     return n
 
 
+def _modeles_documentation(langue):
+    """Les modèles de documentation : beaucoup de textes, donc une seule lecture et une écriture par champ."""
+    n = 0
+    champs = {"partie": 1, "chapitre": 2, "titre": 3, "aide": 4}
+    lignes = [ligne for m in MODELES_DOCUMENTATION for ligne in lignes_documentation(m)]
+    for modele, textes in (
+            ("documentation.ModeleDocumentation",
+             {c: {m[c] for m in MODELES_DOCUMENTATION} for c in ("nom", "pour_qui", "description")}),
+            ("documentation.SectionModele", {c: {x[i] for x in lignes if x[i]} for c, i in champs.items()})):
+        Modele = apps.get_model(modele)
+        cibles = {}
+        for champ, sources in textes.items():
+            cibles[champ] = {}
+            for texte in sources:
+                with translation.override(langue):
+                    cible = gettext(texte)
+                cibles[champ].update({v: cible for v in _versions(texte)})
+        changees = []
+        for ligne in Modele.objects.all():
+            modifie = 0
+            for champ in textes:
+                cible = cibles[champ].get(getattr(ligne, champ))
+                if cible and cible != getattr(ligne, champ):
+                    setattr(ligne, champ, cible)
+                    modifie += 1
+            if modifie:
+                changees.append(ligne)
+                n += modifie
+        Modele.objects.bulk_update(changees, list(textes))
+    return n
+
+
 def adapter(langue):
     """Met les données de départ encore intactes dans `langue`. Renvoie le nombre de textes changés."""
     n = _renommer("commercial.Etape", "nom", ETAPES, langue)
@@ -152,4 +186,5 @@ def adapter(langue):
     for reference, (libelle, description) in ARTICLES.items():
         n += _renommer("catalogue.Article", "libelle", [libelle], langue, {"reference": reference})
         n += _renommer("catalogue.Article", "description", [description], langue, {"reference": reference})
+    n += _modeles_documentation(langue)
     return n

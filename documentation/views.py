@@ -16,7 +16,7 @@ import fichiers
 
 from . import compilation, generation, onepassword, plan, rendu
 from .forms import GenerationForm, ReglagesForm
-from .models import AccesSecret, Documentation
+from .models import AccesSecret, Documentation, ModeleDocumentation
 from django.utils.translation import gettext as _
 
 
@@ -75,8 +75,13 @@ def liste(request):
 
 @ecran
 def edition(request, pk):
+    client = get_object_or_404(Client, pk=pk)
+    if not Documentation.objects.filter(client=client).exists():
+        return _commencer(request, client)
     doc = _doc(pk)
     sections = list(doc.sections.all())
+    if not sections:
+        return redirect("doc_plan", pk=pk)
     section = next((s for s in sections if str(s.pk) == request.GET.get("section")), sections[0])
     if request.method == "POST":
         section = get_object_or_404(doc.sections, pk=request.POST.get("section"))
@@ -93,8 +98,21 @@ def edition(request, pk):
     return render(request, "documentation/edition.html", {
         "doc": doc, "client": doc.client, "section": section, "arbre": _plan(doc),
         "apercu": rendu.html(section.contenu, _puce(doc, elements)),
-        "trame": plan.trame(section.cle), "avancement": doc.avancement(), "erreur_connect": erreur,
-        "sites": doc.client.sites.all()})
+        "trame": section.trame or plan.trame(section.cle), "avancement": doc.avancement(), "erreur_connect": erreur})
+
+
+def _commencer(request, client):
+    """Première visite : choisir le modèle. Rien n'est créé avant le choix."""
+    modeles = list(ModeleDocumentation.objects.filter(actif=True).prefetch_related("sections"))
+    if request.method == "POST":
+        modele = next((m for m in modeles if str(m.pk) == request.POST.get("modele")), None)
+        if modele is None and modeles:
+            messages.error(request, _("Choisissez un modèle."))
+            return redirect("doc_edition", pk=client.pk)
+        Documentation.pour(client, modele)
+        return redirect("doc_edition", pk=client.pk)
+    return render(request, "documentation/commencer.html", {
+        "client": client, "modeles": modeles, "conseille": ModeleDocumentation.conseille(client)})
 
 
 def _depuis_fiche(c):
@@ -120,17 +138,6 @@ def _depuis_fiche(c):
             + "\n\n## Contrat\n\n" + ("\n".join(f"- {k.get_type_display()}{' : ' + k.intitule if k.intitule else ''}"
                                                f", depuis le {k.debut:%d/%m/%Y}" for k in c.contrats.all())
                                      or "- [[type de contrat]]"))
-
-
-@ecran
-@require_POST
-def ajouter_site(request, pk):
-    doc = _doc(pk)
-    nom = request.POST.get("nom", "").strip()[:80]
-    if nom:
-        doc.ajouter_site(nom)
-        messages.success(request, (_("Chapitre « Site : %(nom)s » ajouté.") % {"nom": nom}))
-    return redirect("doc_edition", pk=pk)
 
 
 @ecran

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AccesSecret, Documentation, Section
+from .models import AccesSecret, Documentation, ModeleDocumentation, Section
 
 
 class SectionEnLigne(admin.TabularInline):
@@ -13,6 +13,12 @@ class SectionEnLigne(admin.TabularInline):
 class DocumentationAdmin(admin.ModelAdmin):
     list_display = ["client", "tlp", "coffre_1password", "modifie_le"]
     inlines = [SectionEnLigne]
+
+
+@admin.register(ModeleDocumentation)
+class ModeleDocumentationAdmin(admin.ModelAdmin):
+    list_display = ["nom", "pour_qui", "actif", "ordre"]
+    list_editable = ["ordre"]
 
 
 @admin.register(AccesSecret)

@@ -11,19 +11,17 @@
         {% for s in c.sections %}<a href="?section={{ s.pk }}" class="{% if s.titre %}doc-sous{% endif %}" {% if s.pk == section.pk %}aria-current="page"{% endif %}><span class="doc-point doc-point--{{ s.etat }}"></span>{{ s.intitule }}</a>{% endfor %}
       {% endfor %}
     {% endfor %}
-    <form method="post" action="{% url 'doc_ajouter_site' client.pk %}" class="doc-ajout-site">{% csrf_token %}
-      <input class="champ" name="nom" list="sites-client" placeholder="{% translate 'Autre site…' %}" aria-label="{% translate 'Nom du site' %}" required>
-      <datalist id="sites-client">{% for s in sites %}<option value="{{ s.nom }}">{% endfor %}</datalist>
-      <button class="bouton bouton--petit">{% icone 'plus' 14 %} {% translate "Site" %}</button>
-    </form>
+    <div class="doc-plan-pied"><a class="bouton bouton--petit" href="{% url 'doc_plan' client.pk %}">{% icone 'crayon' 14 %} {% translate "Modifier le plan" %}</a></div>
   </nav>
 
   <section class="panneau">
-    <div class="panneau-tete"><div><div class="petit discret">{{ section.partie }} › {{ section.chapitre }}</div><h2>{{ section.intitule }}</h2></div>
+    <div class="panneau-tete"><div><div class="petit discret">{{ section.partie }} › {{ section.chapitre }}</div><h2>{{ section.intitule }}</h2>{% if section.aide %}<div class="petit discret">{{ section.aide }}</div>{% endif %}</div>
       <span class="petit discret">{% if section.contenu %}{% blocktranslate with modifie_le_relatif=section.modifie_le|relatif %}Modifiée {{ modifie_le_relatif }}{% endblocktranslate %}{% if section.modifie_par %} {% blocktranslate with modifie_par_personne=section.modifie_par|personne %}par {{ modifie_par_personne }}{% endblocktranslate %}{% endif %}{% else %}{% translate "Section vide" %}{% endif %}</span></div>
     <form method="post" id="doc-form">{% csrf_token %}
       <input type="hidden" name="section" value="{{ section.pk }}">
       <div class="doc-outils">
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="## {% translate 'Titre' %}">{% translate "Titre" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="### {% translate 'Sous-titre' %}">{% translate "Sous-titre" %}</button>
         <button type="button" class="bouton bouton--petit" data-inserer="**texte**">{% translate "Gras" %}</button>
         <button type="button" class="bouton bouton--petit" data-inserer="`code`">{% translate "Code" %}</button>
         <button type="button" class="bouton bouton--petit" data-inserer="&#10;| Élément | Valeur |&#10;|---|---|&#10;|  |  |&#10;">{% translate "Tableau" %}</button>

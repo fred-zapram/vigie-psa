@@ -190,12 +190,23 @@ Laissés de côté (faits pour des équipes) : changements et approbations, grou
 
 ## Documentation clients (documentation permanente)
 
-Sous `/documentation/` et depuis la fiche société (bouton et panneau « Documentation »). Le plan suit le modèle
-LaTeX « Documentation permanente » (Philosophie, Documentation d'état, Procédures), créé au premier accès.
+Sous `/documentation/` et depuis la fiche client (bouton et panneau « Documentation »). Au premier accès, on choisit
+un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
 
+- **Plan** (onglet *Plan*) : quatre niveaux, partie, chapitre, section et titre (une ligne `##` du texte). Chacun
+  s'ajoute, se renomme en cliquant sur son nom, se déplace (flèches ou poignée) et se supprime. Les *chapitres prêts à
+  l'emploi* ajoutent d'un coup un site, un service hébergé, une application, une alerte, la téléphonie ou une migration.
+- **Corbeille** : une section rédigée retirée du plan garde son texte dans la corbeille, d'où elle se remet ou s'efface.
+  Une section vide disparaît tout de suite. Un texte à la corbeille ne sort ni dans le `.tex` ni dans le PDF.
+- **Modèles** (*Documentation clients > Modèles*) : six au départ (Complète, Essentielle, Particulier,
+  SI hébergé, Infogérance par fiches, Cartographie et sécurité), modifiables avec le même éditeur. Chaque modèle peut être
+  conseillé pour des types de client ; chaque section peut porter une indication et une trame. On crée un modèle à partir
+  d'une page blanche, d'un autre modèle ou du plan d'un client (jamais ses textes).
+- **Un modèle modifié ne touche pas les documentations commencées** : l'onglet *Plan* propose d'ajouter les sections qui
+  manquent, ou de changer de modèle. Les textes rédigés sont alors gardés.
 - **Rédaction** en Markdown réduit (`documentation/rendu.py`) avec aperçu ; `[[texte]]` marque une zone à compléter ;
   trames pour réseau, serveurs, imprimantes, APNs, comptes, procédures, PRA ; « Informations globales » se remplit
-  depuis la fiche ; un chapitre par site supplémentaire.
+  depuis la fiche.
 - **Secrets** : jamais dans le CRM. Le texte cite `{{secret:cle}}`, la valeur vit dans 1Password (coffre « <code> - <nom> » du client,
   élément titré par la clé). Lecture à la demande par un serveur 1Password Connect (`documentation/onepassword.py`),
   chaque affichage ou copie inscrit au *Journal des accès*.
