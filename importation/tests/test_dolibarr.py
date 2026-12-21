@@ -346,3 +346,130 @@ class CommandeTests(TestCase):
                          stdout=io.StringIO())
             self.assertEqual(Client.objects.count(), 3)
             self.assertEqual(set(Contrat.objects.values_list("type", flat=True)), {"forfait"})
+
+
+# Contrats tels que Spexi les tient dans Dolibarr (module Contrat Plus) : la date initiale du contrat,
+# puis des lignes dont la « fin prévue » n'est que celle de la période en cours, renouvelée à chaque échéance.
+# Le prix unitaire est celui de la période : un mois pour l'infogérance, un an pour l'hébergement.
+CONTRATS_LIGNES = {
+    "produits": [
+        {"id": "686", "ref": "SPE-SPEXI-USER-PLUS", "label": "Spexi Plus", "type": "1", "price": "29.90",
+         "duration_value": "1", "duration_unit": "m", "status": "1"},
+        {"id": "655", "ref": "SPE-SPEXI-RESEAU", "label": "Réseau Zen by Spexi", "type": "1", "price": "40",
+         "status": "1"},
+        {"id": "700", "ref": "INF-SRVCLOUD-4-12-250", "label": "Serveur Cloud Managé (forfait annuel)",
+         "type": "1", "price": "348", "duration_value": "1", "duration_unit": "y", "status": "1"},
+    ],
+    "tiers": [{"id": "10", "name": "Dumas-Decaux", "client": "1", "status": "1", "code_client": "CU2001-0010"}],
+    "contrats": [
+        {"id": "1179", "socid": "10", "ref": "CLT0000290405", "ref_customer": "Infogérance Spexi Plus",
+         "statut": "1", "date_contrat": ts(date(2025, 10, 1)),
+         "array_options": {"options_frequency_billing": "Mensuel", "options_date_next_bill": ts(date(2027, 1, 1))},
+         "lines": [
+             {"id": "9001", "fk_product": "655", "product_ref": "SPE-SPEXI-RESEAU",
+              "product_label": "Réseau Zen by Spexi", "qty": "15", "subprice": "40.00000000",
+              "remise_percent": "0", "total_ht": "600", "statut": "4",
+              "date_start": ts(date(2026, 12, 1)), "date_end": ts(date(2026, 12, 31)),
+              "array_options": {"options_serv_date_start": ts(date(2025, 10, 1)), "options_serv_duree": "12",
+                                "options_serv_date_end": ts(date(2026, 9, 30))}},
+             {"id": "9002", "fk_product": "686", "product_ref": "SPE-SPEXI-USER-PLUS",
+              "product_label": "Spexi Plus", "qty": "24", "subprice": "29.9", "remise_percent": "10",
+              "total_ht": "645.84", "statut": "4",
+              "date_start": ts(date(2026, 12, 1)), "date_end": ts(date(2026, 12, 31))},
+             {"id": "9003", "fk_product": "0", "label": "Poste partagé", "qty": "2", "subprice": "14.90",
+              "total_ht": "29.80", "statut": "5", "date_start": ts(date(2025, 10, 1)),
+              "date_end": ts(date(2026, 6, 30)), "date_cloture": ts(date(2026, 6, 30))},
+         ]},
+        {"id": "1200", "socid": "10", "ref": "CLT0000388341", "ref_customer": "Hébergement",
+         "statut": "1", "date_contrat": ts(date(2025, 2, 27)), "lines": [
+             {"id": "9100", "fk_product": "700", "product_ref": "INF-SRVCLOUD-4-12-250",
+              "product_label": "Serveur Cloud Managé (forfait annuel)", "qty": "1", "subprice": "348",
+              "total_ht": "348", "statut": "4",
+              "date_start": ts(date(2026, 2, 27)), "date_end": ts(date(2027, 2, 26))},
+         ]},
+    ],
+}
+
+
+@ACTIVE
+class LignesContratTests(TestCase):
+    def reprendre(self, donnees=CONTRATS_LIGNES, **options):
+        return dolibarr.Reprise(SourceMemoire(donnees), **options).lancer(appliquer=True)
+
+    def test_prix_ramene_au_mois(self):
+        lignes, conditions = dolibarr.lignes_contrat(CONTRATS_LIGNES["contrats"][1])
+        self.assertEqual((lignes[0]["prix_mensuel"], conditions["periodicite"]), (Decimal("29.00"), 12))
+        self.assertEqual(conditions["facturation_debut"], date(2026, 2, 27))
+
+    def test_duree_du_service_sans_dates(self):
+        contrat = {"lines": [{"fk_product": "700", "label": "Forfait", "qty": "1", "subprice": "120"}]}
+        lignes, conditions = dolibarr.lignes_contrat(contrat, {"700": 12})
+        self.assertEqual((lignes[0]["prix_mensuel"], conditions["periodicite"]), (Decimal("10.00"), 12))
+
+    def test_frequence_contrat_plus(self):
+        self.assertEqual([dolibarr._frequence(v) for v in ("Mensuel", "trimestriel", "Annuel", "12", "", "x")],
+                         [1, 3, 12, 12, None, None])
+
+    def test_contrat_sans_fin_tant_qu_une_ligne_court(self):
+        v, _ = dolibarr.valeurs_contrat(CONTRATS_LIGNES["contrats"][0], "maintenance")
+        self.assertEqual((v["debut"], v["fin"]), (date(2025, 10, 1), None))
+
+    def test_lignes_reliees_aux_articles(self):
+        self.reprendre()
+        contrat = Contrat.objects.get(intitule="CLT0000290405 · Infogérance Spexi Plus")
+        conditions = contrat.conditions
+        self.assertFalse(conditions.facturer)  # Dolibarr facture encore
+        self.assertEqual((conditions.periodicite, conditions.facturation_debut), (1, date(2027, 1, 1)))
+        self.assertEqual((conditions.engagement_mois, conditions.renouvellement_le), (12, date(2026, 9, 30)))
+        self.assertEqual(conditions.echeance_engagement(date(2026, 12, 21)), date(2027, 9, 30))
+        self.assertEqual(conditions.prochaine_echeance(date(2026, 12, 21)), date(2026, 12, 31))
+        lignes = list(conditions.lignes.order_by("ordre"))
+        self.assertEqual([(l.article.reference if l.article else None, l.quantite, l.prix_mensuel, l.remise)
+                          for l in lignes],
+                         [("SPE-SPEXI-RESEAU", Decimal("15.00"), Decimal("40.00"), Decimal("0.00")),
+                          ("SPE-SPEXI-USER-PLUS", Decimal("24.00"), Decimal("29.90"), Decimal("10.00")),
+                          (None, Decimal("2.00"), Decimal("14.90"), Decimal("0.00"))])
+        self.assertEqual(lignes[2].fin, date(2026, 6, 30))  # ligne clôturée
+        self.assertEqual(lignes[1].unite, "mois")
+        annuel = Contrat.objects.get(intitule="CLT0000388341 · Hébergement").conditions
+        self.assertEqual((annuel.periodicite, annuel.lignes.get().prix_mensuel), (12, Decimal("29.00")))
+
+    def test_relancer_ne_double_pas_les_lignes(self):
+        self.reprendre()
+        ligne = Contrat.objects.get(intitule__startswith="CLT0000290405").conditions.lignes.get(
+            article__reference="SPE-SPEXI-USER-PLUS")
+        ligne.quantite = 25  # retouchée dans le PSA
+        ligne.save()
+        self.reprendre()
+        conditions = Contrat.objects.get(intitule__startswith="CLT0000290405").conditions
+        self.assertEqual(conditions.lignes.count(), 3)
+        self.assertEqual(conditions.lignes.get(pk=ligne.pk).quantite, 25)
+
+    def test_contrat_deja_repris_complete(self):
+        """Un contrat repris avant que les lignes ne soient reprises les reçoit à la relance."""
+        donnees = json.loads(json.dumps(CONTRATS_LIGNES))
+        self.reprendre()
+        Contrat.objects.get(intitule__startswith="CLT0000290405").conditions.delete()
+        self.reprendre(donnees)
+        self.assertEqual(Contrat.objects.get(intitule__startswith="CLT0000290405").conditions.lignes.count(), 3)
+
+    def test_dates_d_une_ancienne_reprise_corrigees(self):
+        self.reprendre()
+        contrat = Contrat.objects.get(intitule__startswith="CLT0000290405")
+        contrat.debut, contrat.fin = date(2025, 10, 1), date(2026, 12, 31)  # ce qu'écrivait la 2.4.0
+        contrat.save()
+        retouche = Contrat.objects.get(intitule__startswith="CLT0000388341")
+        retouche.fin = date(2027, 6, 30)  # fin saisie à la main : gardée
+        retouche.save()
+        self.reprendre()
+        contrat.refresh_from_db()
+        retouche.refresh_from_db()
+        self.assertEqual((contrat.debut, contrat.fin), (date(2025, 10, 1), None))
+        self.assertEqual(retouche.fin, date(2027, 6, 30))
+
+    def test_echeance_de_la_periode(self):
+        self.reprendre()
+        annuel = Contrat.objects.get(intitule__startswith="CLT0000388341").conditions
+        self.assertEqual(annuel.periode_en_cours(date(2026, 12, 21)), (date(2026, 2, 27), date(2027, 2, 26)))
+        mensuel = Contrat.objects.get(intitule__startswith="CLT0000290405").conditions
+        self.assertEqual(mensuel.prochaine_echeance(date(2027, 3, 5)), date(2027, 3, 31))
