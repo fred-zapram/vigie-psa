@@ -448,6 +448,30 @@ class ConditionsContrat(models.Model):
             return self.contrat.fin
         return fin
 
+    def periode_en_cours(self, jour=None):
+        """(début, fin) de la période de facturation qui contient le jour, que la facturation soit
+        active ou non : la ligne d'un contrat Dolibarr se renouvelle à la fin de cette période
+        (échéance). None avant le début ou après la fin de la facturation."""
+        jour = jour or timezone.localdate()
+        if jour < self.debut:
+            return None
+        derniere = self.fin_facturation
+        n = max(0, ((jour.year - self.debut.year) * 12 + jour.month - self.debut.month) // self.periodicite - 1)
+        for _ in range(4):
+            debut = ajouter_mois(self.debut, n * self.periodicite)
+            fin = ajouter_mois(self.debut, (n + 1) * self.periodicite) - timedelta(days=1)
+            if derniere and debut > derniere:
+                return None
+            if debut <= jour <= fin:
+                return debut, (min(fin, derniere) if derniere else fin)
+            n += 1
+        return None
+
+    def prochaine_echeance(self, jour=None):
+        """Dernier jour de la période en cours : date du prochain renouvellement de la période."""
+        periode = self.periode_en_cours(jour)
+        return periode[1] if periode else None
+
     def date_limite_resiliation(self, jour=None):
         echeance = self.echeance_engagement(jour)
         return ajouter_mois(echeance + timedelta(days=1), -self.preavis_mois)

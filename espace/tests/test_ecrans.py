@@ -71,6 +71,24 @@ class EcransSocleTests(TestCase):
         self.assertContains(r, "SPE-SPEXI-USER-PLUS")
         self.assertNotContains(r, "Poste partagé")  # ligne fermée
 
+    def test_liste_des_contrats_montre_l_echeance(self):
+        from datetime import date, timedelta
+        from django.utils import timezone
+        from facturation.models import ConditionsContrat, ajouter_mois
+        aujourdhui = timezone.localdate()
+        debut = date(aujourdhui.year - 1, aujourdhui.month, 1)
+        mensuel = Contrat.objects.create(client=self.c, type="maintenance", debut=debut, intitule="Mensuel")
+        ConditionsContrat.objects.create(contrat=mensuel, facturer=False, periodicite=1)
+        annuel = Contrat.objects.create(client=self.c, type="maintenance", debut=aujourdhui, intitule="Annuel")
+        ConditionsContrat.objects.create(contrat=annuel, facturer=False, periodicite=12)
+        fin_du_mois = ajouter_mois(date(aujourdhui.year, aujourdhui.month, 1), 1) - timedelta(days=1)
+        r = self.client.get("/contrats/")
+        self.assertEqual({c.intitule: c.echeance for c in r.context["contrats"]},
+                         {"Mensuel": fin_du_mois, "Annuel": ajouter_mois(aujourdhui, 12) - timedelta(days=1)})
+        self.assertContains(r, "Mensuelle")
+        r = self.client.get("/contrats/?vue=a_renouveler")
+        self.assertEqual([c.intitule for c in r.context["contrats"]], ["Mensuel"])
+
     def test_creer_une_societe(self):
         r = self.client.post("/clients/nouveau/", {"categorie": "particulier", "statut": "prospect",
                                                   "nom": "DURAND Marie"})

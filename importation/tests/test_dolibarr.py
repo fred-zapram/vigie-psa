@@ -455,3 +455,10 @@ class LignesContratTests(TestCase):
         retouche.refresh_from_db()
         self.assertEqual((contrat.debut, contrat.fin), (date(2025, 10, 1), None))
         self.assertEqual(retouche.fin, date(2027, 6, 30))
+
+    def test_echeance_de_la_periode(self):
+        self.reprendre()
+        annuel = Contrat.objects.get(intitule__startswith="CLT0000388341").conditions
+        self.assertEqual(annuel.periode_en_cours(date(2026, 12, 21)), (date(2026, 2, 27), date(2027, 2, 26)))
+        mensuel = Contrat.objects.get(intitule__startswith="CLT0000290405").conditions
+        self.assertEqual(mensuel.prochaine_echeance(date(2027, 3, 5)), date(2027, 3, 31))
