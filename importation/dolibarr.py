@@ -7,7 +7,8 @@
 - les tiers fournisseurs → fournisseurs (Achats), et leurs prix d'achat par produit → prix
   fournisseurs des articles ;
 - les contacts → contacts, rattachés à leur client ;
-- les contrats → contrats, chaque ligne devenant un service couvert ;
+- les contrats → contrats, chaque ligne devenant une ligne du contrat reliée à son article du catalogue
+  (prix ramené au mois, facturation laissée à l'arrêt) et un service couvert ;
 - le parc, qui n'existe pas dans Dolibarr de base, depuis un CSV à part (voir CHAMPS_PARC).
 
 Deux sources possibles : l'API REST de Dolibarr (lecture seule, clé d'un utilisateur Dolibarr)
@@ -330,24 +331,61 @@ def valeurs_article(produit):
             "actif": _entier(produit.get("status"), 1) == 1}
 
 
+def _debut_ligne(l):
+    return _date(l.get("date_start") or l.get("date_ouverture_prevue") or l.get("date_start_real")
+                 or l.get("date_ouverture"))
+
+
+def _fin_ligne(l):
+    """Fin prévue de la période en cours de la ligne (date_end, anciennement date_fin_validite)."""
+    return _date(l.get("date_end") or l.get("date_fin_validite"))
+
+
+def _cloture_ligne(l):
+    return _date(l.get("date_end_real") or l.get("date_cloture")) or _fin_ligne(l)
+
+
+def _close(l):
+    return _entier(l.get("statut")) == 5
+
+
+def _mois(debut, fin):
+    """Nombre de mois d'une période (01/12 → 31/12 : 1 ; 27/02 → 26/02 suivant : 12), au moins 1."""
+    if not (debut and fin) or fin < debut:
+        return None
+    return max(1, round(((fin - debut).days + 1) / 30.44))
+
+
+def mois_duree(produit):
+    """Durée d'un service Dolibarr en mois (duration_value + duration_unit), None si inconnue."""
+    valeur, unite = _entier(produit.get("duration_value")), _t(produit, "duration_unit").lower()
+    if valeur <= 0:
+        return None
+    return {"m": valeur, "y": 12 * valeur}.get(unite)
+
+
 def valeurs_contrat(contrat, type_contrat):
     """Champs Contrat d'un contrat Dolibarr, et ses lignes (libellé, quantité) pour les services couverts.
 
-    Début : la plus ancienne date de début des lignes (à défaut, la date du contrat).
-    Fin : vide si une ligne court encore sans fin ; sinon la dernière fin. Contrat clos : sa dernière fin.
+    Début : la date initiale du contrat, ou une date de début de ligne plus ancienne.
+    Fin : vide tant qu'une ligne n'est pas clôturée (un contrat Dolibarr n'a pas de fin : ses lignes
+    se renouvellent, et leur « fin prévue » n'est que celle de la période en cours) ; contrat dont
+    toutes les lignes sont clôturées : la dernière clôture.
     Montant HT : somme des lignes encore ouvertes (Dolibarr ne dit pas sur quelle période).
     """
     lignes = [l for l in contrat.get("lines") or [] if isinstance(l, dict)]
-    debuts = [d for l in lignes for d in [_date(l.get("date_start") or l.get("date_ouverture")
-                                                 or l.get("date_ouverture_prevue"))] if d]
-    fins = [_date(l.get("date_end") or l.get("date_fin_validite") or l.get("date_cloture")) for l in lignes]
-    debut = min(debuts) if debuts else _date(contrat.get("date_contrat") or contrat.get("date_creation"))
-    fin = max(fins) if fins and all(fins) else None
-    ouvertes = [l for l in lignes if _entier(l.get("statut")) != 5]
+    debuts = [d for l in lignes for d in [_debut_ligne(l)] if d]
+    initiale = _date(contrat.get("date_contrat") or contrat.get("date_creation"))
+    debut = min([*debuts, initiale] if initiale else debuts) if (debuts or initiale) else None
+    fin = None
+    if lignes and all(_close(l) for l in lignes):
+        clotures = [_cloture_ligne(l) for l in lignes]
+        fin = max(clotures) if all(clotures) else None
+    ouvertes = [l for l in lignes if not _close(l)]
     montant = sum((_decimal(l.get("total_ht")) or Decimal(0)) for l in ouvertes) if ouvertes else None
     services = []
     for l in lignes:
-        libelle = _t(l, "product_label", "label", "libelle") or _sans_html(_t(l, "description")).split("\n")[0]
+        libelle = _libelle_ligne(l)
         if libelle:
             services.append((_coupe(ServiceCouvert, "libelle", libelle),
                              max(1, int(_decimal(l.get("qty")) or 1)),
@@ -355,6 +393,84 @@ def valeurs_contrat(contrat, type_contrat):
     intitule = " · ".join(t for t in (_t(contrat, "ref"), _t(contrat, "ref_customer")) if t)
     return {"type": type_contrat, "intitule": _coupe(Contrat, "intitule", intitule), "debut": debut, "fin": fin,
             "montant_ht": montant or None}, services
+
+
+def dates_anterieures(contrat):
+    """(début, fin) qu'une reprise d'avant la 2.4.1 donnait au contrat : plus ancien début de ligne,
+    et dernière fin prévue dès que toutes les lignes en avaient une."""
+    lignes = [l for l in contrat.get("lines") or [] if isinstance(l, dict)]
+    debuts = [d for l in lignes for d in [_date(l.get("date_start") or l.get("date_ouverture")
+                                                 or l.get("date_ouverture_prevue"))] if d]
+    fins = [_date(l.get("date_end") or l.get("date_fin_validite") or l.get("date_cloture")) for l in lignes]
+    debut = min(debuts) if debuts else _date(contrat.get("date_contrat") or contrat.get("date_creation"))
+    return debut, (max(fins) if fins and all(fins) else None)
+
+
+def _libelle_ligne(l):
+    return _t(l, "product_label", "label", "libelle") or _sans_html(_t(l, "description")).split("\n")[0]
+
+
+PERIODICITES = (1, 3, 6, 12)
+
+
+def lignes_contrat(contrat, mois_produits=None):
+    """Lignes d'un contrat Dolibarr pour les conditions du contrat (LigneContrat), et la périodicité.
+
+    Dolibarr donne le prix unitaire (subprice) de la période d'une ligne : un mois pour un service
+    mensuel (01/12 → 31/12), un an pour un forfait annuel (27/02 → 26/02). Le PSA tient des prix
+    mensuels : le prix est divisé par le nombre de mois de la période (à défaut, la durée du service
+    dans le catalogue Dolibarr, sinon un mois). La périodicité est celle de la plupart des lignes ouvertes.
+    Chaque ligne garde l'identifiant de son produit Dolibarr (fk_product) et sa référence pour retrouver
+    l'article du catalogue.
+    """
+    mois_produits = mois_produits or {}
+    debut_contrat = valeurs_contrat(contrat, "")[0]["debut"]
+    lignes = [l for l in contrat.get("lines") or [] if isinstance(l, dict)]
+
+    def produit_de(l):
+        p = str(l.get("fk_product") or "").strip()
+        return "" if p == "0" else p
+
+    # Les dates d'une ligne ouverte bornent sa période de facturation ; celles d'une ligne clôturée
+    # couvrent toute sa vie : sa période se déduit du service, ou de celle des autres lignes.
+    periodes = [_mois(_debut_ligne(l), _fin_ligne(l)) or mois_produits.get(produit_de(l)) or 1
+                for l in lignes if not _close(l)]
+    if periodes:
+        courante = max(set(periodes), key=periodes.count)
+        periodicite = min(PERIODICITES, key=lambda p: abs(p - courante))
+    else:
+        periodicite = 1
+    resultat, en_cours = [], []
+    for ordre, l in enumerate(lignes):
+        libelle = _libelle_ligne(l) or _t(l, "product_ref")
+        if not libelle:
+            continue
+        if _close(l):
+            mois = mois_produits.get(produit_de(l)) or periodicite
+        else:
+            mois = _mois(_debut_ligne(l), _fin_ligne(l)) or mois_produits.get(produit_de(l)) or 1
+            if _debut_ligne(l):
+                en_cours.append(_debut_ligne(l))
+        qte = _decimal(l.get("qty")) or Decimal(1)
+        prix = _decimal(l.get("subprice") if l.get("subprice") not in (None, "") else l.get("price_ht"))
+        if prix is None:
+            prix = (_decimal(l.get("total_ht")) or Decimal(0)) / qte
+        resultat.append({
+            "id": str(l.get("id") or l.get("rowid") or "").strip(),
+            "produit": produit_de(l),
+            "reference": _t(l, "product_ref"),
+            "libelle": libelle[:250],
+            "quantite": qte,
+            "prix_mensuel": (prix / mois).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+            "remise": _decimal(l.get("remise_percent")) or Decimal(0),
+            # La ligne suit les dates du contrat ; une ligne clôturée s'arrête à sa date de clôture.
+            "fin": _cloture_ligne(l) if _close(l) else None,
+            "ordre": ordre,
+        })
+    # Début de la période en cours des lignes ouvertes : premier jour pas encore facturé par Dolibarr.
+    facturation_debut = min(en_cours) if en_cours else None
+    return resultat, periodicite, (facturation_debut if facturation_debut and debut_contrat
+                                   and facturation_debut > debut_contrat else None)
 
 
 # --- Parc (CSV) -------------------------------------------------------------------------------
@@ -446,6 +562,7 @@ class Reprise:
         self.clients = {}  # identifiant Dolibarr du tiers → Client
         self.fournisseurs = {}  # identifiant Dolibarr du tiers → Fournisseur
         self.codes = {}    # code client Dolibarr → Client
+        self.mois_produits = {}  # identifiant Dolibarr du produit → durée du service en mois
 
     def lancer(self, appliquer=False, parc=None):
         """Toute la reprise dans une transaction, annulée si appliquer est faux."""
@@ -477,6 +594,9 @@ class Reprise:
     def produits(self):
         for produit in self.source.lister("produits"):
             ident = produit.get("id")
+            mois = mois_duree(produit)
+            if mois:
+                self.mois_produits[str(ident)] = mois
             self._une("produits", ident, self._produit, ident, produit)
 
     def _produit(self, ident, produit):
@@ -722,9 +842,11 @@ class Reprise:
             if v["debut"] is None:
                 self.rapport.noter("contrats", ident, "aucune date de début, ignoré", "erreurs")
                 continue
-            self._une("contrats", ident, self._contrat, ident, client, v, services)
+            lignes = lignes_contrat(contrat, self.mois_produits)
+            self._une("contrats", ident, self._contrat, ident, client, v, services, lignes,
+                      dates_anterieures(contrat))
 
-    def _contrat(self, ident, client, v, services):
+    def _contrat(self, ident, client, v, services, lignes=None, anciennes=(None, None)):
         pk = _repris("contrat", ident)
         contrat = Contrat.objects.filter(pk=pk, client=client).first() if pk else None
         if contrat is None:
@@ -734,6 +856,12 @@ class Reprise:
             self.rapport.compter("contrats", "crees", ident, f"{contrat.intitule} ({client.code_client})")
         else:
             v.pop("type")
+            # Dates écrites par une reprise d'avant la 2.4.1 (début et fin de la période en cours des
+            # lignes) : remplacées par les bonnes, sauf si elles ont été retouchées dans le PSA depuis.
+            if (contrat.debut, contrat.fin) == anciennes and anciennes != (v["debut"], v["fin"]):
+                contrat.debut, contrat.fin = v["debut"], v["fin"]
+                contrat.full_clean()
+                contrat.save()
             if _affecter(contrat, v, self.maj):
                 contrat.full_clean()
                 contrat.save()
@@ -745,7 +873,60 @@ class Reprise:
             if normaliser(libelle) not in deja:
                 ServiceCouvert.objects.create(contrat=contrat, libelle=libelle, quantite=quantite, notes=notes)
                 deja.add(normaliser(libelle))
+        if lignes:
+            self._lignes(ident, contrat, *lignes)
         _noter_repris("contrat", ident, contrat)
+
+    def _article_de(self, ligne):
+        pk = _repris("produit", ligne["produit"]) if ligne["produit"] else None
+        article = Article.objects.filter(pk=pk).first() if pk else None
+        if article is None and ligne["reference"]:
+            article = Article.objects.filter(reference=ligne["reference"]).first()
+        return article
+
+    def _lignes(self, ident, contrat, lignes, periodicite, facturation_debut):
+        """Lignes du contrat Dolibarr → lignes des conditions du contrat, reliées aux articles du catalogue.
+
+        Les conditions créées ici ne facturent pas (« facturer les échéances » décoché) : tant que
+        Dolibarr facture, le PSA ne doit pas préparer les mêmes échéances. On les active contrat par
+        contrat au moment de quitter Dolibarr."""
+        from facturation.contrats import ouvrir_conditions
+        from facturation.models import ConditionsContrat, LigneContrat
+        if not ConditionsContrat.objects.filter(contrat=contrat).exists():
+            conditions = ouvrir_conditions(contrat)
+            conditions.facturer = False
+            conditions.periodicite = periodicite
+            conditions.facturation_debut = facturation_debut
+            conditions.save()
+        conditions = contrat.conditions
+        for ligne in lignes:
+            article = self._article_de(ligne)
+            cle = f"{ident}:{ligne['id']}" if ligne["id"] else ""
+            pk = _repris("ligne_contrat", cle) if cle else None
+            existante = conditions.lignes.filter(pk=pk).first() if pk else None
+            if existante is None and not cle:
+                # Sans identifiant de ligne, on reconnaît la ligne à son article ou à son libellé.
+                existante = (conditions.lignes.filter(article=article).first() if article
+                             else conditions.lignes.filter(libelle=ligne["libelle"]).first())
+            valeurs = {k: ligne[k] for k in ("libelle", "quantite", "prix_mensuel", "remise", "fin", "ordre")}
+            if article is None and ligne["reference"]:
+                self.rapport.noter("contrats", ident, f"article « {ligne['reference']} » absent du catalogue : "
+                                   f"ligne « {ligne['libelle']} » reprise sans article")
+            if existante is None:
+                existante = LigneContrat(conditions=conditions, article=article,
+                                         unite=article.get_unite_display()[:30] if article else "", **valeurs)
+                existante.full_clean()
+                existante.save()
+            else:
+                modifie = _affecter(existante, valeurs, self.maj)
+                if article is not None and existante.article_id is None:
+                    existante.article = article
+                    modifie = True
+                if modifie:
+                    existante.full_clean()
+                    existante.save()
+            if cle:
+                _noter_repris("ligne_contrat", cle, existante)
 
     # Parc
     def parc(self, lignes):
