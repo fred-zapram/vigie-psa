@@ -1,0 +1,29 @@
+{% extends "espace/base.html" %}{% load espace support i18n %}
+{% block titre %}{% translate "Tickets récurrents" %}{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'tickets' %}">{% translate "Tickets" %}</a></div>
+    <h1>{% translate "Tickets récurrents" %}</h1>
+    <div class="sous">{% translate "Ce qui revient à date fixe : un mot de passe à renouveler, une sauvegarde à vérifier, un certificat à remplacer. Le ticket s'ouvre tout seul et prévient la personne assignée." %}</div></div>
+  <div class="actions"><a class="bouton bouton--principal" href="{% url 'support_recurrent_nouveau' %}">{% icone 'plus' 16 %} {% translate "Ticket récurrent" %}</a></div>
+</div>
+{% if recurrents %}<section class="panneau">
+  <ul class="liste">
+    {% for k in recurrents %}
+    <li class="categorie-ligne{% if not k.actif %} categorie-ligne--inactive{% endif %}">
+      <div class="corps">
+        <a class="titre" href="{% url 'support_recurrent' k.pk %}">{{ k.sujet }}</a>
+        {% if not k.actif %}<span class="pastille pastille--neutre pastille--mini">{% translate "En pause" %}</span>{% endif %}
+        <div class="meta">{{ k.frequence|capfirst }}{% if k.actif %} · {% blocktranslate with date=k.prochain_le|date:"SHORT_DATE_FORMAT" %}prochain le {{ date }}{% endblocktranslate %}{% endif %} · {% if k.client %}{{ k.client.nom }}{% else %}{% translate "interne" %}{% endif %}{% if k.assigne %} · {% blocktranslate with nom=k.assigne|personne %}pour {{ nom }}{% endblocktranslate %}{% endif %}{% if k.dernier_ticket %} · {% translate "dernier :" %} <a href="{% url 'ticket' k.dernier_ticket.numero %}">{{ k.dernier_ticket.reference }}</a>{% endif %}</div>
+      </div>
+      <div class="categorie-actions">
+        <form method="post" action="{% url 'support_recurrent_activer' k.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret">{% if k.actif %}{% translate "Mettre en pause" %}{% else %}{% translate "Reprendre" %}{% endif %}</button></form>
+        <form method="post" action="{% url 'support_recurrent_supprimer' k.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--icone" data-confirmer="{% translate 'Supprimer ce ticket récurrent ? Les tickets déjà ouverts restent.' %}" aria-label="{% blocktranslate with nom=k.sujet %}Supprimer « {{ nom }} »{% endblocktranslate %}" title="{% translate 'Supprimer' %}">{% translate "×" %}</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}<div class="panneau vide">{% translate "Aucun ticket récurrent. Créez-en un pour ne plus avoir à vous souvenir d'une échéance." %}</div>{% endif %}
+{% endblock %}

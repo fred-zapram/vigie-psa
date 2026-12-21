@@ -1,0 +1,18 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% if instance %}{{ instance.sujet }}{% else %}{% translate "Nouveau ticket récurrent" %}{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'tickets' %}">{% translate "Tickets" %}</a> <span>›</span> <a href="{% url 'support_recurrents' %}">{% translate "Tickets récurrents" %}</a></div>
+    <h1>{% if instance %}{{ instance.sujet }}{% else %}{% translate "Nouveau ticket récurrent" %}{% endif %}</h1>
+    <div class="sous">{% translate "Si le ticket précédent est encore ouvert à l'échéance, il n'est pas doublé." %}</div>
+  </div>
+</div>
+<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'support_recurrents' %}">{% translate "Annuler" %}</a>
+  </div>
+</form>
+{% endblock %}

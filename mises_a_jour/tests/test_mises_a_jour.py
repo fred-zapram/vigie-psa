@@ -129,6 +129,25 @@ class EcranTests(TestCase):
         self.assertIn(f"<strong>{suivante(1)}</strong>", page)
         self.assertIn(f'<span class="compte" title="Version {suivante(1)} disponible">{suivante(1)}</span>', page)
 
+    def test_get_sur_rechercher_revient_a_la_page(self):
+        """Adresse ouverte à la main ou retour de connexion : jamais de page blanche 405."""
+        r = self.client.get(reverse("mises_a_jour_verifier"))
+        self.assertRedirects(r, reverse("mises_a_jour"))
+
+    def test_panne_imprevue_affichee(self):
+        with mock.patch.object(services, "_telecharger", side_effect=RuntimeError("boum")), \
+                self.assertLogs("mises_a_jour.views", "ERROR"):
+            r = self.client.post(reverse("mises_a_jour_verifier"), follow=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "La recherche des mises à jour a échoué")
+
+    def test_echeance_globale(self):
+        import time
+        with mock.patch.object(services, "ECHEANCE", 0.2), \
+                mock.patch.object(services._ouvreur, "open", side_effect=lambda *a, **k: time.sleep(1)):
+            r = self.client.post(reverse("mises_a_jour_verifier"), follow=True)
+        self.assertContains(r, "Pas de réponse au bout de")
+
     def test_a_jour(self):
         with mock.patch.object(services, "_telecharger", return_value=journal()):
             r = self.client.post(reverse("mises_a_jour_verifier"), follow=True)

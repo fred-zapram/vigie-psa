@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:49+0100\n"
+"POT-Creation-Date: 2026-12-21 23:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12164,6 +12164,13 @@ msgid "Adresse invalide : seules les adresses http(s) sont acceptées."
 msgstr "Invalid URL: only http(s) URLs are accepted."
 
 #, python-format
+msgid ""
+"Pas de réponse au bout de %(s)s secondes : accès sortant bloqué ou serveur "
+"trop lent."
+msgstr ""
+"No response after %(s)s seconds: outbound access blocked or server too slow."
+
+#, python-format
 msgid "Le journal des versions a répondu %(code)s."
 msgstr "The release notes server responded %(code)s."
 
@@ -12208,6 +12215,11 @@ msgstr "Version %(v)s is already live: webhook not called."
 
 msgid "Remplacé par un déploiement plus récent."
 msgstr "Replaced by a more recent deployment."
+
+msgid ""
+"La recherche des mises à jour a échoué. Le détail est dans les journaux du "
+"serveur."
+msgstr "Checking for updates failed. The details are in the server logs."
 
 #, python-format
 msgid "Version %(v)s disponible."
@@ -13856,19 +13868,36 @@ msgstr "None (top level)"
 msgid "Cette catégorie existe déjà à cet endroit."
 msgstr "This category already exists here."
 
+msgid "Ex. : changer le mot de passe Mosyle"
+msgstr "E.g. change the Mosyle password"
+
+msgid ""
+"Les suivants se comptent depuis cette date. Prenez un peu d'avance sur "
+"l'échéance réelle."
+msgstr ""
+"The next ones are counted from this date. Allow some margin before the "
+"actual deadline."
+
+msgid "Répétition"
+msgstr "Repeat"
+
 msgid "Durée trop longue pour les heures ouvrées."
 msgstr "Duration too long for business hours."
 
 msgid ""
-"Relances clients, fermetures automatiques, alertes SLA (toutes les 15 "
-"minutes)."
-msgstr "Client follow-ups, automatic closures, SLA alerts (every 15 minutes)."
+"Relances clients, fermetures automatiques, alertes SLA, tickets récurrents "
+"(toutes les 15 minutes)."
+msgstr ""
+"Client reminders, automatic closures, SLA alerts, recurring tickets (every "
+"15 minutes)."
 
 #, python-format
 msgid ""
-"%(valeur)s relance(s), %(valeur2)s fermeture(s), %(valeur3)s alerte(s) SLA"
+"%(valeur)s relance(s), %(valeur2)s fermeture(s), %(valeur3)s alerte(s) SLA, "
+"%(valeur4)s ticket(s) récurrent(s)"
 msgstr ""
-"%(valeur)s follow-up(s), %(valeur2)s closure(s), %(valeur3)s SLA alert(s)"
+"%(valeur)s reminder(s), %(valeur2)s closure(s), %(valeur3)s SLA alert(s), "
+"%(valeur4)s recurring ticket(s)"
 
 msgid ""
 "Crée ou met à jour les groupes Authentik des clients et y range les comptes "
@@ -14388,6 +14417,81 @@ msgstr "ticket task"
 msgid "tâches de ticket"
 msgstr "ticket tasks"
 
+msgid "jour(s)"
+msgstr "day(s)"
+
+msgid "semaine(s)"
+msgstr "week(s)"
+
+msgid "mois"
+msgstr "month(s)"
+
+msgid "an(s)"
+msgstr "year(s)"
+
+msgid "à faire"
+msgstr "to do"
+
+msgid ""
+"Reprise dans chaque ticket : la marche à suivre, les liens utiles. Jamais de "
+"mot de passe."
+msgstr ""
+"Copied into each ticket: the steps to follow, useful links. Never a password."
+
+msgid ""
+"Vide : ticket interne. Avec un client, le ticket peut apparaître sur son "
+"portail."
+msgstr ""
+"Empty: internal ticket. With a client, the ticket may appear on their portal."
+
+msgid "tous les"
+msgstr "every"
+
+msgid "premier ticket le"
+msgstr "first ticket on"
+
+msgid "prochain ticket le"
+msgstr "next ticket on"
+
+msgid "dernier passage le"
+msgstr "last run on"
+
+msgid "dernier ticket"
+msgstr "last ticket"
+
+msgid "créé par"
+msgstr "created by"
+
+msgid "ticket récurrent"
+msgstr "recurring ticket"
+
+msgid "tickets récurrents"
+msgstr "recurring tickets"
+
+#, python-format
+msgid "chaque jour"
+msgid_plural "tous les %(n)s jours"
+msgstr[0] "every day"
+msgstr[1] "every %(n)s days"
+
+#, python-format
+msgid "chaque semaine"
+msgid_plural "toutes les %(n)s semaines"
+msgstr[0] "every week"
+msgstr[1] "every %(n)s weeks"
+
+#, python-format
+msgid "chaque mois"
+msgid_plural "tous les %(n)s mois"
+msgstr[0] "every month"
+msgstr[1] "every %(n)s months"
+
+#, python-format
+msgid "chaque année"
+msgid_plural "tous les %(n)s ans"
+msgstr[0] "every year"
+msgstr[1] "every %(n)s years"
+
 #, python-format
 msgid "Demande reçue : %(sujet)s"
 msgstr "Request received: %(sujet)s"
@@ -14669,6 +14773,17 @@ msgstr "salesperson to be chosen on the deal."
 
 msgid "notre service commercial"
 msgstr "our sales team"
+
+msgid ""
+"Nouvelle échéance du ticket récurrent, mais celui-ci est encore ouvert : "
+"aucun autre ticket n'a été créé."
+msgstr ""
+"The recurring ticket is due again, but this one is still open: no other "
+"ticket was created."
+
+#, python-format
+msgid "Ouvert automatiquement : ticket récurrent, %(frequence)s."
+msgstr "Opened automatically: recurring ticket, %(frequence)s."
 
 #, python-format
 msgid "Support %(societe)s · %(portail)s"
@@ -15236,6 +15351,22 @@ msgstr "Ticket linked to problem %(reference)s."
 
 msgid " Son contournement est disponible dans le panneau Problème."
 msgstr " Its workaround is available in the Problem panel."
+
+#, python-format
+msgid "Ticket récurrent enregistré : %(frequence)s, prochain le %(date)s."
+msgstr "Recurring ticket saved: %(frequence)s, next on %(date)s."
+
+#, python-format
+msgid "« %(sujet)s » reprend : prochain ticket le %(date)s."
+msgstr "“%(sujet)s” resumes: next ticket on %(date)s."
+
+#, python-format
+msgid "« %(sujet)s » est en pause."
+msgstr "“%(sujet)s” is paused."
+
+#, python-format
+msgid "« %(sujet)s » ne reviendra plus. Les tickets déjà ouverts restent."
+msgstr "“%(sujet)s” will no longer recur. Tickets already opened are kept."
 
 msgid "personne"
 msgstr "nobody"
@@ -18212,6 +18343,12 @@ msgstr "Ticket tasks"
 
 msgid "Tâches"
 msgstr "Tasks"
+
+msgid "Tickets récurrents"
+msgstr "Recurring tickets"
+
+msgid "Récurrents"
+msgstr "Recurring"
 
 msgid "Problèmes"
 msgstr "Problems"
@@ -21834,6 +21971,41 @@ msgstr "No requests in this period."
 
 msgid "Par canal"
 msgstr "By channel"
+
+msgid "Nouveau ticket récurrent"
+msgstr "New recurring ticket"
+
+msgid ""
+"Si le ticket précédent est encore ouvert à l'échéance, il n'est pas doublé."
+msgstr "If the previous ticket is still open when due, it is not duplicated."
+
+msgid ""
+"Ce qui revient à date fixe : un mot de passe à renouveler, une sauvegarde à "
+"vérifier, un certificat à remplacer. Le ticket s'ouvre tout seul et prévient "
+"la personne assignée."
+msgstr ""
+"What comes back on a fixed date: a password to renew, a backup to check, a "
+"certificate to replace. The ticket opens by itself and notifies the assignee."
+
+msgid "Ticket récurrent"
+msgstr "Recurring ticket"
+
+#, python-format
+msgid "prochain le %(date)s"
+msgstr "next on %(date)s"
+
+msgid "dernier :"
+msgstr "last:"
+
+msgid "Supprimer ce ticket récurrent ? Les tickets déjà ouverts restent."
+msgstr "Delete this recurring ticket? Tickets already opened are kept."
+
+msgid ""
+"Aucun ticket récurrent. Créez-en un pour ne plus avoir à vous souvenir d'une "
+"échéance."
+msgstr ""
+"No recurring tickets. Create one so you no longer have to remember a "
+"deadline."
 
 #, python-format
 msgid ""
