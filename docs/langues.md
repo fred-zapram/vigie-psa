@@ -17,7 +17,7 @@ pas celle de la personne qui les prépare.
 ## Données de départ
 
 Les migrations créent en français les étapes du pipeline, les SLA, les catégories, la règle
-« piratage » et les réponses types du support, les modèles de projets et les deux articles du tarif
+« piratage » et les réponses types du support, les modèles de projets, les modèles de documentation et les deux articles du tarif
 horaire. Quand l'assistant change la langue de l'installation, `langues/donnees_depart.py` les
 passe dans la nouvelle langue, **seulement celles restées intactes** : un nom modifié à la main
 n'est jamais touché. Une donnée de départ ajoutée à une migration s'ajoute aussi à ce fichier (un

@@ -6,8 +6,10 @@ contact. Un appareil sans contact depuis 30 jours est signalé « Silencieux ».
 
 ## Mise en service
 
-1. Mosyle Business : Organisation › API Integration, activer l'API, créer un jeton d'accès.
-   Créer un administrateur dédié « Vigie PSA » (lecture seule) : l'API exige son e-mail et son mot de passe.
+Pas à pas détaillé : `docs/integrations/mosyle.md`.
+
+1. Mosyle Business : Organization › API Integration, activer l'API, créer un jeton d'accès.
+   Créer un administrateur dédié « Vigie PSA » (droits limités) : l'API exige son e-mail et son mot de passe.
 2. Ranger le jeton et le mot de passe dans votre coffre à secrets, puis les déclarer en variables
    d'environnement secrètes `INTEGRATION_MOSYLE_JETON` et `INTEGRATION_MOSYLE_MOT_DE_PASSE`, puis redéployer.
 3. Réglages › Intégrations › Mosyle : e-mail de l'administrateur, « Tester », puis activer.
@@ -22,7 +24,11 @@ Synchronisation automatique toutes les 6 heures (tâche `integrations_synchronis
 
 ## API
 
-`api.py` : POST `/login` (jeton d'accès + e-mail + mot de passe) renvoie un JWT dans l'en-tête
-`Authorization` (≈ 24 h), puis POST `/listdevices` par système (`mac`, `ios`, `tvos`, `visionos`),
-200 appareils par page. Les sources publiques divergent sur quelques détails ; le client envoie le
-jeton en en-tête et dans le corps et accepte les deux formes de réponse. À vérifier au premier essai réel.
+`api.py` : POST `/login` (jeton d'accès en en-tête + e-mail + mot de passe) renvoie un JWT dans l'en-tête
+`Authorization` (24 h), puis la liste des appareils par système (`mac`, `ios`, `tvos`, `visionos`),
+200 par page : POST `/devices` avec `"operation": "list"` chez Mosyle Business, POST `/listdevices` avec
+le jeton dans le corps chez Mosyle Manager (reconnu à son adresse `managerapi.`). Une colonne que Mosyle
+ne connaît pas (`UNKNOWN_COLUMNS`) est retirée et l'appel recommencé.
+
+Mosyle ne publie sa documentation que dans sa console : ces formes viennent d'une copie non officielle
+et d'intégrations tierces. À vérifier au premier essai réel.

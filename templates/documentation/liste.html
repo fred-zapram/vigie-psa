@@ -5,7 +5,8 @@
 <div class="entete">
   <div><h1>{% translate "Documentation clients" %}</h1>
     <div class="sous">{% translate "Documentation permanente par client. Les secrets n'y sont jamais écrits : la documentation n'en garde que les références, et leurs valeurs se lisent dans 1Password quand son connecteur est activé." %}</div></div>
-  <div class="boutons"><a class="bouton" href="{% url 'doc_journal' %}">{% icone 'relances' 16 %} {% translate "Journal des accès" %}</a></div>
+  <div class="boutons"><a class="bouton" href="{% url 'doc_modeles' %}">{% icone 'copie' 16 %} {% translate "Modèles" %}</a>
+    <a class="bouton" href="{% url 'doc_journal' %}">{% icone 'relances' 16 %} {% translate "Journal des accès" %}</a></div>
 </div>
 <form class="filtres" method="get"><input class="champ" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Filtrer les clients' %}" aria-label="{% translate 'Filtrer' %}"></form>
 <section class="panneau"><div class="tableau-cadre"><table class="tableau">

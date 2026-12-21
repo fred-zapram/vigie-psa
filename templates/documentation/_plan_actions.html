@@ -1,0 +1,7 @@
+{% load espace i18n %}{# Boutons d'une ligne du plan. niveau, id (« pk » ou « pk:rang »), nom, sous (niveau ajouté), confirmer #}
+<span class="plan-actions">
+  <button name="geste" value="monter:{{ niveau }}:{{ id }}" class="plan-action" title="{% translate 'Monter' %}" aria-label="{% blocktranslate %}Monter « {{ nom }} »{% endblocktranslate %}">{% icone 'monter' 16 %}</button>
+  <button name="geste" value="descendre:{{ niveau }}:{{ id }}" class="plan-action" title="{% translate 'Descendre' %}" aria-label="{% blocktranslate %}Descendre « {{ nom }} »{% endblocktranslate %}">{% icone 'descendre' 16 %}</button>
+  {% if sous %}<button name="geste" value="ajouter:{{ sous }}:{{ id }}" class="plan-action" title="{{ ajout }}" aria-label="{{ ajout }} : {{ nom }}">{% icone 'plus' 16 %}</button>{% endif %}
+  <button name="geste" value="supprimer:{{ niveau }}:{{ id }}" class="plan-action plan-action--danger" title="{% translate 'Supprimer' %}" aria-label="{% blocktranslate %}Supprimer « {{ nom }} »{% endblocktranslate %}"{% if confirmer %} data-plan-confirmer="{% if est_modele %}{% blocktranslate %}Supprimer « {{ nom }} » et tout son contenu ?{% endblocktranslate %}{% else %}{% blocktranslate %}Supprimer « {{ nom }} » et tout son contenu ? Les textes rédigés vont dans la corbeille.{% endblocktranslate %}{% endif %}"{% endif %}>{% icone 'corbeille' 16 %}</button>
+</span>
