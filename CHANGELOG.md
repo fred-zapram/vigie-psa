@@ -5,6 +5,19 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.4.2] - 2026-12-21
+
+Version corrective, compatible avec la 2.4.1. Aucune migration.
+
+### Corrigé
+
+- Reprise Dolibarr des contrats : la fréquence de facturation de Contrat Plus arrive sous forme de
+  clé (4 mensuelle, 5 trimestrielle, 6 semestrielle, 7 ou 07 annuelle), qui n'était pas reconnue.
+  Quand elle est connue, elle donne la périodicité et la durée à laquelle s'applique le prix d'une
+  ligne : une ligne annuelle dont les dates couvrent deux ans n'est plus divisée par 24.
+- L'engagement repris se déduit des dates d'activation et de fin d'engagement des lignes : la durée
+  d'engagement de Contrat Plus est elle aussi une clé (1 pour 12 mois).
+
 ## [2.4.1] - 2026-12-21
 
 Version corrective, compatible avec la 2.4.0. Aucune migration. Pour relier les contrats déjà repris
@@ -477,7 +490,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.1...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.2...HEAD
+[2.4.2]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...v2.3.0
