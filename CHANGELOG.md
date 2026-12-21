@@ -5,6 +5,12 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Réglages › Mises à jour : un déploiement lancé sans résultat (image pas encore publiée, script arrêté
+  sur la machine) ne bloque plus « Déployer maintenant » pendant une heure. Au bout de 10 minutes, un
+  nouveau clic le passe « À vérifier » et relance le déploiement.
+
 ## [2.6.0] - 2026-12-21
 
 Version mineure, compatible avec la 2.5.0. Une migration appliquée au démarrage (`support` 0015). Aucune
