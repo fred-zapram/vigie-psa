@@ -11,7 +11,7 @@ Dolibarr sans jamais y écrire.
 | Tiers fournisseurs | Fournisseurs (Achats) : SIREN, TVA intracommunautaire, e-mail, téléphone, site, adresse, notes et code fournisseur Dolibarr ; un tiers client et fournisseur devient les deux |
 | Prix d'achat des produits | Prix fournisseurs des articles (référence fournisseur, prix d'achat HT, fournisseur habituel) |
 | Contacts | Contacts rattachés à leur client ; un contact désactivé est marqué « parti » |
-| Contrats | Contrats (type choisi par `--type-contrat`), chaque ligne devient un service couvert |
+| Contrats | Contrats (type choisi par `--type-contrat`) ; chaque ligne devient une ligne du contrat reliée à son article du catalogue, et un service couvert |
 | Parc (CSV à part) | Appareils du client |
 
 Les codes clients Dolibarr au masque par défaut CUAAMM-XXXX, le même que celui du PSA, sont
@@ -20,6 +20,19 @@ clients continuent après le plus grand numéro repris. Un code d'un autre forma
 est remplacé par un nouveau code, signalé dans le rapport ; `--nouveaux-codes` renumérote tout.
 Le code Dolibarr est toujours copié dans l'« ancien numéro client ». Les contrats en brouillon
 sont ignorés. Les factures ne sont pas reprises : elles restent dans la comptabilité.
+
+Contrats : la date initiale du contrat Dolibarr devient son début. Un contrat Dolibarr n'a pas
+de fin : ses lignes se renouvellent et leur « fin prévue » n'est que celle de la période en cours.
+Le contrat repris reste donc sans fin tant qu'une ligne n'est pas clôturée. Chaque ligne garde son
+article (produit Dolibarr), sa quantité et sa remise. Son prix unitaire, qui vaut pour la période de
+la ligne (un mois pour un service mensuel, un an pour un forfait annuel), est ramené au mois. Avec
+le module Contrat Plus, sa fréquence de facturation donne la périodicité, sa date de prochaine
+facture le début de la facturation dans le PSA, et la durée et la date de fin d'engagement des
+lignes l'engagement du contrat ; sans lui, la périodicité suit la période des lignes. La liste des
+contrats affiche la prochaine échéance : la fin de la période en cours, où les lignes se renouvellent. Ces conditions sont créées avec « facturer les
+échéances » décoché, pour que le PSA ne facture pas en double tant que Dolibarr facture : à cocher
+contrat par contrat au moment de basculer. Un contrat déjà repris sans ses lignes les reçoit à la
+relance de la reprise.
 
 Prix d'achat : le PSA garde un prix par article et par fournisseur. Quand Dolibarr a plusieurs
 paliers de quantité, seul le plus petit est repris (les autres sont signalés dans le rapport). Le

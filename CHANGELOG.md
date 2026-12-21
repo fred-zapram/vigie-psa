@@ -5,6 +5,30 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.4.1] - 2026-12-21
+
+Version corrective, compatible avec la 2.4.0. Aucune migration. Pour relier les contrats déjà repris
+à leurs articles : relancer la reprise (`dolibarr_reprendre --exporter`, puis `--dossier … --appliquer`).
+
+### Corrigé
+
+- Contrats repris de Dolibarr : chaque ligne du contrat devient une ligne des conditions du contrat,
+  reliée à son article du catalogue (produit Dolibarr), avec sa quantité, sa remise et son prix
+  ramené au mois (un forfait annuel de 348 € donne 29 €/mois). Avec Contrat Plus, la fréquence de
+  facturation donne la périodicité, la prochaine facture le début de la facturation dans le PSA, et
+  la durée et la date de fin d'engagement des lignes l'engagement du contrat (reconduction tacite).
+  Sans Contrat Plus, la périodicité suit la période des lignes.
+  Les conditions créées ne facturent pas tant que Dolibarr facture. Relancer `dolibarr_reprendre`
+  complète les contrats déjà repris.
+- Contrats repris : la date initiale du contrat Dolibarr devient son début, et le contrat reste sans
+  fin tant qu'une ligne court (la « fin prévue » des lignes n'est que celle de la période en cours).
+- Liste des contrats : chaque contrat affiche ses lignes en service (article × quantité) et ouvre
+  sa fiche, avec un lien « Modifier ».
+- Échéances des contrats : la liste affiche le début, la périodicité (mensuelle, trimestrielle,
+  annuelle) et la prochaine échéance de chaque contrat, c'est-à-dire la fin de la période en cours ;
+  nouvel onglet « Échéance sous 30 jours ». La fiche du contrat indique la période en cours.
+- Modifier un contrat ne remplace plus sa date de début par la date du jour.
+
 ## [2.4.0] - 2026-12-18
 
 Version mineure, compatible avec la 2.3.0. Deux migrations appliquées au démarrage : `facturation` 0004
@@ -453,7 +477,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.1...HEAD
+[2.4.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.1.0...v2.2.0

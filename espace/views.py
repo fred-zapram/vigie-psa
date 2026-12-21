@@ -566,13 +566,35 @@ def contrats_liste(request):
     vue = request.GET.get("vue", "en_cours")
     filtres = {
         "en_cours": Q(fin__isnull=True) | Q(fin__gte=aujourdhui),
+        "a_renouveler": Q(fin__isnull=True) | Q(fin__gte=aujourdhui),
         "echeance": Q(fin__gte=aujourdhui, fin__lte=aujourdhui + timedelta(days=60)),
         "termines": Q(fin__lt=aujourdhui),
         "tous": Q(),
     }
-    noms = {"en_cours": _("En cours"), "echeance": _("Fin sous 60 jours"), "termines": _("Terminés"), "tous": _("Tous")}
-    onglets = [(k, noms[k], Contrat.objects.filter(f).count()) for k, f in filtres.items()]
-    liste = Contrat.objects.filter(filtres.get(vue, Q())).select_related("client")
+    noms = {"en_cours": _("En cours"), "a_renouveler": _("Échéance sous 30 jours"),
+            "echeance": _("Fin sous 60 jours"), "termines": _("Terminés"), "tous": _("Tous")}
+
+    def avec_lignes(qs):
+        liste = list(qs.select_related("client", "conditions").prefetch_related("conditions__lignes__article"))
+        for c in liste:
+            conditions = getattr(c, "conditions", None)
+            # Ce que couvre le contrat : ses lignes encore en service (articles du catalogue).
+            c.lignes_en_cours = [l for l in (conditions.lignes.all() if conditions else [])
+                                 if not (l.fin and l.fin < aujourdhui)]
+            # Échéance : fin de la période en cours, où les lignes se renouvellent (mois, trimestre, an).
+            c.echeance = conditions.prochaine_echeance(aujourdhui) if conditions else None
+            c.periodicite = conditions.get_periodicite_display() if conditions else ""
+        return liste
+
+    limite = aujourdhui + timedelta(days=30)
+    a_renouveler = [c for c in avec_lignes(Contrat.objects.filter(filtres["a_renouveler"]))
+                    if c.echeance and c.echeance <= limite]
+    if vue == "a_renouveler":
+        liste = sorted(a_renouveler, key=lambda c: c.echeance)
+    else:
+        liste = avec_lignes(Contrat.objects.filter(filtres.get(vue, Q())))
+    onglets = [(k, noms[k], len(a_renouveler) if k == "a_renouveler" else Contrat.objects.filter(f).count())
+               for k, f in filtres.items()]
     total = sum((c.montant_ht or 0 for c in liste), Decimal(0))
     return render(request, "espace/contrats/liste.html", {
         "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
@@ -582,7 +604,9 @@ def contrats_liste(request):
 @ecran
 def contrat_formulaire(request, pk=None):
     contrat = get_object_or_404(Contrat, pk=pk) if pk else None
-    initial = {"debut": timezone.localdate()}
+    # La date du jour ne préremplit qu'un nouveau contrat : passée en « initial » à un contrat existant,
+    # elle remplacerait sa date de début à l'affichage, puis à l'enregistrement.
+    initial = {} if contrat else {"debut": timezone.localdate()}
     if not contrat and request.GET.get("client"):
         initial["client"] = request.GET["client"]
     if not contrat and request.GET.get("opportunite"):
