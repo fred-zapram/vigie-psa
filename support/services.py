@@ -9,7 +9,7 @@ from integrations import evenements
 
 from . import notifications
 from .models import (Message, Niveau, NotePrivee, PieceJointe, RegleAutomatique, SaisieTemps, Ticket,
-                     VersionNotePrivee, entete_note)
+                     TicketRecurrent, VersionNotePrivee, entete_note)
 from django.utils.translation import gettext as _
 
 TAILLE_MAX_PJ = 20 * 1024 * 1024
@@ -344,3 +344,31 @@ def confier_au_commercial(ticket, *, note="", auteur=None):
     if commercial and (not auteur or auteur.pk != commercial.pk):
         transaction.on_commit(lambda: notifications.affaire_commercial(ticket, affaire, auteur))
     return affaire
+
+@transaction.atomic
+def ouvrir_ticket_recurrent(pk, jour=None):
+    """Ouvre le ticket du jour et programme le suivant. Si le précédent est encore ouvert, il n'est pas doublé :
+    une ligne y est ajoutée. Un arrêt prolongé du serveur ne donne qu'un ticket, pas un par date manquée.
+
+    Renvoie le ticket créé, ou None."""
+    jour = jour or timezone.localdate()
+    r = TicketRecurrent.objects.select_for_update(of=("self",)).filter(pk=pk, actif=True,
+                                                                       prochain_le__lte=jour).first()
+    if r is None:
+        return None  # déjà traité par un autre passage, ou mis en pause entre-temps
+    precedent, ticket = r.dernier_ticket, None
+    if precedent and precedent.statut not in Ticket.STATUTS_TERMINES:
+        evenement(precedent, _("Nouvelle échéance du ticket récurrent, mais celui-ci est encore ouvert : "
+                               "aucun autre ticket n'a été créé."))
+    else:
+        ticket = creer_ticket(sujet=r.sujet, description=r.description, client=r.client, canal=Ticket.Canal.INTERNE,
+                              type=r.type, categorie=r.categorie, priorite=r.priorite,
+                              assigne=r.assigne if r.assigne and r.assigne.is_active else None,
+                              facturable=r.facturable)
+        evenement(ticket, _("Ouvert automatiquement : ticket récurrent, %(frequence)s.") % {"frequence": r.frequence})
+        r.dernier_ticket = ticket
+        transaction.on_commit(lambda: notifications.nouveau_ticket_equipe(ticket))
+    r.dernier_le = jour
+    r.programmer(jour)
+    r.save(update_fields=["dernier_ticket", "dernier_le", "prochain_le"])
+    return ticket

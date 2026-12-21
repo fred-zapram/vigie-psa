@@ -5,6 +5,27 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.6.0] - 2026-12-21
+
+Version mineure, compatible avec la 2.5.0. Une migration appliquée au démarrage (`support` 0015). Aucune
+variable ni tâche planifiée nouvelle.
+
+### Ajouté
+
+- Tickets récurrents (*Support › Récurrents*) : un ticket s'ouvre tout seul tous les N jours, semaines, mois ou
+  ans, et prévient la personne assignée. Si le précédent est encore ouvert, il n'est pas doublé.
+
+### Modifié
+
+- Dépendances mises à jour : dj-database-url 3.2.0, pikepdf 10.18.5, pypdf 7.4.1, webauthn 3.1.0.
+
+### Corrigé
+
+- Réglages › Mises à jour : ouvrir l'adresse de « Rechercher des mises à jour » (retour de connexion,
+  rechargement, lien) donnait une page blanche ; elle ramène maintenant à l'écran des mises à jour. La
+  recherche et l'appel du webhook ont une échéance globale de 20 secondes (DNS compris) et une panne
+  imprévue s'affiche en message au lieu de casser la page.
+
 ## [2.5.0] - 2026-12-21
 
 Version mineure, compatible avec la 2.4.2 : aucune dépendance ni variable nouvelle. Deux migrations
@@ -519,7 +540,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.2...v2.5.0
 [2.4.2]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.0...v2.4.1

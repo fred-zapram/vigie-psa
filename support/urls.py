@@ -2,6 +2,7 @@ from django.urls import include, path
 
 from . import views as v
 from . import views_problemes as vp
+from . import views_recurrents as vr
 from . import views_taches as vt
 
 urlpatterns = [
@@ -25,6 +26,11 @@ urlpatterns = [
     path("taches/<int:pk>/cocher/", vt.basculer, name="tache_ticket_cocher"),
     path("taches/<int:pk>/modifier/", vt.modifier, name="tache_ticket_modifier"),
     path("taches/<int:pk>/supprimer/", vt.supprimer, name="tache_ticket_supprimer"),
+    path("recurrents/", vr.recurrents, name="support_recurrents"),
+    path("recurrents/nouveau/", vr.formulaire, name="support_recurrent_nouveau"),
+    path("recurrents/<int:pk>/", vr.formulaire, name="support_recurrent"),
+    path("recurrents/<int:pk>/activer/", vr.basculer, name="support_recurrent_activer"),
+    path("recurrents/<int:pk>/supprimer/", vr.supprimer, name="support_recurrent_supprimer"),
     path("temps/<int:pk>/supprimer/", v.temps_supprimer, name="temps_supprimer"),
     path("fichiers/<int:pk>/", v.piece_jointe, name="piece_jointe"),
     path("contacts/<int:pk>/inviter/", v.contact_inviter, name="contact_inviter"),
