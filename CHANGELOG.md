@@ -21,6 +21,9 @@ Version corrective, compatible avec la 2.4.0. Aucune migration. Pour relier les 
   fin tant qu'une ligne court (la « fin prévue » des lignes n'est que celle de la période en cours).
 - Liste des contrats : chaque contrat affiche ses lignes en service (article × quantité) et ouvre
   sa fiche, avec un lien « Modifier ».
+- Échéances des contrats : la liste affiche le début, la périodicité (mensuelle, trimestrielle,
+  annuelle) et la prochaine échéance de chaque contrat, c'est-à-dire la fin de la période en cours ;
+  nouvel onglet « Échéance sous 30 jours ». La fiche du contrat indique la période en cours.
 - Modifier un contrat ne remplace plus sa date de début par la date du jour.
 
 ## [2.4.0] - 2026-12-18

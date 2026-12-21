@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 20:23+0100\n"
+"POT-Creation-Date: 2026-12-21 10:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2936,6 +2936,9 @@ msgid ""
 "arrivera (lot 6)."
 msgstr ""
 "The iCloud card will be linked automatically when the sync arrives (batch 6)."
+
+msgid "Échéance sous 30 jours"
+msgstr "Renewal within 30 days"
 
 msgid "Fin sous 60 jours"
 msgstr "Ending within 60 days"
@@ -17387,6 +17390,18 @@ msgstr "Hours"
 
 msgid "Montant HT"
 msgstr "Amount excl. VAT"
+
+#, python-format
+msgid "depuis le %(debut)s"
+msgstr "since %(debut)s"
+
+#, python-format
+msgid "échéance le %(echeance)s"
+msgstr "renews on %(echeance)s"
+
+#, python-format
+msgid "fin le %(fin_date)s"
+msgstr "ends on %(fin_date)s"
 
 msgid "sans fin"
 msgstr "no end"
