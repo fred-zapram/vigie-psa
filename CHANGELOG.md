@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Parc : la fiche d'un appareil remonté par un outil (Mosyle, Jamf Pro, Datto RMM, Intune) s'ouvre de nouveau au lieu
+  d'afficher une erreur 500.
+
 ## [2.7.0] - 2026-12-22
 
 Version mineure, compatible avec la 2.6.0. Migrations appliquées au démarrage : `catalogue` 0005, `commandes` 0006,

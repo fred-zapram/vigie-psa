@@ -280,6 +280,24 @@ class EcransTests(Base):
         self.assertEqual((a.contact.prenom, a.contact.nom, a.contact.email), ("Léa", "Martin", "lea@duval.fr"))
         self.assertIn(self.client_a, a.contact.clients.all())
 
+    def test_fiche_d_un_appareil_remonte_par_un_outil(self):
+        self.consolider([releve("mosyle", "U1", self.client_a, "A1", "Mac de Léa"),
+                         releve("datto", "D1", self.client_a, "A1", "Mac de Léa")])
+        a = Appareil.objects.get()
+        url = f"/clients/{self.client_a.pk}/parc/{a.pk}/"
+        r = self.client.get(url)
+        self.assertContains(r, "Mac de Léa")
+        self.assertContains(r, "Remonté par Mosyle, Datto RMM")
+        self.client.post(url, {"type": "ordinateur", "contact": self.sophie.pk, "notes": "Prêté"})
+        a.refresh_from_db()
+        self.assertEqual((a.contact, a.contact_choisi, a.notes, a.nom), (self.sophie, True, "Prêté", "Mac de Léa"))
+
+    def test_fiche_d_un_appareil_saisi_a_la_main(self):
+        a = Appareil.objects.create(client=self.client_a, nom="NAS", saisi_a_la_main=True)
+        r = self.client.get(f"/clients/{self.client_a.pk}/parc/{a.pk}/")
+        self.assertContains(r, "NAS")
+        self.assertNotContains(r, "Remonté par")
+
     def test_ajout_a_la_main(self):
         r = self.client.post(f"/clients/{self.client_a.pk}/parc/ajouter/", {
             "type": "imprimante", "nom": "Imprimante accueil", "numero_serie": "xr-12", "contact": ""})
