@@ -15,7 +15,7 @@ from . import coffres, nomenclature as nom, sdk
 @ecran
 def nomenclature(request):
     return render(request, "integrations_onepassword/nomenclature.html", {
-        "domaines": nom.DOMAINES, "roles": nom.ROLES, "lisez_moi": nom.TITRE_LISEZ_MOI,
+        "domaines": nom.DOMAINES, "roles": nom.ROLES, "champs_api": nom.CHAMPS_API, "lisez_moi": nom.TITRE_LISEZ_MOI,
         "exemple_dmg": nom.mot_de_passe_image("CU2611-0004-IDs"),
         "exemple_pdf": nom.mot_de_passe_copie_pdf("CU2611-0004-IDs")})
 

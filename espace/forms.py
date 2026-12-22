@@ -9,12 +9,30 @@ import re
 from django import forms
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils import timezone
 
 from clients.models import Client, Contact, Contrat, Note, Site
 from commercial.models import (Activite, Etape, LigneProposition, Opportunite, Piste,
                                Proposition)
 from django.utils.translation import gettext as _, gettext_lazy
+
+from .recherche import rechercher
+
+
+def controler_quantite(form, donnees, *champs):
+    """Refuse une virgule dans la quantité d'un article qui se compte en unités entières.
+    Une ancienne quantité qu'on ne touche pas ne bloque pas l'enregistrement."""
+    article = donnees.get("article")
+    if article is None:
+        return
+    for nom in champs or ("quantite",):
+        if not {nom, "article"} & set(form.changed_data):
+            continue
+        try:
+            article.verifier_quantite(donnees.get(nom))
+        except ValidationError as e:
+            form.add_error(nom, e)
 
 
 def nom_utilisateur(u):
@@ -172,12 +190,25 @@ class ContactForm(Disposition, forms.ModelForm):
     rangs = [("prenom", "nom"), ("role",), ("email",), ("telephone", "mobile"), ("clients",)]
 
 
+def contact_du_client(form, donnees, nom="contact"):
+    """Refuse un contact d'une autre entreprise. Un ancien couple client-contact laissé tel quel passe."""
+    contact, client = donnees.get(nom), donnees.get("client")
+    if not contact or not client or not {nom, "client"} & set(form.changed_data):
+        return
+    if not contact.clients.filter(pk=client.pk).exists():
+        form.add_error(nom, _("%(contact)s n'est pas un contact de %(client)s.") % {"contact": contact, "client": client})
+
+
 class ContratForm(Disposition, forms.ModelForm):
     class Meta:
         model = Contrat
         fields = ["client", "type", "intitule", "debut", "fin", "heures_incluses", "montant_ht", "taux_horaire_ht"]
     rangs = [("client",), ("type", "intitule"), ("debut", "fin"), ("heures_incluses", "montant_ht"),
              ("taux_horaire_ht",)]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        rechercher(self, "client", "clients")
 
 
 class NoteForm(Disposition, forms.ModelForm):
@@ -203,6 +234,10 @@ class PisteForm(Disposition, forms.ModelForm):
         (gettext_lazy("Suivi"), [("statut", "responsable"), ("motif_ecart",)]),
     ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        rechercher(self, "client", "clients")
+
 
 class OpportuniteForm(Disposition, forms.ModelForm):
     class Meta:
@@ -219,7 +254,9 @@ class OpportuniteForm(Disposition, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["contact"].queryset = Contact.objects.all()
+        rechercher(self, "client", "clients")
+        rechercher(self, "contact", "contacts", depend="client")
+        self.fields["contact"].help_text = _("Seuls les contacts du client choisi sont proposés.")
         self.fields["etape"].initial = Etape.objects.filter(nature=Etape.Nature.EN_COURS).first()
         ref = self.instance.proposition_de_reference if self.instance.pk else None
         if ref:
@@ -230,9 +267,7 @@ class OpportuniteForm(Disposition, forms.ModelForm):
 
     def clean(self):
         donnees = super().clean()
-        etape = donnees.get("etape")
-        if etape and etape.nature == Etape.Nature.PERDUE and not donnees.get("motif_perte"):
-            self.add_error("motif_perte", _("Indiquer pourquoi l'affaire est perdue."))
+        contact_du_client(self, donnees)
         return donnees
 
 
@@ -246,23 +281,46 @@ class PropositionForm(Disposition, forms.ModelForm):
 class LigneForm(Disposition, forms.ModelForm):
     class Meta:
         model = LigneProposition
-        fields = ["prestation", "article", "libelle", "quantite", "prix_unitaire", "remise", "recurrent",
-                  "detail_calcul"]
-        widgets = {"detail_calcul": forms.HiddenInput}
+        fields = ["prestation", "article", "libelle", "description", "quantite", "prix_unitaire", "remise",
+                  "recurrent", "detail_calcul"]
+        # Prestation et article se choisissent dans un seul champ de recherche (gabarit _ligne.html).
+        widgets = {"detail_calcul": forms.HiddenInput, "prestation": forms.HiddenInput, "article": forms.HiddenInput,
+                   "description": forms.Textarea(attrs={
+                       "class": "champ champ--precisions", "rows": 1, "data-precisions": "",
+                       "placeholder": gettext_lazy("Précisions (facultatif)"), "aria-label": gettext_lazy("Précisions")})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["article"].queryset = self.fields["article"].queryset.filter(actif=True).order_by("libelle")
-        self.fields["article"].empty_label = _("Article…")
-        self.fields["article"].label_from_instance = lambda a: f"{a.libelle} · {a.reference}"
+        # Le choix déjà enregistré reste valable même si l'article ou la prestation a été désactivé depuis.
+        for nom in ("article", "prestation"):
+            actuel = getattr(self.instance, f"{nom}_id", None)
+            champ = self.fields[nom]
+            champ.queryset = champ.queryset.filter(Q(actif=True) | Q(pk=actuel))
+        for nom, texte in (("libelle", _("Libellé")), ("quantite", _("Quantité")),
+                           ("prix_unitaire", _("Prix unitaire HT")), ("remise", _("Remise %"))):
+            self.fields[nom].widget.attrs["aria-label"] = texte
+        for nom in ("quantite", "prix_unitaire", "remise"):
+            self.fields[nom].widget.attrs["class"] = "champ champ--nombre"
         self.fields["libelle"].required = False
         self.fields["prix_unitaire"].required = False
-        self.fields["prestation"].queryset = self.fields["prestation"].queryset.filter(actif=True)
-        self.fields["prestation"].empty_label = _("Prestation…")
-        self.fields["prestation"].label_from_instance = lambda p: p.libelle
+
+    @property
+    def choix(self):
+        """Article ou prestation déjà choisi (même après une erreur de saisie) : texte de la recherche."""
+        for nom in ("article", "prestation"):
+            valeur = self[nom].value()
+            if str(valeur or "").isdigit():
+                return self.fields[nom].queryset.filter(pk=valeur).first()
+        return None
+
+    @property
+    def quantite_entiere(self):
+        article = self.choix
+        return article is not None and not getattr(article, "quantite_decimale", True)
 
     def clean(self):
         d = super().clean()
+        controler_quantite(self, d)
         p = d.get("prestation")
         if p:
             d["libelle"] = d.get("libelle") or p.libelle
@@ -311,6 +369,8 @@ class ActiviteForm(Disposition, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["opportunite"].queryset = Opportunite.objects.select_related("client")
+        rechercher(self, "client", "clients")
+        rechercher(self, "opportunite", "affaires", depend="client")
 
 
 class ActiviteRapideForm(Disposition, forms.ModelForm):

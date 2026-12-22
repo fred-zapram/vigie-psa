@@ -13,6 +13,7 @@ from integrations.models import Integration, JournalSynchro, LienExterne
 from integrations.registre import classe
 from integrations_datto import synchro
 from integrations_datto.api import AccesRefuse, ClientDatto, ErreurDatto, horodatage
+from integrations_datto.rattachement import client_par_code
 from integrations_datto.models import AlerteDatto, AppareilDatto
 from support.models import Priorite, Ticket
 
@@ -216,6 +217,69 @@ class Parc(Base):
         self.assertFalse(AppareilDatto.objects.exists())
 
 
+class Rattachement(Base):
+    def lien(self, uid="s1"):
+        return LienExterne.objects.get(integration="datto", genre="site", id_externe=uid)
+
+    def test_code_client_colle_ou_mal_separe(self):
+        code = self.c.code_client
+        for nom in (f"DUVAL_{code}", f"{code}_Siege", code.replace("-", " "), code.replace("-", "\u2013"), code.lower()):
+            self.assertEqual(client_par_code(nom), self.c, nom)
+        self.assertIsNone(client_par_code(code + "9"))
+        self.assertIsNone(client_par_code("X" + code))
+
+    def test_ancien_numero_du_client(self):
+        """Client repris de Dolibarr avec un code à cinq chiffres : c'est lui qui est écrit dans Datto."""
+        Client.objects.filter(pk=self.c.pk).update(reference_externe="CU2305-00012")
+        Client.objects.create(nom="Autre", statut="client", reference_externe="38500")
+        self.assertEqual(client_par_code("Duval (CU2305-00012)"), self.c)
+        self.assertIsNone(client_par_code("Duval CU2305-000123"))
+        self.assertIsNone(client_par_code("1 place de la Gare 38500 Exempleville"))
+
+    def test_nom_identique_et_homonymes(self):
+        self.parc(FausseAPI(sites=[site("s1", "S.A.R.L. MENUISERIE DUVAL"), site("s2", "Duval")]))
+        self.assertEqual(self.lien().client, self.c)
+        self.assertIsNone(self.lien("s2").client)
+        LienExterne.objects.all().delete()
+        Client.objects.create(nom="Menuiserie Duval SAS", statut="client")
+        j = self.parc(FausseAPI(sites=[site("s1", "Menuiserie Duval")]))
+        self.assertIsNone(self.lien().client)
+        self.assertIn("1 site(s) sans client", j.details[-1]["texte"])
+
+    def test_nom_reglable_et_ne_remplace_pas_un_rattachement(self):
+        self.regler(associer_par_nom=False)
+        self.parc(FausseAPI(sites=[site("s1", "Menuiserie Duval")]))
+        self.assertIsNone(self.lien().client)
+        self.regler(associer_par_nom=True)
+        autre = Client.objects.create(nom="Autre", statut="client")
+        LienExterne.objects.update(client=autre)
+        self.parc(FausseAPI(sites=[site("s1", "Menuiserie Duval")]))
+        self.assertEqual(self.lien().client, autre)
+
+    def test_site_vu_d_abord_par_une_alerte(self):
+        api = FausseAPI(alertes=[alerte("a1", "s1", "d1", "PC1")])
+        api._alertes[0]["alertSourceInfo"]["siteName"] = "Menuiserie Duval"
+        self.alertes(api)
+        self.assertEqual(Ticket.objects.get().client, self.c)
+
+    def test_meme_nom_d_appareil_chez_deux_clients(self):
+        autre = Client.objects.create(nom="Cabinet Morel", statut="client")
+        self.parc(FausseAPI(sites=[site("s1", "Menuiserie Duval"), site("s2", "Cabinet Morel")]))
+        self.alertes(FausseAPI(alertes=[alerte("a1", "s1", "d1", "PC-ACCUEIL"), alerte("a2", "s2", "d2", "PC-ACCUEIL")]))
+        self.assertEqual(AlerteDatto.objects.get(uid="a1").ticket.client, self.c)
+        self.assertEqual(AlerteDatto.objects.get(uid="a2").ticket.client, autre)
+
+    def test_tickets_ouverts_sans_client_repris(self):
+        self.regler(tickets_sans_client=True)
+        self.parc(FausseAPI(sites=[site("s1", "Site inconnu")]))
+        self.alertes(FausseAPI(alertes=[alerte("a1", "s1", "d1", "PC1")]))
+        self.assertIsNone(Ticket.objects.get().client)
+        self.parc(FausseAPI(sites=[site("s1", "Site inconnu", self.c.code_client)]))
+        t = Ticket.objects.get()
+        self.assertEqual(t.client, self.c)
+        self.assertTrue(t.messages.filter(texte__contains="Menuiserie Duval").exists())
+
+
 class Alertes(Base):
     def setUp(self):
         super().setUp()
@@ -319,7 +383,7 @@ class Ecrans(Base):
         self.alertes(FausseAPI(alertes=[alerte("a1", "s1", "d1", "DUVAL-PC1")]))
 
     def test_panneau_sur_la_fiche_client(self):
-        r = self.client.get(f"/clients/{self.c.pk}/")
+        r = self.client.get(f"/clients/{self.c.pk}/infrastructure/")
         self.assertContains(r, "Parc supervisé")
         self.assertContains(r, "DUVAL-PC1")
         self.assertContains(r, "Arrêté")
@@ -327,11 +391,11 @@ class Ecrans(Base):
 
     def test_panneau_masque_sans_site(self):
         autre = Client.objects.create(nom="Sans Datto", statut="client")
-        self.assertNotContains(self.client.get(f"/clients/{autre.pk}/"), "Parc supervisé")
+        self.assertNotContains(self.client.get(f"/clients/{autre.pk}/infrastructure/"), "Parc supervisé")
 
     def test_panneau_masque_si_desactive(self):
         Integration.objects.filter(code="datto").update(active=False)
-        self.assertNotContains(self.client.get(f"/clients/{self.c.pk}/"), "Parc supervisé")
+        self.assertNotContains(self.client.get(f"/clients/{self.c.pk}/infrastructure/"), "Parc supervisé")
 
     def test_pages_et_rattachement(self):
         self.assertContains(self.client.get("/integrations/datto/sites/"), "Sans client")
@@ -347,6 +411,48 @@ class Ecrans(Base):
         self.client.post(f"/integrations/datto/sites/{s2.pk}/client/", {"client": ""})
         s2.refresh_from_db()
         self.assertIsNone(s2.client)
+
+    def rattacher(self, uid, **valeurs):
+        lien = LienExterne.objects.get(id_externe=uid)
+        r = self.client.post(f"/integrations/datto/sites/{lien.pk}/client/", valeurs, follow=True)
+        self.assertEqual(r.status_code, 200)
+        lien.refresh_from_db()
+        return lien
+
+    def test_enregistrer_sans_choix_ne_bloque_pas_l_automatique(self):
+        self.assertNotIn("manuel", self.rattacher("s2", client="").donnees)
+        self.parc(FausseAPI(sites=[site("s2", "Sans client", self.c.code_client)]))
+        self.assertEqual(LienExterne.objects.get(id_externe="s2").client, self.c)
+
+    def test_remettre_en_automatique(self):
+        lien = self.rattacher("s1", client="")
+        self.assertTrue(lien.donnees["manuel"])
+        self.assertContains(self.client.get("/integrations/datto/sites/"), "Remettre en automatique")
+        lien = self.rattacher("s1", auto="1")
+        self.assertEqual(lien.client, self.c)
+        self.assertNotIn("manuel", lien.donnees)
+
+    def test_rattacher_met_a_jour_le_parc_et_les_tickets(self):
+        from parc.models import Appareil
+        autre = Client.objects.create(nom="Cabinet Morel", statut="client")
+        self.assertEqual(Ticket.objects.get().client, self.c)
+        self.rattacher("s1", client=self.c.pk)
+        self.assertEqual(Appareil.objects.get(retire_le__isnull=True).client, self.c)
+        self.rattacher("s1", client=autre.pk)
+        self.assertEqual(Appareil.objects.get(retire_le__isnull=True).client, autre)
+        self.assertEqual(Ticket.objects.get().client, autre)  # personne n'y avait touché
+
+    def test_ticket_deja_pris_en_charge_garde_son_client(self):
+        autre = Client.objects.create(nom="Cabinet Morel", statut="client")
+        Ticket.objects.update(statut=Ticket.Statut.OUVERT)
+        self.rattacher("s1", client=autre.pk)
+        self.assertEqual(Ticket.objects.get().client, self.c)
+
+    def test_suspect_deja_rattache_reste_choisi(self):
+        suspect = Client.objects.create(nom="Futur Client", statut="suspect")
+        self.assertNotContains(self.client.get("/integrations/datto/sites/"), "Futur Client")
+        LienExterne.objects.filter(id_externe="s2").update(client=suspect)
+        self.assertContains(self.client.get("/integrations/datto/sites/"), f'value="{suspect.pk}" selected')
 
     def test_pages_fermees_si_desactive(self):
         Integration.objects.filter(code="datto").update(active=False)

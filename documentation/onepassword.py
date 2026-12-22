@@ -10,7 +10,7 @@ les mêmes fonctions passent par le compte de service (integrations_onepassword.
 il voit tout de suite les coffres qu'il crée, sans nouveau jeton Connect.
 """
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -30,6 +30,16 @@ class Element:
     categorie: str
     url: str
     coffre_id: str
+
+
+@dataclass(frozen=True)
+class ChampElement:
+    """Un champ d'un élément. `id` ne change jamais (« username », « credential »…) ; `libelle` est le
+    nom affiché, traduit ou choisi par la personne. La valeur ne sort pas dans un journal (repr)."""
+    id: str
+    libelle: str
+    masque: bool
+    valeur: str = field(repr=False)
 
 
 def _compte_de_service():
@@ -123,7 +133,37 @@ def champs(nom_coffre, titre):
     for c in (_api(f"/v1/vaults/{vid}/items/{trouves[0]['id']}") or {}).get("fields") or []:
         if c.get("value") is None:
             continue
-        for cle in (c.get("label"), (c.get("purpose") or "").lower()):
+        for cle in (c.get("label"), (c.get("purpose") or "").lower(), c.get("id")):
             if cle:
                 resultat.setdefault(str(cle).strip().lower(), str(c["value"]))
     return resultat
+
+
+# --- Parcours de plusieurs coffres (ex. la clé Mosyle de chaque client) ------------------------
+# Les identifiants sont passés d'un appel à l'autre : la liste des coffres n'est lue qu'une fois.
+
+def coffres():
+    """[(id, nom)] des coffres visibles."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].coffres(cs[1])
+    return [(c["id"], c.get("name", "")) for c in (_api("/v1/vaults") or [])]
+
+
+def titres(coffre_id_):
+    """[(id, titre)] des éléments d'un coffre."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].titres(cs[1], coffre_id_)
+    return [(e["id"], e.get("title", "")) for e in (_api(f"/v1/vaults/{coffre_id_}/items") or [])]
+
+
+def champs_element(coffre_id_, element_id):
+    """Les champs remplis d'un élément (ChampElement), dans l'ordre de 1Password."""
+    cs = _compte_de_service()
+    if cs:
+        return cs[0].champs_element(cs[1], coffre_id_, element_id)
+    return [ChampElement(id=str(c.get("id") or ""), libelle=str(c.get("label") or ""),
+                         masque=c.get("type") == "CONCEALED" or c.get("purpose") == "PASSWORD", valeur=str(c["value"]))
+            for c in ((_api(f"/v1/vaults/{coffre_id_}/items/{element_id}") or {}).get("fields") or [])
+            if c.get("value") not in (None, "")]

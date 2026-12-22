@@ -16,13 +16,22 @@
   </table>
 </div>
 
+<section class="panneau" style="margin:18px 0">
+  <div class="panneau-tete"><h2>{% translate "Clés d'API : quoi mettre dans quel champ" %}</h2></div>
+  <div class="panneau-corps">{% translate "1Password ne laisse pas renommer les champs du modèle « Identifiant API » : gardez-les tels quels, le PSA les reconnaît dans toutes les langues. Le titre dit quelle API et quel client : « API - Mosyle - Nom du client »." %}</div>
+  <div class="tableau-cadre"><table class="tableau">
+    <thead><tr><th>{% translate "Champ" %}</th><th>{% translate "Contenu" %}</th><th>{% translate "Remarque" %}</th></tr></thead>
+    <tbody>{% for champ, contenu, remarque in champs_api %}<tr><td><b>{{ champ }}</b></td><td>{{ contenu }}</td><td>{{ remarque }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
 <section class="panneau"><div class="panneau-corps">
   <h2>{% translate "Règles" %}</h2>
   <ul>
     <li>{% translate "Le domaine vient de la liste ci-dessus, écrit tel quel (pas de « Wifi » ni de « Reseau »)." %}</li>
     <li>{% translate "L'objet est le nom de l'appareil ou du service tel qu'il figure dans le parc (nom d'hôte en majuscules)." %}</li>
     <li>{% translate "Le rôle est omis quand il n'y en a qu'un. Rôles conseillés :" %} {% for r in roles %}{{ r }}{% if not forloop.last %}, {% endif %}{% endfor %}.</li>
-    <li>{% translate "Le nom du client n'apparaît jamais dans un titre : le coffre le porte déjà." %}</li>
+    <li>{% translate "Une clé d'API finit par le nom du client (« API - Mosyle - Menuiserie Duval »), pour la retrouver par la recherche. Ailleurs, le nom du client ne se répète pas : le coffre le porte déjà." %}</li>
     <li>{% translate "Dans la Documentation permanente :" %} <code>{% templatetag openvariable %}secret:Réseau - Wi-Fi Bureau{% templatetag closevariable %}</code></li>
   </ul>
   <h2>{% translate "Posé par le PSA dans chaque nouveau coffre" %}</h2>
@@ -31,6 +40,6 @@
     <li><code>{{ exemple_dmg }}</code> : {% translate "mot de passe de l'image disque chiffrée du client." %}</li>
     <li><code>{{ exemple_pdf }}</code> : {% translate "mot de passe de la copie PDF remise au client." %}</li>
   </ul>
-  <p class="petit discret">{% translate "Les anciens noms (dmg_<code>-IDs, pdf_<code>-IDs, « Mosyle API ») restent reconnus : renommez-les au fil de l'eau, avec leur référence dans la documentation." %}</p>
+  <p class="petit discret">{% translate "Les anciens noms (dmg_<code>-IDs, pdf_<code>-IDs, « Mosyle API ») restent reconnus : renommez-les au fil de l'eau, avec leur référence dans la documentation." as anciens %}{{ anciens|force_escape }}</p>
 </div></section>
 {% endblock %}

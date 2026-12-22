@@ -74,8 +74,7 @@ class TDSynnex(Connecteur):
     site = "https://www.tdsynnex.com/ion/"
     aide = (gettext_lazy("Ouvrez le portail StreamOne Ion (compte revendeur TD SYNNEX France), menu Paramètres › API : "
             "notez le numéro de compte (accountId) et générez un jeton de rafraîchissement. Le numéro va "
-            "ci-dessous ; le jeton va dans votre coffre à secrets puis dans "
-            "la variable d'environnement secrète INTEGRATION_TDSYNNEX_JETON, avant redémarrage du PSA."))
+            "dans les réglages ; le jeton se colle dans « Clés et secrets », sur cette page."))
     module = "produits"
     champs = (
         Champ("compte", gettext_lazy("Numéro de compte StreamOne Ion"), obligatoire=True,
@@ -95,6 +94,7 @@ class TDSynnex(Connecteur):
     menu = ((gettext_lazy("Catalogue"), "tdsynnex_catalogue"), (gettext_lazy("Commandes"), "tdsynnex_commandes"),
             (gettext_lazy("Clients finaux"), "tdsynnex_clients"))
     panneau_client = "integrations_tdsynnex/panneau.html"
+    volet_client = "commercial"
 
     # --- Accès à l'API ---------------------------------------------------------------------------
     def _base(self):
@@ -105,6 +105,9 @@ class TDSynnex(Connecteur):
         if not compte:
             raise ErreurConnecteur(_("Numéro de compte StreamOne Ion absent : à saisir dans la configuration."))
         return self._base() + CHEMINS[nom].format(compte=compte, **valeurs)
+
+    def oublier_acces(self):
+        cache.delete(CLE_CACHE)
 
     def jeton_acces(self, renouveler=False):
         """Jeton d'accès (Bearer), obtenu à partir du jeton de rafraîchissement et gardé en cache."""

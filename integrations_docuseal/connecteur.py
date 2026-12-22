@@ -23,8 +23,8 @@ class Docuseal(Connecteur):
     aide = (gettext_lazy("Jeton d'API : dans Docuseal, avatar › Réglages › API, copier la clé (compte administrateur). "
             "Webhook : Réglages › Webhooks, adresse <adresse du PSA>/integrations/docuseal/webhook/, "
             "événements form.viewed, form.completed, form.declined, submission.completed, submission.expired "
-            "et submission.archived ; « Ajouter un secret » avec l'en-tête ci-dessous et la valeur du "
-            "secret INTEGRATION_DOCUSEAL_WEBHOOK. Sans webhook, la synchro de 5 minutes suffit."))
+            "et submission.archived ; « Ajouter un secret » avec l'en-tête ci-dessous et la même valeur "
+            "que « Secret du webhook », sur cette page. Sans webhook, la synchro de 5 minutes suffit."))
     module = "commercial"
     champs = (
         Champ("url", gettext_lazy("Adresse de Sign"), type="url", obligatoire=True, defaut=URL_DEFAUT),

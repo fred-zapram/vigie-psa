@@ -18,4 +18,5 @@
     {% if supprimable %}<button class="bouton bouton--discret bouton--danger a-droite" name="supprimer" value="1" formnovalidate data-confirmer="{% translate 'Supprimer définitivement ?' %}">{% translate "Supprimer" %}</button>{% endif %}
   </div>
 </form>
+{% block apres %}{% endblock %}
 {% endblock %}

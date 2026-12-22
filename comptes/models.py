@@ -135,3 +135,19 @@ class Profil(models.Model):
 
     def __str__(self):
         return str(self.utilisateur)
+
+
+class Disposition(models.Model):
+    """Ordre des blocs d'un écran, choisi par une personne pour elle seule (onglets de la fiche client :
+    la même disposition vaut pour tous les clients). Sans ligne : la disposition d'origine."""
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dispositions")
+    ecran = models.CharField(_("écran"), max_length=40)
+    colonnes = models.JSONField(_("colonnes"), default=list)  # [[clés de la colonne 1], [clés de la colonne 2]]
+
+    class Meta:
+        verbose_name = _("disposition d'écran")
+        verbose_name_plural = _("dispositions d'écran")
+        constraints = [models.UniqueConstraint(fields=["utilisateur", "ecran"], name="disposition_unique_par_ecran")]
+
+    def __str__(self):
+        return f"{self.utilisateur} · {self.ecran}"

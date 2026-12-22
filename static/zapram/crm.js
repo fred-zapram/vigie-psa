@@ -191,6 +191,205 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     });
   }
 
+  /* Champs de recherche avec suggestions (espace/recherche.py). La liste vient du serveur pendant la
+     frappe ; le choix pose l'identifiant dans le champ caché et envoie l'événement « recherche:choix ». */
+  var compteurRecherche = 0;
+  var brancherRecherche = function (boite) {
+    if (boite.dataset.branchee) return;
+    boite.dataset.branchee = "1";
+    var champ = boite.querySelector('input[type="text"]'), liste = boite.querySelector(".recherche-liste");
+    var valeur = boite.querySelector("[data-recherche-valeur]"), effacer = boite.querySelector("[data-recherche-vider]");
+    var enLigne = boite.hasAttribute("data-recherche-ligne");
+    var retenu = champ.value, elements = [], actif = -1, minuteur = null, numero = 0;
+    var parent = boite.dataset.depend ? document.querySelector('[name="' + boite.dataset.depend + '"]') : null;
+
+    var placer = function () {
+      var r = champ.getBoundingClientRect(), bas = window.innerHeight - r.bottom, haut = bas < 220 && r.top > bas;
+      var large = Math.min(Math.max(r.width, 320), window.innerWidth - 24);
+      liste.style.width = large + "px";
+      liste.style.left = Math.max(12, Math.min(r.left, window.innerWidth - large - 12)) + "px";
+      liste.style.maxHeight = Math.min(340, (haut ? r.top : bas) - 16) + "px";
+      liste.style.top = haut ? "auto" : (r.bottom + 4) + "px";
+      liste.style.bottom = haut ? (window.innerHeight - r.top + 4) + "px" : "auto";
+    };
+    var fermer = function () {
+      liste.hidden = true; actif = -1; numero++; clearTimeout(minuteur);
+      champ.setAttribute("aria-expanded", "false"); champ.removeAttribute("aria-activedescendant");
+    };
+    var viser = function (i) {
+      var options = liste.querySelectorAll('[role="option"]');
+      if (!options.length) return;
+      actif = (i + options.length) % options.length;
+      options.forEach(function (o, k) { o.setAttribute("aria-selected", k === actif ? "true" : "false"); });
+      champ.setAttribute("aria-activedescendant", options[actif].id);
+      options[actif].scrollIntoView({ block: "nearest" });
+    };
+    var annoncer = function (texte) {
+      var li = document.createElement("li"); li.className = "recherche-vide"; li.textContent = texte;
+      li.setAttribute("role", "presentation"); liste.appendChild(li);
+    };
+    var afficher = function (resultats, texte) {
+      liste.textContent = ""; elements = resultats.slice(); actif = -1;
+      if (enLigne && texte) elements.push({ libre: true, texte: psaTexte("Ligne libre : « %(texte)s »", { texte: texte }), libelle: texte });
+      if (!resultats.length) annoncer(parent && !parent.value && boite.dataset.parametre === "client" && boite.dataset.recherche.indexOf("/contacts/") > 0
+        ? psaTexte("Choisir d'abord le client.") : psaTexte("Aucun résultat."));
+      var groupe = null, base = liste.id + "_" + (++compteurRecherche);
+      elements.forEach(function (e, i) {
+        if (e.groupe && e.groupe !== groupe) {
+          groupe = e.groupe;
+          var g = document.createElement("li"); g.className = "recherche-groupe"; g.textContent = groupe;
+          g.setAttribute("role", "presentation"); liste.appendChild(g);
+        }
+        var li = document.createElement("li"); li.setAttribute("role", "option"); li.id = base + "_" + i;
+        li.dataset.i = i; li.setAttribute("aria-selected", "false");
+        if (e.libre) li.className = "recherche-libre";
+        var t = document.createElement("span"); t.className = "titre"; t.textContent = e.texte; li.appendChild(t);
+        if (e.detail) { var d = document.createElement("span"); d.className = "detail"; d.textContent = e.detail; li.appendChild(d); }
+        liste.appendChild(li);
+      });
+      placer(); liste.hidden = false; champ.setAttribute("aria-expanded", "true");
+      if (texte && elements.length) viser(0);
+    };
+    var chercher = function (texte) {
+      var moi = ++numero, u = new URL(boite.dataset.recherche, window.location.href);
+      u.searchParams.set("q", texte);
+      if (parent && parent.value) u.searchParams.set(boite.dataset.parametre, parent.value);
+      fetch(u, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { if (moi === numero) afficher(d.resultats || [], texte); })
+        .catch(function () {
+          if (moi !== numero) return;
+          liste.textContent = ""; elements = []; annoncer(psaTexte("Recherche impossible. Réessayer dans un instant."));
+          placer(); liste.hidden = false;
+        });
+    };
+    var poser = function (e) {
+      if (!(e && e.libre)) champ.value = retenu = e ? (e.libelle || e.texte) : "";
+      else champ.value = retenu = "";
+      if (valeur) { valeur.value = e ? e.id : ""; valeur.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (effacer) effacer.hidden = !champ.value;
+      fermer();
+      boite.dispatchEvent(new CustomEvent("recherche:choix", { bubbles: true, detail: e }));
+    };
+    champ.addEventListener("input", function () {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { chercher(champ.value.trim()); }, 180);
+    });
+    champ.addEventListener("focus", function () { champ.select(); });
+    champ.addEventListener("click", function () { if (liste.hidden) chercher(champ.value === retenu ? "" : champ.value.trim()); });
+    champ.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (liste.hidden) chercher(champ.value === retenu ? "" : champ.value.trim());
+        else viser(actif + (e.key === "ArrowDown" ? 1 : -1));
+      } else if (e.key === "Enter") {
+        if (!liste.hidden) { e.preventDefault(); if (actif >= 0) poser(elements[actif]); }
+        else if (champ.value.trim() !== retenu) { e.preventDefault(); chercher(champ.value.trim()); }
+      } else if (e.key === "Escape" && !liste.hidden) { e.stopPropagation(); fermer(); }
+    });
+    champ.addEventListener("blur", function () {
+      // Texte tapé sans rien choisir : on revient au dernier choix ; champ vidé : plus de choix.
+      fermer();
+      if (!champ.value.trim() && retenu) poser(null);
+      else champ.value = retenu;
+    });
+    liste.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    liste.addEventListener("click", function (e) {
+      var li = e.target.closest('[role="option"]'); if (li) poser(elements[li.dataset.i]);
+    });
+    if (effacer) effacer.addEventListener("click", function () { poser(null); champ.focus(); });
+    // Le champ dont on dépend change (autre client) : l'ancien choix ne vaut plus.
+    if (parent) parent.addEventListener("change", function () { if (champ.value) poser(null); });
+    boite.fermerRecherche = fermer; boite.placerRecherche = placer; boite.poserRecherche = poser;
+  };
+  document.querySelectorAll("[data-recherche]").forEach(brancherRecherche);
+  window.addEventListener("scroll", function (e) {
+    document.querySelectorAll(".recherche-liste:not([hidden])").forEach(function (l) {
+      if (e.target !== l) l.parentNode.placerRecherche();
+    });
+  }, true);
+  window.addEventListener("resize", function () {
+    document.querySelectorAll(".recherche-liste:not([hidden])").forEach(function (l) { l.parentNode.fermerRecherche(); });
+  });
+
+  /* Quantités et prix : tout le contenu est sélectionné en entrant dans le champ, pour que la frappe
+     remplace la valeur au lieu de s'y ajouter. */
+  document.addEventListener("focusin", function (e) {
+    var c = e.target;
+    if (!c.matches || !c.matches('input[inputmode="decimal"], input[type="number"], input.champ--nombre') || c.readOnly) return;
+    c.select();
+    // Le relâchement du clic qui a donné le focus effacerait la sélection.
+    c.addEventListener("mouseup", function (ev) { ev.preventDefault(); }, { once: true });
+  });
+  document.addEventListener("focusout", function (e) {
+    if (e.target.matches && e.target.matches('input[type="number"]')) e.target.dispatchEvent(new Event("mouseup"));
+  });
+
+  /* Précisions d'une ligne : la zone grandit avec le texte */
+  var grandir = function (z) { z.style.height = "auto"; z.style.height = (z.scrollHeight + 2) + "px"; };
+  document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-precisions]")) grandir(e.target); });
+  var grandirTout = function () { document.querySelectorAll("[data-precisions]").forEach(function (z) { if (z.value) grandir(z); }); };
+  grandirTout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(grandirTout);
+  window.addEventListener("resize", grandirTout);
+
+  /* Article vendu à l'unité : la quantité n'accepte pas de virgule (contrôlé aussi par le serveur) */
+  var controlerEntier = function (tr) {
+    var q = tr.querySelector('[name$="-quantite"]'), td = q.closest("td"), entier = td.hasAttribute("data-entier");
+    q.step = entier ? "1" : "any";
+    var faux = entier && q.value !== "" && parseFloat(q.value.replace(",", ".")) % 1 !== 0;
+    var alerte = td.querySelector("[data-alerte-entier]");
+    if (faux && !alerte) {
+      td.querySelectorAll(".message-erreur").forEach(function (m) { m.remove(); });
+      alerte = document.createElement("div"); alerte.className = "message-erreur"; alerte.dataset.alerteEntier = "";
+      alerte.setAttribute("role", "status");
+      alerte.textContent = psaTexte("Unités entières seulement."); td.appendChild(alerte);
+    } else if (!faux && alerte) { alerte.remove(); }
+    if (faux) q.setAttribute("aria-invalid", "true"); else q.removeAttribute("aria-invalid");
+  };
+  var poserEntier = function (tr, entier) {
+    tr.querySelector('[name$="-quantite"]').closest("td").toggleAttribute("data-entier", !!entier);
+    controlerEntier(tr);
+  };
+  var ajouterLigne = function (modeleId, tbody, brancher) {
+    var total = document.querySelector('[name="lignes-TOTAL_FORMS"]');
+    tbody.insertAdjacentHTML("beforeend", document.getElementById(modeleId).innerHTML.replace(/__prefix__/g, total.value));
+    total.value = parseInt(total.value, 10) + 1;
+    var tr = tbody.lastElementChild;
+    tr.querySelectorAll("[data-recherche]").forEach(brancherRecherche);
+    brancher(tr); tr.querySelector(".recherche input[type=text]").focus();
+  };
+
+  /* Lignes de contrat : l'article remplit la ligne ; le cadenas ouvre le prix à la modification */
+  var lignesContrat = document.querySelector("[data-lignes-contrat]");
+  if (lignesContrat) {
+    var brancherContrat = function (tr) {
+      var c = function (nom) { return tr.querySelector('[name$="-' + nom + '"]'); };
+      var prix = c("prix_mensuel"), verrou = tr.querySelector("[data-verrou]"), etiquette = verrou.closest("label");
+      var initial = prix.value;
+      controlerEntier(tr);
+      c("quantite").addEventListener("input", function () { controlerEntier(tr); });
+      verrou.addEventListener("change", function () {
+        prix.readOnly = !verrou.checked;
+        if (verrou.checked) prix.focus(); else prix.value = initial;
+      });
+      tr.addEventListener("recherche:choix", function (e) {
+        var a = e.detail;
+        poserEntier(tr, a && !a.decimales);
+        if (!a) return;
+        c("libelle").value = a.libelle; c("unite").value = a.unite;
+        if (c("id") && c("id").value) return;  // ligne enregistrée : son prix reste verrouillé
+        initial = prix.value = a.prix_mensuel;
+        etiquette.hidden = !a.prix_mensuel; verrou.checked = !a.prix_mensuel; prix.readOnly = !!a.prix_mensuel;
+        c("quantite").focus();
+      });
+    };
+    lignesContrat.querySelectorAll("tr[data-ligne-contrat]").forEach(brancherContrat);
+    document.querySelector("[data-ajouter-ligne-contrat]").addEventListener("click", function () {
+      ajouterLigne("ligne-contrat-vide", lignesContrat.querySelector("tbody"), brancherContrat);
+    });
+  }
+
   /* Proposition : une prestation du catalogue remplit la ligne, totaux en direct */
   var lignes = document.querySelector("[data-lignes]");
   if (lignes) {
@@ -253,6 +452,19 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
         }).catch(function () {});
     };
     var brancher = function (tr) {
+      controlerEntier(tr);
+      // Un seul champ de recherche : « p12 » est une prestation, « a7 » un article du catalogue.
+      tr.addEventListener("recherche:choix", function (e) {
+        var choix = e.detail, id = choix && !choix.libre ? String(choix.id) : "";
+        var pr = tr.querySelector('[name$="-prestation"]'), ar = tr.querySelector('[name$="-article"]');
+        pr.value = id.charAt(0) === "p" ? id.slice(1) : ""; ar.value = id.charAt(0) === "a" ? id.slice(1) : "";
+        poserEntier(tr, choix && !choix.libre && !choix.decimales);
+        if (choix && choix.libre) tr.querySelector('[name$="-libelle"]').value = choix.libelle;
+        if (!id) { montrerDispo(tr, ""); tr.querySelector("[data-calcul]").textContent = ""; tr.querySelector('[name$="-detail_calcul"]').value = ""; tr.querySelector("[data-aide-interne]").hidden = true; }
+        (pr.value ? pr : ar).dispatchEvent(new Event("change", { bubbles: true }));
+        if (choix) tr.querySelector('[name$="-' + (choix.libre ? "prix_unitaire" : "quantite") + '"]').focus();
+      });
+      tr.querySelector('[name$="-quantite"]').addEventListener("input", function () { controlerEntier(tr); });
       tr.querySelector('[name$="-prestation"]').addEventListener("change", function (e) {
         var p = catalogue[e.target.value]; if (!p) return;
         var a = tr.querySelector('[name$="-article"]'); if (a) a.value = "";
@@ -279,13 +491,7 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     lignes.querySelectorAll("tr[data-ligne]").forEach(brancher);
     var ajouter = document.querySelector("[data-ajouter-ligne]");
     if (ajouter) ajouter.addEventListener("click", function () {
-      var total = document.querySelector('[name="lignes-TOTAL_FORMS"]');
-      var modele = document.getElementById("ligne-vide").innerHTML.replace(/__prefix__/g, total.value);
-      var tbody = lignes.querySelector("tbody");
-      tbody.insertAdjacentHTML("beforeend", modele);
-      total.value = parseInt(total.value, 10) + 1;
-      brancher(tbody.lastElementChild);
-      tbody.lastElementChild.querySelector("select").focus();
+      ajouterLigne("ligne-vide", lignes.querySelector("tbody"), brancher);
     });
     totaux();
   }
@@ -633,6 +839,119 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
       compter();
     });
     compter();
+  });
+})();
+
+/* Onglet Infrastructure d'une fiche client : appareils supervisés ou non. */
+(function () {
+  document.querySelectorAll("[data-parc]").forEach(function (bloc) {
+    var boutons = bloc.querySelectorAll("[data-parc-filtre]");
+    boutons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        boutons.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        bloc.querySelectorAll("[data-supervise]").forEach(function (l) {
+          l.hidden = !!b.dataset.parcFiltre && l.dataset.supervise !== b.dataset.parcFiltre;
+        });
+      });
+    });
+  });
+})();
+
+/* Fiche client : blocs déplaçables. « Organiser » fige le contenu des blocs ; on les glisse, ou on les
+   déplace avec leurs boutons (clavier, téléphone). Chaque déplacement s'enregistre pour la personne. */
+(function () {
+  var onglet = document.querySelector('.fiche-onglets [aria-current="true"]');
+  if (onglet) onglet.parentElement.scrollLeft = onglet.offsetLeft - 40;
+  var zone = document.querySelector("[data-blocs]"), organiser = document.querySelector("[data-blocs-organiser]");
+  if (!zone || !organiser) return;
+  var jeton = (document.querySelector('meta[name="csrf"]') || {}).content || "";
+  var barre = zone.querySelector("[data-blocs-barre]"), annonce = zone.querySelector("[data-blocs-annonce]");
+  var retablir = zone.querySelector("[data-blocs-retablir]");
+  var colonnes = Array.prototype.slice.call(zone.querySelectorAll("[data-colonne]"));
+  var actif = false, enVol = null, avant = "", file = Promise.resolve();
+  function blocs(c) { return Array.prototype.filter.call(c.children, function (b) { return b.matches("[data-bloc]"); }); }
+  function etat() { return JSON.stringify(colonnes.map(function (c) { return blocs(c).map(function (b) { return b.dataset.bloc; }); })); }
+  function envoyer(donnees) {
+    /* Un envoi à la fois : le dernier déplacement est toujours le dernier enregistré. */
+    file = file.then(function () {
+      return fetch(zone.dataset.adresse, { method: "POST", credentials: "same-origin", body: new URLSearchParams(donnees),
+        headers: { "X-CSRFToken": jeton, "X-Requested-With": "fetch" } });
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return true; });
+    var envoi = file;
+    file = envoi.catch(function () {});
+    return envoi;
+  }
+  function dire(texte, echec) {
+    annonce.textContent = psaTexte(texte);
+    annonce.classList.toggle("sr", !echec);
+    annonce.classList.toggle("bandeau", !!echec);
+    annonce.classList.toggle("bandeau--attention", !!echec);
+  }
+  function enregistrer() {
+    if (etat() === avant) return;
+    avant = etat();
+    envoyer({ colonnes: avant }).then(function () { retablir.disabled = false; dire("Disposition enregistrée."); })
+      .catch(function () { avant = ""; dire("Disposition non enregistrée. Vérifiez la connexion puis recommencez.", true); });
+  }
+  function mode(oui) {
+    actif = oui;
+    if (oui) avant = etat();
+    zone.classList.toggle("blocs--organiser", oui);
+    organiser.setAttribute("aria-pressed", oui ? "true" : "false");
+    barre.hidden = !oui;
+    zone.querySelectorAll("[data-bloc]").forEach(function (b) {
+      b.draggable = oui;
+      b.querySelector(".bloc-gestes").hidden = !oui;
+      b.querySelector(".bloc-corps").inert = oui;
+    });
+    if (!oui) organiser.focus();
+  }
+  organiser.addEventListener("click", function () { mode(!actif); });
+  zone.querySelector("[data-blocs-fin]").addEventListener("click", function () { mode(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && actif && !enVol) mode(false); });
+  retablir.addEventListener("click", function () {
+    envoyer({ retablir: "1" }).then(function () { location.reload(); })
+      .catch(function () { dire("Disposition non enregistrée. Vérifiez la connexion puis recommencez.", true); });
+  });
+  zone.addEventListener("click", function (e) {
+    var bouton = e.target.closest("[data-bloc-vers]");
+    if (!bouton || !actif) return;
+    var b = bouton.closest("[data-bloc]"), c = b.parentElement, vers = bouton.dataset.blocVers;
+    if (vers === "haut" && b.previousElementSibling) c.insertBefore(b, b.previousElementSibling);
+    if (vers === "bas" && b.nextElementSibling) c.insertBefore(b.nextElementSibling, b);
+    if (vers === "colonne") colonnes[1 - colonnes.indexOf(c)].appendChild(b);
+    bouton.focus();
+    b.scrollIntoView({ block: "nearest" });
+    enregistrer();
+  });
+  zone.addEventListener("dragstart", function (e) {
+    var b = actif && e.target.closest && e.target.closest("[data-bloc]");
+    if (!b) return;
+    enVol = b;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", b.dataset.bloc);
+    setTimeout(function () { b.classList.add("bloc--vol"); }, 0);
+  });
+  zone.addEventListener("dragover", function (e) {
+    if (!enVol) return;
+    e.preventDefault();
+    /* La colonne sous le pointeur, même sous son dernier bloc ou quand elle est vide. */
+    var c = colonnes.filter(function (x) { var r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+    c = c.length > 1 ? (e.target.closest("[data-colonne]") || enVol.parentElement) : c[0];
+    if (!c) return;
+    var suivant = blocs(c).filter(function (b) {
+      if (b === enVol) return false;
+      var r = b.getBoundingClientRect();
+      return e.clientY < r.top + Math.min(r.height / 2, 80);
+    })[0] || null;
+    if (enVol.parentElement !== c || enVol.nextElementSibling !== suivant) c.insertBefore(enVol, suivant);
+  });
+  zone.addEventListener("drop", function (e) { if (enVol) e.preventDefault(); });
+  zone.addEventListener("dragend", function () {
+    if (!enVol) return;
+    enVol.classList.remove("bloc--vol");
+    enVol = null;
+    enregistrer();
   });
 })();
 

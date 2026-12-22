@@ -42,6 +42,11 @@ def references(md):
     return list(dict.fromkeys(RE_SECRET.findall(md or "")))
 
 
+def manques(md):
+    """Textes des zones [[à compléter]], dans l'ordre, sans doublon."""
+    return list(dict.fromkeys(m[2:-2].strip() for m in RE_A_COMPLETER.findall(md or "")))
+
+
 def etat(md):
     if not (md or "").strip():
         return "vide"

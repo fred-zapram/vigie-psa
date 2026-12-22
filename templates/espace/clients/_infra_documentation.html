@@ -1,0 +1,10 @@
+{% load espace i18n %}<section class="panneau" id="documentation">
+  <div class="panneau-tete"><h2>{% translate "Documentation technique" %}</h2><a class="bouton bouton--petit bouton--discret" href="{% url 'doc_edition' client.pk %}">{% if doc %}{% translate "Ouvrir" %}{% else %}{% icone 'plus' 15 %} {% translate "Commencer" %}{% endif %}</a></div>
+  {% if doc %}<div class="panneau-corps">
+    <div class="infra-avancement"><span class="doc-jauge" aria-hidden="true"><i style="width:{{ avancement.pourcent }}%"></i></span><span class="petit">{% blocktranslate with redigees=avancement.redigees total=avancement.total %}{{ redigees }}/{{ total }} sections rédigées{% endblocktranslate %}</span></div>
+    {% if a_completer %}<h3 class="infra-sous-titre">{% translate "À compléter" %} <span class="compteur">{{ a_completer|length }}</span></h3>
+    <ul class="infra-a-completer">{% for s in a_completer|slice:":5" %}<li><a href="{% url 'doc_edition' client.pk %}?section={{ s.pk }}">{{ s.chapitre }}{% if s.titre %} › {{ s.titre }}{% endif %}</a><div class="meta">{{ s.manques|join:", "|default:_("section vide") }}</div></li>{% endfor %}</ul>
+    {% if a_completer|length > 5 %}<a class="petit" href="{% url 'doc_a_completer' client.pk %}">{% translate "Tout voir" %}</a>{% endif %}{% endif %}
+    <p class="infra-pied"><a href="{% url 'doc_generer' client.pk %}">{% translate "Générer le PDF" %}</a></p>
+  </div>{% else %}<div class="vide">{% translate "Pas encore de documentation permanente." %}</div>{% endif %}
+</section>

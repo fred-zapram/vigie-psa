@@ -17,11 +17,22 @@
   </div>
 </div>
 
-{% if o.etape.nature == 'gagnee' and not a_contrat %}
-<div class="bandeau">{% icone 'gagnee' 20 %} {% blocktranslate with client=o.client %}Affaire gagnée : {{ client }} est client. Il reste à créer le contrat.{% endblocktranslate %}
-  <a class="bouton" href="{% url 'contrat_nouveau' %}?opportunite={{ o.pk }}&suivant={{ request.path|urlencode }}">{% translate "Créer le contrat pré-rempli" %}</a></div>
+{% if o.etape.nature == 'gagnee' %}
+<section class="panneau suites pas-imprimer">
+  <div class="panneau-tete"><h2>{% translate "Suite de la vente" %}</h2><span class="discret petit">{% if suites %}{% translate "D'après les lignes du devis : récurrent, matériel, prestations." %}{% endif %}</span></div>
+  {% for s in suites %}<div class="suite{% if s.fait %} suite--faite{% endif %}">
+    <span class="suite-icone">{% if s.fait %}{% icone 'coche' 18 %}{% else %}{% icone s.icone 18 %}{% endif %}</span>
+    <div class="suite-corps"><b>{{ s.titre }}</b><div class="sous-ligne">{{ s.detail }}</div></div>
+    {% if s.envoi %}<form method="post" action="{{ s.url }}">{% csrf_token %}<button class="bouton bouton--petit bouton--principal">{{ s.bouton }}</button></form>
+    {% else %}<a class="bouton bouton--petit{% if not s.fait %} bouton--principal{% endif %}" href="{{ s.url }}">{{ s.bouton }}</a>{% endif %}
+  </div>{% empty %}<div class="suite"><div class="suite-corps">{% translate "Affaire gagnée. Aucun devis accepté : rien n'est proposé d'office." %}</div>
+    <a class="bouton bouton--petit" href="{% url 'contrat_nouveau' %}?opportunite={{ o.pk }}&suivant={{ request.path|urlencode }}">{% translate "Créer le contrat pré-rempli" %}</a></div>{% endfor %}
+</section>
 {% elif o.etape.nature == 'perdue' %}
-<div class="bandeau bandeau--attention">{% icone 'perdue' 20 %} {% translate "Affaire perdue" %}{% if o.motif_perte %} : {{ o.motif_perte }}{% endif %}</div>
+<div class="bandeau bandeau--attention">{% icone 'perdue' 20 %} {% translate "Affaire perdue" %}{% if o.motif_perte %} : {{ o.motif_perte }}{% else %} <a class="bouton" href="{% url 'affaire_perdue' o.pk %}">{% translate "Indiquer le motif" %}</a>{% endif %}</div>
+{% elif tous_refuses %}
+<div class="bandeau bandeau--attention pas-imprimer">{% icone 'alerte' 20 %} {% translate "Tous les devis de cette affaire sont refusés : la classer perdue, ou refaire une version." %}
+  <a class="bouton" href="{% url 'affaire_perdue' o.pk %}">{% translate "Classer perdue" %}</a></div>
 {% endif %}
 
 {% include "commandes/_bandeau_affaire.html" %}

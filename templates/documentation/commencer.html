@@ -8,11 +8,16 @@
     <div class="sous">{% translate "Ce n'est qu'un point de départ : tout s'ajoute, se renomme et se supprime ensuite pour ce client." %}</div></div>
   <div class="boutons"><a class="bouton" href="{% url 'doc_modeles' %}">{% icone 'copie' 16 %} {% translate "Gérer les modèles" %}</a></div>
 </div>
+<div class="modele-affiner">
+  <div role="group" aria-label="{% translate 'Données du client' %}" class="filtre-puces">{% for code, libelle in sensibilites %}<a class="filtre-puce"{% if code == sensibilite %} aria-current="true"{% endif %} href="?donnees={% if code != sensibilite %}{{ code }}{% endif %}&niveau={{ niveau }}">{{ libelle }}</a>{% endfor %}</div>
+  <div role="group" aria-label="{% translate 'Niveau du lecteur' %}" class="filtre-puces">{% for code, libelle in niveaux %}<a class="filtre-puce"{% if code == niveau %} aria-current="true"{% endif %} href="?donnees={{ sensibilite }}&niveau={% if code != niveau %}{{ code }}{% endif %}">{{ libelle }}</a>{% endfor %}</div>
+</div>
 <form method="post" class="panneau modele-choix">{% csrf_token %}
   {% for m in modeles %}<label class="modele-ligne">
     <input type="radio" name="modele" value="{{ m.pk }}"{% if m == conseille %} checked{% endif %}>
     <span><b>{{ m.nom }}</b>{% if m == conseille %} <span class="pastille pastille--info">{% translate "Conseillé" %}</span>{% endif %}
-      <span class="modele-pour">{{ m.pour_qui }}</span>{% if m.description %}<span class="petit discret">{{ m.description }}</span>{% endif %}</span>
+      <span class="modele-pour">{{ m.pour_qui }}</span>{% if m.description %}<span class="petit discret">{{ m.description }}</span>{% endif %}
+      {% if m.sensibilite or m.niveau %}<span class="modele-traits">{% if m.sensibilite %}<span class="pastille pastille--neutre">{{ m.get_sensibilite_display }}</span>{% endif %}{% if m.niveau %}<span class="pastille pastille--neutre">{{ m.get_niveau_display }}</span>{% endif %}</span>{% endif %}</span>
     <span class="modele-nb">{% blocktranslate count n=m.sections.all|length %}{{ n }} section{% plural %}{{ n }} sections{% endblocktranslate %}</span>
   </label>{% empty %}<p class="vide">{% translate "Aucun modèle n'est proposé : le plan complet livré avec Vigie PSA sera utilisé." %}</p>{% endfor %}
   <div class="form-pied"><button class="bouton bouton--principal">{% translate "Commencer la documentation" %}</button></div>

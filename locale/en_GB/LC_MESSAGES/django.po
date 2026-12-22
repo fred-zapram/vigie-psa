@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:59+0100\n"
+"POT-Creation-Date: 2026-12-22 18:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -464,6 +464,15 @@ msgstr ""
 msgid "Service"
 msgstr ""
 
+msgid "Selon le type"
+msgstr ""
+
+msgid "Autorisées"
+msgstr ""
+
+msgid "Interdites"
+msgstr ""
+
 msgid "pièce"
 msgstr ""
 
@@ -508,6 +517,14 @@ msgstr ""
 msgid "Facturé chaque mois ou chaque année."
 msgstr ""
 
+msgid "quantités à virgule"
+msgstr ""
+
+msgid ""
+"Selon le type : interdites pour un produit, autorisées pour un service (1,5 "
+"heure)."
+msgstr ""
+
 msgid "tarif"
 msgstr ""
 
@@ -548,6 +565,12 @@ msgstr ""
 
 msgid "catalogue des articles"
 msgstr "item catalogue"
+
+#, python-format
+msgid ""
+"« %(article)s » se compte en unités entières : pas de virgule dans la "
+"quantité."
+msgstr ""
 
 msgid "Quantité positive attendue."
 msgstr ""
@@ -1079,6 +1102,18 @@ msgstr ""
 msgid "Bons de commande"
 msgstr ""
 
+msgid "Précisions (facultatif)"
+msgstr ""
+
+msgid "Précisions"
+msgstr ""
+
+msgid "Article du catalogue…"
+msgstr ""
+
+msgid "Article du catalogue"
+msgstr ""
+
 msgid "idem"
 msgstr ""
 
@@ -1186,6 +1221,9 @@ msgstr ""
 
 msgid "article du catalogue"
 msgstr "catalogue item"
+
+msgid "précisions"
+msgstr ""
 
 msgid "prix unitaire HT"
 msgstr ""
@@ -1480,6 +1518,9 @@ msgstr ""
 msgid "La probabilité va de 0 à 100 %."
 msgstr ""
 
+msgid "Indiquer pourquoi l'affaire est perdue."
+msgstr ""
+
 msgid "prix unitaire HT (€)"
 msgstr ""
 
@@ -1507,11 +1548,17 @@ msgstr ""
 msgid "conditions, remarques"
 msgstr ""
 
+msgid "motif du refus"
+msgstr ""
+
 #, python-format
 msgid "Relancer la proposition %(numero)s"
 msgstr ""
 
 msgid "calcul du prix (interne)"
+msgstr ""
+
+msgid "Texte libre sous la ligne, visible par le client."
 msgstr ""
 
 msgid "Rendez-vous"
@@ -1535,6 +1582,37 @@ msgid ""
 "joindre."
 msgstr ""
 
+#, python-format
+msgid "+ %(n)s autres"
+msgstr ""
+
+msgid "Contrat"
+msgstr ""
+
+msgid "Ouvrir"
+msgstr ""
+
+msgid "Abonnement mensuel de l'affaire"
+msgstr ""
+
+msgid "Créer le contrat pré-rempli"
+msgstr ""
+
+msgid "Commande"
+msgstr ""
+
+msgid "Vérifier et commander"
+msgstr ""
+
+msgid "Projet"
+msgstr ""
+
+msgid "Créer le projet"
+msgstr ""
+
+msgid "Créer le bon de commande"
+msgstr ""
+
 msgid "Affaire gagnée."
 msgstr ""
 
@@ -1542,7 +1620,7 @@ msgstr ""
 msgid " %(nom)s passe en client."
 msgstr ""
 
-msgid " Pensez à créer le contrat."
+msgid "La suite à préparer est sur la fiche."
 msgstr ""
 
 msgid "Ce compte n'a pas accès au module Commerce."
@@ -1572,9 +1650,6 @@ msgid "Pipeline"
 msgstr ""
 
 msgid "Affaire classée perdue."
-msgstr ""
-
-msgid "Indiquer pourquoi l'affaire est perdue."
 msgstr ""
 
 msgid "Relance ajoutée."
@@ -1657,11 +1732,23 @@ msgstr ""
 msgid "Ajouter au moins une ligne avant d'envoyer."
 msgstr ""
 
-msgid "Devis accepté : affaire gagnée. Créez le contrat pré-rempli."
+msgid "Devis accepté : affaire gagnée. La suite à préparer est sur la fiche."
 msgstr ""
 
 #, python-format
 msgid "Devis : %(lower)s."
+msgstr ""
+
+msgid "Seul un devis envoyé peut être refusé."
+msgstr ""
+
+msgid "Devis refusé, affaire classée perdue."
+msgstr ""
+
+msgid "Devis refusé."
+msgstr ""
+
+msgid "Indiquer pourquoi le devis est refusé."
 msgstr ""
 
 #, python-format
@@ -1864,6 +1951,18 @@ msgid "profil"
 msgstr ""
 
 msgid "profils"
+msgstr ""
+
+msgid "écran"
+msgstr ""
+
+msgid "colonnes"
+msgstr ""
+
+msgid "disposition d'écran"
+msgstr ""
+
+msgid "dispositions d'écran"
 msgstr ""
 
 msgid "Photo"
@@ -3053,6 +3152,18 @@ msgstr ""
 msgid "ce qu'on y met"
 msgstr ""
 
+msgid "Données courantes"
+msgstr ""
+
+msgid "Données sensibles"
+msgstr ""
+
+msgid "Lecteur non technique"
+msgstr ""
+
+msgid "Lecteur technique"
+msgstr ""
+
 msgid "pour qui"
 msgstr ""
 
@@ -3060,6 +3171,12 @@ msgid "description"
 msgstr ""
 
 msgid "conseillé pour"
+msgstr ""
+
+msgid "données du client"
+msgstr ""
+
+msgid "niveau du lecteur"
 msgstr ""
 
 msgid "proposé"
@@ -3151,6 +3268,9 @@ msgstr "1Password vault “%(nom)s” not found or not authorised for this token
 
 #, python-format
 msgid "Élément « %(titre)s » introuvable dans le coffre « %(nom_coffre)s »."
+msgstr ""
+
+msgid "gardé dans 1Password"
 msgstr ""
 
 msgid "Cet élément n'est plus dans le plan. La page a été remise à jour."
@@ -3347,9 +3467,6 @@ msgstr ""
 msgid ""
 "Documentation permanente des clients et accès aux secrets 1Password. Rangée "
 "dans le menu Relation client, mais réservée à ses propres groupes."
-msgstr ""
-
-msgid "Projet"
 msgstr ""
 
 msgid "Projets clients, tâches, modèles de tâches, temps passé."
@@ -3757,6 +3874,10 @@ msgstr ""
 msgid "Ce que l'équipe doit savoir sur ce client et qui ne sort jamais du PSA."
 msgstr ""
 
+#, python-format
+msgid "%(contact)s n'est pas un contact de %(client)s."
+msgstr ""
+
 msgid "Ce qui s'est dit, décidé, fait…"
 msgstr ""
 
@@ -3778,16 +3899,25 @@ msgstr ""
 msgid "Contexte"
 msgstr ""
 
+msgid "Seuls les contacts du client choisi sont proposés."
+msgstr ""
+
 #, python-format
 msgid ""
 "Repris du devis %(numero)s (v%(version)s). Pour les changer, modifier le "
 "devis ou en créer une nouvelle version."
 msgstr ""
 
-msgid "Article…"
+msgid "Libellé"
 msgstr ""
 
-msgid "Prestation…"
+msgid "Quantité"
+msgstr ""
+
+msgid "Prix unitaire HT"
+msgstr ""
+
+msgid "Remise %"
 msgstr ""
 
 msgid "Choisir une prestation ou saisir un libellé."
@@ -3809,6 +3939,12 @@ msgid "Commune en montagne (majoration)"
 msgstr ""
 
 msgid "Client particulier (prix TTC)"
+msgstr ""
+
+msgid "Rechercher…"
+msgstr ""
+
+msgid "Prestations"
 msgstr ""
 
 msgctxt "format de date : mois abrégé"
@@ -3844,9 +3980,6 @@ msgstr[1] ""
 msgid "Aucun client archivé sélectionné."
 msgstr ""
 
-msgid "Contrat"
-msgstr ""
-
 msgid "Affaire ouverte"
 msgstr ""
 
@@ -3857,6 +3990,43 @@ msgstr ""
 #, python-format
 msgid "Devis %(numero)s envoyé"
 msgstr ""
+
+msgid "Disposition illisible."
+msgstr ""
+
+msgid "Relance en retard"
+msgstr ""
+
+msgid "Contrat à renouveler"
+msgstr ""
+
+#, python-format
+msgid "%(c)s, fin le %(d)s"
+msgstr ""
+
+#, python-format
+msgid "%(n)s appareil hors contrat"
+msgid_plural "%(n)s appareils hors contrat"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Aucun contrat d'infogérance ne les couvre"
+msgstr ""
+
+#, python-format
+msgid "%(n)s appareil silencieux"
+msgid_plural "%(n)s appareils silencieux"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Documentation à compléter"
+msgstr ""
+
+#, python-format
+msgid "%(n)s section avec des informations manquantes"
+msgid_plural "%(n)s sections avec des informations manquantes"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Facturation"
 msgstr ""
@@ -3968,8 +4138,21 @@ msgstr ""
 msgid "Échéance sous 30 jours"
 msgstr ""
 
+msgid "Suspendus"
+msgstr ""
+
 msgid "Fin sous 60 jours"
 msgstr ""
+
+#, python-format
+msgid "Lignes mensuelles non reprises : %(raison)s"
+msgstr ""
+
+#, python-format
+msgid "%(n)s ligne mensuelle reprise du devis."
+msgid_plural "%(n)s lignes mensuelles reprises du devis."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Contrat supprimé."
 msgstr ""
@@ -3986,6 +4169,23 @@ msgstr ""
 msgid "Contrats"
 msgstr ""
 
+msgid "Indiquer pourquoi le contrat est suspendu."
+msgstr ""
+
+#, python-format
+msgid "Le contrat n'a pas encore commencé à cette date (début le %(date)s)."
+msgstr ""
+
+#, python-format
+msgid "Le contrat est déjà terminé à cette date (fin le %(date)s)."
+msgstr ""
+
+msgid "Le contrat a déjà une suspension à cette date ou après."
+msgstr ""
+
+msgid "Ce contrat n'est pas suspendu."
+msgstr ""
+
 msgid "Ponctuel"
 msgstr ""
 
@@ -4000,6 +4200,27 @@ msgstr ""
 
 msgid ""
 "60 jours au plus entre professionnels (article L441-10 du Code de commerce)."
+msgstr ""
+
+msgid "Modifier le prix"
+msgstr ""
+
+msgid "Produit ou service…"
+msgstr ""
+
+msgid "Prix mensuel HT"
+msgstr ""
+
+msgid "Unité"
+msgstr ""
+
+msgid "En service du"
+msgstr ""
+
+msgid "En service jusqu'au"
+msgstr ""
+
+msgid "Prix verrouillé : ouvrir le cadenas pour le modifier."
 msgstr ""
 
 msgid "Exonéré"
@@ -4142,6 +4363,27 @@ msgid "Négatif pour une déduction ou un avoir."
 msgstr ""
 
 msgid "ligne de facture"
+msgstr ""
+
+msgid "Texte libre sous la ligne, repris sur la facture."
+msgstr ""
+
+msgid "suspension de contrat"
+msgstr ""
+
+msgid "suspensions de contrats"
+msgstr ""
+
+msgid "ancien prix"
+msgstr ""
+
+msgid "nouveau prix"
+msgstr ""
+
+msgid "révision de prix"
+msgstr ""
+
+msgid "révisions de prix"
 msgstr ""
 
 msgid "Seul un devis accepté se facture."
@@ -4400,6 +4642,23 @@ msgstr ""
 msgid "Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser »."
 msgstr "Draft created in Pennylane: review it there, then “Finalise”."
 
+#, python-format
+msgid ""
+"Échéance(s) déjà préparée(s) sur cette période, non modifiée(s) : "
+"%(factures)s. Faire un avoir si elles ont été émises."
+msgstr ""
+
+#, python-format
+msgid "Contrat suspendu à partir du %(date)s : %(motif)s."
+msgstr ""
+
+#, python-format
+msgid "Contrat remis en service le %(date)s."
+msgstr ""
+
+msgid "Suspension annulée : elle n'a pas eu lieu."
+msgstr ""
+
 msgid ""
 "Compte de service Nextcloud avec un mot de passe d'application (Paramètres "
 "personnels › Sécurité). Si le dossier des clients est partagé avec ce "
@@ -4633,9 +4892,6 @@ msgstr ""
 msgid "Mobile du contact"
 msgstr ""
 
-msgid "Libellé"
-msgstr ""
-
 msgid "Type"
 msgstr ""
 
@@ -4677,9 +4933,6 @@ msgid "Taux de TVA (%)"
 msgstr ""
 
 msgid "20 par défaut. « 20 », « 20 % » ou « 0,2 »."
-msgstr ""
-
-msgid "Unité"
 msgstr ""
 
 msgid ""
@@ -5373,9 +5626,14 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(libelle)s absent : variable %(variable_secret)s à déclarer dans les "
-"secrets du serveur (valeur dans %(fichier_coffre)s du coffre), puis "
-"redémarrer."
+"%(libelle)s : la valeur enregistrée ne se déchiffre plus (DJANGO_SECRET_KEY "
+"a changé). La coller à nouveau dans Réglages › Intégrations › %(nom)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(libelle)s absent : à coller dans Réglages › Intégrations › %(nom)s, ou à "
+"déclarer dans la variable %(variable_secret)s du serveur."
 msgstr ""
 
 msgid "Ce connecteur ne sait pas encore tester sa connexion."
@@ -5485,6 +5743,21 @@ msgstr ""
 msgid "intégration"
 msgstr ""
 
+msgid "valeur chiffrée"
+msgstr ""
+
+msgid "définie le"
+msgstr ""
+
+msgid "définie par"
+msgstr ""
+
+msgid "clé de connecteur"
+msgstr ""
+
+msgid "clés de connecteurs"
+msgstr ""
+
 msgid "Réussie"
 msgstr ""
 
@@ -5560,6 +5833,15 @@ msgstr ""
 msgid "Deux connecteurs portent le code %(code)s"
 msgstr ""
 
+msgid "Valeur définie à l'écran."
+msgstr ""
+
+msgid "Valeur remplacée à l'écran."
+msgstr ""
+
+msgid "Valeur effacée de l'écran."
+msgstr ""
+
 msgid "Factice"
 msgstr ""
 
@@ -5617,6 +5899,39 @@ msgstr ""
 #, python-format
 msgid ""
 "%(nom)s désactivé : plus aucune synchronisation, ses écrans sont masqués."
+msgstr ""
+
+msgid "Collez une valeur avant d'enregistrer."
+msgstr ""
+
+#, python-format
+msgid "Rien n'a été enregistré : valeur trop longue pour %(champs)s."
+msgstr ""
+
+#, python-format
+msgid "Enregistré et chiffré : %(noms)s. Il manque encore : %(champs)s."
+msgstr ""
+
+#, python-format
+msgid "Enregistré et chiffré : %(noms)s. %(message)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Enregistré et chiffré : %(noms)s. Le test de connexion a échoué : %(message)s"
+msgstr ""
+
+#, python-format
+msgid "%(nom)s : aucune valeur saisie à l'écran."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(nom)s : valeur effacée. La variable du serveur est de nouveau utilisée."
+msgstr ""
+
+#, python-format
+msgid "%(nom)s : valeur effacée. Pensez à la révoquer aussi dans %(logiciel)s."
 msgstr ""
 
 #, python-format
@@ -6353,7 +6668,16 @@ msgstr ""
 
 msgid ""
 "Un site dont le nom ou la description contient CUAAMM-XXXX est rattaché à ce "
-"client, sauf s'il a été rattaché à la main."
+"client, sauf s'il a été rattaché à la main. L'ancien numéro du client "
+"(repris de Dolibarr…) marche aussi."
+msgstr ""
+
+msgid "Rattacher les sites par nom"
+msgstr ""
+
+msgid ""
+"Un site encore sans client qui porte exactement le nom d'un seul client lui "
+"est rattaché (majuscules, accents et SARL, SAS… ignorés)."
 msgstr ""
 
 msgid "Clé d'API (API Key)"
@@ -6534,6 +6858,10 @@ msgid "Santé du disque"
 msgstr ""
 
 #, python-format
+msgid "Client %(client)s repris du site Datto RMM « %(site)s »."
+msgstr ""
+
+#, python-format
 msgid "Alerte Datto RMM (%(priorite)s) : %(libelle_nature)s."
 msgstr ""
 
@@ -6640,8 +6968,9 @@ msgstr ""
 
 msgid ""
 "Chaque site Datto se rattache à un client : ses appareils s'affichent sur la "
-"fiche et ses alertes ouvrent des tickets. Un code client (CUAAMM-XXXX) dans "
-"le nom ou la description du site suffit à le rattacher tout seul."
+"fiche et ses alertes ouvrent des tickets. Un code client (CUAAMM-XXXX) ou "
+"l'ancien numéro du client dans le nom ou la description du site, ou un nom "
+"de site identique à celui du client, suffit à le rattacher tout seul."
 msgstr ""
 
 msgid "Site Datto"
@@ -6666,6 +6995,12 @@ msgstr ""
 msgid "choisi à la main"
 msgstr ""
 
+msgid "détaché à la main"
+msgstr ""
+
+msgid "Remettre en automatique"
+msgstr ""
+
 msgid ""
 "Aucun site dans cette vue. Les sites arrivent avec la synchronisation « "
 "Sites et appareils »."
@@ -6676,12 +7011,16 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Site « %(libelle)s » rattaché à %(nom)s. Ses alertes ouvriront des tickets à "
-"la prochaine synchronisation."
+"Site « %(libelle)s » rattaché à %(nom)s : ses appareils sont dans le parc du "
+"client, ses alertes ouvriront des tickets à son nom."
 msgstr ""
 
 #, python-format
 msgid "Site « %(libelle)s » détaché."
+msgstr ""
+
+#, python-format
+msgid "Site « %(libelle)s » : aucun client reconnu ni choisi."
 msgstr ""
 
 msgid "Ouvertes"
@@ -6710,8 +7049,9 @@ msgid ""
 "administrateur). Webhook : Réglages › Webhooks, adresse <adresse du PSA>/"
 "integrations/docuseal/webhook/, événements form.viewed, form.completed, form."
 "declined, submission.completed, submission.expired et submission.archived ; "
-"« Ajouter un secret » avec l'en-tête ci-dessous et la valeur du secret "
-"INTEGRATION_DOCUSEAL_WEBHOOK. Sans webhook, la synchro de 5 minutes suffit."
+"« Ajouter un secret » avec l'en-tête ci-dessous et la même valeur que « "
+"Secret du webhook », sur cette page. Sans webhook, la synchro de 5 minutes "
+"suffit."
 msgstr ""
 
 msgid "Adresse de Sign"
@@ -6826,9 +7166,6 @@ msgid "signée le"
 msgstr ""
 
 msgid "refusée le"
-msgstr ""
-
-msgid "motif du refus"
 msgstr ""
 
 msgid "PDF signé"
@@ -7214,20 +7551,19 @@ msgstr ""
 
 msgid ""
 "Dans le Manager Infomaniak : menu du profil › Développeur › Jetons API, "
-"créez un jeton (les droits de lecture suffisent). Il va dans le coffre puis "
-"dans les secrets du serveur, jamais ici. Le PSA ne fait que lire. Rattachez "
-"ensuite chaque compte Infomaniak à son client dans l'écran « Comptes ». Les "
-"produits des clients qui vous ont délégué leur gestion (programme "
-"partenaire) devraient apparaître avec leur propre compte : c'est à vérifier "
-"à la première synchronisation."
+"créez un jeton (les droits de lecture suffisent). Il se colle dans « Clés et "
+"secrets », sur cette page. Le PSA ne fait que lire. Rattachez ensuite chaque "
+"compte Infomaniak à son client dans l'écran « Comptes ». Les produits des "
+"clients qui vous ont délégué leur gestion (programme partenaire) devraient "
+"apparaître avec leur propre compte : c'est à vérifier à la première "
+"synchronisation."
 msgstr ""
 "In the Infomaniak Manager: profile menu › Developer › API tokens, create a "
-"token (read permissions are enough). It goes into the vault and then into "
-"the server secrets, never here. The PSA only reads. Then link each "
-"Infomaniak account to its client on the “Accounts” screen. Products of "
-"clients who have delegated their management to you (partner programme) "
-"should appear under their own account: check this at the first "
-"synchronisation."
+"token (read permissions are enough). It is pasted into “Keys and secrets” on "
+"this page. The PSA only reads. Then link each Infomaniak account to its "
+"client on the “Accounts” screen. Products of clients who have delegated "
+"their management to you (partner programme) should appear under their own "
+"account: check this at the first synchronization."
 
 msgid "Adresse de l'API"
 msgstr ""
@@ -7416,10 +7752,10 @@ msgid ""
 "Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer "
 "une application « Vigie PSA » liée à l'API Reseller v6 : elle donne un "
 "identifiant client (Client ID) et un secret (Client Secret), d'abord pour le "
-"bac à sable puis pour la production après validation par Ingram. Ranger "
-"chacun dans votre coffre à secrets, le déclarer en variable d'environnement "
-"secrète puis redémarrer le PSA. Pour rattacher une commande à un client, "
-"mettre son code client (CUAAMM-XXXX) dans la référence de commande."
+"bac à sable puis pour la production après validation par Ingram. Coller "
+"chacun dans « Clés et secrets », sur cette page. Pour rattacher une commande "
+"à un client, mettre son code client (CUAAMM-XXXX) dans la référence de "
+"commande."
 msgstr ""
 
 msgid "Numéro de compte revendeur"
@@ -7602,9 +7938,6 @@ msgstr ""
 msgid "référence %(reference)s"
 msgstr ""
 
-msgid "Commande"
-msgstr ""
-
 msgid "Client final"
 msgstr ""
 
@@ -7657,9 +7990,6 @@ msgid "Lignes"
 msgstr ""
 
 msgid "Qté"
-msgstr ""
-
-msgid "Prix unitaire HT"
 msgstr ""
 
 #, python-format
@@ -7754,10 +8084,10 @@ msgid ""
 "Une seule application pour le PSA dans Entra ID (portail Azure › "
 "Inscriptions d'applications), « multilocataire », avec la permission "
 "d'application Microsoft Graph DeviceManagementManagedDevices.Read.All. Créez "
-"un secret client : il va dans le coffre puis dans les secrets du serveur, "
-"jamais ici. Pour chaque client, ajoutez l'ID de son locataire dans l'écran « "
-"Locataires » et faites approuver l'application par son administrateur avec "
-"le lien de consentement."
+"un secret client : il se colle dans « Clés et secrets », sur cette page. "
+"Pour chaque client, ajoutez l'ID de son locataire dans l'écran « Locataires "
+"» et faites approuver l'application par son administrateur avec le lien de "
+"consentement."
 msgstr ""
 
 msgid "ID d'application (client)"
@@ -7966,10 +8296,9 @@ msgstr ""
 msgid ""
 "Dans Jamf Pro : Réglages › Système › Rôles et clients API. Créez un rôle en "
 "lecture seule (Read Computers, Read Mobile Devices, Read Sites), puis un "
-"client API avec ce rôle et générez son secret : il va dans le coffre puis "
-"dans les secrets du serveur, jamais ici. Un site Jamf par client : mettez "
-"son code client (CUAAMM-XXXX) dans le nom du site, ou rattachez-le dans "
-"l'écran « Sites »."
+"client API avec ce rôle et générez son secret : il se colle dans « Clés et "
+"secrets », sur cette page. Un site Jamf par client : mettez son code client "
+"(CUAAMM-XXXX) dans le nom du site, ou rattachez-le dans l'écran « Sites »."
 msgstr ""
 
 msgid "Adresse de Jamf Pro"
@@ -8056,11 +8385,35 @@ msgstr ""
 msgid "Jamf Pro : %(message)s"
 msgstr ""
 
-msgid "Identifiants Mosyle incomplets (jeton d'accès, e-mail et mot de passe)."
+msgid "jeton d'accès"
+msgstr ""
+
+msgid "e-mail de l'administrateur"
+msgstr ""
+
+msgid "mot de passe de l'administrateur"
+msgstr ""
+
+#, python-format
+msgid "Identifiants Mosyle incomplets, il manque : %(champs)s."
 msgstr ""
 
 msgid ""
-"Mosyle a refusé les identifiants (jeton d'accès ou compte administrateur)."
+"Jeton d'accès Mosyle mal recopié : il contient un espace, un retour à la "
+"ligne ou un caractère accentué."
+msgstr ""
+
+#, python-format
+msgid ""
+"Connexion acceptée, mais Mosyle a refusé la lecture (%(code)s) : droits du "
+"rôle de l'administrateur à vérifier."
+msgstr ""
+
+#, python-format
+msgid ""
+"Mosyle a refusé les identifiants (%(code)s) : le jeton et l'administrateur "
+"doivent venir du même compte Mosyle. Après cinq refus, Mosyle bloque l'accès "
+"une dizaine de minutes."
 msgstr ""
 
 msgid "Mosyle limite le nombre d'appels : réessayer dans quelques minutes."
@@ -8076,7 +8429,14 @@ msgstr ""
 msgid "Réponse de Mosyle illisible."
 msgstr ""
 
-msgid "Connexion Mosyle refusée (pas de jeton en retour)."
+#, python-format
+msgid "Réponse de Mosyle : %(texte)s"
+msgstr ""
+
+msgid ""
+"Connexion Mosyle refusée (pas de jeton en retour) : vérifiez que "
+"l'administrateur se connecte par mot de passe seul, sans code à usage unique "
+"ni SSO."
 msgstr ""
 
 #, python-format
@@ -8096,6 +8456,24 @@ msgstr ""
 msgid "Mosyle (MDM Apple)"
 msgstr ""
 
+msgid ""
+"1Password n'est pas branché au PSA : les clés Mosyle des clients sont "
+"illisibles. Activez l'intégration 1Password avec « Lire les secrets par le "
+"compte de service »."
+msgstr ""
+
+#, python-format
+msgid "Plusieurs éléments possibles : %(titres)s. Gardez-en un seul."
+msgstr ""
+
+#, python-format
+msgid "Clé Mosyle incomplète dans 1Password, il manque : %(champs)s."
+msgstr ""
+
+#, python-format
+msgid "Lecture arrêtée après trois échecs de suite : %(message)s"
+msgstr ""
+
 msgid "Appareils Apple"
 msgstr ""
 
@@ -8105,21 +8483,13 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Dans Mosyle Business : Organization › API Integration › Add new token (le "
-"jeton n'est montré qu'une fois). L'API exige aussi l'e-mail et le mot de "
-"passe d'un administrateur Mosyle, sans code à usage unique : créez un "
-"administrateur dédié « Vigie PSA » aux droits limités. Sur la fiche d'un "
-"client, « Relier à Mosyle » choisit entre ce compte de votre société "
-"(appareils étiquetés du code client) et un compte Mosyle propre au client "
-"(identifiants dans son coffre 1Password)."
+"Un compte Mosyle par client (prestataire, MSP) : laissez cet écran vide et "
+"rangez la clé de chaque client dans son coffre 1Password, élément « API - "
+"Mosyle - Nom du client ». Un seul compte Mosyle pour tous : créez dans "
+"Organization › API Integration un jeton (montré une seule fois) et un "
+"administrateur dédié aux droits limités, sans code à usage unique, puis "
+"étiquetez les appareils du code client."
 msgstr ""
-"In Mosyle Business: Organization › API Integration › Add new token (the "
-"token is shown only once). The API also requires the email and password of a "
-"Mosyle administrator, without a one-time code: create a dedicated “Vigie "
-"PSA” administrator with limited permissions. On a client record, “Connect to "
-"Mosyle” lets you choose between your company's account (devices tagged with "
-"the client code) and a Mosyle account belonging to the client (credentials "
-"in its 1Password vault)."
 
 msgid ""
 "Mosyle Business. Pour Mosyle Manager (écoles) : https://managerapi.mosyle."
@@ -8147,6 +8517,32 @@ msgid ""
 "Remplace la liste des appareils de chaque client relié, toutes les 6 heures."
 msgstr ""
 
+msgid "Clés des clients"
+msgstr ""
+
+msgid ""
+"Vérifie dans 1Password que la clé Mosyle de chaque client est présente et "
+"complète, sans appeler Mosyle ni enregistrer de valeur."
+msgstr ""
+
+msgid "1Password n'est pas branché au PSA : aucune clé de client à lire."
+msgstr ""
+
+msgid "Compte de la société"
+msgstr ""
+
+msgid "Jamais vérifiée"
+msgstr ""
+
+msgid "Connexion réussie"
+msgstr ""
+
+msgid "Échec du test"
+msgstr ""
+
+msgid "Prête, à tester"
+msgstr ""
+
 msgid "Compte Mosyle de la société, appareils étiquetés"
 msgstr ""
 
@@ -8163,6 +8559,11 @@ msgstr ""
 msgid "élément 1Password"
 msgstr ""
 
+msgid ""
+"Compte dédié : titre de l'élément dans le coffre du client. Vide : « API - "
+"Mosyle - Nom du client »."
+msgstr ""
+
 msgid "lien Mosyle"
 msgstr ""
 
@@ -8171,6 +8572,61 @@ msgstr ""
 
 #, python-format
 msgid "Mosyle · %(client)s"
+msgstr ""
+
+msgid "Coffre introuvable"
+msgstr ""
+
+msgid "Pas de clé"
+msgstr ""
+
+msgid "Incomplète"
+msgstr ""
+
+msgid "Illisible"
+msgstr ""
+
+msgid "Prête"
+msgstr ""
+
+msgid "Jamais testée"
+msgstr ""
+
+msgid "Acceptée"
+msgstr ""
+
+msgid "En échec"
+msgstr ""
+
+msgid "état"
+msgstr ""
+
+msgid "champs manquants"
+msgstr ""
+
+msgid "précision"
+msgstr ""
+
+msgid "lue dans 1Password le"
+msgstr ""
+
+msgid "test de connexion"
+msgstr ""
+
+msgid "résultat du test"
+msgstr ""
+
+msgid "testée le"
+msgstr ""
+
+msgid "clé Mosyle"
+msgstr ""
+
+msgid "clés Mosyle"
+msgstr ""
+
+#, python-format
+msgid "Clé Mosyle · %(client)s"
 msgstr ""
 
 msgid "numéro d'inventaire"
@@ -8191,9 +8647,6 @@ msgstr ""
 msgid "appareils Mosyle"
 msgstr ""
 
-msgid "1Password Connect n'est pas configuré : compte Mosyle dédié illisible."
-msgstr ""
-
 #, python-format
 msgid "compte Mosyle de la société : %(e)s"
 msgstr ""
@@ -8207,15 +8660,174 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Pas de compte Mosyle de la société : %(dedies)s client(s) relié(s) par leur "
-"propre compte, testés à la synchronisation."
+"Compte Mosyle de la société incomplet, il manque : %(champs)s. Si chaque "
+"client a son propre compte Mosyle, videz aussi l'e-mail et les secrets de "
+"cet écran."
 msgstr ""
-"No company Mosyle account: %(dedies)s client(s) connected through their own "
-"account, tested at synchronisation."
+
+#, python-format
+msgid ""
+"Un compte Mosyle par client : 1Password répond (%(n)s coffres visibles), "
+"aucun client relié pour l'instant. Testez et reliez chacun dans « Clés API "
+"des clients »."
+msgstr ""
+
+#, python-format
+msgid "Comptes Mosyle des clients : %(ok)s sur %(essais)s répondent."
+msgstr ""
+
+#, python-format
+msgid "%(n)s non essayés, faute de temps."
+msgstr ""
+
+#, python-format
+msgid "En échec : %(liste)s"
+msgstr ""
+
+msgid "Clés API des clients"
+msgstr ""
+
+msgid "Voir tous les clients"
+msgstr ""
 
 msgid ""
-"Ni compte Mosyle de la société (e-mail, jeton, mot de passe) ni client relié "
-"à un compte dédié."
+"Quand chaque client a son propre compte Mosyle, sa clé est lue dans son "
+"coffre 1Password."
+msgstr ""
+
+msgid "Connectés"
+msgstr ""
+
+msgid "À tester"
+msgstr ""
+
+msgid "À corriger"
+msgstr ""
+
+msgid "Sans clé"
+msgstr ""
+
+msgid "Mosyle · clés API des clients"
+msgstr ""
+
+#, python-format
+msgid ""
+"Chaque client a son compte Mosyle ; sa clé est l'élément « %(titre_element)s "
+"» de son coffre 1Password. Aucune valeur n'est affichée ni gardée ici."
+msgstr ""
+
+#, python-format
+msgid "Coffres relus %(quand)s."
+msgstr ""
+
+msgid "Lecture en cours…"
+msgstr ""
+
+msgid "Relire les coffres"
+msgstr ""
+
+msgid ""
+"1Password n'est pas branché au PSA : les clés des clients ne peuvent pas "
+"être lues. Dans l'intégration 1Password, cochez « Lire les secrets par le "
+"compte de service »."
+msgstr ""
+
+msgid ""
+"L'intégration Mosyle est désactivée : activez-la pour relire les coffres."
+msgstr ""
+
+msgid "Nom ou code client…"
+msgstr ""
+
+msgid "Filtrer les clients"
+msgstr ""
+
+msgid "Clé dans 1Password"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+#, python-format
+msgid "Appareils étiquetés « %(etiquette)s » dans le compte de la société"
+msgstr ""
+
+#, python-format
+msgid "coffre %(coffre)s"
+msgstr ""
+
+#, python-format
+msgid "Il manque : %(champs)s"
+msgstr ""
+
+#, python-format
+msgid "testée %(quand)s"
+msgstr ""
+
+#, python-format
+msgid "vérifiée %(quand)s"
+msgstr ""
+
+#, python-format
+msgid "%(n)s appareil de %(nom)s"
+msgid_plural "%(n)s appareils de %(nom)s"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "non relié"
+msgstr ""
+
+#, python-format
+msgid "Relier %(nom)s à son compte Mosyle"
+msgstr ""
+
+msgid "Relier"
+msgstr ""
+
+#, python-format
+msgid "Relire et tester la clé de %(nom)s"
+msgstr ""
+
+msgid "Vérifier"
+msgstr ""
+
+#, python-format
+msgid "Aucun client ne correspond à « %(q)s »."
+msgstr ""
+
+msgid "Aucun client dans cette vue."
+msgstr ""
+
+msgid "Comment ranger une clé dans 1Password"
+msgstr ""
+
+#, python-format
+msgid ""
+"Dans le coffre du client, créez un élément « Identifiant API » intitulé "
+"<b>%(titre_element)s</b>. Ses champs ne se renomment pas, et ce n'est pas "
+"nécessaire :"
+msgstr ""
+
+msgid "Nom d'utilisateur (username)"
+msgstr ""
+
+msgid ""
+"l'e-mail de l'administrateur Mosyle réservé au PSA, créé dans le compte de "
+"ce client"
+msgstr ""
+
+msgid "Identifiant masqué (credential)"
+msgstr ""
+
+msgid "le jeton d'accès (accessToken) de ce même compte"
+msgstr ""
+
+msgid "« mot de passe »"
+msgstr ""
+
+msgid ""
+"à ajouter : « Ajouter un champ », type Mot de passe, avec le mot de passe de "
+"cet administrateur"
 msgstr ""
 
 msgid "Relire les appareils dans Mosyle"
@@ -8281,8 +8893,11 @@ msgid "Élément 1Password"
 msgstr ""
 
 msgid ""
-"Élément de son coffre 1Password avec les champs accessToken, username et "
-"password."
+"Titre de l'élément dans son coffre 1Password. Vide : « API - Mosyle - Nom du "
+"client »."
+msgstr ""
+
+msgid "Voir l'état de sa clé"
 msgstr ""
 
 msgid "Enregistrer et synchroniser"
@@ -8306,6 +8921,20 @@ msgid "Lien Mosyle retiré, appareils effacés de la fiche."
 msgstr ""
 
 msgid "Lien Mosyle non enregistré : vérifiez les champs."
+msgstr ""
+
+msgid "La lecture des clés est déjà en cours."
+msgstr ""
+
+msgid "Lecture des coffres lancée : rechargez la page dans un instant."
+msgstr ""
+
+#, python-format
+msgid "%(client)s : clé non testée (%(etat)s)."
+msgstr ""
+
+#, python-format
+msgid "%(client)s est déjà relié à Mosyle."
 msgstr ""
 
 msgid "Intégration 1Password"
@@ -8335,9 +8964,9 @@ msgid ""
 "Dans 1Password (compte administrateur) : Developer › Service accounts › New "
 "service account. Cochez « Can create vaults » et donnez la lecture des "
 "coffres clients existants : ces droits ne se changent plus ensuite. Le jeton "
-"(ops_…) va dans le coffre puis dans les secrets du serveur, jamais ici. "
-"L'identifiant du groupe des techniciens se lit avec « op group get "
-"\"Techniciens\" » ou dans l'adresse de la page du groupe sur 1password.com."
+"(ops_…) se colle dans « Clés et secrets », sur cette page. L'identifiant du "
+"groupe des techniciens se lit avec « op group get \"Techniciens\" » ou dans "
+"l'adresse de la page du groupe sur 1password.com."
 msgstr ""
 
 msgid "Identifiant du groupe des techniciens"
@@ -8473,6 +9102,30 @@ msgstr ""
 msgid "Licence"
 msgstr ""
 
+msgid "E-mail du compte réservé à l'API"
+msgstr ""
+
+msgid "champ du modèle, à garder tel quel"
+msgstr ""
+
+msgid "Jeton ou clé d'API"
+msgstr ""
+
+msgid "Mot de passe du compte, si le logiciel le demande (Mosyle)"
+msgstr ""
+
+msgid "à ajouter : Ajouter un champ › Mot de passe"
+msgstr ""
+
+msgid "Nom d'hôte (hostname)"
+msgstr ""
+
+msgid "Adresse de l'API, seulement si elle n'est pas celle par défaut"
+msgstr ""
+
+msgid "facultatif"
+msgstr ""
+
 msgid "La bibliothèque onepassword-sdk n'est pas installée sur ce serveur."
 msgstr ""
 
@@ -8530,6 +9183,27 @@ msgstr ""
 msgid "Exemple de titre"
 msgstr ""
 
+msgid "Clés d'API : quoi mettre dans quel champ"
+msgstr ""
+
+msgid ""
+"1Password ne laisse pas renommer les champs du modèle « Identifiant API » : "
+"gardez-les tels quels, le PSA les reconnaît dans toutes les langues. Le "
+"titre dit quelle API et quel client : « API - Mosyle - Nom du client »."
+msgstr ""
+"1Password does not let you rename the fields of the “API Credential” "
+"template: keep them as they are, the PSA recognises them in every language. "
+"The title says which API and which client: “API - Mosyle - Client name”."
+
+msgid "Champ"
+msgstr ""
+
+msgid "Contenu"
+msgstr ""
+
+msgid "Remarque"
+msgstr ""
+
 msgid "Règles"
 msgstr ""
 
@@ -8547,7 +9221,9 @@ msgid "Le rôle est omis quand il n'y en a qu'un. Rôles conseillés :"
 msgstr ""
 
 msgid ""
-"Le nom du client n'apparaît jamais dans un titre : le coffre le porte déjà."
+"Une clé d'API finit par le nom du client (« API - Mosyle - Menuiserie Duval "
+"»), pour la retrouver par la recherche. Ailleurs, le nom du client ne se "
+"répète pas : le coffre le porte déjà."
 msgstr ""
 
 msgid "Dans la Documentation permanente :"
@@ -8619,17 +9295,16 @@ msgstr ""
 
 msgid ""
 "Dans l'application Pax8 : Integrations › Pax8 API (ou Paramètres › "
-"Developer), créez des identifiants d'API. Le Client ID se saisit ci-"
-"dessous ; le Client Secret va dans le coffre puis dans les secrets du "
-"serveur, jamais ici. Le PSA ne fait que lire : catalogue, prix, sociétés et "
-"abonnements. Rattachez ensuite chaque société Pax8 à son client dans l'écran "
-"« Sociétés »."
+"Developer), créez des identifiants d'API. Le Client ID se saisit dans les "
+"réglages ; le Client Secret se colle dans « Clés et secrets », sur cette "
+"page. Le PSA ne fait que lire : catalogue, prix, sociétés et abonnements. "
+"Rattachez ensuite chaque société Pax8 à son client dans l'écran « Sociétés »."
 msgstr ""
 "In the Pax8 app: Integrations › Pax8 API (or Settings › Developer), create "
-"API credentials. Enter the Client ID below; the Client Secret goes into the "
-"vault and then into the server secrets, never here. The PSA only reads: "
-"catalogue, prices, companies and subscriptions. Then link each Pax8 company "
-"to its client on the “Companies” screen."
+"API credentials. Enter the Client ID in the settings; the Client Secret is "
+"pasted into “Keys and secrets” on this page. The PSA only reads: catalogue, "
+"prices, companies and subscriptions. Then link each Pax8 company to its "
+"client on the “Companies” screen."
 
 msgid "Client ID"
 msgstr ""
@@ -8738,9 +9413,6 @@ msgid "Actifs"
 msgstr ""
 
 msgid "Chercher un abonnement"
-msgstr ""
-
-msgid "Quantité"
 msgstr ""
 
 msgid "Coût unitaire HT"
@@ -9360,9 +10032,9 @@ msgstr ""
 msgid ""
 "Sur api.slack.com/apps : créez une application dans votre espace Slack, "
 "donnez-lui le droit de bot chat:write, installez-la, puis invitez-la dans le "
-"canal (/invite @nom-de-l-application). Le jeton de bot (xoxb-…) va dans le "
-"coffre puis dans les secrets du serveur, jamais ici. Les messages donnent la "
-"référence, le sujet et le client du ticket, pas le texte de la demande."
+"canal (/invite @nom-de-l-application). Le jeton de bot (xoxb-…) se colle "
+"dans « Clés et secrets », sur cette page. Les messages donnent la référence, "
+"le sujet et le client du ticket, pas le texte de la demande."
 msgstr ""
 
 msgid "Canal"
@@ -9482,9 +10154,8 @@ msgstr ""
 msgid ""
 "Ouvrez le portail StreamOne Ion (compte revendeur TD SYNNEX France), menu "
 "Paramètres › API : notez le numéro de compte (accountId) et générez un jeton "
-"de rafraîchissement. Le numéro va ci-dessous ; le jeton va dans votre coffre "
-"à secrets puis dans la variable d'environnement secrète "
-"INTEGRATION_TDSYNNEX_JETON, avant redémarrage du PSA."
+"de rafraîchissement. Le numéro va dans les réglages ; le jeton se colle dans "
+"« Clés et secrets », sur cette page."
 msgstr ""
 
 msgid "Numéro de compte StreamOne Ion"
@@ -9824,12 +10495,6 @@ msgstr ""
 msgid "Plus vu dans UniFi"
 msgstr ""
 
-msgid "Jamais vérifiée"
-msgstr ""
-
-msgid "Acceptée"
-msgstr ""
-
 msgid "organisation"
 msgstr "organisation"
 
@@ -9877,9 +10542,6 @@ msgid "Ajoutée le %(quand)s"
 msgstr ""
 
 msgid "Vérifier auprès d’UniFi"
-msgstr ""
-
-msgid "Vérifier"
 msgstr ""
 
 msgid "Retirer cette clé du PSA"
@@ -10027,9 +10689,9 @@ msgstr ""
 msgid ""
 "Sur marketplace.zoom.us : Develop › Build App › Server-to-Server OAuth. "
 "Donnez à l'application le droit de créer des réunions (meeting:write:meeting:"
-"admin), puis activez-la. L'Account ID et le Client ID se saisissent ci-"
-"dessous ; le Client Secret va dans le coffre puis dans les secrets du "
-"serveur, jamais ici."
+"admin), puis activez-la. L'Account ID et le Client ID se saisissent dans les "
+"réglages ; le Client Secret se colle dans « Clés et secrets », sur cette "
+"page."
 msgstr ""
 
 msgid "Account ID"
@@ -10118,7 +10780,29 @@ msgstr ""
 msgid "En stock"
 msgstr ""
 
+msgid "Aucun résultat."
+msgstr ""
+
+msgid "Choisir d'abord le client."
+msgstr ""
+
+msgid "Recherche impossible. Réessayer dans un instant."
+msgstr ""
+
+#, python-format
+msgid "Ligne libre : « %(texte)s »"
+msgstr ""
+
+msgid "Unités entières seulement."
+msgstr ""
+
 msgid "Modification impossible. Rechargez la page."
+msgstr ""
+
+msgid "Disposition enregistrée."
+msgstr ""
+
+msgid "Disposition non enregistrée. Vérifiez la connexion puis recommencez."
 msgstr ""
 
 msgid "Euro"
@@ -11758,38 +12442,17 @@ msgstr ""
 msgid "Pas relié à un contact du client"
 msgstr ""
 
-msgid "non relié"
-msgstr ""
-
 msgid "À la main"
 msgstr ""
 
 msgid "Aucun contact depuis plus de 30 jours"
 msgstr ""
 
-msgid "Parc"
-msgstr ""
-
-msgid "Voir le parc"
-msgstr ""
-
-#, python-format
-msgid "%(non_couverts)s hors de tout contrat"
-msgstr ""
-
-#, python-format
-msgid "%(n)s utilisateur à relier"
-msgid_plural "%(n)s utilisateurs à relier"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid ""
-"Aucun appareil. Ils arrivent des outils de gestion des appareils reliés au "
-"client, ou s'ajoutent à la main."
-msgstr ""
-
 #, python-format
 msgid "Parc · %(nom)s"
+msgstr ""
+
+msgid "Parc"
 msgstr ""
 
 msgid ""
@@ -11958,12 +12621,6 @@ msgid ""
 "Tous les appareils en service de %(nom)s sont dans un contrat ou marqués "
 "hors contrat."
 msgstr ""
-
-#, python-format
-msgid "%(n)s appareil hors contrat"
-msgid_plural "%(n)s appareils hors contrat"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Utilisateurs couverts"
 msgstr ""
@@ -12442,6 +13099,10 @@ msgstr "One task per service or labour line on the sales order"
 msgid "Ce bon de commande est celui d'un autre client."
 msgstr ""
 
+#, python-format
+msgid "Ce bon de commande a déjà son projet : %(numero)s."
+msgstr ""
+
 msgid "La fin prévue précède le début."
 msgstr ""
 
@@ -12616,6 +13277,9 @@ msgid "Formation"
 msgstr ""
 
 msgid "Les miens"
+msgstr ""
+
+msgid "Ce devis a déjà son projet : le voici."
 msgstr ""
 
 #, python-format
@@ -15063,9 +15727,6 @@ msgstr ""
 msgid "Cet article existe peut-être déjà"
 msgstr ""
 
-msgid "Ouvrir"
-msgstr ""
-
 msgid ""
 "Les produits et services que vous vendez, avec leurs prix d'achat et de "
 "vente."
@@ -15179,9 +15840,6 @@ msgid "Ouvrir le bon de commande"
 msgstr ""
 
 msgid "Devis accepté, sans bon de commande."
-msgstr ""
-
-msgid "Créer le bon de commande"
 msgstr ""
 
 #, python-format
@@ -15335,9 +15993,6 @@ msgid ""
 "commande ou d'un modèle de tâches."
 msgstr ""
 
-msgid "Créer le projet"
-msgstr ""
-
 msgid "Désignation"
 msgstr ""
 
@@ -15403,10 +16058,6 @@ msgstr ""
 
 msgid "Approvisionnement"
 msgstr ""
-
-#, python-format
-msgid "Article du catalogue %(article)s"
-msgstr "Catalogue item %(article)s"
 
 #, python-format
 msgid "%(recurrent)s Mensuel"
@@ -15493,6 +16144,12 @@ msgstr ""
 msgid "Envoyer l'e-mail"
 msgstr ""
 
+msgid "Produit ou service du catalogue"
+msgstr ""
+
+msgid "Effacer"
+msgstr ""
+
 msgid "sur 12 mois"
 msgstr ""
 
@@ -15504,14 +16161,27 @@ msgstr ""
 msgid "clôture prévue le %(cloture_prevue_date)s"
 msgstr ""
 
-#, python-format
-msgid "Affaire gagnée : %(client)s est client. Il reste à créer le contrat."
+msgid "Suite de la vente"
 msgstr ""
 
-msgid "Créer le contrat pré-rempli"
+msgid "D'après les lignes du devis : récurrent, matériel, prestations."
+msgstr ""
+
+msgid "Affaire gagnée. Aucun devis accepté : rien n'est proposé d'office."
 msgstr ""
 
 msgid "Affaire perdue"
+msgstr ""
+
+msgid "Indiquer le motif"
+msgstr ""
+
+msgid ""
+"Tous les devis de cette affaire sont refusés : la classer perdue, ou refaire "
+"une version."
+msgstr ""
+
+msgid "Classer perdue"
 msgstr ""
 
 msgid "Étape de l'affaire"
@@ -15638,10 +16308,20 @@ msgstr ""
 msgid "Nom et qualité du signataire"
 msgstr ""
 
+msgid "Devis refusé"
+msgstr ""
+
+#, python-format
+msgid "Pourquoi le devis %(numero)s est-il refusé ?"
+msgstr ""
+
 msgid "Pourquoi cette affaire est-elle perdue ?"
 msgstr ""
 
 msgid "Le motif sert ensuite à comprendre ce qui fait perdre des affaires."
+msgstr ""
+
+msgid "Motif du refus"
 msgstr ""
 
 msgid "Motif de perte"
@@ -15665,7 +16345,22 @@ msgstr ""
 msgid "Besoin hors périmètre"
 msgstr ""
 
-msgid "Classer perdue"
+msgid "Et l'affaire ?"
+msgstr ""
+
+msgid "La classer perdue"
+msgstr ""
+
+msgid "Elle sort du pipeline avec ce motif."
+msgstr ""
+
+msgid "La garder en cours"
+msgstr ""
+
+msgid "Une autre version du devis est prévue ou déjà en route."
+msgstr ""
+
+msgid "Enregistrer le refus"
 msgstr ""
 
 msgid "affaire en cours"
@@ -15755,6 +16450,10 @@ msgstr ""
 msgid "Nouvelle version"
 msgstr ""
 
+#, python-format
+msgid "Devis refusé : %(motif)s"
+msgstr ""
+
 msgid "Prestation"
 msgstr ""
 
@@ -15784,8 +16483,11 @@ msgstr ""
 msgid "Nouveau devis"
 msgstr ""
 
-msgid "Du catalogue"
-msgstr "From the catalogue"
+msgid "Produit ou service"
+msgstr ""
+
+msgid "Libellé et précisions"
+msgstr ""
 
 msgid ""
 "Les totaux du dernier devis non refusé deviennent le montant de l'affaire "
@@ -16335,30 +17037,13 @@ msgstr ""
 msgid "Plan"
 msgstr ""
 
+msgid "À compléter"
+msgstr ""
+
 msgid "Secrets 1Password"
 msgstr ""
 
 msgid "Générer"
-msgstr ""
-
-msgid "Commencer"
-msgstr ""
-
-#, python-format
-msgid "%(redigees)s/%(total)s sections rédigées"
-msgstr ""
-
-#, python-format
-msgid "Secrets : coffre 1Password « %(coffre)s »"
-msgstr ""
-
-msgid "voir"
-msgstr ""
-
-msgid "générer"
-msgstr ""
-
-msgid "Pas encore de documentation permanente."
 msgstr ""
 
 msgid "Ajouter un chapitre"
@@ -16429,9 +17114,6 @@ msgstr ""
 msgid "Effacer ce texte définitivement ?"
 msgstr ""
 
-msgid "Effacer"
-msgstr ""
-
 #, python-format
 msgid "Monter « %(nom)s »"
 msgstr ""
@@ -16466,13 +17148,26 @@ msgstr ""
 msgid "À rédiger"
 msgstr ""
 
-msgid "À compléter"
-msgstr ""
-
 msgid "Rédigée"
 msgstr ""
 
 msgid "Titre"
+msgstr ""
+
+#, python-format
+msgid "À compléter · %(nom)s"
+msgstr ""
+
+msgid "Informations manquantes"
+msgstr ""
+
+msgid "Compléter"
+msgstr ""
+
+msgid "Aucune zone à compléter dans les sections rédigées."
+msgstr ""
+
+msgid "Sections vides"
 msgstr ""
 
 #, python-format
@@ -16488,6 +17183,12 @@ msgid ""
 msgstr ""
 
 msgid "Gérer les modèles"
+msgstr ""
+
+msgid "Données du client"
+msgstr ""
+
+msgid "Niveau du lecteur"
 msgstr ""
 
 msgid "Conseillé"
@@ -16616,6 +17317,23 @@ msgid_plural "%(n)s secrets, tous dans 1Password"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "PDF sans les secrets"
+msgstr ""
+
+#, python-format
+msgid ""
+"Au logo et aux couleurs de %(societe)s. À la place d'un secret, le document "
+"indique qu'il est gardé dans 1Password."
+msgstr ""
+"With the logo and colours of %(societe)s. In place of a secret, the document "
+"says it is kept in 1Password."
+
+msgid "La liste de ce qui reste à compléter est ajoutée à la fin."
+msgstr ""
+
+msgid "Télécharger le PDF"
+msgstr ""
+
 msgid "PDF avec les secrets"
 msgstr ""
 
@@ -16710,9 +17428,6 @@ msgstr ""
 msgid "Journal des accès"
 msgstr ""
 
-msgid "Filtrer les clients"
-msgstr ""
-
 msgid "Diffusion"
 msgstr ""
 
@@ -16771,6 +17486,30 @@ msgid "Copie de « %(nom)s »"
 msgstr ""
 
 msgid "Créer"
+msgstr ""
+
+msgid "Rédigée par"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Finale"
+msgstr ""
+
+msgid "Document intermédiaire"
+msgstr ""
+
+msgid "Sommaire"
+msgstr ""
+
+msgid "Annexe"
+msgstr ""
+
+msgid "Informations manquantes à la date de ce document."
+msgstr ""
+
+msgid "Ce qui manque"
 msgstr ""
 
 #, python-format
@@ -16859,6 +17598,9 @@ msgid "Clé (titre 1Password)"
 msgstr ""
 
 msgid "Secret"
+msgstr ""
+
+msgid "voir"
 msgstr ""
 
 msgid "documenté"
@@ -17201,9 +17943,6 @@ msgstr ""
 msgid "Dernière connexion"
 msgstr ""
 
-msgid "Actions"
-msgstr ""
-
 msgid "Double authentification pas encore activée"
 msgstr ""
 
@@ -17449,6 +18188,27 @@ msgstr ""
 msgid "Vigie PSA %(version)s · Journal des versions"
 msgstr ""
 
+msgid "Affaires"
+msgstr ""
+
+#, python-format
+msgid "clôture prévue %(cloture_prevue_relatif)s"
+msgstr ""
+
+#, python-format
+msgid "close le %(close_le_date)s"
+msgstr ""
+
+#, python-format
+msgid "ouverte %(cree_le_relatif)s"
+msgstr ""
+
+msgid "Aucune affaire."
+msgstr ""
+
+msgid "Ouvrir une affaire"
+msgstr ""
+
 msgid "Accès coupé"
 msgstr ""
 
@@ -17486,6 +18246,20 @@ msgstr ""
 msgid "Inviter"
 msgstr ""
 
+msgid ""
+"Glissez un bloc pour le déplacer. Votre disposition vaut pour tous les "
+"clients et ne change que votre écran."
+msgstr ""
+
+msgid "Rétablir l'ordre d'origine"
+msgstr ""
+
+msgid "Fermer"
+msgstr ""
+
+msgid "Passer dans l'autre colonne"
+msgstr ""
+
 msgid "Contacts clés"
 msgstr ""
 
@@ -17503,6 +18277,27 @@ msgstr ""
 msgid "Tous les contacts (%(contacts)s)"
 msgstr ""
 
+#, python-format
+msgid "%(n)s service"
+msgid_plural "%(n)s services"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Aucun contrat."
+msgstr ""
+
+#, python-format
+msgid ""
+"Dossier du client sur %(fichiers_nom)s : pièces jointes, annexes des devis "
+"et PDF signés y sont rangés."
+msgstr ""
+
+msgid ""
+"Aucun serveur de fichiers n'est branché : pièces jointes, annexes et PDF "
+"sont gardés sur le serveur de Vigie PSA. Pour les ranger dans Nextcloud, "
+"kDrive, un NAS ou un autre espace : Réglages › Installation › Fichiers."
+msgstr ""
+
 msgid "Secteur, effectif et siège depuis l'annuaire officiel des entreprises"
 msgstr ""
 
@@ -17511,6 +18306,108 @@ msgstr ""
 
 msgid "Vue d'ensemble"
 msgstr ""
+
+msgid "Infrastructure"
+msgstr ""
+
+msgid "Organiser"
+msgstr ""
+
+#, python-format
+msgid "ex %(reference_externe)s"
+msgstr ""
+
+msgid "À préciser"
+msgstr ""
+
+msgid "D-U-N-S"
+msgstr ""
+
+msgid "Pour reconnaître ses collaborateurs sur le portail support"
+msgstr "To recognise their staff on the support portal"
+
+msgid "À renseigner"
+msgstr ""
+
+msgid "Compte Apple (SAP)"
+msgstr ""
+
+msgid "Créée le"
+msgstr ""
+
+msgid "Historique"
+msgstr ""
+
+msgid "échanges"
+msgstr ""
+
+msgid ", affaires, devis"
+msgstr ""
+
+msgid ", contrats"
+msgstr ""
+
+msgid "Noter l'échange"
+msgstr ""
+
+msgid "Rien encore. Notez le premier échange ci-dessus."
+msgstr ""
+
+msgid "Documentation technique"
+msgstr ""
+
+msgid "Commencer"
+msgstr ""
+
+#, python-format
+msgid "%(redigees)s/%(total)s sections rédigées"
+msgstr ""
+
+msgid "section vide"
+msgstr ""
+
+msgid "Générer le PDF"
+msgstr ""
+
+msgid "Pas encore de documentation permanente."
+msgstr ""
+
+msgid "Gérer le parc"
+msgstr ""
+
+msgid "Filtrer les appareils"
+msgstr ""
+
+msgid "Supervisés"
+msgstr ""
+
+msgid "Non supervisés"
+msgstr ""
+
+#, python-format
+msgid "%(non_couverts)s hors de tout contrat"
+msgstr ""
+
+#, python-format
+msgid "%(n)s utilisateur à relier"
+msgid_plural "%(n)s utilisateurs à relier"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "vu %(d)s"
+msgstr ""
+
+msgid ""
+"Aucun appareil. Ils arrivent des outils de gestion des appareils reliés au "
+"client, ou s'ajoutent à la main."
+msgstr ""
+
+#, python-format
+msgid "%(n)s secret cité dans la documentation"
+msgid_plural "%(n)s secrets cités dans la documentation"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Appeler :"
 msgstr ""
@@ -17527,6 +18424,17 @@ msgstr ""
 msgid "Écrire à"
 msgstr ""
 
+msgid "jamais reprise dans la Documentation permanente"
+msgstr ""
+
+msgid "Enregistrer la note"
+msgstr ""
+
+msgid ""
+"Ce panneau n'a pas pu s'afficher. Voir l'état du connecteur dans les "
+"réglages."
+msgstr ""
+
 msgid "Portail : accès coupé"
 msgstr ""
 
@@ -17540,6 +18448,39 @@ msgid "Portail : invité, pas encore connecté"
 msgstr ""
 
 msgid "Pas d'accès au portail"
+msgstr ""
+
+msgid "Aucune relance prévue."
+msgstr ""
+
+msgid "Sites et déplacement"
+msgstr ""
+
+#, python-format
+msgid "%(distance_ar_km_nombre)s km aller-retour"
+msgstr ""
+
+msgid "montagne"
+msgstr ""
+
+#, python-format
+msgid "péage %(peage_ar_euros)s"
+msgstr ""
+
+msgid "Distance à renseigner"
+msgstr ""
+
+msgid "Sur devis"
+msgstr ""
+
+msgid "Gratuit"
+msgstr ""
+
+msgid "Aucun site. Le prix du déplacement se calcule par site."
+msgstr ""
+
+#, python-format
+msgid "Commercial · %(nom)s"
 msgstr ""
 
 #, python-format
@@ -17603,126 +18544,7 @@ msgstr ""
 msgid "Ajouter le premier"
 msgstr ""
 
-#, python-format
-msgid "ex %(reference_externe)s"
-msgstr ""
-
-msgid "À préciser"
-msgstr ""
-
-msgid "D-U-N-S"
-msgstr ""
-
-msgid "Pour reconnaître ses collaborateurs sur le portail support"
-msgstr "To recognise their staff on the support portal"
-
-msgid "À renseigner"
-msgstr ""
-
-msgid "Compte Apple (SAP)"
-msgstr ""
-
-msgid "Créée le"
-msgstr ""
-
-msgid "jamais reprise dans la Documentation permanente"
-msgstr ""
-
-msgid "Enregistrer la note"
-msgstr ""
-
-msgid "Sites et déplacement"
-msgstr ""
-
-#, python-format
-msgid "%(distance_ar_km_nombre)s km aller-retour"
-msgstr ""
-
-msgid "montagne"
-msgstr ""
-
-#, python-format
-msgid "péage %(peage_ar_euros)s"
-msgstr ""
-
-msgid "Distance à renseigner"
-msgstr ""
-
-msgid "Sur devis"
-msgstr ""
-
-msgid "Gratuit"
-msgstr ""
-
-msgid "Aucun site. Le prix du déplacement se calcule par site."
-msgstr ""
-
-#, python-format
-msgid "%(n)s service"
-msgid_plural "%(n)s services"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Aucun contrat."
-msgstr ""
-
-#, python-format
-msgid ""
-"Dossier du client sur %(fichiers_nom)s : pièces jointes, annexes des devis "
-"et PDF signés y sont rangés."
-msgstr ""
-
-msgid ""
-"Aucun serveur de fichiers n'est branché : pièces jointes, annexes et PDF "
-"sont gardés sur le serveur de Vigie PSA. Pour les ranger dans Nextcloud, "
-"kDrive, un NAS ou un autre espace : Réglages › Installation › Fichiers."
-msgstr ""
-
-msgid ""
-"Ce panneau n'a pas pu s'afficher. Voir l'état du connecteur dans les "
-"réglages."
-msgstr ""
-
-msgid "Affaires"
-msgstr ""
-
-#, python-format
-msgid "clôture prévue %(cloture_prevue_relatif)s"
-msgstr ""
-
-#, python-format
-msgid "close le %(close_le_date)s"
-msgstr ""
-
-#, python-format
-msgid "ouverte %(cree_le_relatif)s"
-msgstr ""
-
-msgid "Aucune affaire."
-msgstr ""
-
-msgid "Ouvrir une affaire"
-msgstr ""
-
-msgid "Aucune relance prévue."
-msgstr ""
-
-msgid "Historique"
-msgstr ""
-
-msgid "échanges"
-msgstr ""
-
-msgid ", affaires, devis"
-msgstr ""
-
-msgid ", contrats"
-msgstr ""
-
-msgid "Noter l'échange"
-msgstr ""
-
-msgid "Rien encore. Notez le premier échange ci-dessus."
+msgid "À surveiller"
 msgstr ""
 
 msgid "Rechercher dans l'annuaire officiel des entreprises"
@@ -17734,6 +18556,10 @@ msgstr ""
 msgid ""
 "Remplit la raison sociale, le SIREN, le secteur, l'effectif et l'adresse du "
 "siège. Pour un particulier, saisir directement ci-dessous."
+msgstr ""
+
+#, python-format
+msgid "Infrastructure · %(nom)s"
 msgstr ""
 
 msgid ""
@@ -17834,6 +18660,70 @@ msgid "Nom, client, rôle, téléphone…"
 msgstr ""
 
 msgid "Pas encore de contact."
+msgstr ""
+
+msgid "État du contrat"
+msgstr ""
+
+msgid "Suspendu"
+msgstr ""
+
+#, python-format
+msgid "Suspendu depuis le %(du)s"
+msgstr ""
+
+#, python-format
+msgid "Suspension prévue le %(du)s"
+msgstr ""
+
+#, python-format
+msgid "jusqu'au %(au)s"
+msgstr ""
+
+msgid "Reprise le"
+msgstr ""
+
+msgid "Remettre en service"
+msgstr ""
+
+msgid "Annuler la suspension"
+msgstr ""
+
+msgid "Suspendre le contrat"
+msgstr ""
+
+msgid "À partir du"
+msgstr ""
+
+msgid "Motif"
+msgstr ""
+
+msgid "Impayés, fermeture temporaire…"
+msgstr ""
+
+msgid "Impayés"
+msgstr ""
+
+msgid "Fermeture temporaire du client"
+msgstr ""
+
+msgid "À la demande du client"
+msgstr ""
+
+msgid "Litige en cours"
+msgstr ""
+
+msgid "Suspendre"
+msgstr ""
+
+msgid ""
+"Suspendre met le contrat en pause : les jours suspendus ne sont pas facturés "
+"et le contrat ne couvre plus les nouveaux tickets, jusqu'à la reprise. Pour "
+"l'arrêter définitivement, renseigner plutôt sa date de fin."
+msgstr ""
+
+#, python-format
+msgid "Déjà suspendu du %(du)s au %(au)s : %(motif)s"
 msgstr ""
 
 msgid "Maintenance, forfaits, régie et heures prépayées."
@@ -18107,8 +18997,21 @@ msgstr ""
 msgid "Préparer la facturation"
 msgstr ""
 
+msgid "Ouvrir pour réviser le prix"
+msgstr ""
+
+msgid "Contrôle parc"
+msgstr ""
+
 msgid "m/Y"
 msgstr "m/Y"
+
+#, python-format
+msgid "Prix revu le %(le)s : %(ancien)s → %(nouveau)s"
+msgstr ""
+
+msgid "avec le contrat"
+msgstr ""
 
 msgid "Ponctuel du devis"
 msgstr ""
@@ -18593,9 +19496,6 @@ msgstr ""
 msgid "Remarques"
 msgstr ""
 
-msgid "Compléter"
-msgstr ""
-
 msgid "Ignorer"
 msgstr ""
 
@@ -18942,6 +19842,91 @@ msgstr ""
 msgid "Activé"
 msgstr ""
 
+msgid "Clés et secrets"
+msgstr ""
+
+msgid ""
+"Collez la clé donnée par le logiciel, puis enregistrez : elle est chiffrée "
+"tout de suite et ne s'affiche plus jamais. Gardez-en une copie dans le "
+"coffre de l'entreprise."
+msgstr ""
+
+msgid "Poser un secret"
+msgstr ""
+
+msgid "chiffrés, jamais réaffichés"
+msgstr ""
+
+#, python-format
+msgid "Définie le %(quand)s"
+msgstr ""
+
+#, python-format
+msgid "par %(qui)s"
+msgstr ""
+
+msgid "passe avant la variable du serveur"
+msgstr ""
+
+msgid "La clé de chiffrement du serveur a changé : collez la valeur à nouveau."
+msgstr ""
+
+#, python-format
+msgid "Lue dans la variable du serveur <code>%(variable)s</code>"
+msgstr ""
+
+msgid "Aucune valeur enregistrée"
+msgstr ""
+
+#, python-format
+msgid "Variable du serveur <code>%(variable)s</code>"
+msgstr ""
+
+msgid "Définie"
+msgstr ""
+
+msgid "Absente"
+msgstr ""
+
+msgid "Coller la valeur"
+msgstr ""
+
+msgid "Coller pour remplacer"
+msgstr ""
+
+#, python-format
+msgid "Effacer « %(nom)s » ? La variable du serveur sera de nouveau utilisée."
+msgstr ""
+
+#, python-format
+msgid "Effacer « %(nom)s » ? %(logiciel)s ne pourra plus se synchroniser."
+msgstr ""
+
+#, python-format
+msgid "Effacer « %(nom)s » ?"
+msgstr ""
+
+msgid "Enregistrer les clés"
+msgstr ""
+
+msgid "Enregistrer et tester"
+msgstr ""
+
+msgid "Une case laissée vide ne change rien."
+msgstr ""
+
+msgid "Historique des clés"
+msgstr ""
+
+msgid "Passer plutôt par le serveur"
+msgstr ""
+
+msgid "Sans valeur à l'écran, le PSA lit ces variables secrètes au démarrage :"
+msgstr ""
+
+msgid "coffre"
+msgstr ""
+
 #, python-format
 msgid "%(nom)s · Intégrations"
 msgstr ""
@@ -18963,37 +19948,6 @@ msgid "Réglages ou clés manquants"
 msgstr ""
 
 msgid "Tester la connexion"
-msgstr ""
-
-msgid "Clés et secrets"
-msgstr ""
-
-msgid ""
-"Une clé ou un mot de passe ne se saisit jamais ici. Rangez la valeur dans le "
-"coffre de l'entreprise, enregistrez-la sur le serveur sous le nom de "
-"variable indiqué (sudo psa-secrets ajouter NOM), puis redémarrez le PSA : la "
-"ligne passe à « Présent »."
-msgstr ""
-
-msgid "Poser un secret"
-msgstr ""
-
-msgid "jamais affichés"
-msgstr ""
-
-msgid "Secret du serveur"
-msgstr ""
-
-msgid "coffre"
-msgstr ""
-
-msgid "Présent"
-msgstr ""
-
-msgid ""
-"Pour poser ou changer une clé : la ranger dans votre coffre à secrets, la "
-"déclarer comme variable d'environnement secrète de l'instance, puis "
-"redémarrer le PSA."
 msgstr ""
 
 #, python-format
@@ -19081,8 +20035,8 @@ msgstr ""
 
 msgid ""
 "Les logiciels branchés à Vigie PSA. Un interrupteur suffit pour activer ou "
-"couper un connecteur ; ses clés restent dans le coffre et dans les secrets "
-"du serveur, jamais ici."
+"couper un connecteur ; ses clés se collent dans sa configuration, chiffrées "
+"et jamais réaffichées."
 msgstr ""
 
 #, python-format
@@ -19504,9 +20458,6 @@ msgid "Réglage"
 msgstr ""
 
 msgid "Hors service"
-msgstr ""
-
-msgid "En échec"
 msgstr ""
 
 msgid "Synchronisé"
@@ -19956,9 +20907,6 @@ msgstr ""
 msgid ""
 "Visible de l'équipe seulement, jamais du client. Les tâches de projet "
 "restent dans le module Projets."
-msgstr ""
-
-msgid "Contenu"
 msgstr ""
 
 msgid "Code HTML"
@@ -20925,9 +21873,6 @@ msgid "arrête le chrono"
 msgstr ""
 
 msgid "Insérer un article"
-msgstr ""
-
-msgid "Fermer"
 msgstr ""
 
 msgid "Rechercher dans la base de connaissances"

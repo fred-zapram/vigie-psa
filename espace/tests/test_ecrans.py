@@ -41,14 +41,15 @@ class EcransSocleTests(TestCase):
         contact.clients.add(self.c)
         contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2026-01-01")
         for url in ["/", "/clients/", "/clients/?q=duval&statut=client&type=pro", "/clients/nouveau/",
-                    f"/clients/{self.c.pk}/", f"/clients/{self.c.pk}/modifier/",
+                    f"/clients/{self.c.pk}/", f"/clients/{self.c.pk}/commercial/",
+                    f"/clients/{self.c.pk}/infrastructure/", f"/clients/{self.c.pk}/modifier/",
                     f"/clients/{self.c.pk}/sites/nouveau/", f"/sites/{site.pk}/", "/contacts/",
                     "/contacts/?q=sophie", "/contacts/nouveau/", f"/contacts/{contact.pk}/",
                     "/contrats/", "/contrats/?vue=tous", "/contrats/nouveau/", f"/contrats/{contrat.pk}/",
                     "/deplacements/", "/recherche/?q=duv"]:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
-        self.assertContains(self.client.get(f"/clients/{self.c.pk}/"), "39,00")
+        self.assertContains(self.client.get(f"/clients/{self.c.pk}/commercial/"), "39,00")
 
     def test_modifier_un_contrat_garde_sa_date_de_debut(self):
         contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2025-10-01")
@@ -156,8 +157,11 @@ class FicheClientTests(TestCase):
         self.assertRedirects(r, f"/clients/{self.c.pk}/")
         self.c.refresh_from_db()
         self.assertEqual((self.c.categorie, self.c.duns, self.c.compte_apple), ("collectivite", "123456789", "1234567"))
+        r = self.client.get(f"/clients/{self.c.pk}/commercial/")
+        for texte in ("Collectivité", "123456789", "Compte Apple (SAP)"):
+            self.assertContains(r, texte)
         r = self.client.get(f"/clients/{self.c.pk}/")
-        for texte in ("Collectivité", "123456789", "Compte Apple (SAP)", "Note privée", "Code portail"):
+        for texte in ("Note privée", "Code portail"):
             self.assertContains(r, texte)
 
     def test_type_obligatoire_dans_le_formulaire(self):

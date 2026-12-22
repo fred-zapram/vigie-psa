@@ -168,6 +168,8 @@ class Opportunite(models.Model):
     def clean(self):
         if self.probabilite is not None and self.probabilite > 100:
             raise ValidationError({"probabilite": _("La probabilité va de 0 à 100 %.")})
+        if self.etape_id and self.etape.nature == Etape.Nature.PERDUE and not self.motif_perte.strip():
+            raise ValidationError({"motif_perte": _("Indiquer pourquoi l'affaire est perdue.")})
 
     @property
     def proba(self):
@@ -269,6 +271,7 @@ class Proposition(models.Model):
     validite = models.DateField(gettext_lazy("valable jusqu'au"), null=True, blank=True)
     envoyee_le = models.DateField(gettext_lazy("envoyé le"), null=True, blank=True, editable=False)
     conditions = models.TextField(gettext_lazy("conditions, remarques"), blank=True)
+    motif_refus = models.CharField(gettext_lazy("motif du refus"), max_length=200, blank=True, editable=False)
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -325,6 +328,8 @@ class LigneProposition(models.Model):
                                 related_name="lignes_devis", verbose_name=gettext_lazy("article du catalogue"))
     detail_calcul = models.CharField(gettext_lazy("calcul du prix (interne)"), max_length=300, blank=True)
     libelle = models.CharField(gettext_lazy("libellé"), max_length=200)
+    description = models.TextField(gettext_lazy("précisions"), blank=True,
+                                   help_text=gettext_lazy("Texte libre sous la ligne, visible par le client."))
     quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=8, decimal_places=2, default=1)
     prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=10, decimal_places=2)
     recurrent = models.BooleanField("mensuel", default=False)
@@ -353,7 +358,9 @@ class LigneProposition(models.Model):
         a = self.article
         if a is None or a.prix_achat_ht is None or a.mode_tarif != a.ModeTarif.UNITAIRE:
             return None
-        return (self.total - Decimal(self.quantite) * a.prix_achat_ht).quantize(Decimal("0.01"))
+        # Abonnement acheté à l'année : la ligne étant au mois, le coût l'est aussi.
+        cout = a.prix_achat_ht / 12 if a.recurrent and a.unite == a.Unite.AN else a.prix_achat_ht
+        return (self.total - Decimal(self.quantite) * cout).quantize(Decimal("0.01"))
 
 
 def synchroniser_affaire(opportunite_id):

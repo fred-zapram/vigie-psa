@@ -19,7 +19,7 @@ class JamfPro(Connecteur):
     site = "https://www.jamf.com/products/jamf-pro/"
     aide = (gettext_lazy("Dans Jamf Pro : Réglages › Système › Rôles et clients API. Créez un rôle en lecture seule "
             "(Read Computers, Read Mobile Devices, Read Sites), puis un client API avec ce rôle et générez son "
-            "secret : il va dans le coffre puis dans les secrets du serveur, jamais ici. Un site Jamf par client : mettez son "
+            "secret : il se colle dans « Clés et secrets », sur cette page. Un site Jamf par client : mettez son "
             "code client (CUAAMM-XXXX) dans le nom du site, ou rattachez-le dans l'écran « Sites »."))
     module = "support"
     champs = (

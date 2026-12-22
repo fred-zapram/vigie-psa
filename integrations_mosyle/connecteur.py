@@ -16,11 +16,10 @@ class Mosyle(Connecteur):
                    "utilisateur, dernier contact."))
     icone = "ordinateur"
     site = "https://mosyle.com"
-    aide = (_("Dans Mosyle Business : Organization › API Integration › Add new token (le jeton n'est montré "
-            "qu'une fois). L'API exige aussi l'e-mail et le mot de passe d'un administrateur Mosyle, sans "
-            "code à usage unique : créez un administrateur dédié « Vigie PSA » aux droits limités. "
-            "Sur la fiche d'un client, « Relier à Mosyle » choisit entre ce compte de votre société (appareils "
-            "étiquetés du code client) et un compte Mosyle propre au client (identifiants dans son coffre 1Password)."))
+    aide = (_("Un compte Mosyle par client (prestataire, MSP) : laissez cet écran vide et rangez la clé de chaque "
+            "client dans son coffre 1Password, élément « API - Mosyle - Nom du client ». Un seul compte Mosyle pour tous : créez dans "
+            "Organization › API Integration un jeton (montré une seule fois) et un administrateur dédié aux droits "
+            "limités, sans code à usage unique, puis étiquetez les appareils du code client."))
     module = "support"
     champs = (
         Champ("url_api", _("Adresse de l'API"), type="url", defaut=URL_PAR_DEFAUT,
@@ -36,9 +35,13 @@ class Mosyle(Connecteur):
     synchros = (
         Synchro("appareils", _("Appareils des clients"), sens="entrant", intervalle=360,
                 description=_("Remplace la liste des appareils de chaque client relié, toutes les 6 heures.")),
+        Synchro("cles", _("Clés des clients"), sens="entrant", intervalle=1440,
+                description=_("Vérifie dans 1Password que la clé Mosyle de chaque client est présente et complète, sans "
+                              "appeler Mosyle ni enregistrer de valeur.")),
     )
     urls = "integrations_mosyle.urls"
     panneau_client = "integrations_mosyle/panneau.html"
+    bloc_reglages = "integrations_mosyle/bloc_cles.html"
 
     # Fixé par l'écran d'un client pour ne synchroniser que lui (voir views.py).
     limiter_a = None
@@ -54,7 +57,20 @@ class Mosyle(Connecteur):
 
     def synchroniser(self, action, journal):
         from .synchro import synchroniser
+        if action == "cles":
+            from documentation import onepassword
+
+            from .cles import relire_tout
+            if not onepassword.actif():
+                journal.note(_("1Password n'est pas branché au PSA : aucune clé de client à lire."))
+                return
+            relire_tout(journal)
+            return
         synchroniser(self, journal, client=self.limiter_a)
+
+    def contexte_reglages(self, request):
+        from .etats import compter, lignes
+        return {"comptes": compter(lignes())}
 
     def contexte_client(self, client, request):
         from .forms import LienMosyleForm

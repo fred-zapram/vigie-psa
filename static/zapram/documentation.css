@@ -125,3 +125,8 @@ mark.a-completer { background: #FFF27A; color: #141A33; padding: 0 3px; border-r
   .doc-plan { position: static; max-height: 280px; }
   .doc-papier { padding: 18px; }
 }
+
+/* Affiner le modèle conseillé, traits d'un modèle, zones manquantes */
+.modele-affiner { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 14px; }
+.modele-traits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.doc-manques { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

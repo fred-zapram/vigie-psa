@@ -1,0 +1,12 @@
+{% load espace i18n %}<section class="panneau" id="cles-mosyle">
+  <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Clés API des clients" %}</h2><a class="bouton bouton--petit" href="{% url 'mosyle_cles' %}">{% translate "Voir tous les clients" %} {% icone 'fleche' 15 %}</a></div>
+  <div class="panneau-corps">
+    <p style="margin-top:0">{% translate "Quand chaque client a son propre compte Mosyle, sa clé est lue dans son coffre 1Password." %}</p>
+    <dl class="donnees">
+      <dt>{% translate "Connectés" %}</dt><dd><a href="{% url 'mosyle_cles' %}?vue=connectes">{{ bloc.comptes.connectes }}</a></dd>
+      <dt>{% translate "À tester" %}</dt><dd><a href="{% url 'mosyle_cles' %}?vue=a_tester">{{ bloc.comptes.a_tester }}</a></dd>
+      <dt>{% translate "À corriger" %}</dt><dd><a href="{% url 'mosyle_cles' %}?vue=a_corriger">{{ bloc.comptes.a_corriger }}</a></dd>
+      <dt>{% translate "Sans clé" %}</dt><dd><a href="{% url 'mosyle_cles' %}?vue=sans_cle">{{ bloc.comptes.sans_cle }}</a></dd>
+    </dl>
+  </div>
+</section>

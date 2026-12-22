@@ -14,7 +14,8 @@ Un compte Zoom avec le droit de créer des applications sur <https://marketplace
 2. Onglet *Scopes* : ajoutez `meeting:write:meeting:admin` (créer des réunions).
 3. Activez l'application. Notez l'*Account ID* et le *Client ID* ; copiez le *Client Secret* dans le
    coffre.
-4. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_ZOOM_CLIENT_SECRET`, puis redémarrez.
+4. *Réglages › Intégrations › Zoom*, panneau « Clés et secrets » :
+   collez le Client Secret, puis enregistrez.
 5. *Réglages › Intégrations › Zoom* : Account ID, Client ID, et l'adresse e-mail du compte Zoom qui
    organise les réunions. Enregistrez.
 6. **Tester la connexion** : « l'application peut créer des réunions ».
@@ -50,12 +51,12 @@ en premier » choisit celui qui est présélectionné.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Client Secret | `INTEGRATION_ZOOM_CLIENT_SECRET` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 <!-- fiche:fin -->

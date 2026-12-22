@@ -36,7 +36,7 @@ class UniFi(Connecteur):
     secrets = (Secret("cle", gettext_lazy("Clé d'API"), obligatoire=False,
                       aide=gettext_lazy("Facultatif : les clés se saisissent dans « Clés API UniFi ». Ici, une ou "
                                         "plusieurs clés séparées par des espaces, des virgules ou des retours à la "
-                                        "ligne, ajoutées à celles de l'écran.")),)
+                                        "ligne, ajoutées à celles de l'écran."), saisie=False),)
     synchros = (Synchro("sites", gettext_lazy("Sites et équipements"), sens="entrant", intervalle=15,
                         description=_("Relit les sites, leurs compteurs et l'état des équipements.")),)
     urls = "integrations_unifi.urls"

@@ -23,18 +23,19 @@ Si l'Active Directory est déjà synchronisé vers Entra ID, préférez Microsof
 2. *Autorisations d'API › Microsoft Graph › Autorisations d'application* : `User.Read.All` et
    `GroupMember.Read.All`. Rien d'autre.
 3. *Certificats et secrets › Nouveau secret client*. Notez son échéance.
-4. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_ANNUAIRES_ENTRA_SECRET`, puis redémarrez.
+4. *Réglages › Intégrations › Annuaires clients*, panneau « Clés et secrets » :
+   collez la valeur du secret client, puis enregistrez.
 5. *Réglages › Intégrations › Annuaires clients* : collez l'« ID d'application (client) ».
 
-Puis, pour chaque client : fiche client › *Annuaire › Microsoft 365*, saisissez son domaine ou l'ID de
+Puis, pour chaque client : fiche client › *Infrastructure › Annuaire › Microsoft 365*, saisissez son domaine ou l'ID de
 son locataire, et envoyez le **lien de consentement** à son administrateur.
 
 ## Google Workspace : à faire une fois
 
 1. Console Google Cloud de votre société : créez un projet, activez l'**Admin SDK API**, créez un
    compte de service et téléchargez sa clé JSON.
-2. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_ANNUAIRES_GOOGLE_CLE < cle.json`, puis
-   supprimez le fichier et redémarrez.
+2. *Réglages › Intégrations › Annuaires clients*, panneau « Clés et secrets » : collez tout le contenu du
+   fichier JSON, enregistrez, puis supprimez le fichier.
 
 Puis, pour chaque client : son administrateur autorise l'ID client du compte de service dans sa
 console d'administration (*Sécurité › Contrôle des accès aux API › Délégation à l'échelle du
@@ -42,7 +43,7 @@ domaine*), avec les deux portées en lecture seule affichées sur la fiche du cl
 
 ## SCIM : rien à faire sur le serveur
 
-Sur la fiche du client : *Annuaire › SCIM › Générer le jeton*. L'écran affiche l'adresse SCIM et un
+Sur la fiche du client : *Infrastructure › Annuaire › SCIM › Générer le jeton*. L'écran affiche l'adresse SCIM et un
 jeton, **une seule fois** : rangez-le dans le coffre du client. Le logiciel n'en garde qu'une
 empreinte. Saisissez l'adresse et le jeton dans le provisionnement SCIM de l'annuaire du client.
 
@@ -87,14 +88,14 @@ essai à blanc : le script le propose.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Secret client de l'application Entra | `INTEGRATION_ANNUAIRES_ENTRA_SECRET` | non | Certificats et secrets › Nouveau secret client. Noter l'échéance pour le renouveler. |
 | Clé JSON du compte de service Google | `INTEGRATION_ANNUAIRES_GOOGLE_CLE` | non | Le fichier JSON complet, sur une ligne ou encodé en base64. |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

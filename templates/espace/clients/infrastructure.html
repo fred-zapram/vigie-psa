@@ -1,0 +1,7 @@
+{% extends "espace/base.html" %}{% load espace static i18n %}
+{% block titre %}{% blocktranslate with nom=client.nom %}Infrastructure · {{ nom }}{% endblocktranslate %}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "espace/clients/_entete.html" with onglet="infrastructure" %}
+{% include "espace/clients/_colonnes.html" %}
+{% endblock %}

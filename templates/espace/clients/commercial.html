@@ -1,0 +1,6 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with nom=client.nom %}Commercial · {{ nom }}{% endblocktranslate %}{% endblock %}
+{% block contenu %}
+{% include "espace/clients/_entete.html" with onglet="commercial" %}
+{% include "espace/clients/_colonnes.html" %}
+{% endblock %}

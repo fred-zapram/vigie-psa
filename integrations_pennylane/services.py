@@ -298,6 +298,7 @@ def corps_devis(proposition, lien, taux_tva):
             "raw_currency_unit_price": str(l.prix_remise.quantize(Decimal("0.01"))),
             "unit": (l.prestation.get_unite_display() if l.prestation else ("mois" if l.recurrent else "unité")),
             "vat_rate": taux_tva,
+            **({"description": l.description} if l.description else {}),
         } for l in lignes],
     }
     if proposition.objet:
@@ -346,6 +347,7 @@ def corps_facture(facture, lien, finaliser):
             "raw_currency_unit_price": str(l.prix_unitaire),
             "unit": l.unite or "unité",
             "vat_rate": l.taux_tva,
+            **({"description": l.description} if l.description else {}),
         } for l in lignes],
     }
     if facture.objet:

@@ -29,7 +29,7 @@
   <div class="tableau-cadre"><table class="tableau">
     <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th><th class="nombre masque-mobile">TVA</th><th class="nombre">{% translate "Total HT" %}</th></tr></thead>
     <tbody>
-    {% for l in f.lignes.all %}<tr><td>{{ l.libelle }}</td><td class="nombre">{{ l.quantite|nombre }}{% if l.unite %} <span class="discret">{{ l.unite }}</span>{% endif %}</td>
+    {% for l in f.lignes.all %}<tr><td>{{ l.libelle }}{% if l.description %}<div class="precisions">{{ l.description }}</div>{% endif %}</td><td class="nombre">{{ l.quantite|nombre }}{% if l.unite %} <span class="discret">{{ l.unite }}</span>{% endif %}</td>
       <td class="nombre">{{ l.prix_unitaire|euros:2 }}</td><td class="nombre masque-mobile">{{ l.get_taux_tva_display }}</td><td class="nombre">{{ l.total|euros:2 }}</td></tr>
     {% empty %}<tr><td colspan="5" class="vide">{% translate "Aucune ligne." %}</td></tr>{% endfor %}
     <tr class="total-ligne"><td colspan="4">{% translate "Total HT" %}</td><td class="nombre">{{ f.total_ht|euros:2 }}</td></tr>

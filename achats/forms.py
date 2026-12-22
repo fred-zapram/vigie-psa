@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.models import User
 
 from catalogue.models import Article
-from espace.forms import Disposition
+from espace.forms import Disposition, controler_quantite
 from langues.devises import devise_principale
 
 from .models import (ArticleFournisseur, BonLivraison, CommandeFournisseur, Entrepot, Fournisseur,
@@ -117,6 +117,7 @@ class LigneCFForm(Disposition, forms.ModelForm):
             self.add_error("libelle", "Libellé ou article attendu.")
         if d.get("quantite") is not None and d["quantite"] <= 0:
             self.add_error("quantite", "Quantité positive attendue.")
+        controler_quantite(self, d)
         return d
 
 
@@ -200,6 +201,7 @@ class LigneLivraisonForm(Disposition, forms.ModelForm):
             d["libelle"] = d["article"].libelle[:200]
         if not d.get("libelle") and not d.get("DELETE") and self.has_changed():
             self.add_error("libelle", "Désignation ou article attendu.")
+        controler_quantite(self, d)
         return d
 
 

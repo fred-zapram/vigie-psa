@@ -75,7 +75,7 @@ class IntuneTests(TestCase):
         a2 = AppareilIntune.objects.get(uid="a2")
         self.assertEqual(a2.conformite_affichee, ("alerte", "Non conforme"))
         self.assertIsNone(a2.dernier_contact)
-        r = self.client.get(f"/clients/{self.c.pk}/")
+        r = self.client.get(f"/clients/{self.c.pk}/infrastructure/")
         self.assertContains(r, "PC-SOPHIE")
         self.assertContains(r, "Non conforme")
         self.assertContains(r, "non chiffré")
@@ -86,7 +86,7 @@ class IntuneTests(TestCase):
             journal = lancer(connecteur("intune"), "appareils")
         self.assertNotEqual(journal.statut, "ok")
         self.assertIn("refuse", locataires().get().donnees["erreur"])
-        self.assertContains(self.client.get(f"/clients/{self.c.pk}/"), "Dernière synchronisation en échec")
+        self.assertContains(self.client.get(f"/clients/{self.c.pk}/infrastructure/"), "Dernière synchronisation en échec")
 
     def test_test_de_connexion(self):
         ok, message = tester(connecteur("intune"))
@@ -98,7 +98,7 @@ class IntuneTests(TestCase):
         self.assertTrue(ok, message)
 
     def test_sans_locataire_pas_de_panneau(self):
-        self.assertNotContains(self.client.get(f"/clients/{self.c.pk}/"), "Intune")
+        self.assertNotContains(self.client.get(f"/clients/{self.c.pk}/infrastructure/"), "Intune")
 
     def test_secret_absent(self):
         with mock.patch.dict(os.environ, {"INTEGRATION_INTUNE_SECRET": ""}):

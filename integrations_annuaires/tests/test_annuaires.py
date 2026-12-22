@@ -304,7 +304,7 @@ class Ecrans(Base):
         self.client.force_login(self.camille)
 
     def test_panneau_et_reglage(self):
-        r = self.client.get(f"/clients/{self.duval.pk}/")
+        r = self.client.get(f"/clients/{self.duval.pk}/infrastructure/")
         self.assertContains(r, 'id="annuaire"')
         r = self.client.post(f"/integrations/annuaires/clients/{self.duval.pk}/source/",
                              {"type": "ad", "creer_contacts": "on", "couper_portail": "on", "active": "on"})
@@ -317,7 +317,7 @@ class Ecrans(Base):
         r = self.client.post(f"/integrations/annuaires/clients/{self.duval.pk}/jeton/")
         self.assertContains(r, "zps_")
         self.assertEqual(r["Cache-Control"], "no-store")
-        fiche = self.client.get(f"/clients/{self.duval.pk}/")
+        fiche = self.client.get(f"/clients/{self.duval.pk}/infrastructure/")
         self.assertNotContains(fiche, "zps_")
         script = self.client.get("/integrations/annuaires/script-active-directory.ps1")
         self.assertIn(b"/integrations/annuaires/scim/v2/", script.content)

@@ -64,6 +64,9 @@ def _consolider_client(client, releves, sources, maintenant, bilan):
     ordre = list(LECTEURS)
     releves = sorted(releves, key=lambda r: ordre.index(r.source) if r.source in ordre else len(ordre))
     remplis, gardes = set(), set()
+    # Outils de chaque appareil, tenus à jour au fil de la boucle : deux appareils d'un même outil qui portent
+    # le même nom (« MacBook Pro ») sont deux appareils.
+    outils = {a.pk: {s.source for s in a.sources.all()} for a in parc}
 
     for r in releves:
         serie = serie_normalisee(r.numero_serie)
@@ -80,7 +83,7 @@ def _consolider_client(client, releves, sources, maintenant, bilan):
             appareil = par_serie.get(serie)
         if appareil is None and not serie and _nom(r.nom):
             appareil = next((a for a in parc if _nom(a.nom) == _nom(r.nom)
-                             and r.source not in {s.source for s in a.sources.all()}), None)
+                             and r.source not in outils.get(a.pk, set())), None)
         if appareil is None:
             appareil = Appareil(client=client, numero_serie=serie)
             bilan["ajoutes"] += 1
@@ -112,6 +115,7 @@ def _consolider_client(client, releves, sources, maintenant, bilan):
         else:
             SourceAppareil.objects.filter(pk=src.pk).update(vu_le=maintenant)
         gardes.add(src.pk)
+        outils.setdefault(appareil.pk, set()).add(r.source)
 
     # Sources plus remontées : on les oublie. Appareils sans source (et pas saisis à la main) : retirés.
     oubliees = SourceAppareil.objects.filter(appareil__client=client).exclude(pk__in=gardes)
