@@ -85,7 +85,7 @@ class Appareil(models.Model):
 
     @property
     def libelles_sources(self):
-        return [SOURCES.get(s.source, s.source) for s in self.sources.all()]
+        return [str(SOURCES.get(s.source, s.source)) for s in self.sources.all()]  # str : textes à traduire, refusés par join()
 
 
 class SourceAppareil(models.Model):
