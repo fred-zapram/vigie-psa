@@ -1,4 +1,6 @@
 import io
+from pathlib import Path
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -46,7 +48,8 @@ class CharteTests(TestCase):
 
     def test_page_de_presentation_seulement_avec_un_theme(self):
         self.assertNotIn("\\customintro", generation.tex(self.doc))
-        with self.settings(PSA_THEME="zapram"):
+        # Thème simulé : le dépôt public n'a pas de thème maison avec une identité LaTeX.
+        with mock.patch.object(generation, "dossier_latex", return_value=Path("/themes/maison/latex")):
             self.assertIn("\\customintro", generation.tex(self.doc))
 
     def test_modele_conseille_selon_les_donnees_et_le_lecteur(self):
