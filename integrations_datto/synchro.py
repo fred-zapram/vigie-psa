@@ -1,11 +1,8 @@
 """Synchronisations Datto RMM : parc (sites et appareils) et alertes (vers les tickets du support)."""
-import re
-
 from django.db import transaction
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from clients.models import Client
 from integrations.models import LienExterne
 from support import services
 from support.models import Priorite as PrioriteTicket
@@ -13,23 +10,12 @@ from support.models import Ticket
 
 from .api import horodatage
 from .models import CODE, RANG_PRIORITE, AlerteDatto, AppareilDatto, sites
+from .rattachement import rattacher_tout_seul, reprendre_tickets
 from django.utils.translation import gettext as _, gettext_lazy
-
-MOTIF_CODE_CLIENT = re.compile(r"\bCU\d{4}-\d{4,}\b", re.IGNORECASE)
 
 PRIORITE_TICKET = {"Critical": PrioriteTicket.URGENTE, "High": PrioriteTicket.HAUTE,
                    "Moderate": PrioriteTicket.NORMALE}
 ETIQUETTE = gettext_lazy("Datto RMM")
-
-
-def client_par_code(*textes):
-    """Client dont le code (CUAAMM-XXXX) figure dans le nom ou la description du site Datto."""
-    for texte in textes:
-        for code in MOTIF_CODE_CLIENT.findall(texte or ""):
-            client = Client.objects.filter(code_client__iexact=code).first()
-            if client:
-                return client
-    return None
 
 
 def _site(uid, nom, maintenant):
@@ -41,7 +27,6 @@ def _site(uid, nom, maintenant):
 # --- Parc : sites et appareils -------------------------------------------------------------------
 def synchroniser_parc(api, connecteur, journal, maintenant=None):
     maintenant = maintenant or timezone.now()
-    associer = connecteur.reglage("associer_par_code")
     sites_vus = set()
     for s in api.sites():
         uid = s.get("uid")
@@ -58,13 +43,11 @@ def synchroniser_parc(api, connecteur, journal, maintenant=None):
                         "en_ligne": etat.get("numberOfOnlineDevices") or 0,
                         "hors_ligne": etat.get("numberOfOfflineDevices") or 0,
                         "url_portail": s.get("portalUrl") or ""}
-        if associer and not lien.donnees.get("manuel"):
-            trouve = client_par_code(s.get("name"), s.get("description"))
-            if trouve and lien.client_id != trouve.pk:
-                lien.client = trouve
-                journal.note(f"Site « {lien.libelle} » rattaché à {trouve.code_client} par son code client.")
+        ancien = lien.client
+        rattacher_tout_seul(lien, connecteur, journal)
         lien.vu_le = maintenant
         lien.save()
+        reprendre_tickets(lien, ancien)
         journal.cree() if cree else journal.maj()
         try:
             _appareils(api, lien, journal)
@@ -75,6 +58,10 @@ def synchroniser_parc(api, connecteur, journal, maintenant=None):
     n = AppareilDatto.objects.filter(site__in=disparus).delete()[0]
     if n:
         journal.note(f"{n} appareil(s) de sites supprimés dans Datto retirés.")
+    seuls = list(sites().filter(client__isnull=True, id_externe__in=sites_vus).order_by("libelle")
+                 .values_list("libelle", flat=True))
+    if seuls:
+        journal.note(f"{len(seuls)} site(s) sans client, à rattacher dans « Sites et clients » : {', '.join(seuls)}.")
     return journal
 
 
@@ -121,6 +108,10 @@ def synchroniser_alertes(api, connecteur, journal, maintenant=None):
             continue
         vues.add(uid)
         alerte, cree = _enregistrer_alerte(a, maintenant)
+        if alerte.site and alerte.site.client_id is None and rattacher_tout_seul(alerte.site, connecteur, journal):
+            # Site vu d'abord par une alerte : ne pas attendre la relecture du parc pour connaître son client.
+            alerte.site.save(update_fields=["client", "modifie_le"])
+            reprendre_tickets(alerte.site)
         journal.cree() if cree else journal.ignore()
         if a.get("muted"):
             continue
@@ -144,6 +135,8 @@ def _enregistrer_alerte(a, maintenant):
     if source.get("siteUid"):
         site, _ = _site(source["siteUid"], source.get("siteName") or source["siteUid"], maintenant)
     appareil = AppareilDatto.objects.filter(uid=source.get("deviceUid") or "").first()
+    if site is None and appareil:
+        site = appareil.site
     priorite = a.get("priority") if a.get("priority") in RANG_PRIORITE else "Unknown"
     return AlerteDatto.objects.update_or_create(uid=a["alertUid"], defaults={
         "site": site, "appareil": appareil,
@@ -186,8 +179,9 @@ def creer_ticket_si_besoin(alerte, connecteur):
     if client is None and not connecteur.reglage("tickets_sans_client"):
         return None
     # Même appareil, même moniteur, ticket encore ouvert : pas de doublon (appareil qui clignote, etc.).
+    # Toujours dans le même site : « PC-ACCUEIL » existe chez plusieurs clients.
     if alerte.nom_appareil:
-        jumelle = (AlerteDatto.objects.filter(nom_appareil=alerte.nom_appareil, nature=alerte.nature,
+        jumelle = (AlerteDatto.objects.filter(site=alerte.site, nom_appareil=alerte.nom_appareil, nature=alerte.nature,
                                               ticket__isnull=False)
                    .exclude(pk=alerte.pk).exclude(ticket__statut__in=Ticket.STATUTS_TERMINES)
                    .select_related("ticket").order_by("-ouverte_le").first())

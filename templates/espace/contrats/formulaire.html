@@ -1,0 +1,2 @@
+{% extends "espace/formulaire.html" %}
+{% block apres %}{% if contrat %}<div class="formulaire">{% include "espace/contrats/_etat.html" with c=contrat retour=request.path %}</div>{% endif %}{% endblock %}

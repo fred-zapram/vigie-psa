@@ -10,8 +10,10 @@ from django.db import close_old_connections
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
+from . import secrets as coffre
 from .base import SENS
 from .execution import a_lancer, en_cours, enregistrer_reglages, lancer, tester
 from .models import Integration, JournalSynchro, LienExterne
@@ -92,6 +94,19 @@ def _formulaire(c, data=None):
     return Formulaire(data, initial=initial)
 
 
+def _secrets(c):
+    """Lignes de « Clés et secrets » : d'où vient chaque valeur, jamais la valeur elle-même."""
+    saisis = coffre.saisis(c)
+    lignes = []
+    for s in c.secrets:
+        saisi = saisis.get(s.code) if s.saisie else None
+        serveur = bool(c.secret_serveur(s))
+        etat = ("ecran" if saisi.lisible else "illisible") if saisi else "serveur" if serveur else "absent"
+        lignes.append({"s": s, "variable": c.variable_secret(s), "fichier": c.fichier_coffre(s), "etat": etat,
+                       "saisi": saisi, "serveur": serveur, "champ": f"secret_{s.code}"})
+    return lignes
+
+
 @administrateur
 def fiche(request, code):
     c = _connecteur(code)
@@ -105,18 +120,19 @@ def fiche(request, code):
     integration = c.integration
     journal = list(integration.journal.select_related("par")[:25])
     derniers = {}
-    for j in integration.journal.exclude(action__in=("test", "etat")).order_by("-debut"):
+    for j in integration.journal.exclude(action__in=("test", "etat", coffre.ACTION)).order_by("-debut"):
         derniers.setdefault(j.action, j)
         if len(derniers) >= len(c.synchros):
             break
     dues = set(a_lancer(c)) if integration.active else set()
     synchros = [{"s": s, "sens": SENS.get(s.sens, s.sens), "dernier": derniers.get(s.code),
                  "en_cours": en_cours(c, s.code), "due": s.code in dues} for s in c.synchros]
-    secrets = [{"s": s, "variable": c.variable_secret(s), "fichier": c.fichier_coffre(s),
-                "present": c.secret_present(s.code)} for s in c.secrets]
+    secrets = _secrets(c)
     return render(request, "integrations/fiche.html", {
         "c": c, "integration": integration, "etat": _etat(c), "form": form, "manquants": c.manquants(),
-        "secrets": secrets, "synchros": synchros, "journal": journal,
+        "secrets": secrets, "saisie": any(s["s"].saisie for s in secrets),
+        "journal_secrets": list(integration.journal.filter(action=coffre.ACTION).select_related("par")[:10]),
+        "synchros": synchros, "journal": journal,
         "liens": LienExterne.objects.filter(integration=code).count(),
         "liens_rattaches": LienExterne.objects.filter(integration=code, client__isnull=False).count(),
         "en_cours": any(s["en_cours"] for s in synchros),
@@ -161,6 +177,55 @@ def tester_vue(request, code):
     c = _connecteur(code)
     ok, message = tester(c, par=request.user)
     (messages.success if ok else messages.error)(request, message)
+    return redirect("integration", code=code)
+
+
+@sensitive_post_parameters()
+@administrateur
+@require_POST
+def secrets_enregistrer(request, code):
+    """Clés collées à l'écran : seules les cases remplies changent, puis la connexion est testée."""
+    c = _connecteur(code)
+    retour = redirect("integration", code=code)
+    remplis = [(s, v) for s in c.secrets if s.saisie and (v := (request.POST.get(f"secret_{s.code}") or "").strip())]
+    if not remplis:
+        messages.error(request, _("Collez une valeur avant d'enregistrer."))
+        return retour
+    trop_longs = [str(s.libelle) for s, v in remplis if len(v) > coffre.LONGUEUR_MAX]
+    if trop_longs:
+        messages.error(request, _("Rien n'a été enregistré : valeur trop longue pour %(champs)s.") % {"champs": ", ".join(trop_longs)})
+        return retour
+    for s, v in remplis:
+        coffre.enregistrer(c, s, v, par=request.user)
+    noms = ", ".join(str(s.libelle) for s, _v in remplis)
+    manque = c.manquants()
+    if manque:
+        messages.success(request, _("Enregistré et chiffré : %(noms)s. Il manque encore : %(champs)s.")
+                         % {"noms": noms, "champs": ", ".join(str(m) for m in manque)})
+        return retour
+    ok, message = tester(c, par=request.user)
+    if ok:
+        messages.success(request, _("Enregistré et chiffré : %(noms)s. %(message)s") % {"noms": noms, "message": message})
+    else:
+        messages.warning(request, _("Enregistré et chiffré : %(noms)s. Le test de connexion a échoué : %(message)s")
+                         % {"noms": noms, "message": message})
+    return retour
+
+
+@administrateur
+@require_POST
+def secret_effacer(request, code, secret):
+    c = _connecteur(code)
+    s = next((s for s in c.secrets if s.code == secret and s.saisie), None)
+    if s is None:
+        raise Http404("Secret inconnu")
+    if not coffre.effacer(c, s, par=request.user):
+        messages.info(request, _("%(nom)s : aucune valeur saisie à l'écran.") % {"nom": s.libelle})
+    elif c.secret_serveur(s):
+        messages.success(request, _("%(nom)s : valeur effacée. La variable du serveur est de nouveau utilisée.") % {"nom": s.libelle})
+    else:
+        messages.success(request, _("%(nom)s : valeur effacée. Pensez à la révoquer aussi dans %(logiciel)s.")
+                         % {"nom": s.libelle, "logiciel": c.nom})
     return redirect("integration", code=code)
 
 

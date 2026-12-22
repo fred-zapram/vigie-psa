@@ -8,7 +8,7 @@ import re
 
 from django.utils import timezone
 
-from config.theme import preambule_latex
+from config.theme import dossier_latex, preambule_latex
 
 from . import rendu
 from .rendu import fichier_secret, tex_echappe
@@ -34,7 +34,8 @@ def tex(doc, finale=False, garder_vides=True, racine_secrets=None):
         "",
         f"\\fancytitlepage{{{AUTEUR}}}{{Documentation permanente}}{{{tex_echappe(doc.client.nom)}}}",
         f"\\renewcommand{{\\sourcevolumeforpassword}}{{{doc.volume}}}",
-        "\\customintro",
+        # Page de présentation : seulement si le thème en a une, l'identité neutre n'a que des zones vides.
+        *(["\\customintro"] if dossier_latex() else []),
         "\\renewcommand{\\contentsname}{Sommaire}",
         "\\tableofcontents",
     ]

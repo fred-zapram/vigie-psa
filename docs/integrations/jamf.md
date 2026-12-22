@@ -8,7 +8,8 @@ utilisateur, dernier inventaire. Un **site Jamf par client**. Lecture seule.
 1. Dans Jamf Pro : *Réglages › Système › Rôles et clients API*. Créez un **rôle** en lecture seule
    avec les privilèges *Read Computers*, *Read Mobile Devices* et *Read Sites*.
 2. Créez un **client API** avec ce rôle, activez-le, puis générez son secret. Notez l'ID du client.
-3. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_JAMF_SECRET`, puis redémarrez.
+3. *Réglages › Intégrations › Jamf Pro*, panneau « Clés et secrets » :
+   collez le secret du client API, puis enregistrez.
 4. *Réglages › Intégrations › Jamf Pro* : adresse de Jamf Pro (par exemple
    `https://votre-societe.jamfcloud.com`) et ID du client API. Enregistrez.
 5. **Tester la connexion** : « Connecté à Jamf Pro » avec sa version et le nombre de sites.
@@ -42,13 +43,13 @@ Synchronisation toutes les six heures. Les appareils sans site ne sont rattaché
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Secret du client API | `INTEGRATION_JAMF_SECRET` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

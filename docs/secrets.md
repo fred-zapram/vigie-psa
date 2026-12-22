@@ -8,7 +8,9 @@ Cette page décrit comment ils sont protégés et comment les gérer.
 
 | Où | État du secret |
 | --- | --- |
-| Dépôt Git, `.env`, image Docker, journaux, écrans du PSA | **Jamais présent.** |
+| Dépôt Git, `.env`, image Docker, journaux | **Jamais présent.** |
+| Écrans du PSA | Une clé d'intégration s'y colle dans un champ masqué ; elle n'est **jamais réaffichée**. |
+| Base de données (clés collées à l'écran) | **Chiffré** (AES-256-GCM). La clé de chiffrement n'est pas dans la base. |
 | Disque du serveur (`/etc/credstore.encrypted/psa.<NOM>`) | **Chiffré** (AES-256-GCM), lisible par `root` seul, déchiffrable sur cette machine uniquement. |
 | Mémoire vive, pendant que le service tourne | En clair, dans un dossier en mémoire réservé au service, effacé à l'arrêt. |
 | Coffre de l'entreprise (1Password, Bitwarden, KeePass…) | La copie de référence, gérée par vous. |
@@ -63,6 +65,39 @@ sudo systemctl restart vigie-psa            # et vigie-psa-taches sans conteneur
   secret dans un dossier en mémoire non paginable, visible du seul service, et le PSA le lit par
   `$CREDENTIALS_DIRECTORY`.
 
+## Clés saisies à l'écran
+
+Les clés des connecteurs (*Réglages › Intégrations*), le webhook des mises à jour et les secrets des
+applications d'authentification sont gardés en base, chiffrés :
+
+- **Algorithme** : AES-256-GCM, un nonce aléatoire par valeur. Chaque clé de connecteur est liée à son
+  emplacement : recopiée sur une autre ligne de la base, elle ne se déchiffre pas.
+- **Clé de chiffrement** : 256 bits dérivés de `DJANGO_SECRET_KEY` (HKDF-SHA-512). Une copie de la base
+  seule ne suffit donc pas. Une copie de la base **et** de `DJANGO_SECRET_KEY` suffit : ne les
+  sauvegardez pas au même endroit.
+- **Ordinateur quantique** : le PSA chiffre et déchiffre lui-même, sans cryptographie à clé publique, la
+  seule que l'algorithme de Shor casserait. AES-256 est dans la catégorie de résistance la plus haute du
+  NIST (IR 8547). L'envoi de la clé au logiciel tiers dépend, lui, du HTTPS de ce logiciel.
+- **Droits** : administrateurs seulement. Chaque ajout, remplacement ou effacement est journalisé avec son
+  auteur, sans la valeur.
+
+Les valeurs enregistrées jusqu'à la version 2.6.0 (AES-128) restent lisibles. Pour les réécrire en
+AES-256, une fois la nouvelle version adoptée (l'ancienne ne saurait plus les lire) :
+
+```sh
+docker compose exec psa python manage.py rechiffrer_secrets
+```
+
+### Changer DJANGO_SECRET_KEY
+
+1. Gardez l'ancienne valeur dans `DJANGO_SECRET_KEY_FALLBACKS`, mettez la nouvelle dans
+   `DJANGO_SECRET_KEY`, puis redémarrez.
+2. Lancez `python manage.py rechiffrer_secrets`.
+3. Retirez `DJANGO_SECRET_KEY_FALLBACKS` et redémarrez.
+
+Si l'ancienne clé a fuité, renouvelez aussi les clés d'API elles-mêmes. Si elle est perdue, les clés
+saisies à l'écran sont marquées « Illisible » : il faut les coller à nouveau.
+
 ## Activer une puce TPM virtuelle (recommandé)
 
 | Hyperviseur | Réglage |
@@ -103,10 +138,12 @@ Les fichiers chiffrés ne se déchiffrent que sur la machine qui les a créés :
 référence des secrets est votre coffre d'entreprise**, pas le serveur.
 
 - Nouvelle machine ou restauration : réinstaller, puis `psa-secrets ajouter` pour chaque secret
-  depuis le coffre. `DJANGO_SECRET_KEY` et `POSTGRES_PASSWORD` peuvent être régénérés (les sessions
-  ouvertes sont fermées ; le mot de passe de la base est celui d'une base neuve avant restauration).
+  depuis le coffre. **Reprenez la même `DJANGO_SECRET_KEY`** : une nouvelle rendrait illisibles les clés
+  saisies à l'écran et les applications d'authentification. `POSTGRES_PASSWORD` peut
+  être régénéré (le mot de passe de la base est celui d'une base neuve avant restauration).
 - Renouveler un secret (départ d'un administrateur, expiration, fuite soupçonnée) : le changer chez
-  le fournisseur, `psa-secrets ajouter NOM`, redémarrer le service.
+  le fournisseur, puis `psa-secrets ajouter NOM` et redémarrer le service, ou coller la nouvelle valeur à
+  l'écran si elle y avait été saisie.
 
 ## Autres installations
 

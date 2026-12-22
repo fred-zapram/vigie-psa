@@ -30,8 +30,8 @@ class Ingram(Connecteur):
     aide = (gettext_lazy("Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer une application "
             "« Vigie PSA » liée à l'API Reseller v6 : elle donne un identifiant client (Client ID) et un "
             "secret (Client Secret), d'abord pour le bac à sable puis pour la production après validation "
-            "par Ingram. Ranger chacun dans votre coffre à secrets, le déclarer en "
-            "variable d'environnement secrète puis redémarrer le PSA. Pour rattacher une commande à un client, mettre son code client "
+            "par Ingram. Coller chacun dans « Clés et secrets », "
+            "sur cette page. Pour rattacher une commande à un client, mettre son code client "
             "(CUAAMM-XXXX) dans la référence de commande."))
     module = "produits"
     champs = (
@@ -56,10 +56,15 @@ class Ingram(Connecteur):
     urls = "integrations_ingram.urls"
     menu = ((gettext_lazy("Catalogue"), "ingram_catalogue"), (gettext_lazy("Commandes"), "ingram_commandes"))
     panneau_client = "integrations_ingram/panneau.html"
+    volet_client = "commercial"
 
     @property
     def api(self):
         return ClientIngram(self)
+
+    def oublier_acces(self):
+        if self.secret_present("client_id"):
+            self.api.oublier_jeton()
 
     def tester_connexion(self):
         self.api.jeton(renouveler=True)

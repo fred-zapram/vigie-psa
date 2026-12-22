@@ -90,6 +90,26 @@ class FauxMosyle:
         return Reponse({"status": "OK", "response": [bloc] if self.forme_liste else bloc})
 
 
+def champ(id_, label, valeur, type_="CONCEALED", **autres):
+    return {"id": id_, "label": label, "value": valeur, "type": type_, **autres}
+
+
+def faux_connect(coffres):
+    """1Password Connect simulé : {nom du coffre: {titre de l'élément: [champs]}}."""
+    noms = list(coffres)
+
+    def api_(chemin):
+        morceaux = chemin.split("?")[0].strip("/").split("/")[2:]
+        if not morceaux:
+            return [{"id": str(i), "name": n} for i, n in enumerate(noms)]
+        elements = coffres[noms[int(morceaux[0])]]
+        titres = list(elements)
+        if len(morceaux) == 2:
+            return [{"id": str(i), "title": t} for i, t in enumerate(titres)]
+        return {"fields": elements[titres[int(morceaux[2])]]}
+    return api_
+
+
 class ApiTests(TestCase):
     def test_connexion_puis_jwt_et_jeton_dans_chaque_appel(self):
         faux = FauxMosyle({"mac": [appareil("1", "Mac de Julien")]})
@@ -221,18 +241,19 @@ class SynchroTests(TestCase):
         Integration.objects.filter(code="mosyle").update(reglages={})
         ok, message = tester(connecteur("mosyle"))
         self.assertFalse(ok)
-        self.assertIn("Ni compte Mosyle de la société", message)
+        self.assertIn("1Password n'est pas branché", message)
 
     @override_settings(ONEPASSWORD_CONNECT_URL="http://op.example", ONEPASSWORD_CONNECT_JETON="op")
     def test_compte_dedie_lu_dans_1password(self):
         self.l_garage.mode = LienMosyle.Mode.DEDIE
         self.l_garage.save()
-        champs = {"accesstoken": "jeton-garage", "username": "it@garage.example", "password": "mdp-garage"}
+        coffre = f"{self.garage.code_client} - {self.garage.nom}"
+        contenu = {coffre: {"Mosyle API": [
+            champ("a1", "accessToken", "jeton-garage"), champ("username", "username", "it@garage.example", "STRING"),
+            champ("password", "password", "mdp-garage", purpose="PASSWORD")]}}
         faux = FauxMosyle({"mac": [appareil("Z", "Mac du garage")]})
-        with mock.patch("documentation.onepassword.champs", return_value=champs) as lu, \
-                mock.patch.object(api, "urlopen", faux):
+        with mock.patch("documentation.onepassword._api", faux_connect(contenu)), mock.patch.object(api, "urlopen", faux):
             self.lancer(self.garage)
-        lu.assert_called_once_with(f"{self.garage.code_client} - {self.garage.nom}", "Mosyle API")
         self.assertEqual(list(self.garage.appareils_mosyle.values_list("nom", flat=True)), ["Mac du garage"])
         self.assertEqual(faux.appels[0][1]["Accesstoken"], "jeton-garage")
         self.assertEqual(faux.appels[0][2]["email"], "it@garage.example")
@@ -273,7 +294,7 @@ class EcranTests(TestCase):
         self.ferme = Client.objects.create(nom="Ferme des Trois Chênes", statut="client")
 
     def test_fiche_propose_de_relier(self):
-        r = self.client.get(f"/clients/{self.ferme.pk}/")
+        r = self.client.get(f"/clients/{self.ferme.pk}/infrastructure/")
         self.assertContains(r, "Appareils Apple")
         self.assertContains(r, "Relier à Mosyle")
 
@@ -297,13 +318,13 @@ class EcranTests(TestCase):
     def test_reserve_au_module_support(self):
         autre = User.objects.create_user("commercial", password="x", is_staff=True)
         self.client.force_login(autre)
-        self.assertNotContains(self.client.get(f"/clients/{self.ferme.pk}/"), "Appareils Apple")
+        self.assertNotContains(self.client.get(f"/clients/{self.ferme.pk}/infrastructure/"), "Appareils Apple")
         r = self.client.post(f"/integrations/mosyle/clients/{self.ferme.pk}/lien/", {"mode": "etiquette"})
         self.assertEqual(r.status_code, 403)
         self.assertFalse(LienMosyle.objects.exists())
 
     def test_connecteur_desactive(self):
         Integration.objects.filter(code="mosyle").update(active=False)
-        self.assertNotContains(self.client.get(f"/clients/{self.ferme.pk}/"), "Appareils Apple")
+        self.assertNotContains(self.client.get(f"/clients/{self.ferme.pk}/infrastructure/"), "Appareils Apple")
         r = self.client.post(f"/integrations/mosyle/clients/{self.ferme.pk}/lien/", {"mode": "etiquette"})
         self.assertEqual(r.status_code, 404)

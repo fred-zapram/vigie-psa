@@ -216,7 +216,7 @@ class ExportTests(TestCase):
         self.assertRedirects(r, "/support/aide/", fetch_redirect_response=False)
 
     def test_le_pdf_ne_charge_rien_sur_le_reseau(self):
-        lecteur = export_aide._lecteur()
+        lecteur = export_aide.lecteur_pdf()
         for url in ("https://images.exemple/capture.png", "http://192.0.2.10:8000/", "file:///etc/passwd"):
             with self.assertRaises(ValueError):
                 lecteur.fetch(url)

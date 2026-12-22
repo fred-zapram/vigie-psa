@@ -1,5 +1,5 @@
 {% load espace i18n %}{% if actif %}{% if prop.statut == 'brouillon' or prop.statut == 'envoyee' or sig %}
-<section class="panneau signature-devis pas-imprimer" style="max-width:920px;margin-bottom:18px" aria-labelledby="titre-signature">
+<section class="panneau signature-devis pas-imprimer" style="margin-bottom:18px" aria-labelledby="titre-signature">
   <div class="panneau-tete"><h2 id="titre-signature">{% icone 'signature' 16 %} {% translate "Signature électronique" %}</h2>
     {% if sig %}<span class="pastille pastille--{{ sig.ton }}">{{ sig.get_statut_display }}</span>{% endif %}</div>
   <div class="panneau-corps">

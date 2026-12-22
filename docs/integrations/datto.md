@@ -14,20 +14,17 @@ connexion (par exemple `merlot.rmm.datto.com`).
 2. *Setup › Users* : choisissez un utilisateur dédié (droits en lecture, plus « résoudre les alertes »
    si vous cocherez cette option), puis **Generate API Keys**. Le secret ne s'affiche qu'une fois.
    Générer de nouvelles clés annule les anciennes.
-3. Sur le serveur :
+3. *Réglages › Intégrations › Datto RMM*, panneau « Clés et secrets » : collez la clé (API Key) et la clé
+   secrète (API Secret Key), puis enregistrez. Gardez-en une copie dans le coffre de l'entreprise.
 
-    ```sh
-    sudo psa-secrets ajouter INTEGRATION_DATTO_CLE
-    sudo psa-secrets ajouter INTEGRATION_DATTO_SECRET
-    sudo systemctl restart vigie-psa
-    ```
-
-4. *Réglages › Intégrations › Datto RMM* : choisissez la plateforme et les règles de création des
+4. Même écran, « Réglages » : choisissez la plateforme et les règles de création des
    tickets. Enregistrez.
 5. **Tester la connexion** : « Connecté au compte Datto RMM … ».
 6. Activez, puis lancez **Sites et appareils**.
-7. Écran *Sites et clients* : les sites dont le nom ou la description contient un **code client**
-   sont déjà rattachés. Rattachez les autres à la main.
+7. Écran *Sites et clients* : un site est déjà rattaché si son nom ou sa description contient le
+   **code client** ou l'**ancien numéro** du client (repris de Dolibarr…), ou s'il porte exactement le
+   **nom** d'un seul client. Rattachez les autres à la main : le parc et les tickets d'alerte déjà
+   ouverts sans client suivent aussitôt.
 
 ## Régler les tickets
 
@@ -50,6 +47,9 @@ La fiche d'un client rattaché montre ses appareils, l'état de l'antivirus et d
 | Refus au test | mauvaise plateforme, ou clés régénérées depuis |
 | Pas de ticket pour une alerte | priorité sous le seuil, ou site sans client |
 | Un site se rattache au mauvais client | code client d'un autre client dans sa description : le rattachement fait à la main l'emporte |
+| Un site reste « À rattacher » | ni code, ni ancien numéro, ni nom identique (ou deux clients du même nom). La liste est aussi dans le journal de « Sites et appareils » |
+| Un site « détaché à la main » ne se rattache plus tout seul | bouton **Remettre en automatique** |
+| Un même site Datto regroupe plusieurs clients | un site ne va qu'à un client : créez un site par client dans Datto et déplacez-y les appareils |
 
 <!-- fiche:debut : bloc écrit par `python manage.py aide_fiches`, ne pas le modifier à la main -->
 ## Fiche technique
@@ -66,18 +66,19 @@ La fiche d'un client rattaché montre ses appareils, l'état de l'antivirus et d
 | Tickets aussi pour les sites sans client | case à cocher | décochée | Le ticket arrive alors « à qualifier », sans client. |
 | Résoudre le ticket quand l'alerte disparaît | case à cocher | cochée | Seulement si personne n'a encore touché au ticket (statut Nouveau). |
 | Résoudre l'alerte dans Datto quand le ticket est résolu | case à cocher | décochée |  |
-| Rattacher les sites par code client | case à cocher | cochée | Un site dont le nom ou la description contient CUAAMM-XXXX est rattaché à ce client, sauf s'il a été rattaché à la main. |
+| Rattacher les sites par code client | case à cocher | cochée | Un site dont le nom ou la description contient CUAAMM-XXXX est rattaché à ce client, sauf s'il a été rattaché à la main. L'ancien numéro du client (repris de Dolibarr…) marche aussi. |
+| Rattacher les sites par nom | case à cocher | cochée | Un site encore sans client qui porte exactement le nom d'un seul client lui est rattaché (majuscules, accents et SARL, SAS… ignorés). |
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Clé d'API (API Key) | `INTEGRATION_DATTO_CLE` | oui |  |
 | Clé secrète d'API (API Secret Key) | `INTEGRATION_DATTO_SECRET` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

@@ -5,6 +5,88 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.7.0] - 2026-12-22
+
+Version mineure, compatible avec la 2.6.0. Migrations appliquées au démarrage : `catalogue` 0005, `commandes` 0006,
+`commercial` 0009, `comptes` 0005, `documentation` 0006, `facturation` 0005, `integrations` 0002 et
+`integrations_mosyle` 0004. Aucune dépendance nouvelle. Une variable facultative : `DJANGO_SECRET_KEY_FALLBACKS`.
+
+**Avant la mise à jour**, garder une copie de `DJANGO_SECRET_KEY` à part de la sauvegarde de la base : sans elle, les
+clés saisies à l'écran sont à ressaisir. Un retour à la 2.6.0 ne saurait pas lire les secrets enregistrés depuis,
+double authentification comprise : ne lancer `rechiffrer_secrets` qu'une fois la version adoptée.
+
+### Ajouté
+
+- Contrats : état « Suspendu » (motif et date d'effet), distinct de la clôture, avec son onglet dans la liste. Les
+  jours suspendus ne sont pas facturés et le contrat ne couvre plus les nouveaux tickets, jusqu'à la reprise.
+- Contrats : le prix d'une ligne enregistrée est verrouillé. Ouvrir le cadenas permet de le réviser ; l'ancien
+  prix, la date et l'auteur restent affichés.
+- Recherche pendant la frappe pour choisir un client, un contact, une affaire, un produit ou un service.
+- Articles : quantités à virgule autorisées ou non (par défaut : non pour un produit, oui pour un service),
+  contrôlées sur les devis, commandes, achats, livraisons et contrats.
+- Texte libre sous chaque ligne de devis, de commande, de contrat et de facture, repris d'un document à l'autre,
+  sur le PDF du devis et dans Pennylane.
+- Affaire gagnée : la fiche propose le contrat, la commande et le projet selon les lignes du devis. Le contrat créé
+  de là reprend les lignes mensuelles.
+- Fiche client : onglets *Commercial* (contrats, affaires, relances, fiche administrative, sites) et
+  *Infrastructure* (parc filtrable supervisé / non supervisé, outils reliés, documentation, secrets 1Password).
+- Fiche client, bouton *Organiser* : chacun déplace les blocs d'un onglet (glisser, ou boutons au clavier et sur
+  téléphone). La disposition est propre au compte, vaut pour tous les clients et suit la personne d'un appareil à l'autre.
+- Fiche client, *Vue d'ensemble* : bloc *À surveiller* (relance en retard, contrat à renouveler sous 60 jours,
+  appareils hors contrat ou silencieux, documentation à compléter).
+- Documentation client : onglet *À compléter*, qui liste chaque information manquante et chaque section vide.
+- Documentation client : *PDF sans les secrets*, au logo et aux couleurs de la société, sans 1Password Connect ni
+  XeLaTeX.
+- Modèles de documentation : données (courantes ou sensibles) et niveau du lecteur, pour affiner le modèle conseillé.
+- Réglages › Intégrations : les clés et mots de passe des connecteurs se collent à l'écran, dans un champ
+  masqué. Ils sont chiffrés, jamais réaffichés, et servent tout de suite, sans redémarrage. Remplacement,
+  effacement et historique (qui, quand). Les variables du serveur restent lues quand rien n'est saisi à l'écran.
+- Commande `rechiffrer_secrets` : réécrit les secrets de la base après un changement de `DJANGO_SECRET_KEY`.
+- Mosyle : *Clés API des clients* liste tous les clients avec l'état de leur clé (absente, incomplète, prête,
+  acceptée ou refusée par Mosyle), lue dans leur coffre 1Password. On teste et on relie chaque client depuis
+  cette page. Aucune valeur n'est affichée ni enregistrée.
+- 1Password : la page *Nomenclature* dit quoi mettre dans quel champ d'une clé d'API.
+- Datto RMM : un site se rattache aussi tout seul par l'ancien numéro du client (repris de Dolibarr…) et, réglage
+  « Rattacher les sites par nom », quand il porte exactement le nom d'un seul client. Le journal de « Sites et
+  appareils » liste les sites restés sans client ; « Remettre en automatique » annule un choix fait à la main.
+
+### Modifié
+
+- Refuser un devis demande un motif, et si l'affaire est perdue ou continue avec une autre version. Classer une
+  affaire perdue redemande toujours le motif.
+- Un seul projet par devis : « Créer le projet » ouvre celui qui existe déjà.
+- Cliquer dans une quantité, un prix ou une remise sélectionne la valeur, prête à être remplacée.
+- Les pages occupent la largeur des grands écrans ; les lignes de devis et de contrat s'empilent sur téléphone.
+- La vue d'ensemble de la fiche client ne garde que le support, l'historique, les contacts clés et la note privée.
+- Page d'un devis : signature, facturation, envois et annexes prennent la même largeur que les lignes.
+- Un connecteur choisit l'onglet de son panneau avec `volet_client` (`infrastructure` par défaut, ou `commercial`).
+- Les secrets gardés en base passent d'AES-128 à AES-256-GCM. Les anciens restent lisibles ;
+  `rechiffrer_secrets` les convertit. Après un retour à la 2.6.0, les secrets enregistrés avec la nouvelle version
+  ne se liraient plus.
+
+### Corrigé
+
+- Nouvelle affaire : la liste des contacts montrait ceux de tous les clients. Seuls ceux du client choisi sont
+  proposés, et le contact d'un autre client est refusé.
+- Devis : un article récurrent vendu à l'année était repris au prix annuel comme s'il était mensuel. Il est
+  maintenant ramené au mois.
+- Le logo importé dans *Réglages › Installation* figure aussi sur les PDF LaTeX (documentation, proposition
+  commerciale). La page de présentation, remplie de zones à compléter, n'y est plus ajoutée sans thème maison.
+- Mosyle, un compte par client (MSP) : le test de connexion échouait toujours sans compte de la société ; il
+  essaie maintenant le compte de chaque client relié.
+- Mosyle : une clé rangée avec le modèle « Identifiant API » de 1Password n'était pas lue, car ses champs ne se
+  renomment pas. Elle est reconnue sans rien renommer. Le titre conseillé est « API - Mosyle - Nom du client » (« Mosyle API »
+  reste accepté).
+- Mosyle : un refus affiche la réponse de Mosyle et distingue connexion refusée et droits insuffisants.
+- Datto RMM, rattachement des appareils aux clients : « Enregistrer » sans client choisi bloquait pour toujours le
+  rattachement automatique du site ; un code client collé à un « _ » n'était pas reconnu ; rattacher un site ne
+  mettait à jour ni le parc et les contrats du client, ni les tickets d'alerte déjà ouverts sans client ; une alerte
+  pouvait rejoindre le ticket d'un autre client dont l'appareil porte le même nom.
+- Parc : deux appareils d'un même outil portant le même nom ne sont plus fusionnés en un seul.
+- Réglages › Mises à jour : un déploiement lancé sans résultat (image pas encore publiée, script arrêté
+  sur la machine) ne bloque plus « Déployer maintenant » pendant une heure. Au bout de 10 minutes, un
+  nouveau clic le passe « À vérifier » et relance le déploiement.
+
 ## [2.6.0] - 2026-12-21
 
 Version mineure, compatible avec la 2.5.0. Une migration appliquée au démarrage (`support` 0015). Aucune
@@ -540,7 +622,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.6.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.2...v2.5.0
 [2.4.2]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.1...v2.4.2

@@ -104,5 +104,6 @@ qui relance le déploiement convient.
 | **Échec** « Le webhook a répondu 401 » (ou 403) | Jeton ou en-tête faux : le remplacer dans le panneau. |
 | **Échec** « Webhook injoignable » | Adresse fausse, ou plateforme injoignable depuis le conteneur (pare-feu, réseau). |
 | **À vérifier** | Le webhook a répondu mais la nouvelle version n'est pas en ligne au bout d'une heure : regarder les journaux de déploiement de la plateforme (construction ratée, variable manquante, `psa.E***`). L'ancienne version reste en service. |
+| « Un déploiement vient d'être lancé » | Le précédent lancement date de moins de 10 minutes. Passé ce délai, un nouveau clic le classe **À vérifier** et relance. |
 | Le déploiement programmé reste **Programmé** après l'heure | La tâche planifiée `mises_a_jour` ne tourne pas. |
 | « Journal des versions injoignable » | Accès sortant bloqué : autoriser `raw.githubusercontent.com`, ou régler un autre journal. |

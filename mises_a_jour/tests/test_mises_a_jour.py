@@ -224,6 +224,23 @@ class EcranTests(TestCase):
         d = Deploiement.objects.get()
         self.assertEqual((d.statut, d.code_http), ("lance", 200))
 
+    def test_relancer_apres_un_lancement_sans_resultat(self):
+        self._webhook()
+        self._disponible()
+        recent = Deploiement.objects.create(version_cible=suivante(1), version_depart=VERSION, prevu_le=timezone.now(),
+                                            statut="lance", lance_le=timezone.now() - timedelta(minutes=2))
+        with mock.patch.object(services._ouvreur, "open", return_value=Reponse()) as appel:
+            r = self.client.post(reverse("mises_a_jour_maintenant"), follow=True)
+        self.assertContains(r, "attendez quelques minutes")
+        self.assertEqual(appel.call_count, 0)
+        Deploiement.objects.filter(pk=recent.pk).update(lance_le=timezone.now() - timedelta(minutes=15))
+        with mock.patch.object(services._ouvreur, "open", return_value=Reponse()) as appel:
+            self.client.post(reverse("mises_a_jour_maintenant"))
+        self.assertEqual(appel.call_count, 1)
+        recent.refresh_from_db()
+        self.assertEqual(recent.statut, "a_verifier")
+        self.assertEqual(Deploiement.objects.exclude(pk=recent.pk).get().statut, "lance")
+
     def test_webhook_en_echec(self):
         import urllib.error
         self._webhook()

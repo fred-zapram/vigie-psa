@@ -97,7 +97,7 @@ class Pax8Tests(TestCase):
                                                                     Decimal("10.20")))
         self.assertEqual(str(a.fin_engagement), "2027-01-01")
         self.assertIsNone(AbonnementPax8.objects.get(id_externe="ab-2").client)
-        r = self.client.get(f"/clients/{self.c.pk}/")
+        r = self.client.get(f"/clients/{self.c.pk}/commercial/")
         self.assertContains(r, "Abonnements Pax8")
         self.assertContains(r, "Microsoft 365 Business Premium")
         self.assertContains(r, "122,40")

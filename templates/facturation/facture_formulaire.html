@@ -14,7 +14,7 @@
     <div class="tableau-cadre"><table class="tableau">
       <thead><tr><th>{% translate "Libellé" %}</th><th>{% translate "Quantité" %}</th><th>{% translate "Prix unitaire HT" %}</th><th>{% translate "Unité" %}</th><th>TVA</th><th>{% translate "Retirer" %}</th></tr></thead>
       <tbody>{% for l in lignes %}<tr>{% for h in l.hidden_fields %}{{ h }}{% endfor %}
-        <td>{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td>{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}{{ l.description }}</td>
         <td style="width:90px">{{ l.quantite }}</td><td style="width:130px">{{ l.prix_unitaire }}{% for e in l.prix_unitaire.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
         <td style="width:100px">{{ l.unite }}</td><td style="width:120px">{{ l.taux_tva }}</td><td>{% if l.instance.pk %}{{ l.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody>
     </table></div>

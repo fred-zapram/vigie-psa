@@ -21,6 +21,6 @@
     <li>{% translate 'Correspondance : userName, externalId, active, name.givenName, name.familyName, emails[type eq "work"].value, title, phoneNumbers.' %}</li>
   </ol>{% endif %}
   <p class="petit discret" style="margin:0">{% blocktranslate with code_client=client.code_client %}Conservez ce jeton dans le coffre 1Password du client (« Client {{ code_client }} »), pas dans un fichier.{% endblocktranslate %}</p>
-  <div><a class="bouton bouton--principal" href="{% url 'client' client.pk %}#annuaire">{% translate "Revenir à la fiche" %}</a></div>
+  <div><a class="bouton bouton--principal" href="{% url 'client_infrastructure' client.pk %}#annuaire">{% translate "Revenir à la fiche" %}</a></div>
 </div></section>
 {% endblock %}

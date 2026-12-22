@@ -47,8 +47,8 @@ manque, la synchro le note au journal sans rien effacer.
 
 1. Pennylane, offre Essentiel ou plus : *Paramètres › Connectivité › Développeurs › Générer un jeton d'API*,
    nom « Vigie PSA », API V2 « Read and write », durée illimitée (ou 12 mois, à renouveler).
-2. Jeton rangé dans votre coffre à secrets, puis déclaré en variable d'environnement secrète
-   `INTEGRATION_PENNYLANE_JETON`, et redémarrer le PSA.
+2. Jeton rangé dans votre coffre à secrets, puis collé dans *Réglages › Intégrations › Pennylane*, « Clés et
+   secrets » (ou variable d'environnement secrète `INTEGRATION_PENNYLANE_JETON`).
 3. *Réglages › Intégrations › Pennylane* : *Tester la connexion*, activer, lancer *Clients* puis
    *Devis et factures*. La tâche planifiée commune `integrations_synchroniser` fait la suite.
 4. Les clients déjà saisis dans Pennylane sans code client : les rattacher dans *Clients à rattacher*

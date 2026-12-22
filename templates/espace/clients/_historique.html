@@ -1,0 +1,13 @@
+{% load espace parc i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Historique" %}</h2><span class="petit discret">{% translate "échanges" %}{% if 'commercial' in modules %}{% translate ", affaires, devis" %}{% endif %}{% translate ", contrats" %}</span></div>
+  <form class="panneau-corps ligne-saisie pas-imprimer" method="post" action="{% url 'client_note' client.pk %}" style="padding-bottom:6px">{% csrf_token %}
+    {{ note_form.type }} {{ note_form.date }}
+    <span class="grandit" style="flex-basis:100%">{{ note_form.texte }}</span>
+    <button class="bouton bouton--principal">{% translate "Noter l'échange" %}</button>
+  </form>
+  {% if frise %}<ul class="frise">
+    {% for e in frise %}<li><span class="puce puce--{{ e.genre }}">{% icone e.genre 15 %}</span>
+      <div><div class="quoi"><b>{{ e.libelle }}</b> · {{ e.date|date:"DATE_FORMAT" }}{% if e.auteur %} · {{ e.auteur|personne }}{% endif %}</div>
+      <div class="texte">{% if e.lien %}<a href="{% if e.genre == 'proposition' %}{% url 'proposition' e.lien.pk %}{% else %}{% url 'affaire' e.lien.pk %}{% endif %}">{{ e.texte }}</a>{% else %}{{ e.texte }}{% endif %}</div></div></li>{% endfor %}
+  </ul>{% else %}<div class="vide">{% translate "Rien encore. Notez le premier échange ci-dessus." %}</div>{% endif %}
+</section>

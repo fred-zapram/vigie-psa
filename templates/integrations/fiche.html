@@ -37,22 +37,7 @@
 
     {% if c.bloc_reglages %}{% include c.bloc_reglages %}{% endif %}
 
-    {% if secrets %}
-    <section class="panneau">
-      <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Clés et secrets" %}{% translate "Une clé ou un mot de passe ne se saisit jamais ici. Rangez la valeur dans le coffre de l'entreprise, enregistrez-la sur le serveur sous le nom de variable indiqué (sudo psa-secrets ajouter NOM), puis redémarrez le PSA : la ligne passe à « Présent »." as aide_secrets %}{% translate "Poser un secret" as libelle_secrets %}{% bulle aide_secrets "integrations/README" "poser-un-secret" libelle_secrets %}</h2><span class="petit discret">{% translate "jamais affichés" %}</span></div>
-      <ul class="liste">
-        {% for s in secrets %}<li>
-          <div class="corps">
-            <div class="titre">{{ s.s.libelle }}{% if not s.s.obligatoire %} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span>{% endif %}</div>
-            <div class="meta">{% translate "Secret du serveur" %} <code>{{ s.variable }}</code> · {% translate "coffre" %} <code>{{ s.fichier }}</code></div>
-            {% if s.s.aide %}<div class="meta">{{ s.s.aide }}</div>{% endif %}
-          </div>
-          <div class="droite">{% if s.present %}<span class="pastille pastille--ok">{% translate "Présent" %}</span>{% else %}<span class="pastille pastille--{% if s.s.obligatoire %}attention{% else %}neutre{% endif %}">{% translate "Absent" %}</span>{% endif %}</div>
-        </li>{% endfor %}
-      </ul>
-      <div class="panneau-corps petit discret">{% translate "Pour poser ou changer une clé : la ranger dans votre coffre à secrets, la déclarer comme variable d'environnement secrète de l'instance, puis redémarrer le PSA." %}</div>
-    </section>
-    {% endif %}
+    {% if secrets %}{% include "integrations/_secrets.html" %}{% endif %}
 
     {% if c.champs %}
     <form method="post" class="panneau">{% csrf_token %}

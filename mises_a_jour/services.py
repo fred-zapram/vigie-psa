@@ -27,6 +27,7 @@ TAILLE_MAX = 2_000_000  # octets lus au plus dans le journal distant
 DELAI = 10  # secondes par opération réseau, pour le journal comme pour le webhook
 ECHEANCE = 20  # secondes au plus pour tout l'appel, bien sous le délai de gunicorn (60 s)
 _executeur = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mises-a-jour")
+RELANCE_POSSIBLE = timedelta(minutes=10)  # un lancement plus ancien sans résultat peut être remplacé
 ATTENTE_MAX = timedelta(minutes=60)  # au-delà, un déploiement lancé sans nouvelle version passe « à vérifier »
 VERIFICATION_AUTO = timedelta(hours=24)
 

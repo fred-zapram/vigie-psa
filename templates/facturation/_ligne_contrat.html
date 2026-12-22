@@ -1,0 +1,10 @@
+{% load espace i18n %}<tr data-ligne-contrat>
+  <td class="ligne-recherche">{{ l.id }}{{ l.conditions }}{{ l.article }}</td>
+  <td class="ligne-libelle">{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}{{ l.description }}</td>
+  <td class="ligne-nombre" data-titre="{% translate 'Quantité' %}"{% if l.quantite_entiere %} data-entier{% endif %}>{{ l.quantite }}{% for e in l.quantite.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+  <td class="ligne-prix" data-titre="{% translate 'Prix mensuel HT' %}"><div class="prix-verrou">{{ l.prix_mensuel }}<label class="verrou" title="{% translate 'Ouvrir pour réviser le prix' %}"{% if not l.instance.pk %} hidden{% endif %}>{{ l.prix_libre }}<span class="verrou-ferme">{% icone 'cadenas' 16 %}</span><span class="verrou-ouvert">{% icone 'cadenas_ouvert' 16 %}</span><span class="visuellement-cache">{% translate "Modifier le prix" %}</span></label></div>{% for e in l.prix_mensuel.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+  <td class="ligne-nombre" data-titre="{% translate 'Remise %' %}">{{ l.remise }}{% for e in l.remise.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+  <td class="ligne-unite" data-titre="{% translate 'Unité' %}">{{ l.unite }}{% if controle %}<label class="ligne-parc"><span>{% translate "Contrôle parc" %}</span>{{ l.compteur }}</label>{% endif %}</td>
+  <td class="ligne-dates" data-titre="{% translate 'En service' %}"><div><span>{% translate "du" %}</span>{{ l.debut }}</div><div><span>{% translate "au" %}</span>{{ l.fin }}</div>{% for e in l.fin.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+  <td class="ligne-case" data-titre="{% translate 'Retirer' %}">{% if l.instance.pk %}{{ l.DELETE }}{% endif %}</td>
+</tr>

@@ -47,7 +47,7 @@ class Infomaniak(Connecteur):
     icone = "nuage"
     site = "https://www.infomaniak.com"
     aide = (gettext_lazy("Dans le Manager Infomaniak : menu du profil › Développeur › Jetons API, créez un jeton (les droits de "
-            "lecture suffisent). Il va dans le coffre puis dans les secrets du serveur, jamais ici. Le PSA ne fait que lire. "
+            "lecture suffisent). Il se colle dans « Clés et secrets », sur cette page. Le PSA ne fait que lire. "
             "Rattachez ensuite chaque compte Infomaniak à son client dans l'écran « Comptes ». "
             "Les produits des clients qui vous ont délégué leur gestion (programme partenaire) devraient "
             "apparaître avec leur propre compte : c'est à vérifier à la première synchronisation."))
@@ -106,7 +106,7 @@ class Infomaniak(Connecteur):
     def synchroniser(self, action, journal):
         if action != "produits":
             raise ErreurConnecteur((_("Synchronisation inconnue : %(action)s.") % {"action": action}))
-        from integrations_datto.synchro import client_par_code
+        from integrations_datto.rattachement import client_par_code
 
         from .models import ProduitInfomaniak
         maintenant = timezone.now()

@@ -22,8 +22,8 @@ logiciel ; leur numéro, leur statut et le reste à payer reviennent sur la fich
 1. Dans Pennylane : *Paramètres › Connectivité › Développeurs › Générer un jeton d'API*. Nom
    « Vigie PSA », API V2, droits « Read and write ». Le jeton n'est montré qu'une fois : copiez-le dans
    le coffre de l'entreprise.
-2. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_PENNYLANE_JETON`, puis
-   `sudo systemctl restart vigie-psa` ([Poser un secret](README.md#poser-un-secret)).
+2. *Réglages › Intégrations › Pennylane*, panneau « Clés et secrets » : collez le jeton, puis enregistrez
+   ([Poser un secret](README.md#poser-un-secret)).
 3. *Réglages › Intégrations › Pennylane* : choisissez le taux de TVA des devis, enregistrez.
 4. **Tester la connexion** : « Connecté à Pennylane : » suivi du nom de votre société.
 5. Activez l'interrupteur.
@@ -70,13 +70,13 @@ le numéro du devis en référence.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton d'API | `INTEGRATION_PENNYLANE_JETON` | oui | Jeton d'entreprise, droits « Read and write » sur l'API V2. |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

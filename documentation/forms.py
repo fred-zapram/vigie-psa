@@ -28,9 +28,9 @@ class ModeleForm(Disposition, forms.ModelForm):
 
     class Meta:
         model = ModeleDocumentation
-        fields = ["nom", "pour_qui", "description", "categories", "actif"]
+        fields = ["nom", "pour_qui", "description", "categories", "sensibilite", "niveau", "actif"]
         labels = {"actif": _("Proposer ce modèle pour les nouveaux clients")}
-    rangs = ["nom", "pour_qui", "description", "categories", "actif"]
+    rangs = ["nom", "pour_qui", "description", "categories", ("sensibilite", "niveau"), "actif"]
 
 
 class SectionModeleForm(Disposition, forms.ModelForm):

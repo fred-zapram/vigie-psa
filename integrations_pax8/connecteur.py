@@ -51,8 +51,8 @@ class Pax8(Connecteur):
     icone = "colis"
     site = "https://www.pax8.com"
     aide = (gettext_lazy("Dans l'application Pax8 : Integrations › Pax8 API (ou Paramètres › Developer), créez des identifiants "
-            "d'API. Le Client ID se saisit ci-dessous ; le Client Secret va dans le coffre puis dans les secrets du serveur, "
-            "jamais ici. Le PSA ne fait que lire : catalogue, prix, sociétés et abonnements. "
+            "d'API. Le Client ID se saisit dans les réglages ; le Client Secret se colle dans « Clés et secrets », "
+            "sur cette page. Le PSA ne fait que lire : catalogue, prix, sociétés et abonnements. "
             "Rattachez ensuite chaque société Pax8 à son client dans l'écran « Sociétés »."))
     module = "produits"
     champs = (
@@ -71,10 +71,14 @@ class Pax8(Connecteur):
     urls = "integrations_pax8.urls"
     menu = ((gettext_lazy("Catalogue"), "pax8_catalogue"), (gettext_lazy("Abonnements"), "pax8_abonnements"), (gettext_lazy("Sociétés"), "pax8_societes"))
     panneau_client = "integrations_pax8/panneau.html"
+    volet_client = "commercial"
 
     # --- Accès à l'API ---------------------------------------------------------------------------
     def _base(self):
         return str(self.reglage("url_api") or "").rstrip("/")
+
+    def oublier_acces(self):
+        cache.delete(CLE_CACHE)
 
     def jeton_acces(self, renouveler=False):
         if not renouveler:
@@ -173,7 +177,7 @@ class Pax8(Connecteur):
         return LienExterne.objects.filter(integration=self.code, genre="client")
 
     def _synchro_societes(self, journal):
-        from integrations_datto.synchro import client_par_code
+        from integrations_datto.rattachement import client_par_code
         maintenant = timezone.now()
         for brut in self.pages("/companies"):
             ident = str(brut.get("id") or "")

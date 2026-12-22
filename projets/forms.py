@@ -47,6 +47,11 @@ class ProjetForm(Disposition, forms.ModelForm):
         bc, client = donnees.get("bon_commande"), donnees.get("client")
         if bc and client and bc.client_id != client.pk:
             self.add_error("bon_commande", _("Ce bon de commande est celui d'un autre client."))
+        elif bc and ("bon_commande" in self.changed_data or not self.instance.pk):
+            # Un seul projet par devis (donc par bon de commande), projets annulés mis à part.
+            deja = bc.projets.exclude(pk=self.instance.pk).exclude(statut=Projet.Statut.ANNULE).first()
+            if deja:
+                self.add_error("bon_commande", _("Ce bon de commande a déjà son projet : %(numero)s.") % {"numero": deja.numero})
         debut, fin = donnees.get("date_debut"), donnees.get("date_fin_prevue")
         if debut and fin and fin < debut:
             self.add_error("date_fin_prevue", _("La fin prévue précède le début."))

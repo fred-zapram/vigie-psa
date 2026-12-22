@@ -11,7 +11,8 @@ Un compte partenaire Pax8 avec le droit de créer des identifiants d'API.
 
 1. Dans Pax8 : *Integrations › Pax8 API* (ou *Paramètres › Developer*), créez des identifiants d'API.
    Notez le *Client ID* et copiez le *Client Secret* dans le coffre.
-2. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_PAX8_SECRET`, puis redémarrez.
+2. *Réglages › Intégrations › Pax8*, panneau « Clés et secrets » :
+   collez le Client Secret, puis enregistrez.
 3. *Réglages › Intégrations › Pax8* : collez le Client ID. Enregistrez.
 4. **Tester la connexion** : « Connecté à Pax8 » et le nombre de sociétés.
 5. Activez, lancez **Sociétés**, puis **Abonnements**.
@@ -45,13 +46,13 @@ Un compte partenaire Pax8 avec le droit de créer des identifiants d'API.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Client Secret | `INTEGRATION_PAX8_SECRET` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

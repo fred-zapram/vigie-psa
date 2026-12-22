@@ -1,7 +1,7 @@
 """Synchronisation Jamf Pro : sites (rattachés aux clients), puis Mac et appareils mobiles."""
 from django.utils import timezone
 
-from integrations_datto.synchro import client_par_code
+from integrations_datto.rattachement import client_par_code
 
 from .api import horodatage
 from .models import CODE, GENRE, AppareilJamf, sites

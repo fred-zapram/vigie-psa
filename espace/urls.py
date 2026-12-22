@@ -2,19 +2,24 @@ from django.urls import path
 
 from catalogue import views as catalogue
 from commercial import views as c
+from facturation import views as facturation
 
-from . import views as v
+from . import suggestions, views as v
 
 urlpatterns = [
     path("", v.tableau_de_bord, name="accueil"),
     path("deconnexion/", v.deconnexion, name="deconnexion"),
     path("recherche/", v.recherche, name="recherche"),
+    path("suggestions/<slug:genre>/", suggestions.suggestions, name="suggestions"),
     # Clients
     path("clients/", v.clients_liste, name="clients"),
     path("clients/nouveau/", v.client_formulaire, name="client_nouveau"),
     path("clients/supprimer/", v.clients_supprimer, name="clients_supprimer"),
     path("clients/annuaire/", v.client_annuaire, name="client_annuaire"),
     path("clients/<int:pk>/", v.client_fiche, name="client"),
+    path("clients/disposition/<slug:onglet>/", v.client_disposition, name="client_disposition"),
+    path("clients/<int:pk>/commercial/", v.client_commercial, name="client_commercial"),
+    path("clients/<int:pk>/infrastructure/", v.client_infrastructure, name="client_infrastructure"),
     path("clients/<int:pk>/contacts/", v.client_contacts, name="client_contacts"),
     path("clients/<int:pk>/contacts/inviter/", v.client_contacts_inviter, name="client_contacts_inviter"),
     path("clients/<int:pk>/contacts/<int:contact_pk>/<slug:role>/", v.client_contact_role, name="client_contact_role"),
@@ -31,6 +36,7 @@ urlpatterns = [
     path("contrats/", v.contrats_liste, name="contrats"),
     path("contrats/nouveau/", v.contrat_formulaire, name="contrat_nouveau"),
     path("contrats/<int:pk>/", v.contrat_formulaire, name="contrat_modifier"),
+    path("contrats/<int:pk>/etat/", facturation.contrat_etat, name="contrat_etat"),
     path("deplacements/", v.deplacements, name="deplacements"),
     # Commercial
     path("pipeline/", c.pipeline, name="pipeline"),
@@ -53,6 +59,7 @@ urlpatterns = [
     path("propositions/<int:pk>/", c.proposition_fiche, name="proposition"),
     path("propositions/<int:pk>/modifier/", c.proposition_formulaire, name="proposition_modifier"),
     path("propositions/<int:pk>/statut/", c.proposition_statut, name="proposition_statut"),
+    path("propositions/<int:pk>/refus/", c.proposition_refus, name="proposition_refus"),
     path("propositions/<int:pk>/nouvelle-version/", c.proposition_dupliquer, name="proposition_version"),
     path("propositions/<int:pk>/pdf/", c.proposition_pdf, name="proposition_pdf"),
     path("relances/", c.relances, name="relances"),

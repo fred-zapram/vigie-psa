@@ -1,45 +1,23 @@
 """Synchronisation Mosyle → PSA : remplace la liste des appareils de chaque client relié.
 
 - Compte de la société : une seule lecture de tous les appareils, répartis par étiquette.
-- Compte dédié : une lecture par client, identifiants pris dans son coffre 1Password.
+- Compte dédié : une lecture par client, identifiants pris dans son coffre 1Password (cles.py).
 Un appareil qui n'est plus remonté par Mosyle disparaît de la fiche. Un échec ne vide rien.
 """
 import logging
+import time
 from datetime import datetime, timezone as tz
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
 from django.utils import timezone
 
-from documentation import onepassword
-
-from documentation.models import nom_coffre
-
-from .api import ClientMosyle, ErreurMosyle, Identifiants, URL_PAR_DEFAUT
+from . import cles
+from .api import LIBELLES, ClientMosyle, ErreurMosyle, URL_PAR_DEFAUT
 from .models import AppareilMosyle, LienMosyle
 from django.utils.translation import gettext as _
 
 log = logging.getLogger(__name__)
-
-
-def identifiants_dedies(lien, url_defaut=URL_PAR_DEFAUT):
-    """Identifiants du compte Mosyle du client, lus dans son coffre 1Password (jamais enregistrés)."""
-    if not onepassword.actif():
-        raise ErreurMosyle(_("1Password Connect n'est pas configuré : compte Mosyle dédié illisible."))
-    coffre = nom_coffre(lien.client)
-    try:
-        coffre = lien.client.documentation.coffre
-    except Exception:  # noqa: BLE001 (pas de documentation : coffre par défaut)
-        pass
-    try:
-        c = onepassword.champs(coffre, lien.element_1password or "Mosyle API")
-    except onepassword.ErreurConnect as e:
-        raise ErreurMosyle(str(e)) from e
-    return Identifiants(
-        jeton_acces=c.get("accesstoken") or c.get("jeton d'accès") or c.get("jeton") or "",
-        email=c.get("username") or c.get("email") or c.get("e-mail") or "",
-        mot_de_passe=c.get("password") or c.get("mot de passe") or "",
-        url=c.get("url") or url_defaut)
 
 
 # --- Conversion d'un appareil Mosyle --------------------------------------------------
@@ -174,7 +152,7 @@ def synchroniser(connecteur, journal, client=None, client_api=None):
         if l.mode != LienMosyle.Mode.DEDIE:
             continue
         try:
-            appareils = ClientMosyle(identifiants_dedies(l, url)).tous_les_appareils()
+            appareils = cles.utiliser(l.client, lambda api: api.tous_les_appareils(), url=url, element=l.element_1password)
         except ErreurMosyle as e:
             _echec(l, journal, str(e))
             continue
@@ -182,15 +160,44 @@ def synchroniser(connecteur, journal, client=None, client_api=None):
     log.info("Synchronisation Mosyle : %s client(s)", len(liens))
 
 
+DUREE_TESTS = 30  # secondes : le bouton « Tester » doit répondre avant le délai du serveur web
+
+
 def tester_connexion(connecteur):
-    """Message de réussite, ou ErreurMosyle. Sans compte de la société, vérifie seulement la configuration."""
+    """Message de réussite, ou ErreurMosyle.
+
+    Avec un compte de la société : c'est lui qui est essayé. Sans (cas d'un prestataire MSP : Mosyle n'a
+    pas de jeton commun à tous ses clients), les comptes des clients reliés sont essayés un par un."""
     ids = connecteur.identifiants_zapram()
-    if not (ids.jeton_acces or ids.email or ids.mot_de_passe):
-        dedies = LienMosyle.objects.filter(mode=LienMosyle.Mode.DEDIE).count()
-        if dedies:
-            return ((_("Pas de compte Mosyle de la société : %(dedies)s client(s) relié(s) par leur propre compte, testés à la synchronisation.") % {"dedies": dedies}))
-        raise ErreurMosyle(_("Ni compte Mosyle de la société (e-mail, jeton, mot de passe) ni client relié à un compte dédié."))
-    ok, message = ClientMosyle(ids).tester()
-    if not ok:
-        raise ErreurMosyle(message)
-    return message
+    if ids.jeton_acces or ids.email or ids.mot_de_passe:
+        if not ids.complets():
+            raise ErreurMosyle(_("Compte Mosyle de la société incomplet, il manque : %(champs)s. Si chaque client a son "
+                                 "propre compte Mosyle, videz aussi l'e-mail et les secrets de cet écran.")
+                               % {"champs": ", ".join(str(LIBELLES[c]) for c in ids.manquants())})
+        ok, message = ClientMosyle(ids).tester()
+        if not ok:
+            raise ErreurMosyle(message)
+        return message
+    return _tester_clients(connecteur.reglage("url_api") or URL_PAR_DEFAUT)
+
+
+def _tester_clients(url):
+    coffres = cles.coffres()  # lève une erreur lisible si 1Password n'est pas branché
+    liens = list(LienMosyle.objects.filter(mode=LienMosyle.Mode.DEDIE).select_related("client").order_by("client__nom"))
+    if not liens:
+        return _("Un compte Mosyle par client : 1Password répond (%(n)s coffres visibles), aucun client relié pour "
+                 "l'instant. Testez et reliez chacun dans « Clés API des clients ».") % {"n": len(coffres)}
+    debut, essais, echecs = time.monotonic(), 0, []
+    for l in liens:
+        if essais and time.monotonic() - debut > DUREE_TESTS:
+            break
+        essais += 1
+        cle = cles.tester(l.client, url=url, element=l.element_1password, existants=coffres)
+        if cle.test != "ok":
+            echecs.append(f"{l.client} ({cle.test_message or cle.precision or cle.get_etat_display()})")
+    bilan = _("Comptes Mosyle des clients : %(ok)s sur %(essais)s répondent.") % {"ok": essais - len(echecs), "essais": essais}
+    if essais < len(liens):
+        bilan += " " + _("%(n)s non essayés, faute de temps.") % {"n": len(liens) - essais}
+    if echecs:
+        raise ErreurMosyle(bilan + " " + _("En échec : %(liste)s") % {"liste": " ; ".join(echecs)})
+    return bilan

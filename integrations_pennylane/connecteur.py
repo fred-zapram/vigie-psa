@@ -71,6 +71,7 @@ class Pennylane(Connecteur):
     MENU_FINANCE = (("Trésorerie", "pennylane_tresorerie"), ("Factures fournisseurs", "pennylane_achats"),
                     ("Export comptable", "pennylane_comptabilite"))
     panneau_client = "integrations_pennylane/panneau.html"
+    volet_client = "commercial"
 
     @property
     def menu(self):

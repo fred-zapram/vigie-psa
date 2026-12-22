@@ -44,6 +44,6 @@ Comme pour [RustDesk](rustdesk.md) : panneau « Prise en main » du ticket, post
 
 En gras : obligatoire avant d'activer.
 
-Aucun secret à poser sur le serveur.
+Aucun secret à fournir.
 
 <!-- fiche:fin -->

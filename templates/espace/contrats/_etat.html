@@ -1,0 +1,25 @@
+{% load espace i18n %}{# Contrat entier suspendu ou non : `c` (contrat), `aujourdhui`, `retour` (adresse de la page). #}
+{% with s=c.suspension_en_cours prevue=c.suspension_prevue %}
+<section class="panneau etat-contrat{% if s %} etat-contrat--suspendu{% endif %}">
+  <div class="panneau-tete"><h2>{% translate "État du contrat" %}
+    {% if s %}<span class="pastille pastille--attention">{% translate "Suspendu" %}</span>{% elif c.fin and c.fin < aujourdhui %}<span class="pastille pastille--neutre">{% translate "Terminé" %}</span>{% elif c.debut > aujourdhui %}<span class="pastille pastille--info">{% translate "À venir" %}</span>{% else %}<span class="pastille pastille--ok">{% translate "En cours" %}</span>{% endif %}</h2></div>
+  <div class="panneau-corps">
+  {% if s or prevue %}{% with p=s|default:prevue %}
+    <p><b>{% if s %}{% blocktranslate with du=p.du|date:"SHORT_DATE_FORMAT" %}Suspendu depuis le {{ du }}{% endblocktranslate %}{% else %}{% blocktranslate with du=p.du|date:"SHORT_DATE_FORMAT" %}Suspension prévue le {{ du }}{% endblocktranslate %}{% endif %}</b>{% if p.au %} {% blocktranslate with au=p.au|date:"SHORT_DATE_FORMAT" %}jusqu'au {{ au }}{% endblocktranslate %}{% endif %} · {{ p.motif }}{% if p.cree_par %} <span class="discret">({{ p.cree_par|personne }})</span>{% endif %}</p>
+    {% if not p.au %}<form method="post" action="{% url 'contrat_etat' c.pk %}" class="etat-saisie">{% csrf_token %}<input type="hidden" name="suivant" value="{{ retour }}">
+      <div class="zone"><label for="reprise-le">{% translate "Reprise le" %}</label><input id="reprise-le" class="champ" type="date" name="date" value="{{ aujourdhui|date:'Y-m-d' }}" required></div>
+      <button class="bouton bouton--principal" name="action" value="reprendre">{% if s %}{% translate "Remettre en service" %}{% else %}{% translate "Annuler la suspension" %}{% endif %}</button>
+    </form>{% endif %}{% endwith %}
+  {% elif not c.fin or c.fin >= aujourdhui %}
+    <details class="deplier"><summary class="bouton">{% translate "Suspendre le contrat" %}</summary>
+    <form method="post" action="{% url 'contrat_etat' c.pk %}" class="etat-saisie">{% csrf_token %}<input type="hidden" name="suivant" value="{{ retour }}">
+      <div class="zone"><label for="pause-le">{% translate "À partir du" %}</label><input id="pause-le" class="champ" type="date" name="date" value="{{ aujourdhui|date:'Y-m-d' }}" required></div>
+      <div class="zone grandit"><label for="pause-motif">{% translate "Motif" %}</label><input id="pause-motif" class="champ" name="motif" list="pause-motifs" maxlength="200" required placeholder="{% translate 'Impayés, fermeture temporaire…' %}">
+        <datalist id="pause-motifs"><option>{% translate "Impayés" %}</option><option>{% translate "Fermeture temporaire du client" %}</option><option>{% translate "À la demande du client" %}</option><option>{% translate "Litige en cours" %}</option></datalist></div>
+      <button class="bouton bouton--principal" name="action" value="suspendre">{% translate "Suspendre" %}</button>
+    </form></details>
+  {% endif %}
+    <p class="aide">{% translate "Suspendre met le contrat en pause : les jours suspendus ne sont pas facturés et le contrat ne couvre plus les nouveaux tickets, jusqu'à la reprise. Pour l'arrêter définitivement, renseigner plutôt sa date de fin." %}</p>
+    {% for x in c.suspensions.all %}{% if x.au and x.au < aujourdhui %}<p class="petit discret">{% blocktranslate with du=x.du|date:"SHORT_DATE_FORMAT" au=x.au|date:"SHORT_DATE_FORMAT" motif=x.motif %}Déjà suspendu du {{ du }} au {{ au }} : {{ motif }}{% endblocktranslate %}</p>{% endif %}{% endfor %}
+  </div>
+</section>{% endwith %}

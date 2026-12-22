@@ -1,16 +1,21 @@
 {% extends "espace/base.html" %}{% load espace i18n %}
-{% block titre %}{% translate "Affaire perdue" %}{% endblock %}
+{% block titre %}{% if prop %}{% translate "Devis refusé" %}{% else %}{% translate "Affaire perdue" %}{% endif %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
   <div class="surtitre"><a href="{% url 'pipeline' %}">{% translate "Pipeline" %}</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a></div>
-  <h1>{% translate "Pourquoi cette affaire est-elle perdue ?" %}</h1>
+  <h1>{% if prop %}{% blocktranslate with numero=prop.numero %}Pourquoi le devis {{ numero }} est-il refusé ?{% endblocktranslate %}{% else %}{% translate "Pourquoi cette affaire est-elle perdue ?" %}{% endif %}</h1>
   <div class="sous">{% translate "Le motif sert ensuite à comprendre ce qui fait perdre des affaires." %}</div>
 </div></div>
 <form method="post" class="panneau formulaire">{% csrf_token %}
-  <div class="form-section"><div class="zone"><label for="motif">{% translate "Motif de perte" %}</label>
-    <input class="champ" id="motif" name="motif_perte" list="motifs" required autofocus placeholder="{% translate 'Prix, concurrent retenu, projet abandonné…' %}">
+  <div class="form-section"><div class="zone"><label for="motif">{% if prop %}{% translate "Motif du refus" %}{% else %}{% translate "Motif de perte" %}{% endif %}</label>
+    <input class="champ" id="motif" name="motif_perte" list="motifs" maxlength="200" value="{{ motif }}" required autofocus placeholder="{% translate 'Prix, concurrent retenu, projet abandonné…' %}">
     <datalist id="motifs"><option>{% translate "Prix trop élevé" %}</option><option>{% translate "Concurrent retenu" %}</option><option>{% translate "Projet abandonné ou reporté" %}</option><option>{% translate "Sans réponse" %}</option><option>{% translate "Besoin hors périmètre" %}</option></datalist>
-  </div></div>
-  <div class="form-pied"><button class="bouton bouton--principal">{% translate "Classer perdue" %}</button><a class="bouton bouton--discret" href="{% url 'affaire' o.pk %}">{% translate "Annuler" %}</a></div>
+  </div>
+  {% if prop and ouverte %}<fieldset class="choix-suite"><legend>{% translate "Et l'affaire ?" %}</legend>
+    <label><input type="radio" name="suite" value="perdue"{% if not autres %} checked{% endif %}> <span><b>{% translate "La classer perdue" %}</b><small>{% translate "Elle sort du pipeline avec ce motif." %}</small></span></label>
+    <label><input type="radio" name="suite" value="garder"{% if autres %} checked{% endif %}> <span><b>{% translate "La garder en cours" %}</b><small>{% translate "Une autre version du devis est prévue ou déjà en route." %}</small></span></label>
+  </fieldset>{% endif %}
+  </div>
+  <div class="form-pied"><button class="bouton bouton--principal">{% if prop %}{% translate "Enregistrer le refus" %}{% else %}{% translate "Classer perdue" %}{% endif %}</button><a class="bouton bouton--discret" href="{% if prop %}{% url 'proposition' prop.pk %}{% else %}{% url 'affaire' o.pk %}{% endif %}">{% translate "Annuler" %}</a></div>
 </form>
 {% endblock %}

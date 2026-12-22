@@ -154,7 +154,7 @@ def telecharger_fec(request, pk):
 def demander_mandat(request, pk):
     client = get_object_or_404(Client, pk=pk)
     c = _connecteur()
-    retour = suivant(request, f"/clients/{client.pk}/")
+    retour = suivant(request, f"/clients/{client.pk}/commercial/")
     libelle = f"Mandat de prélèvement pour {client.code_client}"
     try:
         destinataires = finance.demander_mandat(c.api(), client)

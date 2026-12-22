@@ -85,6 +85,10 @@ if not SECRET_KEY:
     else:
         raise RuntimeError("DJANGO_SECRET_KEY doit être défini en production.")
 
+# Anciennes clés, encore acceptées après un changement de DJANGO_SECRET_KEY : sans elles, les clés
+# d'API saisies à l'écran ne se déchiffrent plus. À retirer après `manage.py rechiffrer_secrets`.
+SECRET_KEY_FALLBACKS = env_liste("DJANGO_SECRET_KEY_FALLBACKS")
+
 # Société qui exploite cette installation : nom affiché dans les e-mails, les devis, le portail.
 PSA_SOCIETE_NOM = os.environ.get("PSA_SOCIETE_NOM", "").strip() or "Mon entreprise"
 

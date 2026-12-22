@@ -50,11 +50,13 @@ class Mosyle(Connecteur):
 - **Champs** (`Champ`) : réglages ordinaires, en base, modifiables à l'écran. Types : `texte`, `url`,
   `nombre`, `case`, `choix` (avec `choix=((valeur, libellé), …)`), `email`. Lecture : `self.reglage("url_api")`
   (renvoie `defaut` si vide).
-- **Secrets** (`Secret`) : JAMAIS en base ni à l'écran. Variable d'environnement
-  `INTEGRATION_<CODE>_<SECRET>` (ex. `INTEGRATION_MOSYLE_JETON`), rangée dans le
-  coffre à secrets de l'exploitant, déclarée comme variable secrète (ou `INTEGRATION_<CODE>_<SECRET>_FILE`
-  pointant vers un fichier) puis redémarrage. Lecture : `self.secret("jeton")`, qui lève `ErreurConfiguration` s'il manque.
-  L'écran affiche seulement « présent / absent », le nom de variable et le nom du fichier du coffre.
+- **Secrets** (`Secret`) : collés dans un champ masqué de l'écran de configuration (le panneau « Clés et
+  secrets » se construit tout seul), chiffrés en base par `integrations.secrets`, jamais réaffichés. À défaut,
+  variable d'environnement `INTEGRATION_<CODE>_<SECRET>` (ex. `INTEGRATION_MOSYLE_JETON`, ou `…_FILE`).
+  Lecture : toujours `self.secret("jeton")` (écran, puis serveur), jamais `os.environ` ; lève
+  `ErreurConfiguration` si un secret obligatoire manque. `saisie=False` retire le champ (connecteur qui a son
+  propre écran de clés). Un secret par client : `integrations.secrets.lire/enregistrer/effacer(…, client=…)`.
+- **Jeton d'accès mis en cache** : redéfinir `oublier_acces()` pour le vider ; appelé quand une clé change.
 - Un connecteur ne s'active pas tant qu'un champ ou secret obligatoire manque (`manquants()`).
 - **Appels HTTP** : `self.requete("GET", url, jeton=…, entetes={"X-API-Key": …}, params=…, json_corps=…,
   donnees=…, auth_basique=(id, mdp))` renvoie le JSON décodé, et traduit 401/403/429/réseau en

@@ -19,8 +19,8 @@ class Intune(Connecteur):
     site = "https://learn.microsoft.com/mem/intune/"
     aide = (gettext_lazy("Une seule application pour le PSA dans Entra ID (portail Azure › Inscriptions d'applications), "
             "« multilocataire », avec la permission d'application Microsoft Graph "
-            "DeviceManagementManagedDevices.Read.All. Créez un secret client : il va dans le coffre puis dans "
-            "les secrets du serveur, jamais ici. Pour chaque client, ajoutez l'ID de son locataire dans l'écran « Locataires » "
+            "DeviceManagementManagedDevices.Read.All. Créez un secret client : il se colle dans "
+            "« Clés et secrets », sur cette page. Pour chaque client, ajoutez l'ID de son locataire dans l'écran « Locataires » "
             "et faites approuver l'application par son administrateur avec le lien de consentement."))
     module = "support"
     champs = (

@@ -31,7 +31,7 @@ class Zoom(ConnecteurVisio):
     site = "https://zoom.us"
     aide = (gettext_lazy("Sur marketplace.zoom.us : Develop › Build App › Server-to-Server OAuth. Donnez à l'application le droit "
             "de créer des réunions (meeting:write:meeting:admin), puis activez-la. L'Account ID et le Client ID se "
-            "saisissent ci-dessous ; le Client Secret va dans le coffre puis dans les secrets du serveur, jamais ici."))
+            "saisissent dans les réglages ; le Client Secret se colle dans « Clés et secrets », sur cette page."))
     secrets = (Secret("client_secret", gettext_lazy("Client Secret")),)
 
     @property
@@ -51,6 +51,9 @@ class Zoom(ConnecteurVisio):
         if not reponse.get("access_token"):
             raise ErreurConnecteur(_("Zoom n'a pas renvoyé de jeton d'accès : identifiants de l'application à vérifier."))
         return reponse
+
+    def oublier_acces(self):
+        cache.delete(CLE_CACHE)
 
     def jeton_acces(self):
         jeton = cache.get(CLE_CACHE)

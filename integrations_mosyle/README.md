@@ -16,8 +16,12 @@ Pas à pas détaillé : `docs/integrations/mosyle.md`.
 4. Fiche client › « Relier à Mosyle » :
    - **Compte Mosyle de la société** : les appareils du client portent dans Mosyle le tag de son code client
      (`CUAAMM-XXXX`) ou l'étiquette choisie ;
-   - **Compte dédié au client** : élément « Mosyle API » de son coffre 1Password (champs `accessToken`,
-     `username`, `password`), lu par 1Password Connect à chaque synchro et jamais enregistré.
+   - **Compte dédié au client** (MSP) : élément « API - Mosyle - Nom du client » de son coffre 1Password, lu à chaque synchro et
+     jamais enregistré.
+
+`/integrations/mosyle/cles/` liste tous les clients avec l'état de leur clé (`cles.py` lit et reconnaît les
+champs, `CleMosyle` garde l'état sans aucune valeur, `etats.py` prépare l'écran). La synchro « cles » relit les
+coffres une fois par jour sans appeler Mosyle, qui bloque un compte après cinq refus.
 
 Synchronisation automatique toutes les 6 heures (tâche `integrations_synchroniser`), ou bouton
 « Synchroniser » du panneau (ce client seulement). Lecture seule : rien n'est écrit dans Mosyle.
