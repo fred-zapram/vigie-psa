@@ -14,7 +14,7 @@ from pathlib import Path
 
 from django.utils import timezone, translation
 
-from config.theme import dossier_latex, preambule_latex
+from config.theme import chemin_local, dossier_latex, preambule_latex, theme_actif
 
 from documentation.rendu import tex as md_tex
 from documentation.rendu import tex_echappe
@@ -133,6 +133,18 @@ def tex(pc, images=(), finale=False):
     return "\n".join(L)
 
 
+def _logo_importe():
+    """Logo importé dans Réglages › Installation, en PDF (la classe ne lit pas le SVG), ou None."""
+    if "logo" not in theme_actif()["televerses"]:
+        return None
+    from weasyprint import HTML
+
+    from support.export_aide import lecteur_pdf
+    html = ("<style>@page{size:70mm 17.8mm;margin:0}body{margin:0;text-align:right;font-size:0}"
+            f"img{{max-width:70mm;height:17.8mm;object-fit:contain}}</style><img src='{Path(chemin_local('logo')).resolve().as_uri()}'>")
+    return HTML(string=html, url_fetcher=lecteur_pdf()).write_pdf()
+
+
 def compiler(source, images=(), fichiers=(), nom="proposition"):
     """Compile le .tex en PDF. `images` : [(nom, octets)] rangés dans images/ ; `fichiers` :
     [(chemin relatif, octets)] ajoutés au dossier (secrets de la documentation). Renvoie les
@@ -146,6 +158,9 @@ def compiler(source, images=(), fichiers=(), nom="proposition"):
             for f in (source_latex.iterdir() if source_latex else ()):
                 if f.is_file():
                     shutil.copy(f, d / f.name)
+        logo = _logo_importe()  # remplace celui du thème : la classe préfère logo-zapram.pdf
+        if logo:
+            (d / "logo-zapram.pdf").write_bytes(logo)
         (d / "images").mkdir()
         for nom, octets in images:
             (d / "images" / nom).write_bytes(octets)

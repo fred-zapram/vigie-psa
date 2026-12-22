@@ -106,7 +106,8 @@ en ligne (les cookies de session ne réclament alors pas HTTPS).
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
-| `DJANGO_SECRET_KEY` | — | **Secret, obligatoire.** Clé de signature des sessions : `openssl rand -base64 48`. La changer déconnecte tout le monde. |
+| `DJANGO_SECRET_KEY` | — | **Secret, obligatoire.** Clé de signature des sessions : `openssl rand -base64 48`. Elle sert aussi à chiffrer les clés d'API saisies à l'écran : avant de la changer, lire [Changer `DJANGO_SECRET_KEY`](secrets.md#changer-django_secret_key). |
+| `DJANGO_SECRET_KEY_FALLBACKS` | vide | **Secret.** Anciennes clés séparées par des virgules, acceptées le temps d'un changement. |
 | `DJANGO_DEBUG` | `0` | `1` seulement sur un poste de développement (SQLite, messages détaillés). |
 | `DJANGO_ALLOWED_HOSTS` | vide | **Obligatoire.** Noms publics séparés par des virgules ; le premier est l'adresse de l'équipe, utilisée dans les liens des e-mails. Ajouter le nom du portail. |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://<nom>` pour chaque nom | Origines acceptées pour les formulaires. |

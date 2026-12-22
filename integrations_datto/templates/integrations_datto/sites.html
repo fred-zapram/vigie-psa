@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div><div class="surtitre">{% translate "Datto RMM" %}</div><h1>{% translate "Sites et clients" %}</h1>
-    <div class="sous">{% translate "Chaque site Datto se rattache à un client : ses appareils s'affichent sur la fiche et ses alertes ouvrent des tickets. Un code client (CUAAMM-XXXX) dans le nom ou la description du site suffit à le rattacher tout seul." %}</div></div>
+    <div class="sous">{% translate "Chaque site Datto se rattache à un client : ses appareils s'affichent sur la fiche et ses alertes ouvrent des tickets. Un code client (CUAAMM-XXXX) ou l'ancien numéro du client dans le nom ou la description du site, ou un nom de site identique à celui du client, suffit à le rattacher tout seul." %}</div></div>
   <div class="boutons"><a class="bouton" href="{% url 'datto_alertes' %}">{% icone 'alerte' 16 %} {% translate "Alertes" %}</a></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
@@ -24,7 +24,11 @@
             {% for c in clients %}<option value="{{ c.pk }}"{% if c.pk == s.client_id %} selected{% endif %}>{{ c.nom }} · {{ c.code_client }}</option>{% endfor %}
           </select>
           <button class="bouton bouton--petit">{% translate "Enregistrer" %}</button>
-        </form>{% if s.donnees.manuel %}<div class="sous-ligne">{% translate "choisi à la main" %}</div>{% endif %}</td>
+        </form>{% if s.donnees.manuel %}<form method="post" action="{% url 'datto_rattacher' s.pk %}" class="sous-ligne" style="margin:4px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">{% csrf_token %}
+          <input type="hidden" name="vue" value="{{ vue }}"><input type="hidden" name="auto" value="1">
+          {% if s.client_id %}{% translate "choisi à la main" %}{% else %}{% translate "détaché à la main" %}{% endif %}
+          <button class="bouton bouton--petit bouton--discret">{% translate "Remettre en automatique" %}</button>
+        </form>{% endif %}</td>
       </tr>
     {% empty %}
       <tr><td colspan="4" class="vide">{% translate "Aucun site dans cette vue. Les sites arrivent avec la synchronisation « Sites et appareils »." %}</td></tr>

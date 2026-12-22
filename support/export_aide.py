@@ -27,7 +27,7 @@ from .models import Article
 STATIQUE = (Path(settings.BASE_DIR) / "static" / "zapram").resolve()
 
 
-def _lecteur():
+def lecteur_pdf():
     """Lecteur de ressources du PDF : polices et statiques de l'application, logo du thème, images data:.
 
     Tout le reste (http, https, fichiers ailleurs sur le serveur) est refusé : un article ne peut ni faire
@@ -82,7 +82,7 @@ def pdf_articles(articles, interne=True, titre=""):
     from weasyprint import HTML  # import tardif : bibliothèques système (Pango) chargées au besoin
 
     html = render_to_string("support/article_pdf.html", _contexte(articles, interne, titre))
-    return HTML(string=html, base_url=STATIQUE.as_uri() + "/", url_fetcher=_lecteur()).write_pdf()
+    return HTML(string=html, base_url=STATIQUE.as_uri() + "/", url_fetcher=lecteur_pdf()).write_pdf()
 
 
 def markdown_article(a, interne=True):

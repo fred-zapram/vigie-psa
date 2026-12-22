@@ -43,7 +43,10 @@ class DattoRMM(Connecteur):
               defaut=False),
         Champ("associer_par_code", gettext_lazy("Rattacher les sites par code client"), type="case", defaut=True,
               aide=gettext_lazy("Un site dont le nom ou la description contient CUAAMM-XXXX est rattaché à ce client, "
-                   "sauf s'il a été rattaché à la main.")),
+                   "sauf s'il a été rattaché à la main. L'ancien numéro du client (repris de Dolibarr…) marche aussi.")),
+        Champ("associer_par_nom", gettext_lazy("Rattacher les sites par nom"), type="case", defaut=True,
+              aide=gettext_lazy("Un site encore sans client qui porte exactement le nom d'un seul client lui est rattaché "
+                   "(majuscules, accents et SARL, SAS… ignorés).")),
     )
     secrets = (
         Secret("cle", gettext_lazy("Clé d'API (API Key)")),

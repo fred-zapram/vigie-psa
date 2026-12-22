@@ -1,0 +1,25 @@
+{% load espace parc i18n %}<section class="panneau" id="parc" data-parc>
+  <div class="panneau-tete"><h2>{% translate "Parc" %} <span class="compteur">{{ appareils|length }}</span></h2>
+    <span class="tete-actions"><a class="bouton bouton--petit bouton--discret" href="{% url 'parc_ajouter' client.pk %}">{% icone 'plus' 15 %} {% translate "Ajouter" %}</a>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'parc_client' client.pk %}">{% translate "Gérer le parc" %}</a></span></div>
+  {% if appareils %}
+  <div class="infra-filtres filtre-puces" role="group" aria-label="{% translate 'Filtrer les appareils' %}">
+    <button type="button" class="filtre-puce" aria-pressed="true" data-parc-filtre="">{% translate "Tous" %} <span class="n">{{ appareils|length }}</span></button>
+    <button type="button" class="filtre-puce" aria-pressed="false" data-parc-filtre="oui">{% translate "Supervisés" %} <span class="n">{{ nb_supervises }}</span></button>
+    <button type="button" class="filtre-puce" aria-pressed="false" data-parc-filtre="non">{% translate "Non supervisés" %} <span class="n">{{ nb_non_supervises }}</span></button>
+  </div>
+  {% if non_couverts or sans_contact %}<div class="infra-alertes">
+    {% if non_couverts %}<a class="pastille pastille--attention" href="{% url 'parc_client' client.pk %}">{% blocktranslate %}{{ non_couverts }} hors de tout contrat{% endblocktranslate %}</a>{% endif %}
+    {% if sans_contact %}<a class="pastille pastille--neutre" href="{% url 'parc_client' client.pk %}?vue=a_relier">{% blocktranslate count n=sans_contact %}{{ n }} utilisateur à relier{% plural %}{{ n }} utilisateurs à relier{% endblocktranslate %}</a>{% endif %}
+  </div>{% endif %}
+  <div class="tableau-cadre infra-parc"><table class="tableau">
+    <thead><tr><th>{% translate "Appareil" %}</th><th>{% translate "Utilisateur" %}</th><th>{% translate "Supervision" %}</th><th class="masque-mobile">{% translate "Contrat" %}</th></tr></thead>
+    <tbody>{% for a in appareils %}<tr data-supervise="{% if a.supervise %}oui{% else %}non{% endif %}">
+      <td><a class="lien-ligne" href="{% url 'parc_appareil' client.pk a.pk %}">{{ a }}</a><div class="sous-ligne">{{ a.get_type_display }}{% if a.modele %} · {{ a.modele }}{% endif %}</div></td>
+      <td>{% if a.contact %}{{ a.contact }}{% else %}{{ a.utilisateur|default:a.utilisateur_email|default:"—" }}{% endif %}</td>
+      <td>{% if a.supervise %}{{ a.libelles_sources|join:", " }}{% if a.silencieux %}<div class="sous-ligne"><span class="pastille pastille--attention">{% blocktranslate with d=a.dernier_contact|relatif %}vu {{ d }}{% endblocktranslate %}</span></div>{% endif %}{% else %}<span class="discret">{% translate "Aucune" %}</span>{% endif %}</td>
+      <td class="masque-mobile">{% if a.contrat %}{{ a.contrat.intitule|default:a.contrat.get_type_display }}{% else %}<span class="discret">—</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="vide">{% translate "Aucun appareil. Ils arrivent des outils de gestion des appareils reliés au client, ou s'ajoutent à la main." %}</div>{% endif %}
+</section>

@@ -49,13 +49,13 @@ et ceux qui sont hors ligne.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Clé d'API | `INTEGRATION_UNIFI_CLE` | non | Facultatif : les clés se saisissent dans « Clés API UniFi ». Ici, une ou plusieurs clés séparées par des espaces, des virgules ou des retours à la ligne, ajoutées à celles de l'écran. |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

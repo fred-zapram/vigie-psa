@@ -1,0 +1,21 @@
+{% load espace parc i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Fiche" %}</h2></div>
+  <div class="panneau-corps"><dl class="donnees">
+    <dt>{% translate "Code client" %}</dt><dd><span class="code-client">{{ client.code_client }}</span>{% if client.reference_externe %} <span class="discret petit" title="{% translate 'Ancien numéro client' %}">· {% blocktranslate with reference_externe=client.reference_externe %}ex {{ reference_externe }}{% endblocktranslate %}</span>{% endif %}</dd>
+    <dt>{% translate "Type de client" %}</dt><dd>{% if client.categorie %}{{ client.get_categorie_display }}{% else %}<a href="{% url 'client_modifier' client.pk %}" class="discret">{% translate "À préciser" %}</a>{% endif %}</dd>
+    {% if not client.est_particulier %}
+    <dt>{% translate "SIREN" %}</dt><dd class="chiffre">{{ client.siren|default:"—" }}</dd>
+    <dt>{% translate "D-U-N-S" %}</dt><dd class="chiffre">{{ client.duns|default:"—" }}</dd>
+    <dt>{% translate "Effectif" %}</dt><dd>{{ client.effectif|default:"—" }}</dd>
+    <dt>{% translate "Domaines mail" %}</dt><dd>{% for d in client.domaines_mail.all %}{{ d.domaine }}{% if not forloop.last %}, {% endif %}{% empty %}<a href="{% url 'client_modifier' client.pk %}" class="discret" title="{% translate 'Pour reconnaître ses collaborateurs sur le portail support' %}">{% translate "À renseigner" %}</a>{% endfor %}</dd>
+    {% endif %}
+    {% if client.compte_apple or not client.est_particulier %}
+    <dt>{% translate "Compte Apple (SAP)" %}</dt><dd class="chiffre">{{ client.compte_apple|default:"—" }}</dd>
+    {% endif %}
+    <dt>{% translate "Source" %}</dt><dd>{{ client.get_source_display|default:"—" }}{% if client.apporteur %} · {{ client.apporteur }}{% endif %}</dd>
+    <dt>{% translate "Commercial" %}</dt><dd>{% if client.responsable %}{{ client.responsable|personne }}{% else %}<span class="discret">{% translate "À choisir" %}</span>{% endif %}</dd>
+    <dt>{% translate "Créée le" %}</dt><dd>{{ client.cree_le|date:"DATE_FORMAT" }}</dd>
+  </dl>
+  {% if client.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ client.notes }}</p>{% endif %}
+  </div>
+</section>

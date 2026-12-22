@@ -64,7 +64,7 @@ class JamfTests(TestCase):
         mac = AppareilJamf.objects.get(uid="c-10")
         self.assertEqual((mac.nom, mac.systeme, mac.site.client), ("MacBook de Sophie", "macOS 15.1", self.c))
         self.assertEqual(AppareilJamf.objects.get(uid="m-20").type, "mobile")
-        r = self.client.get(f"/clients/{self.c.pk}/")
+        r = self.client.get(f"/clients/{self.c.pk}/infrastructure/")
         self.assertContains(r, "MacBook de Sophie")
         self.assertNotContains(r, "iPhone de Marc")
 
@@ -76,7 +76,7 @@ class JamfTests(TestCase):
         self.synchroniser()
         s2.refresh_from_db()
         self.assertEqual(s2.client, self.c)
-        self.assertContains(self.client.get(f"/clients/{self.c.pk}/"), "iPhone de Marc")
+        self.assertContains(self.client.get(f"/clients/{self.c.pk}/infrastructure/"), "iPhone de Marc")
         self.assertContains(self.client.get("/integrations/jamf/"), "Sans code")
 
     def test_appareil_disparu_retire(self):

@@ -114,11 +114,11 @@ class InfomaniakTests(TestCase):
         self.assertContains(self.client.get("/integrations/infomaniak/?vue=a_rattacher"), "exemple.fr")
         self.assertNotContains(self.client.get("/integrations/infomaniak/?vue=a_rattacher"), "duval.fr")
         self.assertContains(self.client.get("/integrations/infomaniak/comptes/"), "2 produits")
-        fiche = self.client.get(f"/clients/{self.c.pk}/")
+        fiche = self.client.get(f"/clients/{self.c.pk}/infrastructure/")
         self.assertContains(fiche, "Infomaniak")
         self.assertContains(fiche, "duval.fr")
         autre = Client.objects.create(nom="Autre", statut="client")
-        self.assertNotContains(self.client.get(f"/clients/{autre.pk}/"), "Infomaniak")
+        self.assertNotContains(self.client.get(f"/clients/{autre.pk}/infrastructure/"), "Infomaniak")
 
     def test_desactive_ecrans_fermes(self):
         from droits.models import GroupeAuthentik

@@ -64,7 +64,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Failles connues dans les dépendances (pip-audit)
-        run: pip install pip-audit && pip-audit -r requirements.txt --strict
+        # Exception temporaire : CVE-2026-137940 (Pillow 13.0.0, module ImageMath, inutilisé ici), sans version
+        # corrigée au 22/12/2026. À retirer dès que Pillow publie le correctif.
+        run: pip install pip-audit && pip-audit -r requirements.txt --strict --ignore-vuln CVE-2026-137940
 
   image:
     name: Construction de l'image

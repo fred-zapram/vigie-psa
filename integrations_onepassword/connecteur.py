@@ -29,7 +29,7 @@ class OnePassword(Connecteur):
     aide = gettext_lazy(
         "Dans 1Password (compte administrateur) : Developer › Service accounts › New service account. "
         "Cochez « Can create vaults » et donnez la lecture des coffres clients existants : ces droits ne se "
-        "changent plus ensuite. Le jeton (ops_…) va dans le coffre puis dans les secrets du serveur, jamais ici. "
+        "changent plus ensuite. Le jeton (ops_…) se colle dans « Clés et secrets », sur cette page. "
         "L'identifiant du groupe des techniciens se lit avec « op group get \"Techniciens\" » "
         "ou dans l'adresse de la page du groupe sur 1password.com.")
     module = "documentation"

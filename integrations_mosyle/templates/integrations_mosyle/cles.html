@@ -1,0 +1,56 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Mosyle · clés API des clients" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">{% if request.user.is_superuser %}<a href="{% url 'integration' 'mosyle' %}">Mosyle</a>{% else %}Mosyle{% endif %}</div><h1>{% translate "Clés API des clients" %}</h1>
+    <div class="sous">{% blocktranslate %}Chaque client a son compte Mosyle ; sa clé est l'élément « {{ titre_element }} » de son coffre 1Password. Aucune valeur n'est affichée ni gardée ici.{% endblocktranslate %}{% if derniere %} {% blocktranslate with quand=derniere.fin|relatif %}Coffres relus {{ quand }}.{% endblocktranslate %}{% endif %}</div></div>
+  <div class="boutons">
+    <form method="post" action="{% url 'mosyle_cles_relire' %}" style="margin:0">{% csrf_token %}<input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+      <button class="bouton bouton--principal"{% if not actif or not onepassword or lecture %} disabled{% endif %}>{% icone 'actualiser' 16 %} {% if lecture %}{% translate "Lecture en cours…" %}{% else %}{% translate "Relire les coffres" %}{% endif %}</button></form>
+  </div>
+</div>
+{% if not onepassword %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %}<span>{% translate "1Password n'est pas branché au PSA : les clés des clients ne peuvent pas être lues. Dans l'intégration 1Password, cochez « Lire les secrets par le compte de service »." %}</span></div>
+{% elif not actif %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %}<span>{% translate "L'intégration Mosyle est désactivée : activez-la pour relire les coffres." %}</span></div>{% endif %}
+{% if derniere.statut == 'erreur' and onepassword %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %}<span>{{ derniere.message }}</span></div>{% endif %}
+
+<form class="filtres" method="get">
+  {% with reste="&q="|add:q %}{% include "espace/_onglets.html" with param="vue" actif=vue %}{% endwith %}
+  <input type="hidden" name="vue" value="{{ vue }}">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nom ou code client…' %}" aria-label="{% translate 'Filtrer les clients' %}">
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau mosyle-cles">
+    <thead><tr><th>{% translate "Client" %}</th><th>{% translate "Clé dans 1Password" %}</th><th>{% translate "État" %}</th><th class="nombre">{% translate "Appareils" %}</th><th><span class="visuel-masque">{% translate "Actions" %}</span></th></tr></thead>
+    <tbody>
+    {% for l in page %}
+      <tr>
+        <td class="mosyle-cles-client"><a class="lien-ligne" href="{% url 'client' l.client.pk %}">{{ l.client.nom }}</a>
+          <div class="sous-ligne"><span class="code-client">{{ l.client.code_client }}</span></div></td>
+        <td class="mosyle-cles-chemin">{% if l.famille == 'societe' %}<span class="discret">{% blocktranslate with etiquette=l.lien.etiquette_effective %}Appareils étiquetés « {{ etiquette }} » dans le compte de la société{% endblocktranslate %}</span>
+          {% else %}<b>{{ l.element }}</b><div class="sous-ligne">{% blocktranslate with coffre=l.coffre %}coffre {{ coffre }}{% endblocktranslate %}</div>{% endif %}</td>
+        <td class="mosyle-cles-etat"><span class="pastille pastille--{{ l.ton }}">{{ l.etat }}</span>
+          {% if l.famille != 'societe' and l.cle %}<div class="sous-ligne">{% if l.cle.manquants %}{% blocktranslate with champs=l.cle.libelles_manquants %}Il manque : {{ champs }}{% endblocktranslate %}{% elif l.cle.precision %}{{ l.cle.precision }}{% elif l.cle.test == 'erreur' %}{{ l.cle.test_message }}{% elif l.cle.teste_le %}{% blocktranslate with quand=l.cle.teste_le|relatif %}testée {{ quand }}{% endblocktranslate %}{% else %}{% blocktranslate with quand=l.cle.lue_le|relatif %}vérifiée {{ quand }}{% endblocktranslate %}{% endif %}</div>{% endif %}</td>
+        <td class="nombre mosyle-cles-nb" data-titre="{% translate 'Appareils' %}">{% if l.lien %}<a href="{% url 'client_infrastructure' l.client.pk %}#appareils" aria-label="{% blocktranslate count n=l.client.nb_mosyle with nom=l.client.nom %}{{ n }} appareil de {{ nom }}{% plural %}{{ n }} appareils de {{ nom }}{% endblocktranslate %}">{{ l.client.nb_mosyle }}</a>{% else %}<span class="discret">{% translate "non relié" %}</span>{% endif %}</td>
+        <td class="mosyle-cles-actions">{% if l.famille != 'societe' and actif and onepassword %}
+          {% if l.cle.test == 'ok' and l.prete and not l.lien %}<form method="post" action="{% url 'mosyle_cle_relier' l.client.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ request.get_full_path }}"><button class="bouton bouton--petit bouton--principal" aria-label="{% blocktranslate with nom=l.client.nom %}Relier {{ nom }} à son compte Mosyle{% endblocktranslate %}">{% translate "Relier" %}</button></form>{% endif %}
+          <form method="post" action="{% url 'mosyle_cle_tester' l.client.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ request.get_full_path }}"><button class="bouton bouton--petit" aria-label="{% blocktranslate with nom=l.client.nom %}Relire et tester la clé de {{ nom }}{% endblocktranslate %}">{% if l.prete %}{% translate "Tester" %}{% else %}{% translate "Vérifier" %}{% endif %}</button></form>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="vide">{% if q %}{% blocktranslate %}Aucun client ne correspond à « {{ q }} ».{% endblocktranslate %}{% else %}{% translate "Aucun client dans cette vue." %}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&q="|add:q|add:"&vue="|add:vue %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+<details class="panneau mosyle-aide"{% if not derniere %} open{% endif %}>
+  <summary>{% translate "Comment ranger une clé dans 1Password" %}</summary>
+  <div class="panneau-corps">
+    <p>{% blocktranslate %}Dans le coffre du client, créez un élément « Identifiant API » intitulé <b>{{ titre_element }}</b>. Ses champs ne se renomment pas, et ce n'est pas nécessaire :{% endblocktranslate %}</p>
+    <dl class="donnees">
+      <dt>{% translate "Nom d'utilisateur (username)" %}</dt><dd>{% translate "l'e-mail de l'administrateur Mosyle réservé au PSA, créé dans le compte de ce client" %}</dd>
+      <dt>{% translate "Identifiant masqué (credential)" %}</dt><dd>{% translate "le jeton d'accès (accessToken) de ce même compte" %}</dd>
+      <dt>{% translate "« mot de passe »" %}</dt><dd>{% translate "à ajouter : « Ajouter un champ », type Mot de passe, avec le mot de passe de cet administrateur" %}</dd>
+    </dl>
+  </div>
+</details>
+{% endblock %}

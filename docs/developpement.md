@@ -61,8 +61,9 @@ Un test ne dépend jamais d'une vraie adresse, d'un vrai nom ou d'un vrai client
 - Français partout : code, interface, commentaires, messages de commit.
 - Un réglage qui change d'une installation à l'autre devient une variable d'environnement à valeur
   neutre, documentée dans `.env.exemple` et [docs/configuration.md](configuration.md).
-- Un secret n'est jamais en base, à l'écran ni dans un journal : variable d'environnement, fichier
-  (`psa-secrets`, `PSA_SECRETS_DOSSIER`, `NOM_FILE`) ou 1Password.
+- Un secret n'est jamais en clair en base, réaffiché à l'écran ni écrit dans un journal : saisi dans un champ
+  masqué et chiffré (`integrations/chiffrement.py`), variable d'environnement, fichier (`psa-secrets`,
+  `PSA_SECRETS_DOSSIER`, `NOM_FILE`) ou 1Password.
 - Nouvel écran : étendre `espace/base.html`, réutiliser les classes de `crm.css` et les balises de
   `espace/templatetags/espace.py`.
 - Nouveau module de la barre latérale : une ligne dans `droits/modules.py`.

@@ -13,13 +13,14 @@
   </div>
   <div class="boutons">
     {% if client.siren %}<form method="post" action="{% url 'client_actualiser' client.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" title="{% translate "Secteur, effectif et siège depuis l'annuaire officiel des entreprises" %}">{% icone 'actualiser' 16 %} {% translate "Mettre à jour" %}</button></form>{% endif %}
-    {% if 'documentation' in modules %}<a class="bouton" href="{% url 'doc_edition' client.pk %}">{% icone 'documentation' 16 %} {% translate "Documentation" %}</a>{% endif %}
     <a class="bouton" href="{% url 'client_modifier' client.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>
     {% if 'commercial' in modules %}<a class="bouton bouton--principal" href="{% url 'affaire_nouvelle' %}?client={{ client.pk }}">{% icone 'plus' 17 %} {% translate "Affaire" %}</a>{% endif %}
   </div>
 </div>
-<nav class="onglets fiche-onglets" aria-label="{% translate 'Sections de la fiche' %}">
+<div class="fiche-barre"><nav class="onglets fiche-onglets" aria-label="{% translate 'Sections de la fiche' %}">
   <a href="{% url 'client' client.pk %}"{% if onglet == "ensemble" %} aria-current="true"{% endif %}>{% translate "Vue d'ensemble" %}</a>
-  <a href="{% url 'client_contacts' client.pk %}"{% if onglet == "contacts" %} aria-current="true"{% endif %}>{% icone 'contacts' 15 %} {% translate "Contacts" %} <span class="n">{{ nb_contacts }}</span></a>
+  <a href="{% url 'client_commercial' client.pk %}"{% if onglet == "commercial" %} aria-current="true"{% endif %}>{% translate "Commercial" %}</a>
+  <a href="{% url 'client_contacts' client.pk %}"{% if onglet == "contacts" %} aria-current="true"{% endif %}>{% translate "Contacts" %} <span class="n">{{ client.contacts.count }}</span></a>
+  <a href="{% url 'client_infrastructure' client.pk %}"{% if onglet == "infrastructure" %} aria-current="true"{% endif %}>{% translate "Infrastructure" %} <span class="n">{{ client.parc_actif.count }}</span></a>
 </nav>
-
+{% if colonnes %}<button type="button" class="bouton bouton--petit bouton--discret" data-blocs-organiser aria-pressed="false">{% icone 'colonne' 15 %} {% translate "Organiser" %}</button>{% endif %}</div>

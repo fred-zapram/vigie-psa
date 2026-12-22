@@ -7,7 +7,7 @@
   <h1>{% blocktranslate with numero=bc.numero %}Modifier le bon de commande {{ numero }}{% endblocktranslate %}</h1>
   <div class="sous"><span>{{ bc.client }}</span></div>
 </div></div>
-<form method="post" class="panneau" novalidate style="max-width:1180px">{% csrf_token %}
+<form method="post" class="panneau" novalidate>{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-left:0;padding-right:0">
     <h2 style="padding:0 22px">{% translate "Lignes" %}</h2>
@@ -20,9 +20,9 @@
       <tbody>{% for f in lignes %}
         <tr>
           <td style="min-width:220px">{{ f.id }}{{ f.libelle }}{% for e in f.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
-            <div class="sous-champs" style="grid-template-columns:minmax(0,1fr)"><label class="petit discret">{% blocktranslate with article=f.article %}Article du catalogue {{ article }}{% endblocktranslate %}</label>
+            {{ f.description }}<div class="sous-champs" style="grid-template-columns:minmax(0,1fr)">{{ f.article }}
             <label class="petit">{% blocktranslate with recurrent=f.recurrent %}{{ recurrent }} Mensuel{% endblocktranslate %}</label></div></td>
-          <td>{{ f.quantite }}</td>
+          <td>{{ f.quantite }}{% for e in f.quantite.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
           <td>{{ f.quantite_realisee }}{% for e in f.quantite_realisee.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
           <td>{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
           <td>{{ f.remise }}</td>

@@ -24,7 +24,7 @@ SCRIPT = Path(__file__).parent / "scripts" / "Synchroniser-AnnuaireZapram.ps1"
 
 
 def _retour(client):
-    return redirect(f"/clients/{client.pk}/{ANCRE}")
+    return redirect(f"/clients/{client.pk}/infrastructure/{ANCRE}")
 
 
 def _synchroniser(request, source):

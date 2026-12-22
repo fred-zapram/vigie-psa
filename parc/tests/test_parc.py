@@ -115,6 +115,17 @@ class ConsolidationTests(Base):
         self.assertEqual(Appareil.objects.count(), 1)
         self.assertEqual(SourceAppareil.objects.count(), 2)
 
+    def test_datto_deux_appareils_du_meme_nom(self):
+        releves = [releve("mosyle", "U1", self.client_a, "C02X", "MacBook Pro"),
+                   releve("datto", "D1", self.client_a, "", "MacBook Pro"),
+                   releve("datto", "D2", self.client_a, "", "MacBook Pro")]
+        self.consolider(releves[:1])
+        self.consolider(releves)
+        self.assertEqual(Appareil.objects.count(), 2)
+        self.consolider([])
+        self.consolider(releves)
+        self.assertEqual(Appareil.objects.filter(retire_le__isnull=True).count(), 2)
+
     def test_retire_quand_plus_remonte_mais_pas_les_saisis_a_la_main(self):
         Appareil.objects.create(client=self.client_a, nom="Imprimante accueil", type="imprimante", saisi_a_la_main=True)
         self.consolider([releve("mosyle", "U1", self.client_a, "C02X", "Mac")])
@@ -255,9 +266,10 @@ class EcransTests(Base):
         self.assertContains(r, "Mac de Léa")
         self.assertContains(r, "hors de tout contrat")
         self.assertContains(r, "Créer le contact")
-        r = self.client.get(f"/clients/{self.client_a.pk}/")
+        r = self.client.get(f"/clients/{self.client_a.pk}/infrastructure/")
         self.assertContains(r, 'id="parc"')
         self.assertContains(r, "1 hors de tout contrat")
+        r = self.client.get(f"/clients/{self.client_a.pk}/commercial/")
         self.assertContains(r, "MSP</a> · 0 utilisateur")
         r = self.client.get("/contrats/")
         self.assertContains(r, "0 util. · 0 app.")

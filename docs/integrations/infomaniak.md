@@ -7,7 +7,8 @@ fiche de chaque client. Lecture seule.
 
 1. Dans le Manager Infomaniak : menu du profil › *Développeur › Jetons API*. Créez un jeton ; les
    droits de lecture suffisent. Copiez-le dans le coffre.
-2. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_INFOMANIAK_JETON`, puis redémarrez.
+2. *Réglages › Intégrations › Infomaniak*, panneau « Clés et secrets » :
+   collez le jeton, puis enregistrez.
 3. *Réglages › Intégrations › Infomaniak* : **Tester la connexion** (« Connecté à Infomaniak » et le
    nombre de produits visibles), puis activez.
 4. Lancez **Produits**.
@@ -44,13 +45,13 @@ vérifiez-le à la première synchronisation.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton d'API | `INTEGRATION_INFOMANIAK_JETON` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

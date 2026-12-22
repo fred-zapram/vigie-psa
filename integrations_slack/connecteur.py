@@ -36,7 +36,7 @@ class Slack(Connecteur):
     site = "https://slack.com"
     aide = (gettext_lazy("Sur api.slack.com/apps : créez une application dans votre espace Slack, donnez-lui le droit de bot "
             "chat:write, installez-la, puis invitez-la dans le canal (/invite @nom-de-l-application). Le jeton de "
-            "bot (xoxb-…) va dans le coffre puis dans les secrets du serveur, jamais ici. Les messages donnent la référence, le "
+            "bot (xoxb-…) se colle dans « Clés et secrets », sur cette page. Les messages donnent la référence, le "
             "sujet et le client du ticket, pas le texte de la demande."))
     champs = (
         Champ("canal", gettext_lazy("Canal"), obligatoire=True,

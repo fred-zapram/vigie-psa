@@ -25,13 +25,14 @@
   </div>
 </div>
 {% signature_devis prop %}
+{% if prop.statut == 'refusee' and prop.motif_refus %}<div class="bandeau bandeau--attention">{% icone 'perdue' 20 %} {% blocktranslate with motif=prop.motif_refus %}Devis refusé : {{ motif }}{% endblocktranslate %}</div>{% endif %}
 {% if prop.statut == 'acceptee' %}{% include "commandes/_bandeau_devis.html" %}{% endif %}
-<section class="panneau" style="max-width:920px">
+<section class="panneau">
   <div class="tableau-cadre">
   <table class="tableau">
     <thead><tr><th>{% translate "Prestation" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th>{% if remises %}<th class="nombre">{% translate "Remise" %}</th>{% endif %}<th class="nombre">{% translate "Total HT" %}</th></tr></thead>
     <tbody>
-    {% for l in prop.lignes.all %}<tr><td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}</td>
+    {% for l in prop.lignes.all %}<tr><td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}{% if l.description %}<div class="precisions">{{ l.description }}</div>{% endif %}</td>
       <td class="nombre">{{ l.quantite|nombre }}</td><td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>{% if remises %}<td class="nombre">{% if l.remise %}{{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}<td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td></tr>
     {% empty %}<tr><td colspan="{% if remises %}5{% else %}4{% endif %}" class="vide">{% translate "Aucune ligne." %} <a href="{% url 'proposition_modifier' prop.pk %}">{% translate "Ajouter des prestations" %}</a></td></tr>{% endfor %}
     <tr class="total-ligne"><td colspan="{% if remises %}4{% else %}3{% endif %}">{% translate "Total ponctuel HT" %}</td><td class="nombre">{{ prop.total_ponctuel|euros:2 }}</td></tr>
@@ -42,7 +43,7 @@
   {% if prop.conditions %}<div class="panneau-corps" style="border-top:1px solid var(--trait);white-space:pre-line">{{ prop.conditions }}</div>{% endif %}
 </section>
 {% with lignes_articles=prop.lignes_articles %}{% if lignes_articles %}
-<section class="panneau" style="max-width:920px" data-aide-decision data-url-dispo="{% url 'devis_article_dispo' 0 %}">
+<section class="panneau" data-aide-decision data-url-dispo="{% url 'devis_article_dispo' 0 %}">
   <div class="panneau-tete"><h2>{% translate "Aide à la décision" %} <span class="pastille pastille--neutre">{% translate "interne" %}</span></h2></div>
   <p class="discret petit" style="margin:0;padding:0 22px 10px">{% translate "Calcul des tarifs, marges et stocks : visible par l'équipe seulement, jamais sur le PDF ni le portail." %}</p>
   <div class="tableau-cadre"><table class="tableau">

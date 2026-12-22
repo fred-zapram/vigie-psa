@@ -19,15 +19,16 @@ ne rend que le corps). Rien n'est écrit sur le disque ni dans les journaux : le
 des secrets du connecteur (secrets du serveur) ou du coffre 1Password du client, et ne servent qu'en mémoire.
 """
 import json
+import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from integrations.base import ErreurConnecteur
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
+from django.utils.translation import gettext_lazy, ngettext
 
 URL_PAR_DEFAUT = "https://businessapi.mosyle.com/v1"
 SYSTEMES = ("mac", "ios", "tvos", "visionos")
@@ -43,25 +44,41 @@ COLONNES = [
 ]
 
 
+LIBELLES = {
+    "jeton": gettext_lazy("jeton d'accès"),
+    "email": gettext_lazy("e-mail de l'administrateur"),
+    "mot_de_passe": gettext_lazy("mot de passe de l'administrateur"),
+}
+
+
 class ErreurMosyle(ErreurConnecteur):
     pass
 
 
 @dataclass(frozen=True)
 class Identifiants:
-    jeton_acces: str
+    jeton_acces: str = field(repr=False)
     email: str
-    mot_de_passe: str
+    mot_de_passe: str = field(repr=False)
     url: str = URL_PAR_DEFAUT
 
     def complets(self):
-        return bool(self.jeton_acces and self.email and self.mot_de_passe)
+        return not self.manquants()
+
+    def manquants(self):
+        """Codes des champs vides (voir LIBELLES)."""
+        return [code for code, valeur in (("jeton", self.jeton_acces), ("email", self.email),
+                                          ("mot_de_passe", self.mot_de_passe)) if not valeur]
 
 
 class ClientMosyle:
     def __init__(self, identifiants, delai=20):
         if not identifiants.complets():
-            raise ErreurMosyle(_("Identifiants Mosyle incomplets (jeton d'accès, e-mail et mot de passe)."))
+            raise ErreurMosyle(_("Identifiants Mosyle incomplets, il manque : %(champs)s.") % {
+                "champs": ", ".join(str(LIBELLES[c]) for c in identifiants.manquants())})
+        if not identifiants.jeton_acces.isascii() or re.search(r"\s", identifiants.jeton_acces):
+            raise ErreurMosyle(_("Jeton d'accès Mosyle mal recopié : il contient un espace, un retour à la ligne "
+                                 "ou un caractère accentué."))
         self.ids = identifiants
         self.racine = (identifiants.url or URL_PAR_DEFAUT).rstrip("/")
         self.manager = (urlsplit(self.racine).hostname or "").startswith("managerapi.")
@@ -85,15 +102,36 @@ class ClientMosyle:
                 brut = r.read()
                 return (json.loads(brut) if brut else None), r.headers
         except HTTPError as e:
+            detail = self._detail(e)
+            if e.code in (401, 403) and jwt:
+                raise ErreurMosyle((_("Connexion acceptée, mais Mosyle a refusé la lecture (%(code)s) : droits du rôle de "
+                                      "l'administrateur à vérifier.") % {"code": e.code}) + detail) from e
             if e.code in (401, 403):
-                raise ErreurMosyle(_("Mosyle a refusé les identifiants (jeton d'accès ou compte administrateur).")) from e
+                raise ErreurMosyle((_("Mosyle a refusé les identifiants (%(code)s) : le jeton et l'administrateur doivent "
+                                      "venir du même compte Mosyle. Après cinq refus, Mosyle bloque l'accès une dizaine "
+                                      "de minutes.") % {"code": e.code}) + detail) from e
             if e.code == 429:
                 raise ErreurMosyle(_("Mosyle limite le nombre d'appels : réessayer dans quelques minutes.")) from e
-            raise ErreurMosyle((_("Mosyle a répondu %(code)s.") % {"code": e.code})) from e
+            raise ErreurMosyle((_("Mosyle a répondu %(code)s.") % {"code": e.code}) + detail) from e
         except (URLError, TimeoutError, OSError) as e:
             raise ErreurMosyle(_("API Mosyle injoignable.")) from e
         except ValueError as e:
             raise ErreurMosyle(_("Réponse de Mosyle illisible.")) from e
+
+    def _detail(self, erreur):
+        """Ce que Mosyle dit du refus, court et sans aucun identifiant."""
+        try:
+            brut = erreur.read(4000).decode(errors="replace")
+        except Exception:  # noqa: BLE001 : le code HTTP suffit
+            return ""
+        try:
+            texte = _message_erreur(json.loads(brut))
+        except ValueError:
+            texte = re.sub(r"<[^>]+>", " ", brut)
+        for secret in (self.ids.jeton_acces, self.ids.mot_de_passe, self.ids.email):
+            texte = texte.replace(secret, "•••")
+        texte = re.sub(r"\s+", " ", texte).strip()[:160]
+        return " " + (_("Réponse de Mosyle : %(texte)s") % {"texte": texte}) if texte else ""
 
     def connexion(self):
         """Obtient le JWT (en-tête Authorization de la réponse à /login)."""
@@ -102,7 +140,9 @@ class ClientMosyle:
         reponse, entetes = self._post("login", {"email": self.ids.email, "password": self.ids.mot_de_passe})
         jwt = (entetes.get("Authorization") or "").strip()
         if not jwt:
-            raise ErreurMosyle(_message_erreur(reponse) or _("Connexion Mosyle refusée (pas de jeton en retour)."))
+            raise ErreurMosyle(_message_erreur(reponse) or _("Connexion Mosyle refusée (pas de jeton en retour) : vérifiez que "
+                                                             "l'administrateur se connecte par mot de passe seul, sans "
+                                                             "code à usage unique ni SSO."))
         self._jwt, self._jwt_expire = jwt, time.monotonic() + DUREE_JWT
         return jwt
 
@@ -193,7 +233,7 @@ def _message_erreur(reponse):
     if _erreur_element(reponse):
         return _erreur_element(reponse)
     bloc, _ = _bloc(reponse)
-    return str(bloc.get("info") or reponse.get("message") or "")
+    return str(bloc.get("info") or reponse.get("message") or reponse.get("error") or "")
 
 
 def _entier(v):

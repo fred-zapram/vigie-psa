@@ -11,11 +11,12 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 
 from clients.models import Client
 from commercial.models import Proposition
-from espace.views import ecran
+from espace.views import ecran, suivant
 from integrations.base import ErreurConnecteur
 from integrations.registre import actif
 
@@ -330,6 +331,7 @@ def contrat(request, pk):
     controle = option_active("controle_parc")
     form = ConditionsContratForm(request.POST or None, instance=conditions, controle_parc=controle)
     lignes = LignesContratFormSet(request.POST or None, instance=conditions, prefix="lignes",
+                                  form_kwargs={"utilisateur": request.user},
                                   queryset=conditions.lignes.select_related("article").prefetch_related("suspensions"))
     if request.method == "POST" and form.is_valid() and lignes.is_valid():
         with transaction.atomic():
@@ -338,16 +340,20 @@ def contrat(request, pk):
         messages.success(request, "Conditions du contrat enregistrées.")
         return redirect("facturation_contrat", pk=c.pk)
     from commandes.models import BonCommande
+    # Une commande dont toutes les lignes mensuelles sont déjà au contrat n'est plus proposée.
+    repris = set(conditions.lignes.values_list("libelle", flat=True))
     bons = [b for b in BonCommande.objects.filter(client=c.client).prefetch_related("lignes").order_by("-cree_le")
-            if any(l.recurrent for l in b.lignes.all())]
+            if any(l.recurrent and l.libelle not in repris for l in b.lignes.all())]
     return render(request, "facturation/contrat.html", {
         "c": c, "conditions": conditions, "form": form, "lignes": lignes, "controle": controle,
         "comparaison": recurrents.comparaison(conditions) if controle else [],
         "ecarts": recurrents.ecarts(conditions), "dues": conditions.periodes_a_facturer(),
         "echeance": conditions.echeance_engagement(), "limite": conditions.date_limite_resiliation(),
         "factures": c.factures_psa.select_related("client").prefetch_related("lignes"), "bons": bons,
-        "lignes_contrat": list(conditions.lignes.select_related("article").prefetch_related("suspensions")),
+        "lignes_contrat": list(conditions.lignes.select_related("article")
+                               .prefetch_related("suspensions", "revisions__par")),
         "aujourdhui": timezone.localdate(), "statuts": conditions.compte_statuts(),
+        "pauses_lignes": any(l.suspension_en_cours() for l in conditions.lignes.prefetch_related("suspensions")),
         "prochaine": conditions.prochaine_facturation()})
 
 
@@ -361,6 +367,36 @@ def _date_effet(request):
     if jour is None:
         raise ValidationError("Date d'effet invalide.")
     return jour
+
+
+def _avertir_factures(factures):
+    return _("Échéance(s) déjà préparée(s) sur cette période, non modifiée(s) : %(factures)s. "
+             "Faire un avoir si elles ont été émises.") % {
+                 "factures": ", ".join(f.numero or f.reference for f in factures)}
+
+
+@ecran
+@require_POST
+def contrat_etat(request, pk):
+    """Suspend tout le contrat (motif et date d'effet) ou le remet en service. Sans option requise."""
+    from clients.models import Contrat
+    c = get_object_or_404(Contrat, pk=pk)
+    try:
+        jour = _date_effet(request)
+        if request.POST.get("action") == "suspendre":
+            s = recurrents.suspendre_contrat(c, jour, request.POST.get("motif"), request.user)
+            messages.success(request, _("Contrat suspendu à partir du %(date)s : %(motif)s.") % {
+                "date": date_format(s.du, "SHORT_DATE_FORMAT"), "motif": s.motif})
+            factures = recurrents.deja_facture_apres(c, jour)
+            if factures:
+                messages.warning(request, _avertir_factures(factures))
+        elif request.POST.get("action") == "reprendre":
+            pause = recurrents.reprendre_contrat(c, jour)
+            messages.success(request, _("Contrat remis en service le %(date)s.") % {
+                "date": date_format(jour, "SHORT_DATE_FORMAT")} if pause else _("Suspension annulée : elle n'a pas eu lieu."))
+    except ValidationError as e:
+        messages.error(request, _erreur(e))
+    return redirect(suivant(request, reverse("contrat_modifier", args=[c.pk])))
 
 
 @ecran
@@ -402,11 +438,9 @@ def contrat_action(request, pk):
                 effet = jour + timedelta(days=1)
             noms = ", ".join(f"« {l} »" for l in faites)
             messages.success(request, f"{noms} {texte}.")
-            factures = recurrents.deja_facture_apres(conditions, effet)
+            factures = recurrents.deja_facture_apres(c, effet)
             if factures and action != "reprendre":
-                messages.warning(request, "Échéance(s) déjà préparée(s) sur cette période, non modifiée(s) : "
-                                 + ", ".join(f.numero or f.reference for f in factures)
-                                 + ". Faire un avoir si elles ont été émises.")
+                messages.warning(request, _avertir_factures(factures))
         elif action == "rouvrir":
             l = recurrents.rouvrir(conditions, ligne_cible or request.POST.get("ligne"))
             messages.success(request, f"« {l} » rouverte : elle suit de nouveau la fin du contrat.")

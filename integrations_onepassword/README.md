@@ -33,7 +33,7 @@ Il ne peut ni modifier ni supprimer un coffre qu'il n'a pas créé.
 ## 2. Ranger le jeton (jamais dans un .env)
 
 1. Coffre à secrets de l'exploitant : fichier `psa-onepassword-jeton.txt`, le jeton seul.
-2. Secrets du serveur : variable `INTEGRATION_ONEPASSWORD_JETON` (case « secret »), valeur recopiée
+2. *Réglages › Intégrations › 1Password*, « Clés et secrets » : coller le jeton. Ou secrets du serveur : variable `INTEGRATION_ONEPASSWORD_JETON` (case « secret »), valeur recopiée
    depuis ce fichier, puis redéploiement. Docker Compose : `INTEGRATION_ONEPASSWORD_JETON_FILE` peut
    pointer vers le fichier.
 

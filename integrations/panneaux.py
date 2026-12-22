@@ -8,12 +8,12 @@ from .registre import actifs
 log = logging.getLogger("integrations")
 
 
-def _panneaux(request, attribut, contexte_de, objet, nom):
+def _panneaux(request, attribut, contexte_de, objet, nom, volet=None):
     """HTML des panneaux des connecteurs actifs que ce compte peut voir, dans l'ordre du registre."""
     panneaux = []
     for c in actifs():
         gabarit = getattr(c, attribut)
-        if not gabarit:
+        if not gabarit or (volet and c.volet_client != volet):
             continue
         if not (request.user.is_superuser or c.module is None or c.module in request.modules):
             continue
@@ -29,8 +29,9 @@ def _panneaux(request, attribut, contexte_de, objet, nom):
     return panneaux
 
 
-def panneaux_client(client, request):
-    return _panneaux(request, "panneau_client", lambda c: c.contexte_client(client, request), client, "client")
+def panneaux_client(client, request, volet=None):
+    """Panneaux de la fiche client ; `volet` : seulement ceux de cet onglet (Connecteur.volet_client)."""
+    return _panneaux(request, "panneau_client", lambda c: c.contexte_client(client, request), client, "client", volet)
 
 
 def panneaux_ticket(ticket, request):

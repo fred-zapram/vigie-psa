@@ -3,9 +3,11 @@ from datetime import timedelta
 from django import forms
 from django.contrib.auth import get_user_model
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
 
-from espace.forms import Disposition, nom_utilisateur
+from espace.forms import Disposition, controler_quantite, nom_utilisateur
+from espace.recherche import rechercher
 
 from .models import BonCommande, LigneBonCommande
 from django.utils.translation import gettext as _, gettext_lazy
@@ -29,13 +31,19 @@ class BonCommandeForm(Disposition, forms.ModelForm):
 class LigneBonCommandeForm(Disposition, forms.ModelForm):
     class Meta:
         model = LigneBonCommande
-        fields = ["libelle", "quantite", "quantite_realisee", "prix_unitaire", "remise", "recurrent", "type",
+        fields = ["libelle", "description", "quantite", "quantite_realisee", "prix_unitaire", "remise", "recurrent", "type",
                   "article", "approvisionnement", "fournisseur", "reference_fournisseur",
                   "commande_fournisseur", "commande_le"]
+        widgets = {"description": forms.Textarea(attrs={
+            "class": "champ champ--precisions", "rows": 1, "data-precisions": "",
+            "placeholder": gettext_lazy("Précisions (facultatif)"), "aria-label": gettext_lazy("Précisions")})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["article"].queryset = self.fields["article"].queryset.filter(actif=True)
+        self.fields["article"].queryset = self.fields["article"].queryset.filter(
+            Q(actif=True) | Q(pk=self.instance.article_id))
+        rechercher(self, "article", "articles", placeholder=_("Article du catalogue…"))
+        self.fields["article"].widget.attrs["aria-label"] = _("Article du catalogue")
         for nom in ("quantite", "quantite_realisee", "prix_unitaire", "remise"):
             self.fields[nom].widget.attrs["class"] = "champ champ--nombre"
         self.fields["quantite_realisee"].widget.attrs["placeholder"] = _("idem")
@@ -47,6 +55,7 @@ class LigneBonCommandeForm(Disposition, forms.ModelForm):
     def clean(self):
         donnees = super().clean()
         article = donnees.get("article")
+        controler_quantite(self, donnees, "quantite", "quantite_realisee")
         if article and not donnees.get("fournisseur"):
             donnees["fournisseur"] = article.fournisseur
         if article and not donnees.get("reference_fournisseur"):

@@ -1,9 +1,9 @@
 """Classe de base des connecteurs de la marketplace des intégrations.
 
 Un connecteur décrit un logiciel tiers (Pennylane, Mosyle, Datto RMM, UniFi…) : ses réglages
-ordinaires (enregistrés en base, modifiables dans Réglages › Intégrations), ses secrets (JAMAIS en
-base : secrets du serveur (docs/secrets.md), dont la valeur de référence vit dans un
-coffre à secrets de l'exploitant), un test de connexion et des synchronisations.
+ordinaires (enregistrés en base, modifiables dans Réglages › Intégrations), ses secrets (collés dans un
+champ masqué et chiffrés en base, ou posés comme secrets du serveur : integrations/secrets.py), un test
+de connexion et des synchronisations.
 
 Contrat pour écrire un connecteur (voir integrations/README.md) :
 
@@ -19,7 +19,7 @@ Contrat pour écrire un connecteur (voir integrations/README.md) :
         description = "Devis, factures et clients synchronisés avec la comptabilité."
         module = "commercial"
         champs = (Champ("url_api", "Adresse de l'API", defaut="https://app.pennylane.com/api/external/v2"),)
-        secrets = (Secret("jeton", "Jeton d'API"),)  # variable INTEGRATION_PENNYLANE_JETON
+        secrets = (Secret("jeton", "Jeton d'API"),)  # écran, sinon INTEGRATION_PENNYLANE_JETON
         synchros = (Synchro("clients", "Clients", sens="entrant", intervalle=60),)
 
         def tester_connexion(self):
@@ -65,17 +65,18 @@ class Champ:
 
 @dataclass(frozen=True)
 class Secret:
-    """Secret lu dans une variable d'environnement, jamais en base ni à l'écran.
+    """Clé ou mot de passe : saisi dans un champ masqué (chiffré en base, jamais réaffiché), sinon lu
+    dans une variable d'environnement.
 
     Variable par défaut : INTEGRATION_<CODE CONNECTEUR>_<CODE SECRET>, ex. INTEGRATION_PENNYLANE_JETON.
-    Valeur de référence : rangée dans le coffre à secrets de l'exploitant,
-    recopiée dans les secrets du serveur (docs/secrets.md), puis redémarrage.
+    La valeur saisie à l'écran l'emporte. Valeur de référence : le coffre à secrets de l'exploitant.
     """
     code: str
     libelle: str
     aide: str = ""
     obligatoire: bool = True
     variable: str = ""  # pour forcer un autre nom de variable
+    saisie: bool = True  # False : pas de champ sur l'écran commun (le connecteur a son propre écran de clés)
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,7 @@ class Connecteur:
     urls = None            # module d'URL (ex. "integrations_pennylane.urls"), monté sous /integrations/<code>/
     menu = ()              # ((libellé, nom d'URL), …) : liens affichés sur l'écran du connecteur
     panneau_client = None  # gabarit inclus sur la fiche client quand le connecteur est actif
+    volet_client = "infrastructure"  # onglet de la fiche client : "infrastructure" ou "commercial"
     panneau_ticket = None  # gabarit inclus dans la colonne de droite de la fiche ticket
     bloc_reglages = None   # gabarit inclus dans Réglages › Intégrations › <connecteur> (contexte : bloc)
     urls_reglages = None   # module d'URL réservé aux admins, monté sous /reglages/integrations/<code>/
@@ -159,15 +161,33 @@ class Connecteur:
         return f"psa-{cls.code}-{secret.code}.txt".replace("_", "-")
 
     def secret(self, code):
-        """Valeur du secret, lue à chaque appel dans l'environnement. Lève ErreurConfiguration s'il manque."""
+        """Valeur du secret, lue à chaque appel : saisie à l'écran, sinon variable du serveur.
+
+        Lève ErreurConfiguration si un secret obligatoire manque ou ne se déchiffre plus."""
         s = next((s for s in self.secrets if s.code == code), None)
         if s is None:
             raise KeyError((_("%(code)s ne déclare pas de secret « %(code2)s »") % {"code": self.code, "code2": code}))
-        valeur = os.environ.get(self.variable_secret(s), "").strip()
+        valeur, saisi = self._valeur_secret(s)
         if not valeur and s.obligatoire:
-            raise ErreurConfiguration(
-                (_("%(libelle)s absent : variable %(variable_secret)s à déclarer dans les secrets du serveur (valeur dans %(fichier_coffre)s du coffre), puis redémarrer.") % {"libelle": s.libelle, "variable_secret": self.variable_secret(s), "fichier_coffre": self.fichier_coffre(s)}))
+            if saisi:
+                raise ErreurConfiguration(_("%(libelle)s : la valeur enregistrée ne se déchiffre plus (DJANGO_SECRET_KEY a changé). La coller à nouveau dans Réglages › Intégrations › %(nom)s.") % {"libelle": s.libelle, "nom": self.nom})
+            raise ErreurConfiguration(_("%(libelle)s absent : à coller dans Réglages › Intégrations › %(nom)s, ou à déclarer dans la variable %(variable_secret)s du serveur.") % {"libelle": s.libelle, "nom": self.nom, "variable_secret": self.variable_secret(s)})
         return valeur
+
+    def _valeur_secret(self, s):
+        """(valeur, saisie à l'écran ?) ; la valeur de l'écran l'emporte sur la variable du serveur."""
+        if s.saisie:
+            from .secrets import lire
+            valeur = lire(self, s.code)
+            if valeur is not None:
+                return valeur, True
+        return self.secret_serveur(s), False
+
+    def secret_serveur(self, s):
+        return os.environ.get(self.variable_secret(s), "").strip()
+
+    def oublier_acces(self):
+        """Appelé juste avant qu'une clé change : oublier les jetons d'accès obtenus avec l'ancienne."""
 
     def contexte_reglages(self, request):
         """Contexte du gabarit bloc_reglages (variable « bloc »)."""
@@ -175,7 +195,7 @@ class Connecteur:
 
     def secret_present(self, code):
         s = next(s for s in self.secrets if s.code == code)
-        return bool(os.environ.get(self.variable_secret(s), "").strip())
+        return bool(self._valeur_secret(s)[0])
 
     def manquants(self):
         """Libellés des réglages et secrets obligatoires absents : le connecteur ne peut pas s'activer."""

@@ -99,6 +99,18 @@ class EcransTests(TestCase):
         self.client.post(f"/projets/{p.pk}/lignes-bc/")
         self.assertEqual(p.taches.count(), len(titres))
 
+    def test_un_seul_projet_par_devis(self):
+        p = Projet.objects.create(nom="Refonte du réseau", client=self.bc.client, bon_commande=self.bc)
+        self.assertRedirects(self.client.get(f"/projets/nouveau/?bc={self.bc.pk}"), f"/projets/{p.pk}/")
+        donnees = {"nom": "Doublon", "client": self.bc.client.pk, "bon_commande": self.bc.pk}
+        r = self.client.post("/projets/nouveau/", donnees)
+        self.assertContains(r, f"Ce bon de commande a déjà son projet : {p.numero}.")
+        self.assertEqual(Projet.objects.count(), 1)
+        # Un projet annulé libère le devis.
+        p.statut = Projet.Statut.ANNULE
+        p.save()
+        self.assertEqual(self.client.get(f"/projets/nouveau/?bc={self.bc.pk}").status_code, 200)
+
     def test_bc_d_un_autre_client_refuse(self):
         autre = Client.objects.create(nom="Autre")
         r = self.client.post("/projets/nouveau/", {"nom": "X", "client": autre.pk, "bon_commande": self.bc.pk})

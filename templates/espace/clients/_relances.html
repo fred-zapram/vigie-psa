@@ -1,0 +1,7 @@
+{% load espace parc i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Relances" %} <span class="compteur">{{ actions|length }}</span></h2></div>
+  <div class="panneau-corps--plein">
+    {% for a in actions %}{% include "espace/_action.html" with contexte=1 %}{% empty %}<div class="vide">{% translate "Aucune relance prévue." %}</div>{% endfor %}
+  </div>
+  {% include "espace/_ajout_action.html" with cle="client" valeur=client.pk %}
+</section>

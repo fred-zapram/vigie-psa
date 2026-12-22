@@ -21,6 +21,10 @@ Chaque contrat (menu Contrats, lien « facturation ») reçoit des **conditions*
   échéance trimestrielle facture 3 mois, une annuelle 12 mois. Les lignes mensuelles d'un bon de
   commande se reprennent d'un clic (refusé si le devis d'origine facture déjà ses mensualités par
   son échéancier, pour éviter la double facturation).
+- **Prix verrouillés** : le prix d'une ligne enregistrée ne change ni avec le catalogue, ni par une saisie
+  distraite. Pour le réviser, ouvrir le cadenas à côté du prix ; l'ancien prix, la date et la personne restent
+  affichés sous le service.
+- **Précisions** : texte libre sous le libellé d'une ligne, repris sur la facture.
 - **Arrondis du temps** des tickets rattachés au contrat : pas (5, 10, 15 min…), minimum à
   distance, minimum sur place (60 : première heure indivisible). Sans réglage : quart d'heure
   entamé, une heure minimum sur place.
@@ -28,6 +32,21 @@ Chaque contrat (menu Contrats, lien « facturation ») reçoit des **conditions*
 Les échéances dues sont préparées et émises (brouillon ou finalisées) par la tâche planifiée
 « Mensualités » du connecteur Pennylane, ou à la main depuis l'écran du contrat. Pennylane les
 numérote, comme toutes les factures.
+
+## Suspendre un contrat
+
+Suspendre n'est pas clore : le contrat reste ouvert et reprend quand on le décide. Depuis la page du contrat,
+« Suspendre le contrat » demande une date d'effet et un motif (impayés, fermeture temporaire…). Cela marche même
+sans l'option `contrats_recurrents`.
+
+- Les jours suspendus ne sont pas facturés : une période entamée est facturée au prorata, une période entière est
+  sautée. Les échéances déjà préparées ne changent pas ; elles sont signalées, à corriger par un avoir si besoin.
+- Un contrat suspendu ne couvre plus les nouveaux tickets (forfait d'heures ou maintenance).
+- « Remettre en service » fixe la date de reprise. Reprendre avant la date d'effet annule la suspension.
+- La liste des contrats a un onglet « Suspendus ».
+
+Une seule ligne peut aussi être mise en pause dans « Services du contrat ». Pour arrêter le contrat, renseigner sa
+date de fin.
 
 ## `controle_parc`
 

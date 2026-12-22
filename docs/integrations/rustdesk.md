@@ -59,6 +59,6 @@ Le logiciel ne parle à aucun poste : il ouvre RustDesk **sur votre ordinateur**
 
 En gras : obligatoire avant d'activer.
 
-Aucun secret à poser sur le serveur.
+Aucun secret à fournir.
 
 <!-- fiche:fin -->

@@ -63,15 +63,16 @@ def bloc(classe):
                 lignes.append(f"| {nom} | {TYPES.get(champ.type, champ.type)} | {_defaut(champ, c.code)} | {_cellule(champ.aide)} |")
             lignes += ["", "En gras : obligatoire avant d'activer.", ""]
         if c.secrets:
-            lignes += ["### Secrets du serveur", "", "| Secret | Variable | Obligatoire | Précision |",
+            lignes += ["### Clés et secrets", "", "| Secret | Variable du serveur | Obligatoire | Précision |",
                        "| --- | --- | --- | --- |"]
             for s in c.secrets:
                 lignes.append(f"| {_cellule(s.libelle)} | `{classe.variable_secret(s)}` | "
                               f"{'oui' if s.obligatoire else 'non'} | {_cellule(s.aide)} |")
-            lignes += ["", "Un secret ne se saisit jamais à l'écran : voir "
-                       "[Poser un secret](README.md#poser-un-secret).", ""]
+            lignes += ["", ("À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir "
+                            if any(s.saisie for s in c.secrets) else "À poser sur le serveur : voir ")
+                       + "[Poser un secret](README.md#poser-un-secret).", ""]
         else:
-            lignes += ["Aucun secret à poser sur le serveur.", ""]
+            lignes += ["Aucun secret à fournir.", ""]
         if c.synchros:
             lignes += ["### Synchronisations", "", "| Synchronisation | Sens | Fréquence | Ce qu'elle fait |",
                        "| --- | --- | --- | --- |"]

@@ -82,14 +82,15 @@ def _nouvelle_facture(echeancier, genre, suffixe, lignes, utilisateur=None, clie
     facture = Facture.objects.create(
         echeancier=echeancier, client=client, genre=genre, reference=f"{base}-{suffixe}",
         cree_par=utilisateur if (utilisateur and utilisateur.is_authenticated) else None, **champs)
-    for i, (libelle, quantite, prix, unite, taux) in enumerate(lignes):
+    for i, (libelle, quantite, prix, unite, taux, *precisions) in enumerate(lignes):
         LigneFacture.objects.create(facture=facture, libelle=libelle[:250], quantite=quantite, prix_unitaire=prix,
-                                    unite=unite or "", taux_tva=taux, ordre=i)
+                                    unite=unite or "", taux_tva=taux, ordre=i,
+                                    description=precisions[0] if precisions else "")
     return facture
 
 
 def _ligne_devis(echeancier, l, suffixe_libelle=""):
-    """Ligne du devis → (libellé, quantité, prix unitaire net HT, unité, taux)."""
+    """Ligne du devis → (libellé, quantité, prix unitaire net HT, unité, taux, précisions)."""
     quantite = getattr(l, "quantite_facturable", l.quantite) or Decimal("1")
     total = getattr(l, "total_facturable", l.total)
     brut = arrondi(quantite * l.prix_unitaire)
@@ -99,7 +100,7 @@ def _ligne_devis(echeancier, l, suffixe_libelle=""):
     if remise:
         libelle += _(" (remise %(taux)s %%)") % {"taux": nombre(remise, grouper=False)}
     unite = l.prestation.get_unite_display() if getattr(l, "prestation", None) else ("mois" if l.recurrent else "")
-    return (libelle + suffixe_libelle, quantite, prix, unite, echeancier.taux_tva)
+    return (libelle + suffixe_libelle, quantite, prix, unite, echeancier.taux_tva, l.description)
 
 
 # --- Acompte, solde, totale --------------------------------------------------------------------
@@ -219,7 +220,7 @@ def preparer_avoir(facture, utilisateur=None):
                               "Une facture pas encore émise s'annule simplement."))
     if facture.avoirs.exclude(statut=Facture.Statut.ANNULEE).exists():
         raise ValidationError(_("Cette facture a déjà un avoir."))
-    lignes = [(l.libelle, l.quantite, -l.prix_unitaire, l.unite, l.taux_tva) for l in facture.lignes.all()]
+    lignes = [(l.libelle, l.quantite, -l.prix_unitaire, l.unite, l.taux_tva, l.description) for l in facture.lignes.all()]
     if facture.genre == Facture.Genre.TICKETS:
         from .tickets import liberer
         liberer(facture)  # le temps annulé redevient à facturer (facture corrigée à refaire)

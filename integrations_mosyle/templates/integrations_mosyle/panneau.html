@@ -30,8 +30,8 @@
           <input class="champ" type="text" name="etiquette" id="{{ form.etiquette.id_for_label }}" value="{{ form.etiquette.value|default:'' }}" placeholder="{{ client.code_client }}" maxlength="100">
           <p class="petit discret" style="margin:4px 0 0">{% translate "Tag porté par ses appareils dans Mosyle. Vide : le code client." %}</p></div>
         <div class="zone mosyle-si-dedie"><label for="{{ form.element_1password.id_for_label }}">{% translate "Élément 1Password" %}</label>
-          <input class="champ" type="text" name="element_1password" id="{{ form.element_1password.id_for_label }}" value="{{ form.element_1password.value|default:'' }}" maxlength="100">
-          <p class="petit discret" style="margin:4px 0 0">{% translate "Élément de son coffre 1Password avec les champs accessToken, username et password." %}</p></div>
+          <input class="champ" type="text" name="element_1password" id="{{ form.element_1password.id_for_label }}" value="{{ form.element_1password.value|default:'' }}" placeholder="API - Mosyle - {{ client.nom }}" maxlength="100">
+          <p class="petit discret" style="margin:4px 0 0">{% translate "Titre de l'élément dans son coffre 1Password. Vide : « API - Mosyle - Nom du client »." %} <a href="{% url 'mosyle_cles' %}?q={{ client.code_client|urlencode }}">{% translate "Voir l'état de sa clé" %}</a></p></div>
         <div class="boutons" style="justify-content:flex-start">
           <button class="bouton bouton--petit bouton--principal">{% if lien %}{% translate "Enregistrer et synchroniser" %}{% else %}{% translate "Relier et synchroniser" %}{% endif %}</button>
           {% if lien %}<button class="bouton bouton--petit bouton--discret" name="retirer" value="1">{% translate "Retirer le lien" %}</button>{% endif %}

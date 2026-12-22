@@ -64,6 +64,9 @@ class ClientIngram:
         empreinte = uuid.uuid5(uuid.NAMESPACE_URL, f"{self.c.secret('client_id')}|{self.bac_a_sable}").hex
         return f"integrations_ingram:jeton:{empreinte}"
 
+    def oublier_jeton(self):
+        cache.delete(self._cle_cache())
+
     def jeton(self, renouveler=False):
         cle = self._cle_cache()
         if not renouveler and (j := cache.get(cle)):

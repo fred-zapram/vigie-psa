@@ -1,0 +1,7 @@
+{% load espace parc i18n %}<section class="panneau note-privee" id="note-privee">
+  <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Note privée" %}</h2><span class="petit discret">{% translate "jamais reprise dans la Documentation permanente" %}</span></div>
+  <form class="panneau-corps pas-imprimer" method="post" action="{% url 'client_note_privee' client.pk %}">{% csrf_token %}
+    {{ note_privee_form.note_privee }}
+    <div class="note-privee-pied"><button class="bouton bouton--petit">{% translate "Enregistrer la note" %}</button></div>
+  </form>
+</section>

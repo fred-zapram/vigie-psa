@@ -16,7 +16,8 @@ approuve pour son locataire Microsoft 365.
    `DeviceManagementManagedDevices.Read.All`. Rien d'autre.
 3. *Certificats et secrets › Nouveau secret client*. Copiez sa valeur dans le coffre et notez son
    échéance.
-4. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_INTUNE_SECRET`, puis redémarrez.
+4. *Réglages › Intégrations › Microsoft Intune*, panneau « Clés et secrets » :
+   collez la valeur du secret client, puis enregistrez.
 5. *Réglages › Intégrations › Microsoft Intune* : collez l'« ID d'application (client) ».
    Enregistrez et activez.
 6. Écran *Locataires*, pour chaque client : ajoutez l'ID de son locataire, puis envoyez le **lien de
@@ -49,13 +50,13 @@ toutes les lectures s'arrêtent le même jour.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Secret client de l'application | `INTEGRATION_INTUNE_SECRET` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

@@ -239,7 +239,7 @@ class Ecrans(BaseFinance):
         self.assertContains(self.client.get(reverse("proposition", args=[prop.pk])), "impayée en retard")
 
     def test_mandat_sur_la_fiche_client(self):
-        fiche = self.client.get(reverse("client", args=[self.pro.pk]))
+        fiche = self.client.get(reverse("client_commercial", args=[self.pro.pk]))
         self.assertContains(fiche, "Demander un mandat")
         reponse = self.client.post(reverse("pennylane_demander_mandat", args=[self.pro.pk]),
                                    {"suivant": f"/clients/{self.pro.pk}/"}, follow=True)

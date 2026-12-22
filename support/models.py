@@ -533,10 +533,13 @@ class PieceJointe(models.Model):
 
 
 def forfait_actif(client, jour=None):
-    """Forfait d'heures prépayé en cours de validité qui a encore du solde, le plus ancien d'abord."""
+    """Forfait d'heures prépayé en cours de validité (ni échu ni suspendu) qui a encore du solde, le plus
+    ancien d'abord."""
+    from facturation.models import SuspensionContrat
     jour = jour or timezone.localdate()
     forfaits = (Contrat.objects.filter(client=client, type=Contrat.Type.HEURES, debut__lte=jour)
-                .filter(Q(fin__isnull=True) | Q(fin__gte=jour)).order_by("debut", "id"))
+                .filter(Q(fin__isnull=True) | Q(fin__gte=jour))
+                .exclude(pk__in=SuspensionContrat.contrats_suspendus(jour)).order_by("debut", "id"))
     for f in forfaits:
         if solde_forfait_minutes(f) > 0:
             return f
@@ -545,10 +548,13 @@ def forfait_actif(client, jour=None):
 
 def contrat_de_support(client, jour=None):
     """Contrat en cours qui couvre le support du client : maintenance, sinon forfait d'heures qui a du solde,
-    sinon régie. Les forfaits de prestation (projets) ne sont jamais choisis d'office."""
+    sinon régie. Les forfaits de prestation (projets) ne sont jamais choisis d'office, un contrat suspendu
+    non plus."""
+    from facturation.models import SuspensionContrat
     jour = jour or timezone.localdate()
     en_cours = (Contrat.objects.filter(client=client, debut__lte=jour)
-                .filter(Q(fin__isnull=True) | Q(fin__gte=jour)).order_by("debut", "id"))
+                .filter(Q(fin__isnull=True) | Q(fin__gte=jour))
+                .exclude(pk__in=SuspensionContrat.contrats_suspendus(jour)).order_by("debut", "id"))
     par_type = {}
     for c in en_cours:
         par_type.setdefault(c.type, []).append(c)

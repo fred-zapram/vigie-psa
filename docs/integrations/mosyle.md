@@ -9,7 +9,10 @@ modèle, numéro de série, système, utilisateur, dernier contact. Un appareil 
 | Cas | Comment |
 | --- | --- |
 | Vous gérez les appareils de vos clients dans **votre** compte Mosyle | les appareils portent dans Mosyle une étiquette au **code client** |
-| Le client a **son propre** compte Mosyle | ses identifiants d'API sont dans son coffre 1Password, élément « Mosyle API » |
+| Le client a **son propre** compte Mosyle | ses identifiants d'API sont dans son coffre 1Password, élément « API - Mosyle - Nom du client » |
+
+Un prestataire (MSP) est dans le second cas : Mosyle n'a pas de jeton commun à tous ses clients, chaque
+compte client a le sien. Les deux cas peuvent se mélanger, client par client.
 
 ## Mise en place pas à pas (compte de votre société)
 
@@ -55,17 +58,59 @@ redéployez ([Poser un secret](README.md#poser-un-secret)).
 
 1. Dans Mosyle, posez sur les appareils du client une étiquette (*tag*) égale à son **code client**
    (`CUAAMM-XXXX`, affiché sur sa fiche).
-2. Dans Vigie PSA, sur la fiche du client : **Relier à Mosyle**, « Compte Mosyle de la société ». Une
+2. Dans Vigie PSA, sur la fiche du client, onglet *Infrastructure* : **Relier à Mosyle**, « Compte Mosyle de la société ». Une
    autre étiquette que le code client peut y être saisie.
 3. **Synchroniser** : les appareils apparaissent dans le panneau « Appareils Apple » et dans le parc
    du client.
 
-## Compte Mosyle propre à un client
+## Mise en place pas à pas (un compte Mosyle par client)
 
-Dans le coffre 1Password du client, créez l'élément « Mosyle API » avec les champs `accessToken`,
-`username` et `password`. Sur sa fiche : **Relier à Mosyle**, « Compte dédié au client ». Les
-identifiants sont lus à chaque synchronisation et jamais enregistrés. Ce mode demande la lecture des
-secrets 1Password ([1Password](onepassword.md)).
+Cet usage demande la lecture des secrets [1Password](onepassword.md). Dans *Réglages › Intégrations ›
+Mosyle*, laissez vides l'e-mail et les deux secrets du serveur : ils ne servent qu'au compte de votre société.
+
+### 1. Dans le compte Mosyle du client
+
+Entrez dans le compte **de ce client**, puis suivez les étapes 1 et 2 ci-dessus : un administrateur
+« Vigie PSA » réservé à l'API, et un jeton. Le jeton et l'administrateur doivent appartenir au même compte :
+le jeton d'un client avec votre administrateur de prestataire a toutes les chances d'être refusé.
+
+### 2. Dans son coffre 1Password
+
+Le coffre s'appelle `<code client> - <nom>`. Le titre de l'élément reprend le nom du client, pour le retrouver
+par la recherche de 1Password quand tous les clients ont une clé Mosyle.
+Créez un élément **Identifiant API** (*API Credential*) :
+
+| Champ | À mettre |
+| --- | --- |
+| Titre | `API - Mosyle - Nom du client`, par exemple `API - Mosyle - Menuiserie Duval` |
+| Nom d'utilisateur (*username*) | l'e-mail de l'administrateur « Vigie PSA » |
+| Identifiant masqué (*credential*) | le jeton d'accès (*accessToken*) |
+| Mot de passe : **Ajouter un champ › Mot de passe** | le mot de passe de cet administrateur |
+| Nom d'hôte (*hostname*), facultatif | `managerapi.mosyle.com` pour une école |
+
+1Password ne laisse pas renommer les champs du modèle : c'est sans importance. Vigie PSA reconnaît le champ
+standard par son identifiant interne, le même dans toutes les langues. Un élément **Connexion** avec un champ
+masqué `accessToken` ajouté convient aussi, comme les titres « API - Mosyle » et « Mosyle API ». Si deux champs masqués
+ont des noms inconnus, rien n'est deviné : la clé est signalée « Incomplète ».
+
+### 3. Vérifier et relier
+
+1. *Réglages › Intégrations › Mosyle*, bloc **Clés API des clients**, **Voir tous les clients**.
+2. **Relire les coffres** : chaque client affiche l'état de sa clé.
+3. **Tester** : Vigie PSA se connecte au compte Mosyle de ce client.
+4. **Relier** : ses appareils arrivent sur sa fiche, puis se relisent toutes les six heures.
+
+| État | Ce que cela veut dire |
+| --- | --- |
+| Jamais vérifiée | les coffres n'ont pas encore été relus |
+| Coffre introuvable | pas de coffre à son code client, ou coffre fermé au compte qui lit 1Password |
+| Pas de clé | le coffre n'a pas d'élément « API - Mosyle - Nom du client » |
+| Incomplète | le champ manquant est nommé |
+| Prête, à tester | les trois valeurs sont là, Mosyle n'a pas encore été appelé |
+| Connexion réussie | Mosyle a accepté la clé |
+| Échec du test | la réponse de Mosyle est affichée |
+
+Aucune valeur n'est enregistrée dans Vigie PSA : seul l'état l'est. Les coffres sont relus chaque jour.
 
 ## Au quotidien
 
@@ -80,7 +125,11 @@ l'échéance, pour changer le mot de passe dans Mosyle, dans votre coffre et sur
 
 | Symptôme | Cause probable |
 | --- | --- |
-| « Mosyle a refusé les identifiants » | jeton recopié incomplet ou supprimé, mot de passe changé ou expiré, compte créé à l'instant (réessayez quelques minutes plus tard), double authentification ou SSO imposé à l'administrateur dédié |
+| « Mosyle a refusé les identifiants » | jeton et administrateur de deux comptes Mosyle différents, jeton recopié incomplet ou supprimé, mot de passe changé ou expiré, compte créé à l'instant (réessayez quelques minutes plus tard), double authentification ou SSO imposé à l'administrateur dédié |
+| Refus répétés | après cinq échecs, Mosyle bloque l'accès une dizaine de minutes : attendez avant de réessayer |
+| « Compte Mosyle de la société incomplet » | l'e-mail ou un secret du serveur est rempli sans les autres : complétez, ou videz tout si chaque client a son compte |
+| « Connexion acceptée, mais Mosyle a refusé la lecture » | le rôle de l'administrateur n'a pas le droit de voir les appareils |
+| « Jeton d'accès Mosyle mal recopié » | espace, retour à la ligne ou caractère accentué dans le jeton |
 | « Mosyle a répondu 404 » | adresse de l'API modifiée : `https://businessapi.mosyle.com/v1` pour Business |
 | Connexion réussie, mais 0 Mac visible | le rôle de l'administrateur ne lui montre pas les appareils |
 | Aucun appareil pour un client | étiquette absente ou différente du code client dans Mosyle |
@@ -100,19 +149,20 @@ l'échéance, pour changer le mot de passe dans Mosyle, dans votre coffre et sur
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton d'accès (accessToken) | `INTEGRATION_MOSYLE_JETON` | non | Organization › API Integration de la console Mosyle. |
 | Mot de passe de l'administrateur Mosyle | `INTEGRATION_MOSYLE_MOT_DE_PASSE` | non |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 
 | Synchronisation | Sens | Fréquence | Ce qu'elle fait |
 | --- | --- | --- | --- |
 | Appareils des clients | vers le PSA | toutes les 6 heures | Remplace la liste des appareils de chaque client relié, toutes les 6 heures. |
+| Clés des clients | vers le PSA | chaque jour | Vérifie dans 1Password que la clé Mosyle de chaque client est présente et complète, sans appeler Mosyle ni enregistrer de valeur. |
 
 <!-- fiche:fin -->

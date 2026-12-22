@@ -296,6 +296,13 @@ class Propositions(Base):
         with self.assertRaisesMessage(services.ErreurConnecteur, "déjà dans Pennylane"):
             services.envoyer_proposition(self.c.api(), self.prop)
 
+    def test_precisions_de_ligne_dans_le_devis(self):
+        self.prop.lignes.filter(libelle="Supervision").update(description="7 jours sur 7.\nRapport mensuel.")
+        services.envoyer_proposition(self.c.api(), self.prop)
+        lignes = self.faux.appels[-1][3]["invoice_lines"]
+        self.assertEqual(lignes[1]["description"], "7 jours sur 7.\nRapport mensuel.")
+        self.assertNotIn("description", lignes[0])
+
     def test_remise_dans_le_devis(self):
         ligne = self.prop.lignes.get(libelle="Supervision")
         ligne.remise = Decimal("12.5")
@@ -353,7 +360,7 @@ class Ecrans(Base):
         self.faux.factures = {7: facture(7, cpl["id"], "late", "240.00")}
         lancer(self.c, "clients")
         lancer(self.c, "documents")
-        fiche = self.client.get(reverse("client", args=[self.pro.pk]))
+        fiche = self.client.get(reverse("client_commercial", args=[self.pro.pk]))
         self.assertContains(fiche, "Facture F2027-7")
         self.assertContains(fiche, "1 en retard")
         liste = self.client.get(reverse("pennylane_factures") + "?vue=retard")
@@ -376,7 +383,7 @@ class Ecrans(Base):
         autre = User.objects.create_user("jp", password="x", is_staff=True)
         self.client.force_login(autre)
         self.assertEqual(self.client.get(reverse("pennylane_factures")).status_code, 403)
-        self.assertNotContains(self.client.get(reverse("client", args=[self.pro.pk])), "Facturation")
+        self.assertNotContains(self.client.get(reverse("client_commercial", args=[self.pro.pk])), "Facturation")
 
     def test_envoi_client_depuis_la_fiche(self):
         reponse = self.client.post(reverse("pennylane_envoyer_client", args=[self.pro.pk]),

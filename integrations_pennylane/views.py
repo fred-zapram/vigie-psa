@@ -118,7 +118,7 @@ def rattacher(request, lien_pk):
 def envoyer_client(request, pk):
     client = get_object_or_404(Client, pk=pk)
     c = _connecteur()
-    retour = suivant(request, f"/clients/{client.pk}/")
+    retour = suivant(request, f"/clients/{client.pk}/commercial/")
     try:
         lien, cree = services.pousser_client(c.api(), client)
     except ErreurConnecteur as e:

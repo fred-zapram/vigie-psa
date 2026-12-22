@@ -78,7 +78,7 @@ class ConnecteurTests(Base):
         self.assertEqual(c.reglage("url_api"), "https://api.exemple.fr")
         self.assertEqual(c.reglage("compte"), "principal")
 
-    def test_secret_lu_dans_l_environnement_seulement(self):
+    def test_secret_lu_dans_l_environnement(self):
         c = configurer()
         self.assertEqual(c.variable_secret(c.secrets[0]), "INTEGRATION_FACTICE_JETON")
         self.assertEqual(c.fichier_coffre(c.secrets[0]), "psa-factice-jeton.txt")
@@ -253,7 +253,7 @@ class EcransTests(Base):
         r = self.client.get("/reglages/integrations/factice/")
         self.assertContains(r, "INTEGRATION_FACTICE_JETON")
         self.assertContains(r, "psa-factice-jeton.txt")
-        self.assertContains(r, "Présent")
+        self.assertContains(r, "Lue dans la variable du serveur")
         self.assertNotContains(r, "jeton-de-test")
         r = self.client.post("/reglages/integrations/factice/", {"url_api": "https://autre.exemple.fr", "compte": "", "annuaire": "on"})
         self.assertRedirects(r, "/reglages/integrations/factice/")
@@ -291,15 +291,15 @@ class EcransTests(Base):
     def test_panneau_fiche_client(self):
         c = Client.objects.create(nom="Menuiserie Duval", statut="client")
         sans = Client.objects.create(nom="Sans panneau", statut="client")
-        self.assertNotContains(self.client.get(f"/clients/{c.pk}/"), "Panneau factice")
+        self.assertNotContains(self.client.get(f"/clients/{c.pk}/infrastructure/"), "Panneau factice")
         configurer(active=True)
-        self.assertContains(self.client.get(f"/clients/{c.pk}/"), "Panneau factice de Menuiserie Duval")
-        self.assertNotContains(self.client.get(f"/clients/{sans.pk}/"), "Panneau factice")
+        self.assertContains(self.client.get(f"/clients/{c.pk}/infrastructure/"), "Panneau factice de Menuiserie Duval")
+        self.assertNotContains(self.client.get(f"/clients/{sans.pk}/infrastructure/"), "Panneau factice")
         self.client.force_login(self.jp)  # pas dans IT : pas de panneau
-        self.assertNotContains(self.client.get(f"/clients/{c.pk}/"), "Panneau factice")
+        self.assertNotContains(self.client.get(f"/clients/{c.pk}/infrastructure/"), "Panneau factice")
         self.client.force_login(self.admin)
         with mock.patch.object(ConnecteurFactice, "contexte_client", side_effect=RuntimeError):
-            r = self.client.get(f"/clients/{c.pk}/")
+            r = self.client.get(f"/clients/{c.pk}/infrastructure/")
         self.assertContains(r, "n'a pas pu s'afficher")
 
 

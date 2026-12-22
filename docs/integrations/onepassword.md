@@ -19,7 +19,8 @@ créer un autre. Un compte de service ne peut ni modifier ni supprimer un coffre
 2. **Compte de service.** *Developer › Service accounts › New service account*. Cochez **Can create
    vaults**. Donnez-lui la **lecture** des coffres clients qui existent déjà, pour les retrouver sans
    doublon. Copiez le jeton (`ops_…`), affiché une seule fois, dans le coffre de l'entreprise.
-3. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_ONEPASSWORD_JETON`, puis redémarrez.
+3. *Réglages › Intégrations › 1Password*, panneau « Clés et secrets » :
+   collez le jeton, puis enregistrez.
 4. *Réglages › Intégrations › 1Password* :
 
     | Réglage | Conseil |
@@ -86,13 +87,13 @@ coffre existe, le groupe y a accès, la note et les mots de passe générés son
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton du compte de service | `INTEGRATION_ONEPASSWORD_JETON` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 
