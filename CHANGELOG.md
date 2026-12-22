@@ -5,6 +5,10 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.7.1] - 2026-12-23
+
+Version corrective, compatible avec la 2.7.0 : aucune migration, dépendance ni variable nouvelle.
+
 ### Corrigé
 
 - Parc : la fiche d'un appareil remonté par un outil (Mosyle, Jamf Pro, Datto RMM, Intune) s'ouvre de nouveau au lieu
@@ -627,7 +631,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...HEAD
+[2.7.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.4.2...v2.5.0
