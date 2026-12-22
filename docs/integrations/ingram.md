@@ -13,13 +13,8 @@ sur la fiche des clients.
 1. Sur developer.ingrammicro.com : créez une application « Vigie PSA » abonnée à l'API **Reseller v6**.
    Elle donne un *Client ID* et un *Client Secret*, d'abord pour le bac à sable ; ceux de la production
    arrivent après validation par Ingram.
-2. Sur le serveur :
-
-    ```sh
-    sudo psa-secrets ajouter INTEGRATION_INGRAM_CLIENT_ID
-    sudo psa-secrets ajouter INTEGRATION_INGRAM_CLIENT_SECRET
-    sudo systemctl restart vigie-psa
-    ```
+2. *Réglages › Intégrations › Ingram Micro*, panneau « Clés et secrets » : collez l'identifiant (Client ID) et
+   le secret (Client Secret), puis enregistrez.
 
 3. *Réglages › Intégrations › Ingram Micro* : numéro de compte revendeur, pays, environnement
    (« Bac à sable » pour commencer). Enregistrez.
@@ -62,14 +57,14 @@ sur la fiche des clients.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Identifiant de l'application (Client ID) | `INTEGRATION_INGRAM_CLIENT_ID` | oui |  |
 | Secret de l'application (Client Secret) | `INTEGRATION_INGRAM_CLIENT_SECRET` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

@@ -84,3 +84,25 @@ def champs(jeton, nom_coffre, titre):
         raise sdk.Erreur1Password(_("Élément « %(titre)s » introuvable dans le coffre « %(nom_coffre)s ».")
                                   % {"titre": titre, "nom_coffre": nom_coffre})
     return resultat
+
+
+def coffres(jeton):
+    async def lister(client, op):
+        return [(v.id, v.title) for v in await client.vaults.list()]
+    return sdk.appeler(jeton, lister)
+
+
+def titres(jeton, coffre_id_):
+    async def lister(client, op):
+        return [(i.id, i.title or "") for i in await client.items.list(coffre_id_)]
+    return sdk.appeler(jeton, lister)
+
+
+def champs_element(jeton, coffre_id_, element_id):
+    from documentation.onepassword import ChampElement
+
+    async def lire(client, op):
+        return [ChampElement(id=str(c.id or ""), libelle=str(c.title or ""), valeur=str(c.value),
+                             masque=getattr(c.field_type, "value", c.field_type) == "Concealed")
+                for c in _champs(await client.items.get(coffre_id_, element_id)) if c.value not in (None, "")]
+    return sdk.appeler(jeton, lire)

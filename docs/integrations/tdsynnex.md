@@ -11,7 +11,8 @@ Un compte revendeur TD SYNNEX avec accès au portail **StreamOne Ion**.
 
 1. Dans StreamOne Ion : *Paramètres › API*. Notez le numéro de compte (`accountId`) et générez un
    **jeton de rafraîchissement**.
-2. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_TDSYNNEX_JETON`, puis redémarrez.
+2. *Réglages › Intégrations › TD SYNNEX*, panneau « Clés et secrets » :
+   collez le jeton de rafraîchissement, puis enregistrez.
 3. *Réglages › Intégrations › TD SYNNEX* : numéro de compte et coefficient de revente (1,25 pour une
    marge de 25 %). Enregistrez.
 4. **Tester la connexion** : « Connecté au compte StreamOne Ion … ».
@@ -46,13 +47,13 @@ Un compte revendeur TD SYNNEX avec accès au portail **StreamOne Ion**.
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton de rafraîchissement StreamOne Ion | `INTEGRATION_TDSYNNEX_JETON` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

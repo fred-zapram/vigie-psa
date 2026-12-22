@@ -34,6 +34,50 @@ class Integration(models.Model):
         return c(self) if c else None
 
 
+class SecretConnecteur(models.Model):
+    """Clé ou mot de passe d'un connecteur, saisi à l'écran. Chiffré, jamais réaffiché (integrations.secrets)."""
+    connecteur = models.CharField(max_length=50)
+    code = models.CharField(max_length=50)  # Secret.code
+    client = models.ForeignKey("clients.Client", null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    chiffree = models.TextField(_("valeur chiffrée"))
+    defini_le = models.DateTimeField(_("définie le"))
+    defini_par = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name=_("définie par"), null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+")
+
+    class Meta:
+        ordering = ["connecteur", "code"]
+        constraints = [
+            models.UniqueConstraint(fields=["connecteur", "code"], condition=models.Q(client__isnull=True),
+                                    name="secret_connecteur_unique"),
+            models.UniqueConstraint(fields=["connecteur", "code", "client"], condition=models.Q(client__isnull=False),
+                                    name="secret_connecteur_client_unique"),
+        ]
+        verbose_name = _("clé de connecteur")
+        verbose_name_plural = _("clés de connecteurs")
+
+    def __str__(self):
+        return f"{self.connecteur} {self.code}"
+
+    @property
+    def contexte(self):
+        """Lié au chiffrement : la valeur ne se lit que pour ce connecteur, ce secret et ce client."""
+        return f"{self.connecteur}/{self.code}/{self.client_id or ''}"
+
+    @property
+    def valeur(self):
+        from .chiffrement import dechiffrer
+        return dechiffrer(self.chiffree, self.contexte)
+
+    @valeur.setter
+    def valeur(self, valeur):
+        from .chiffrement import chiffrer
+        self.chiffree = chiffrer(valeur, self.contexte)
+
+    @property
+    def lisible(self):
+        return bool(self.valeur)
+
+
 class JournalSynchro(models.Model):
     """Une exécution : test de connexion, synchro manuelle ou planifiée, ou événement reçu."""
     STATUTS = [("en_cours", _("En cours")), ("ok", _("Réussie")), ("partiel", _("Réussie avec erreurs")), ("erreur", _("Échec"))]

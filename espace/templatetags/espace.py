@@ -138,10 +138,12 @@ ICONES = {
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
     "ordinateur": '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M9 15l-.5 4M15 15l.5 4"/>',
     "cadenas": '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><path d="M12 15v2"/>',
+    "cadenas_ouvert": '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.6-1.7"/><path d="M12 15v2"/>',
     "replier": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m16 10-2 2 2 2"/>',
     "deplier": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m14 10 2 2-2 2"/>',
     "importer": '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
     "tableur": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>',
+    "colonne": '<rect x="3" y="4" width="8" height="16" rx="1.5"/><path d="M15 8h6M18 5l3 3-3 3M21 16h-6M18 13l-3 3 3 3"/>',
     "documentation": '<path d="M5 4a1 1 0 0 1 1-1h11l2 2v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/>',
 }
 

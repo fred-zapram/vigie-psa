@@ -20,8 +20,12 @@ Interface en français et en anglais (britannique ou américain), au choix de ch
     <td width="50%" valign="top"><a href="docs/images/fr/pipeline.png"><img src="docs/images/fr/pipeline.png" alt="Pipeline commercial"></a><br><b>Pipeline commercial</b><br><sub>Les affaires par étape, à glisser-déposer, avec leur prochaine relance.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="docs/images/fr/client.png"><img src="docs/images/fr/client.png" alt="Fiche client"></a><br><b>Fiche client</b><br><sub>Tout ce qui concerne un client : tickets, affaires, relances, contacts, contrats.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/fr/client.png"><img src="docs/images/fr/client.png" alt="Fiche client"></a><br><b>Fiche client</b><br><sub>Ce qui est à surveiller, les tickets, l'historique et les contacts clés d'un client.</sub></td>
     <td width="50%" valign="top"><a href="docs/images/fr/devis.png"><img src="docs/images/fr/devis.png" alt="Devis"></a><br><b>Devis</b><br><sub>Ponctuel et récurrent séparés, versions, annexes, PDF, envoi et signature.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/fr/client-commercial.png"><img src="docs/images/fr/client-commercial.png" alt="Ventes et contrats d'un client"></a><br><b>Ventes et contrats d'un client</b><br><sub>Contrats, affaires, relances, fiche administrative et sites.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/fr/client-infrastructure.png"><img src="docs/images/fr/client-infrastructure.png" alt="Infrastructure d'un client"></a><br><b>Infrastructure d'un client</b><br><sub>Appareils supervisés ou non, documentation technique, secrets 1Password.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><a href="docs/images/fr/tickets.png"><img src="docs/images/fr/tickets.png" alt="Tickets de support"></a><br><b>Tickets de support</b><br><sub>Mail, portail et téléphone dans une seule file, avec priorités et échéances.</sub></td>
@@ -193,8 +197,12 @@ The interface is available in French and English (UK or US), chosen by each user
     <td width="50%" valign="top"><a href="docs/images/en/pipeline.png"><img src="docs/images/en/pipeline.png" alt="Sales pipeline"></a><br><b>Sales pipeline</b><br><sub>Deals by stage, drag and drop, each with its next follow-up.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="docs/images/en/client.png"><img src="docs/images/en/client.png" alt="Client record"></a><br><b>Client record</b><br><sub>Everything about a client: tickets, deals, follow-ups, contacts, contracts.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/en/client.png"><img src="docs/images/en/client.png" alt="Client record"></a><br><b>Client record</b><br><sub>What needs attention, tickets, history and key contacts for a client.</sub></td>
     <td width="50%" valign="top"><a href="docs/images/en/devis.png"><img src="docs/images/en/devis.png" alt="Quotes"></a><br><b>Quotes</b><br><sub>One-time and recurring lines kept apart, versions, appendices, PDF, sending and e-signature.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/en/client-commercial.png"><img src="docs/images/en/client-commercial.png" alt="Client sales and contracts"></a><br><b>Client sales and contracts</b><br><sub>Contracts, deals, follow-ups, company details and sites.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/en/client-infrastructure.png"><img src="docs/images/en/client-infrastructure.png" alt="Client infrastructure"></a><br><b>Client infrastructure</b><br><sub>Monitored and unmonitored devices, technical documentation, 1Password secrets.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><a href="docs/images/en/tickets.png"><img src="docs/images/en/tickets.png" alt="Support tickets"></a><br><b>Support tickets</b><br><sub>Email, portal and phone in a single queue, with priorities and due dates.</sub></td>

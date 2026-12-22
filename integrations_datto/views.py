@@ -7,8 +7,11 @@ from django.views.decorators.http import require_POST
 
 from clients.models import Client
 from espace.views import ecran
+from integrations.registre import connecteur
+from parc.services import consolider_sans_echec
 
-from .models import AlerteDatto, sites
+from .models import CODE, AlerteDatto, sites
+from .rattachement import rattacher_tout_seul, reprendre_tickets
 from django.utils.translation import gettext as _
 
 
@@ -23,7 +26,9 @@ def sites_vue(request):
     onglets = [(k, noms[k], tous.filter(f).count()) for k, f in filtres.items()]
     liste = tous.filter(filtres.get(vue, Q())).select_related("client").annotate(
         sans_client=ExpressionWrapper(Q(client__isnull=True), output_field=BooleanField())).order_by("-sans_client", "libelle")
-    clients = Client.objects.exclude(statut=Client.Statut.SUSPECT).only("pk", "nom", "code_client").order_by("nom")
+    # Un suspect n'est pas proposé, sauf s'il est déjà choisi : sans lui, « Enregistrer » le détacherait.
+    clients = Client.objects.filter(~Q(statut=Client.Statut.SUSPECT) | Q(pk__in=sites().filter(
+        client__isnull=False).values("client"))).only("pk", "nom", "code_client").order_by("nom")
     return render(request, "integrations_datto/sites.html",
                   {"sites": liste, "clients": clients, "onglets": onglets, "vue": vue})
 
@@ -32,15 +37,32 @@ def sites_vue(request):
 @require_POST
 def rattacher(request, pk):
     lien = get_object_or_404(sites(), pk=pk)
-    valeur = request.POST.get("client") or ""
-    lien.client = get_object_or_404(Client, pk=valeur) if valeur else None
-    # Choix fait à la main : le rattachement par code client ne le remplace plus.
-    lien.donnees = {**(lien.donnees or {}), "manuel": True}
-    lien.save(update_fields=["client", "donnees", "modifie_le"])
-    if lien.client:
-        messages.success(request, (_("Site « %(libelle)s » rattaché à %(nom)s. Ses alertes ouvriront des tickets à la prochaine synchronisation.") % {"libelle": lien.libelle, "nom": lien.client.nom}))
+    ancien = lien.client
+    if request.POST.get("auto"):
+        # Retour au rattachement automatique, essayé tout de suite.
+        lien.donnees = {k: v for k, v in (lien.donnees or {}).items() if k != "manuel"}
+        rattacher_tout_seul(lien, connecteur(CODE))
+        change = True
     else:
+        valeur = request.POST.get("client") or ""
+        lien.client = get_object_or_404(Client, pk=valeur) if valeur else None
+        # « Enregistrer » sans avoir rien choisi n'est pas un choix : le site reste rattachable tout seul.
+        change = bool(lien.client or ancien)
+        if change:
+            # Choix fait à la main : le rattachement automatique ne le remplace plus.
+            lien.donnees = {**(lien.donnees or {}), "manuel": True}
+    if change:
+        lien.save(update_fields=["client", "donnees", "modifie_le"])
+        reprendre_tickets(lien, ancien)
+        touches = {c.pk for c in (ancien, lien.client) if c}
+        if touches:
+            consolider_sans_echec(touches)  # parc et contrats à jour sans attendre la prochaine synchronisation
+    if lien.client:
+        messages.success(request, (_("Site « %(libelle)s » rattaché à %(nom)s : ses appareils sont dans le parc du client, ses alertes ouvriront des tickets à son nom.") % {"libelle": lien.libelle, "nom": lien.client.nom}))
+    elif ancien:
         messages.success(request, (_("Site « %(libelle)s » détaché.") % {"libelle": lien.libelle}))
+    else:
+        messages.info(request, (_("Site « %(libelle)s » : aucun client reconnu ni choisi.") % {"libelle": lien.libelle}))
     vue = request.POST.get("vue") or ""
     return redirect(reverse("datto_sites") + (f"?vue={vue}" if vue in ("a_rattacher", "rattaches") else ""))
 

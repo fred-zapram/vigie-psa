@@ -218,6 +218,7 @@ class LigneBonCommande(models.Model):
     prestation = models.ForeignKey(Prestation, on_delete=models.SET_NULL, null=True, blank=True,
                                    related_name="+")
     libelle = models.CharField(gettext_lazy("libellé"), max_length=200)
+    description = models.TextField(gettext_lazy("précisions"), blank=True)
     quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=8, decimal_places=2, default=1)
     prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=10, decimal_places=2)
     remise = models.DecimalField(gettext_lazy("remise (%)"), max_digits=5, decimal_places=2, default=0)
@@ -283,7 +284,8 @@ class LigneBonCommande(models.Model):
         (article du catalogue de même libellé, mots du libellé), et on corrige sur le BC.
         """
         valeurs = {
-            "prestation": ligne.prestation, "libelle": ligne.libelle, "quantite": ligne.quantite,
+            "prestation": ligne.prestation, "libelle": ligne.libelle,
+            "description": getattr(ligne, "description", ""), "quantite": ligne.quantite,
             "prix_unitaire": ligne.prix_unitaire, "recurrent": ligne.recurrent,
             "remise": getattr(ligne, "remise", None) or Decimal("0"),
         }

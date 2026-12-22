@@ -55,10 +55,21 @@ class LigneDePlan(models.Model):
 
 class ModeleDocumentation(models.Model):
     """Plan type proposé au moment de commencer la documentation d'un client."""
+    class Sensibilite(models.TextChoices):
+        COURANTE = "courante", gettext_lazy("Données courantes")
+        SENSIBLE = "sensible", gettext_lazy("Données sensibles")
+
+    class Niveau(models.TextChoices):
+        SIMPLE = "simple", gettext_lazy("Lecteur non technique")
+        TECHNIQUE = "technique", gettext_lazy("Lecteur technique")
+
     nom = models.CharField(gettext_lazy("nom"), max_length=80, unique=True)
     pour_qui = models.CharField(gettext_lazy("pour qui"), max_length=120, blank=True)
     description = models.CharField(gettext_lazy("description"), max_length=250, blank=True)
     categories = models.JSONField(gettext_lazy("conseillé pour"), default=list, blank=True)
+    sensibilite = models.CharField(gettext_lazy("données du client"), max_length=10, blank=True,
+                                   choices=Sensibilite.choices)
+    niveau = models.CharField(gettext_lazy("niveau du lecteur"), max_length=10, blank=True, choices=Niveau.choices)
     actif = models.BooleanField(gettext_lazy("proposé"), default=True)
     ordre = models.PositiveIntegerField(default=100)
     modifie_le = models.DateTimeField(auto_now=True)
@@ -72,10 +83,19 @@ class ModeleDocumentation(models.Model):
         return self.nom
 
     @classmethod
-    def conseille(cls, client):
-        """Le modèle proposé d'office : celui du type de client, sinon celui des PME."""
+    def conseille(cls, client, sensibilite="", niveau=""):
+        """Le modèle proposé d'office : celui du type de client, sinon celui des PME. Si on précise la
+        sensibilité des données ou le niveau du lecteur, ces réponses passent avant le type de client."""
         actifs = list(cls.objects.filter(actif=True))
         souhait = client.categorie or ("particulier" if client.est_particulier else "pme")
+        if sensibilite or niveau:
+            def points(m):
+                total = 1 if souhait in m.categories else 0
+                for voulu, valeur in ((sensibilite, m.sensibilite), (niveau, m.niveau)):
+                    if voulu and valeur:  # un modèle sans indication convient à tous : ni bonus ni malus
+                        total += 3 if voulu == valeur else -3
+                return total
+            return max(actifs, key=points, default=None)  # à égalité, le premier dans l'ordre des modèles
         for categorie in (souhait, "pme"):
             for m in actifs:
                 if categorie in m.categories:
@@ -166,6 +186,11 @@ class Documentation(models.Model):
             cles += rendu.references(s.contenu)
         return list(dict.fromkeys(cles))
 
+    def a_completer(self):
+        """Sections où il manque quelque chose : zones [[à compléter]], puis sections vides."""
+        sections = list(self.sections.all())
+        return ([s for s in sections if s.etat == "a_completer"], [s for s in sections if s.etat == "vide"])
+
     def avancement(self):
         etats = [s.etat for s in self.sections.all()]
         total = len(etats) or 1
@@ -194,6 +219,10 @@ class Section(LigneDePlan):
     @property
     def etat(self):
         return rendu.etat(self.contenu)
+
+    @property
+    def manques(self):
+        return rendu.manques(self.contenu)
 
 
 class SectionSupprimee(LigneDePlan):

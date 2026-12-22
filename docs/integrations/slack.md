@@ -10,7 +10,8 @@ client du ticket, jamais le texte de la demande.
 2. *OAuth & Permissions › Bot Token Scopes* : ajoutez `chat:write`.
 3. *Install to Workspace*. Copiez le **jeton de bot** (`xoxb-…`) dans le coffre.
 4. Dans Slack, ouvrez le canal voulu et invitez l'application : `/invite @nom-de-l-application`.
-5. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_SLACK_JETON`, puis redémarrez.
+5. *Réglages › Intégrations › Slack*, panneau « Clés et secrets » :
+   collez le jeton de bot, puis enregistrez.
 6. *Réglages › Intégrations › Slack* : le canal (son nom `#support`, ou son identifiant visible dans
    « Afficher les détails du canal »), et les cases de ce qui doit être annoncé. Enregistrez.
 7. **Tester la connexion** : « Connecté à l'espace Slack … », puis activez.
@@ -43,12 +44,12 @@ Créez un ticket d'essai par le portail ou par mail : le message arrive dans le 
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton de bot (xoxb-…) | `INTEGRATION_SLACK_JETON` | oui |  |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 <!-- fiche:fin -->

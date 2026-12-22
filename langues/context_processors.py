@@ -31,6 +31,13 @@ def textes_js():
         gettext_noop("copier"),
         gettext_noop("Lettres, chiffres, _ . - uniquement."),
         gettext_noop("En stock"),
+        gettext_noop("Aucun résultat."),
+        gettext_noop("Choisir d'abord le client."),
+        gettext_noop("Recherche impossible. Réessayer dans un instant."),
+        gettext_noop("Ligne libre : « %(texte)s »"),
+        gettext_noop("Unités entières seulement."),
         gettext_noop("Modification impossible. Rechargez la page."),
+        gettext_noop("Disposition enregistrée."),
+        gettext_noop("Disposition non enregistrée. Vérifiez la connexion puis recommencez."),
     ]
     return {texte: _(texte) for texte in sources}

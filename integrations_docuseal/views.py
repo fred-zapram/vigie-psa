@@ -7,7 +7,6 @@ Deux adresses répondent sans connexion, pour Sign lui-même : le PDF à importe
 import hmac
 import json
 import logging
-import os
 import posixpath
 
 from django.contrib import messages
@@ -168,7 +167,7 @@ def _soumission_de(evenement):
 def webhook(request):
     """Événement envoyé par Sign. Il ne sert que de signal : l'état est relu dans l'API de Sign."""
     c = _connecteur()
-    attendu = os.environ.get(c.variable_secret(next(s for s in c.secrets if s.code == "webhook")), "").strip()
+    attendu = c.secret("webhook")
     entete = c.reglage("entete_webhook") or "X-Zapram-Secret"
     recu = request.headers.get(entete, "")
     if not attendu or not hmac.compare_digest(recu.encode(), attendu.encode()):

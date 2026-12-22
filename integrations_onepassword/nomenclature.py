@@ -5,7 +5,8 @@ la note « Lisez-moi » posée dans chaque nouveau coffre et les titres des mots
 par le PSA en découlent.
 
 Le titre d'un élément est aussi la clé citée dans la Documentation permanente :
-{{secret:Réseau - Wi-Fi Bureau}}. Le nom du client n'y figure jamais : le coffre le porte.
+{{secret:Réseau - Wi-Fi Bureau}}. Le coffre porte déjà le nom du client : seules les
+clés d'API le répètent (« API - Mosyle - Menuiserie Duval »), car on les cherche d'un client à l'autre.
 """
 from dataclasses import dataclass
 
@@ -44,7 +45,7 @@ DOMAINES = (
     Domaine("Logiciel", _("Licences, logiciels métier installés sur place"),
             "SoftwareLicense", _("Licence logicielle"), "Logiciel - Sage - Licence"),
     Domaine("API", _("Clés lues par les connecteurs du PSA (Mosyle, Datto…)"),
-            "ApiCredentials", _("Identifiant API"), "API - Mosyle"),
+            "ApiCredentials", _("Identifiant API"), "API - Mosyle - Menuiserie Duval"),
     Domaine("Vigie PSA", _("Éléments gérés par le PSA : mots de passe de l'image disque et de la copie PDF"),
             "Password", _("Mot de passe"), "Vigie PSA - DMG CU2611-0004-IDs"),
 )
@@ -52,6 +53,17 @@ DOMAINE_PSA = "Vigie PSA"
 ANCIEN_DOMAINE_PSA = "Zapram"  # nom d'avant la 2.0 : encore reconnu, plus jamais écrit
 PAR_NOM = {d.nom: d for d in DOMAINES}
 ROLES = (_("Admin"), _("Admin local"), _("Utilisateur"), _("Récupération"), _("Licence"))
+
+
+# Champs d'un élément du domaine API. Le modèle « Identifiant API » de 1Password ne laisse pas renommer ses
+# champs : on garde les siens et on ajoute seulement ce qui manque (lecture : integrations_mosyle/cles.py).
+CHAMPS_API = (
+    (_("Nom d'utilisateur (username)"), _("E-mail du compte réservé à l'API"), _("champ du modèle, à garder tel quel")),
+    (_("Identifiant masqué (credential)"), _("Jeton ou clé d'API"), _("champ du modèle, à garder tel quel")),
+    (_("« mot de passe »"), _("Mot de passe du compte, si le logiciel le demande (Mosyle)"),
+     _("à ajouter : Ajouter un champ › Mot de passe")),
+    (_("Nom d'hôte (hostname)"), _("Adresse de l'API, seulement si elle n'est pas celle par défaut"), _("facultatif")),
+)
 
 
 def titre(domaine, objet, role=""):

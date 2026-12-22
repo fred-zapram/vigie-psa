@@ -1,5 +1,5 @@
 /* Annexes d'un devis : pièces jointes et proposition commerciale. S'appuie sur crm.css. */
-.annexes { max-width: 920px; margin-top: 18px; }
+.annexes { margin-top: 18px; }
 .annexe-pc { display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--trait);
   background: var(--surface-2); }
 .annexe-pc .corps { flex: 1; min-width: 0; }

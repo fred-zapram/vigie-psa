@@ -11,9 +11,9 @@ l'affaire est gagnée, et le PDF signé est rangé dans le dossier du client ave
 ## Mise en place pas à pas
 
 1. Dans Docuseal : avatar › *Réglages › API*, copiez la clé.
-2. Sur le serveur : `sudo psa-secrets ajouter INTEGRATION_DOCUSEAL_JETON`.
+2. *Réglages › Intégrations › Sign*, panneau « Clés et secrets » : collez-la dans « Jeton d'API ».
 3. Tirez un secret pour le webhook, par exemple `openssl rand -base64 32`, gardez-le dans le coffre,
-   puis `sudo psa-secrets ajouter INTEGRATION_DOCUSEAL_WEBHOOK`. Redémarrez.
+   puis collez-le dans « Secret du webhook » et enregistrez.
 4. Dans Docuseal : *Réglages › Webhooks*, nouvelle adresse
    `https://psa.example.com/integrations/docuseal/webhook/`. Cochez les événements `form.viewed`,
    `form.completed`, `form.declined`, `submission.completed`, `submission.expired` et
@@ -62,14 +62,14 @@ Envoyez-vous un devis d'essai en signature et signez-le. En quelques secondes (w
 
 En gras : obligatoire avant d'activer.
 
-### Secrets du serveur
+### Clés et secrets
 
-| Secret | Variable | Obligatoire | Précision |
+| Secret | Variable du serveur | Obligatoire | Précision |
 | --- | --- | --- | --- |
 | Jeton d'API | `INTEGRATION_DOCUSEAL_JETON` | oui | Clé de Réglages › API dans Sign. |
 | Secret du webhook | `INTEGRATION_DOCUSEAL_WEBHOOK` | non | Valeur de l'en-tête envoyée par Sign avec chaque événement. Sans lui, les événements sont refusés et seule la synchro de 5 minutes met les devis à jour. |
 
-Un secret ne se saisit jamais à l'écran : voir [Poser un secret](README.md#poser-un-secret).
+À coller à l'écran, dans « Clés et secrets », ou à poser sur le serveur : voir [Poser un secret](README.md#poser-un-secret).
 
 ### Synchronisations
 

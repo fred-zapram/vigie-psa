@@ -1,4 +1,5 @@
 """Écrans du socle : connexion, tableau de bord, clients, contacts, contrats, déplacements."""
+import json
 from collections import OrderedDict
 from datetime import timedelta
 from decimal import Decimal
@@ -8,10 +9,12 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import user_passes_test
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, ProtectedError, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -21,9 +24,12 @@ from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
 import fichiers
 from clients import annuaire
 from config.securite import adresse_interne
+from facturation.models import SuspensionContrat
 from installation.options import option_active
 from integrations.panneaux import panneaux_client
 
+from . import disposition
+from .disposition import bloc
 from .forms import (ActiviteRapideForm, CalculDeplacementForm, ClientCreationForm, ClientForm,
                     ContactForm, ContratForm, NoteForm, NotePriveeForm, SiteForm)
 from django.utils.formats import date_format
@@ -254,31 +260,141 @@ def _frise_commerciale(client):
     return evenements
 
 
+BLOCS = "espace/clients/"  # gabarits des blocs
+
+
+def _blocs_integrations(client, request, volet):
+    """Un bloc par connecteur, déplaçable comme les autres."""
+    blocs = []
+    for p in panneaux_client(client, request, volet):
+        html = render_to_string(BLOCS + "_panneau_erreur.html", {"p": p}) if p.get("erreur") else p["html"]
+        if html.strip():
+            blocs.append(bloc(f"integration-{p['connecteur'].code}", 0, html=html))
+    return blocs
+
+
 @ecran
-def client_fiche(request, pk):
-    client = get_object_or_404(Client.objects.select_related("responsable"), pk=pk)
+@require_POST
+def client_disposition(request, onglet):
+    """Enregistre (ou rétablit) la place des blocs d'un onglet, pour la personne connectée seulement."""
+    if onglet not in ("ensemble", "commercial", "infrastructure"):
+        raise Http404
+    if request.POST.get("retablir"):
+        disposition.retablir(request.user, onglet)
+        return JsonResponse({"ok": True})
+    try:
+        colonnes = disposition.valider(json.loads(request.POST.get("colonnes", "")))
+    except ValueError:
+        colonnes = None
+    if colonnes is None:
+        return JsonResponse({"erreur": _("Disposition illisible.")}, status=400)
+    disposition.enregistrer(request.user, onglet, colonnes)
+    return JsonResponse({"ok": True})
+
+
+def _contexte_commercial(client, request):
+    """Contrats, affaires, relances et sites d'un client."""
     aujourdhui = timezone.localdate()
     sites = list(client.sites.all())
     for s in sites:
         s.prix = s.prix_deplacement()
-    contexte = {
-        "client": client,
-        "sites": sites,
-        "contacts": client.contacts.all(),
-        "contrats": client.contrats.all(),
+    return {
+        "client": client, "sites": sites, "contrats": client.contrats.all(),
         "affaires": client.opportunites.select_related("etape").order_by("etape__ordre"),
         "actions": client.activites.filter(fait=False).select_related("opportunite"),
+        "action_form": ActiviteRapideForm(), "aujourdhui": aujourdhui,
+    }
+
+
+@ecran
+def client_fiche(request, pk):
+    client = get_object_or_404(Client.objects.select_related("responsable"), pk=pk)
+    blocs = [bloc("support", 0, BLOCS + "_support.html")] if "support" in request.modules else []
+    blocs += [bloc("historique", 0, BLOCS + "_historique.html"), bloc("contacts", 1, BLOCS + "_contacts_cles.html"),
+              bloc("note", 1, BLOCS + "_note_privee.html")]
+    return render(request, "espace/clients/fiche.html", {
+        **disposition.ranger(request.user, "ensemble", blocs),
+        "client": client,
+        "a_surveiller": _a_surveiller(client, request),
+        "contacts": client.contacts.all(),
         "frise": _frise(client, commercial="commercial" in request.modules),
         "note_form": NoteForm(),
         "note_privee_form": NotePriveeForm(instance=client),
-        "action_form": ActiviteRapideForm(),
-        "aujourdhui": aujourdhui,
-        "contrats_actifs": [c for c in client.contrats.all() if not c.fin or c.fin >= aujourdhui],
-        "panneaux_integrations": panneaux_client(client, request),
-        "fichiers_distants": fichiers.distant(), "fichiers_nom": fichiers.nom_serveur(),
         "contacts_cles": _contacts_cles(client),
-    }
-    return render(request, "espace/clients/fiche.html", contexte)
+    })
+
+
+def _hors_contrat(client):
+    """Nombre d'appareils hors contrat ; 0 si le client n'a pas de contrat d'infogérance."""
+    from parc.services import non_couverts
+    from parc.templatetags.parc import a_un_contrat_msp
+    return len(non_couverts(client)) if a_un_contrat_msp(client) else 0
+
+
+def _a_surveiller(client, request):
+    """Ce qui demande une action chez ce client, du plus pressant au moins pressant."""
+    aujourdhui, points = timezone.localdate(), []
+    def point(ton, icone, titre, detail, lien):
+        points.append({"ton": ton, "icone": icone, "titre": titre, "detail": detail, "lien": lien})
+    commercial, infra = f"/clients/{client.pk}/commercial/", f"/clients/{client.pk}/infrastructure/"
+    if "commercial" in request.modules:
+        for a in client.activites.filter(fait=False, echeance__lt=aujourdhui):
+            point("alerte", "relances", _("Relance en retard"), a.objet, commercial)
+        for c in client.contrats.filter(fin__gte=aujourdhui, fin__lte=aujourdhui + timedelta(days=60)):
+            point("attention", "contrat", _("Contrat à renouveler"),
+                  _("%(c)s, fin le %(d)s") % {"c": c.intitule or c.get_type_display(),
+                                              "d": date_format(c.fin, "SHORT_DATE_FORMAT")}, commercial)
+    if n := _hors_contrat(client):
+        point("attention", "ordinateur", ngettext("%(n)s appareil hors contrat", "%(n)s appareils hors contrat", n) % {"n": n},
+              _("Aucun contrat d'infogérance ne les couvre"), infra)
+    silencieux = [a for a in client.parc_actif if a.silencieux]
+    if silencieux:
+        n = len(silencieux)
+        point("attention", "ordinateur", ngettext("%(n)s appareil silencieux", "%(n)s appareils silencieux", n) % {"n": n},
+              ", ".join(str(a) for a in silencieux[:3]), infra)
+    doc = getattr(client, "documentation", None) if "documentation" in request.modules else None
+    if doc and (n := doc.avancement()["a_completer"]):
+        point("info", "documentation", _("Documentation à compléter"),
+              ngettext("%(n)s section avec des informations manquantes", "%(n)s sections avec des informations manquantes", n) % {"n": n}, infra)
+    return points
+
+
+@ecran
+def client_commercial(request, pk):
+    client = get_object_or_404(Client.objects.select_related("responsable"), pk=pk)
+    blocs = [bloc("contrats", 0, BLOCS + "_contrats.html")]
+    if "commercial" in request.modules:
+        blocs += [bloc("affaires", 0, BLOCS + "_affaires.html"), bloc("relances", 0, BLOCS + "_relances.html")]
+    blocs += _blocs_integrations(client, request, "commercial")
+    blocs += [bloc("fiche", 1, BLOCS + "_fiche.html"), bloc("sites", 1, BLOCS + "_sites.html")]
+    return render(request, "espace/clients/commercial.html", {
+        **_contexte_commercial(client, request), **disposition.ranger(request.user, "commercial", blocs)})
+
+
+@ecran
+def client_infrastructure(request, pk):
+    """Onglet technique : parc, outils de gestion reliés, documentation et secrets."""
+    client = get_object_or_404(Client, pk=pk)
+    appareils = list(client.parc_actif.select_related("contact", "contrat").prefetch_related("sources"))
+    rang = {t: i for i, t in enumerate(("serveur", "reseau", "ordinateur", "mobile", "tablette", "imprimante", "autre"))}
+    appareils.sort(key=lambda a: (rang.get(a.type, 9), str(a).lower()))
+    supervises = sum(a.supervise for a in appareils)
+    contexte = {"client": client, "appareils": appareils, "nb_supervises": supervises,
+                "non_couverts": _hors_contrat(client),
+                "sans_contact": sum(1 for a in appareils if not a.contact_id and (a.utilisateur or a.utilisateur_email)),
+                "nb_non_supervises": len(appareils) - supervises,
+                "fichiers_distants": fichiers.distant(), "fichiers_nom": fichiers.nom_serveur()}
+    blocs = [bloc("parc", 0, BLOCS + "_infra_parc.html"), *_blocs_integrations(client, request, "infrastructure")]
+    doc = getattr(client, "documentation", None) if "documentation" in request.modules else None
+    if "documentation" in request.modules:
+        blocs.append(bloc("documentation", 1, BLOCS + "_infra_documentation.html"))
+    if doc:
+        blocs.append(bloc("secrets", 1, BLOCS + "_infra_secrets.html"))
+        contexte.update(doc=doc, avancement=doc.avancement(), nb_secrets=len(doc.references()),
+                        a_completer=doc.a_completer()[0])
+    blocs.append(bloc("dossier", 1, BLOCS + "_dossier.html"))
+    contexte.update(disposition.ranger(request.user, "infrastructure", blocs))
+    return render(request, "espace/clients/infrastructure.html", contexte)
 
 
 # Rôles d'un contact chez un client : étoile de la vue d'ensemble, contrat, facturation.
@@ -507,16 +623,16 @@ def site_formulaire(request, client_pk=None, pk=None):
         if "supprimer" in request.POST and site:
             site.delete()
             messages.success(request, _("Site supprimé."))
-            return redirect("client", pk=client.pk)
+            return redirect("client_commercial", pk=client.pk)
         if form.is_valid():
             s = form.save(commit=False)
             s.client = client
             s.save()
             messages.success(request, _("Site enregistré."))
-            return redirect("client", pk=client.pk)
+            return redirect("client_commercial", pk=client.pk)
     return render(request, "espace/formulaire.html", {
         "form": form, "titre": _("Modifier le site") if site else _("Nouveau site"),
-        "sous_titre": client.nom, "retour": f"/clients/{client.pk}/", "supprimable": bool(site),
+        "sous_titre": client.nom, "retour": f"/clients/{client.pk}/commercial/", "supprimable": bool(site),
         "aide": _("Distance aller-retour par la route depuis %(DEPLACEMENT_DEPART)s.") % {"DEPLACEMENT_DEPART": settings.DEPLACEMENT_DEPART},
         "fil": [(_("Clients"), "/clients/"), (client.nom, f"/clients/{client.pk}/")]})
 
@@ -567,18 +683,22 @@ def contrats_liste(request):
     filtres = {
         "en_cours": Q(fin__isnull=True) | Q(fin__gte=aujourdhui),
         "a_renouveler": Q(fin__isnull=True) | Q(fin__gte=aujourdhui),
+        "suspendus": Q(pk__in=SuspensionContrat.contrats_suspendus(aujourdhui)),
         "echeance": Q(fin__gte=aujourdhui, fin__lte=aujourdhui + timedelta(days=60)),
         "termines": Q(fin__lt=aujourdhui),
         "tous": Q(),
     }
     noms = {"en_cours": _("En cours"), "a_renouveler": _("Échéance sous 30 jours"),
+            "suspendus": _("Suspendus"),
             "echeance": _("Fin sous 60 jours"), "termines": _("Terminés"), "tous": _("Tous")}
 
     def avec_lignes(qs):
-        liste = list(qs.select_related("client", "conditions").prefetch_related("conditions__lignes__article"))
+        liste = list(qs.select_related("client", "conditions")
+                     .prefetch_related("conditions__lignes__article", "suspensions"))
         for c in liste:
             conditions = getattr(c, "conditions", None)
             # Ce que couvre le contrat : ses lignes encore en service (articles du catalogue).
+            c.pause = c.suspension_en_cours(aujourdhui)
             c.lignes_en_cours = [l for l in (conditions.lignes.all() if conditions else [])
                                  if not (l.fin and l.fin < aujourdhui)]
             # Échéance : fin de la période en cours, où les lignes se renouvellent (mois, trimestre, an).
@@ -599,6 +719,25 @@ def contrats_liste(request):
     return render(request, "espace/contrats/liste.html", {
         "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
         "contrats_recurrents": option_active("contrats_recurrents")})
+
+
+def _reprendre_devis(request, contrat, opportunite_pk):
+    """Contrat né d'une affaire gagnée : reprend les lignes mensuelles du bon de commande du devis accepté."""
+    from commandes.models import BonCommande
+    from facturation.contrats import ouvrir_conditions, reprendre_commande
+    if not str(opportunite_pk).isdigit():
+        return
+    bon = (BonCommande.objects.filter(opportunite=opportunite_pk, client=contrat.client, lignes__recurrent=True)
+           .exclude(statut=BonCommande.Statut.ANNULE).distinct().first())
+    if bon is None:
+        return
+    try:
+        lignes = reprendre_commande(ouvrir_conditions(contrat), bon)
+    except ValidationError as e:
+        messages.warning(request, _("Lignes mensuelles non reprises : %(raison)s") % {"raison": " ".join(e.messages)})
+    else:
+        messages.success(request, ngettext("%(n)s ligne mensuelle reprise du devis.",
+                                           "%(n)s lignes mensuelles reprises du devis.", len(lignes)) % {"n": len(lignes)})
 
 
 @ecran
@@ -627,8 +766,12 @@ def contrat_formulaire(request, pk=None):
         if form.is_valid():
             c = form.save()
             messages.success(request, _("Contrat enregistré."))
+            if not contrat and request.GET.get("opportunite") and option_active("contrats_recurrents"):
+                _reprendre_devis(request, c, request.GET["opportunite"])
+                return redirect("facturation_contrat", pk=c.pk)
             return redirect(suivant(request, f"/clients/{c.client_id}/"))
-    return render(request, "espace/formulaire.html", {
+    return render(request, "espace/contrats/formulaire.html", {
+        "contrat": contrat, "aujourdhui": timezone.localdate(),
         "form": form, "titre": _("Modifier le contrat") if contrat else _("Nouveau contrat"),
         "retour": retour, "supprimable": bool(contrat), "fil": [(_("Contrats"), "/contrats/")]})
 

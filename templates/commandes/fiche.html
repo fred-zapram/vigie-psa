@@ -126,7 +126,7 @@
         <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th>{% if bc.quantites_ajustees %}<th class="nombre">{% translate "Réalisé" %}</th>{% endif %}<th class="nombre masque-mobile">{% translate "PU HT" %}</th><th class="nombre">{% translate "Total HT" %}</th><th class="masque-mobile">{% translate "Suivi" %}</th></tr></thead>
         <tbody>
         {% for l in lignes %}<tr>
-          <td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}{% if l.ajoutee %} <span class="pastille pastille--attention">{% translate "Ajoutée à la livraison" %}</span>{% endif %}
+          <td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}{% if l.ajoutee %} <span class="pastille pastille--attention">{% translate "Ajoutée à la livraison" %}</span>{% endif %}{% if l.description %}<div class="precisions">{{ l.description }}</div>{% endif %}
             <div class="sous-ligne">{{ l.get_type_display }}{% if l.article %} · {{ l.article.reference }}{% endif %}{% if l.remise %} · {% blocktranslate with remise_nombre=l.remise|nombre %}remise {{ remise_nombre }} %{% endblocktranslate %}{% endif %}</div></td>
           <td class="nombre">{{ l.quantite|nombre }}</td>
           {% if bc.quantites_ajustees %}<td class="nombre">{% if l.recurrent %}<span class="discret">—</span>{% else %}{{ l.quantite_facturable|nombre }}{% if l.ecart %} <span class="pastille pastille--{% if l.ecart > 0 %}info{% else %}attention{% endif %}">{% if l.ecart > 0 %}+{% endif %}{{ l.ecart|nombre }}</span>{% endif %}{% endif %}</td>{% endif %}

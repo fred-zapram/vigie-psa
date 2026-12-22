@@ -1,0 +1,8 @@
+{% load espace parc i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Affaires" %} <span class="compteur">{{ affaires|length }}</span></h2></div>
+  {% if affaires %}<div class="tableau-cadre"><table class="tableau"><tbody>
+    {% for o in affaires %}<tr><td><a class="lien-ligne" href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a>
+      <div class="sous-ligne">{% if o.cloture_prevue and not o.etape.est_close %}{% blocktranslate with cloture_prevue_relatif=o.cloture_prevue|relatif %}clôture prévue {{ cloture_prevue_relatif }}{% endblocktranslate %}{% elif o.close_le %}{% blocktranslate with close_le_date=o.close_le|date:"SHORT_DATE_FORMAT" %}close le {{ close_le_date }}{% endblocktranslate %}{% else %}{% blocktranslate with cree_le_relatif=o.cree_le|relatif %}ouverte {{ cree_le_relatif }}{% endblocktranslate %}{% endif %}</div></td>
+      <td>{% pastille o.etape.nature o.etape.nom %}</td><td class="nombre">{{ o.valeur|euros }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="vide">{% translate "Aucune affaire." %} <a href="{% url 'affaire_nouvelle' %}?client={{ client.pk }}">{% translate "Ouvrir une affaire" %}</a></div>{% endif %}
+</section>

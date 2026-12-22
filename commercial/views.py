@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from catalogue.models import Article
 from clients.models import Client
 from droits.modules import utilisateurs_du_module
 from espace.forms import (ActiviteForm, ActiviteRapideForm, OpportuniteForm, PisteForm,
@@ -17,7 +18,8 @@ from espace.forms import (ActiviteForm, ActiviteRapideForm, OpportuniteForm, Pis
 from espace.views import ecran, suivant
 
 from .models import Activite, Etape, Opportunite, Piste, Prestation, Proposition
-from .services import marquer_acceptee, marquer_envoyee
+from .services import marquer_acceptee, marquer_envoyee, marquer_refusee
+from .suites import suites_de_vente
 from django.utils.translation import gettext as _
 
 
@@ -56,7 +58,7 @@ def deplacer(request, pk):
     o = get_object_or_404(Opportunite, pk=pk)
     etape = get_object_or_404(Etape, pk=request.POST.get("etape"))
     ajax = request.headers.get("x-requested-with") == "fetch"
-    if etape.nature == Etape.Nature.PERDUE and not o.motif_perte:
+    if etape.nature == Etape.Nature.PERDUE and o.etape_id != etape.pk:
         url = f"/affaires/{o.pk}/perdue/"
         return JsonResponse({"aller": url}) if ajax else redirect(url)
     ordre = request.POST.get("ordre")
@@ -74,7 +76,7 @@ def deplacer(request, pk):
             texte = _("Affaire gagnée.")
             if not deja_client:
                 texte += _(" %(nom)s passe en client.") % {"nom": o.client.nom}
-            messages.success(request, texte + _(" Pensez à créer le contrat."))
+            messages.success(request, texte + " " + _("La suite à préparer est sur la fiche."))
             url = f"/affaires/{o.pk}/"
             return JsonResponse({"aller": url}) if ajax else redirect(url)
     if ajax:
@@ -83,6 +85,12 @@ def deplacer(request, pk):
 
 
 # --- Affaires ----------------------------------------------------------------
+
+def _tous_refuses(o):
+    """Tous les devis de l'affaire sont refusés : la classer perdue ou refaire une version."""
+    statuts = set(o.propositions.values_list("statut", flat=True))
+    return statuts == {Proposition.Statut.REFUSEE}
+
 
 @ecran
 def affaire_fiche(request, pk):
@@ -96,7 +104,8 @@ def affaire_fiche(request, pk):
         "actions": o.activites.filter(fait=False),
         "faites": o.activites.filter(fait=True).order_by("-fait_le")[:20],
         "action_form": ActiviteRapideForm(),
-        "a_contrat": o.client.contrats.filter(debut__gte=o.cree_le.date()).exists(),
+        "suites": suites_de_vente(o, request.modules) if o.etape.nature == Etape.Nature.GAGNEE else None,
+        "tous_refuses": o.etape.nature == Etape.Nature.EN_COURS and _tous_refuses(o),
         "commerciaux": utilisateurs_du_module("commercial"),
     })
 
@@ -159,13 +168,13 @@ def affaire_perdue(request, pk):
     if request.method == "POST":
         motif = request.POST.get("motif_perte", "").strip()
         if motif:
-            o.motif_perte = motif
+            o.motif_perte = motif[:200]
             o.save(update_fields=["motif_perte"])
             o.changer_etape(Etape.objects.filter(nature=Etape.Nature.PERDUE).first())
             messages.success(request, _("Affaire classée perdue."))
             return redirect("pipeline")
         messages.error(request, _("Indiquer pourquoi l'affaire est perdue."))
-    return render(request, "commercial/perdue.html", {"o": o})
+    return render(request, "commercial/perdue.html", {"o": o, "motif": o.motif_perte})
 
 
 @ecran
@@ -340,7 +349,8 @@ def proposition_formulaire(request, affaire_pk=None, pk=None):
     catalogue = {p.pk: {"libelle": p.libelle, "prix": str(p.prix_unitaire), "recurrent": p.recurrent}
                  for p in Prestation.objects.filter(actif=True)}
     return render(request, "commercial/proposition_formulaire.html", {
-        "form": form, "lignes": lignes, "o": o, "prop": prop, "catalogue": catalogue})
+        "form": form, "lignes": lignes, "o": o, "prop": prop, "catalogue": catalogue,
+        "catalogue_vide": not catalogue and not Article.objects.filter(actif=True).exists()})
 
 
 @ecran
@@ -368,12 +378,38 @@ def proposition_statut(request, pk):
                                   f"{settings.RELANCE_PROPOSITION_JOURS} jours.")
     elif statut == Proposition.Statut.ACCEPTEE:
         marquer_acceptee(prop)
-        messages.success(request, _("Devis accepté : affaire gagnée. Créez le contrat pré-rempli."))
+        messages.success(request, _("Devis accepté : affaire gagnée. La suite à préparer est sur la fiche."))
         return redirect("affaire", pk=o.pk)
+    elif statut == Proposition.Statut.REFUSEE:
+        return redirect("proposition_refus", pk=pk)
     else:
         prop.marquer(statut)
         messages.success(request, _("Devis : %(lower)s.") % {"lower": prop.get_statut_display().lower()})
     return redirect("proposition", pk=pk)
+
+
+@ecran
+def proposition_refus(request, pk):
+    """Devis refusé : motif obligatoire, puis affaire perdue ou gardée en cours pour une autre version."""
+    prop = get_object_or_404(Proposition.objects.select_related("opportunite__etape"), pk=pk)
+    o = prop.opportunite
+    if prop.statut != Proposition.Statut.ENVOYEE:
+        messages.error(request, _("Seul un devis envoyé peut être refusé."))
+        return redirect("proposition", pk=pk)
+    ouverte = o.etape.nature == Etape.Nature.EN_COURS
+    if request.method == "POST":
+        motif = request.POST.get("motif_perte", "").strip()
+        if motif:
+            perdue = ouverte and request.POST.get("suite") == "perdue"
+            marquer_refusee(prop, motif, perdue=perdue)
+            messages.success(request, _("Devis refusé, affaire classée perdue.") if perdue else _("Devis refusé."))
+            return redirect("affaire", pk=o.pk)
+        messages.error(request, _("Indiquer pourquoi le devis est refusé."))
+    autres = o.propositions.exclude(pk=prop.pk).filter(
+        statut__in=[Proposition.Statut.BROUILLON, Proposition.Statut.ENVOYEE]).exists()
+    return render(request, "commercial/perdue.html", {
+        "o": o, "prop": prop, "ouverte": ouverte, "autres": autres,
+        "motif": request.POST.get("motif_perte", "")})
 
 
 @ecran

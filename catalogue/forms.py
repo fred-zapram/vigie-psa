@@ -16,7 +16,7 @@ class ArticleForm(Disposition, forms.ModelForm):
     class Meta:
         model = Article
         fields = ["type", "libelle", "reference", "actif", "marque", "reference_fabricant", "ean", "fournisseur",
-                  "prix_achat_ht", "prix_vente_ht", "taux_tva", "unite", "recurrent",
+                  "prix_achat_ht", "prix_vente_ht", "taux_tva", "unite", "recurrent", "decimales",
                   "mode_tarif", "forfait_plancher", "unites_incluses", "prix_unite_sup",
                   "longueur_cm", "largeur_cm", "hauteur_cm", "poids_kg", "categorie_carbone", "empreinte_fabricant",
                   "description"]
@@ -40,6 +40,7 @@ class ArticleForm(Disposition, forms.ModelForm):
                     "empreinte_fabricant", "forfait_plancher", "unites_incluses", "prix_unite_sup"):
             self.fields[nom].widget.attrs["class"] = "champ champ--nombre"
         self.fields["prix_achat_ht"].help_text = _("Prix de référence. Chaque changement est gardé dans l'historique.")
+        self.fields["decimales"].required = False
         self.fields["poids_kg"].help_text = _("Tel qu'indiqué sur la fiche fabricant, colis compris si possible.")
         self.fields["marque"].help_text = _("Les marques déjà saisies sont proposées ; leur écriture est reprise.")
         self._doublons = []
@@ -56,7 +57,7 @@ class ArticleForm(Disposition, forms.ModelForm):
         self.fields["mode_tarif"].help_text = _(
             "Le devis calcule le prix de la ligne d'après la quantité. Le client ne voit que le résultat.")
         sections = [
-            (_("Article"), [("type", "unite"), "libelle", ("reference", "actif")]),
+            (_("Article"), [("type", "unite", "decimales"), "libelle", ("reference", "actif")]),
             (_("Fabricant"), fabricant),
             (_("Prix"), [("prix_achat_ht", "prix_vente_ht"), ("taux_tva", "recurrent")]),
             (_("Tarif selon la quantité (visible par l'équipe seulement)"),
@@ -70,6 +71,9 @@ class ArticleForm(Disposition, forms.ModelForm):
         if self._doublons:
             sections.insert(0, (_("Doublon possible"), ["meme_article_non"]))
         return sections
+
+    def clean_decimales(self):
+        return self.cleaned_data.get("decimales") or Article.Decimales.AUTO
 
     def clean_ean(self):
         ean = "".join(c for c in self.cleaned_data.get("ean", "") if c.isdigit())

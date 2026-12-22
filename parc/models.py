@@ -75,6 +75,11 @@ class Appareil(models.Model):
         return self.retire_le is None
 
     @property
+    def supervise(self):
+        """Remonté par au moins un outil (Mosyle, Datto RMM…), et pas seulement saisi à la main."""
+        return bool(self.sources.all())
+
+    @property
     def silencieux(self):
         return bool(self.dernier_contact and (timezone.now() - self.dernier_contact).days > 30)
 

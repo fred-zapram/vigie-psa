@@ -127,6 +127,11 @@ class Client(models.Model):
         return self.nom
 
     @property
+    def parc_actif(self):
+        """Appareils en service (les retirés restent dans l'historique du parc)."""
+        return self.parc.filter(retire_le__isnull=True)
+
+    @property
     def est_particulier(self):
         return self.type == self.Type.PARTICULIER
 
@@ -391,6 +396,16 @@ class Contrat(models.Model):
     def en_cours(self, jour=None):
         jour = jour or timezone.localdate()
         return self.debut <= jour and (self.fin is None or self.fin >= jour)
+
+    def suspension_en_cours(self, jour=None):
+        """Pause du contrat au jour donné (facturation.SuspensionContrat), ou None."""
+        jour = jour or timezone.localdate()
+        return next((s for s in self.suspensions.all() if s.couvre(jour)), None)
+
+    def suspension_prevue(self, jour=None):
+        """Prochaine pause, si elle n'a pas encore commencé."""
+        jour = jour or timezone.localdate()
+        return next((s for s in self.suspensions.all() if s.du > jour), None)
 
     @property
     def couvre_le_temps(self):

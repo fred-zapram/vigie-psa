@@ -1,0 +1,20 @@
+{% load espace i18n %}<div class="blocs" data-blocs="{{ ecran_blocs }}" data-adresse="{% url 'client_disposition' ecran_blocs %}">
+  <div class="blocs-barre" data-blocs-barre hidden>
+    <span>{% translate "Glissez un bloc pour le déplacer. Votre disposition vaut pour tous les clients et ne change que votre écran." %}</span>
+    <button type="button" class="bouton bouton--petit" data-blocs-retablir{% if not disposition_perso %} disabled{% endif %}>{% translate "Rétablir l'ordre d'origine" %}</button>
+    <button type="button" class="bouton bouton--petit bouton--principal" data-blocs-fin>{% translate "Fermer" %}</button>
+  </div>
+  <div class="grille grille--infra">
+    {% for colonne in colonnes %}<div class="pile" data-colonne>
+      {% for b in colonne %}<div class="bloc" data-bloc="{{ b.cle }}">
+        <div class="bloc-gestes" hidden>
+          <button type="button" data-bloc-vers="haut" title="{% translate 'Monter' %}" aria-label="{% translate 'Monter' %}">{% icone 'monter' 16 %}</button>
+          <button type="button" data-bloc-vers="bas" title="{% translate 'Descendre' %}" aria-label="{% translate 'Descendre' %}">{% icone 'descendre' 16 %}</button>
+          <button type="button" data-bloc-vers="colonne" title="{% translate "Passer dans l'autre colonne" %}" aria-label="{% translate "Passer dans l'autre colonne" %}">{% icone 'colonne' 16 %}</button>
+        </div>
+        <div class="bloc-corps">{% if b.gabarit %}{% include b.gabarit %}{% else %}{{ b.html }}{% endif %}</div>
+      </div>{% endfor %}
+    </div>{% endfor %}
+  </div>
+  <p class="sr" role="status" data-blocs-annonce></p>
+</div>

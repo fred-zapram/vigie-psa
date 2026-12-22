@@ -195,7 +195,7 @@ class CoffresTests(TestCase):
             r = self.client.post(f"/integrations/onepassword/clients/{c.pk}/coffre/")
         self.assertEqual(r.status_code, 302)
         self.assertEqual(coffres.lien(c).id_externe, "v1")
-        r = self.client.get(f"/clients/{c.pk}/")
+        r = self.client.get(f"/clients/{c.pk}/infrastructure/")
         self.assertContains(r, "Coffre 1Password")
         self.assertContains(r, f"{c.code_client} - Menuiserie Duval")
 

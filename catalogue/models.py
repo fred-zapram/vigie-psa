@@ -55,6 +55,11 @@ class Article(models.Model):
         PRODUIT = "produit", gettext_lazy("Produit")
         SERVICE = "service", gettext_lazy("Service")
 
+    class Decimales(models.TextChoices):
+        AUTO = "auto", gettext_lazy("Selon le type")
+        OUI = "oui", gettext_lazy("Autorisées")
+        NON = "non", gettext_lazy("Interdites")
+
     class Unite(models.TextChoices):
         PIECE = "piece", gettext_lazy("pièce")
         HEURE = "heure", "heure"
@@ -80,6 +85,9 @@ class Article(models.Model):
     taux_tva = models.DecimalField(gettext_lazy("TVA (%)"), max_digits=4, decimal_places=2, default=Decimal("20.00"))
     unite = models.CharField(gettext_lazy("unité"), max_length=16, choices=Unite.choices, default=Unite.PIECE)
     recurrent = models.BooleanField(gettext_lazy("récurrent"), default=False, help_text=gettext_lazy("Facturé chaque mois ou chaque année."))
+    decimales = models.CharField(
+        gettext_lazy("quantités à virgule"), max_length=4, choices=Decimales.choices, default=Decimales.AUTO,
+        help_text=gettext_lazy("Selon le type : interdites pour un produit, autorisées pour un service (1,5 heure)."))
     # Tarif dégressif : le calcul n'est visible que dans les écrans internes, jamais par le client.
     mode_tarif = models.CharField(gettext_lazy("tarif"), max_length=16, choices=ModeTarif.choices,
                                   default=ModeTarif.UNITAIRE)
@@ -112,6 +120,29 @@ class Article(models.Model):
 
     def __str__(self):
         return f"{self.reference} · {self.libelle}" if self.reference else self.libelle
+
+    @property
+    def quantite_decimale(self):
+        """L'article se vend-il par fraction (1,5 heure) ou seulement à l'unité (un ordinateur) ?"""
+        if self.decimales == self.Decimales.AUTO:
+            return self.type == self.Type.SERVICE
+        return self.decimales == self.Decimales.OUI
+
+    def verifier_quantite(self, quantite):
+        """Lève ValidationError si la quantité a une virgule alors que l'article se compte en unités entières."""
+        if quantite is None or self.quantite_decimale:
+            return
+        quantite = Decimal(quantite)
+        if quantite != quantite.to_integral_value():
+            raise ValidationError(_("« %(article)s » se compte en unités entières : pas de virgule dans la quantité.")
+                                  % {"article": self.libelle})
+
+    @property
+    def prix_mensuel_ht(self):
+        """Prix de vente ramené au mois pour un contrat (un prix annuel est divisé par 12)."""
+        if self.prix_vente_ht is None or self.unite != self.Unite.AN:
+            return self.prix_vente_ht
+        return (self.prix_vente_ht / 12).quantize(CENTIME)
 
     @property
     def marge(self):
@@ -162,8 +193,10 @@ class Article(models.Model):
         if mode == self.ModeTarif.UNITAIRE:
             if self.prix_vente_ht is None:
                 raise ValidationError(_("Pas de prix de vente sur l'article."))
-            total = (q * self.prix_vente_ht).quantize(CENTIME)
-            detail = f"{_n(q)} × {_n(self.prix_vente_ht)} €"
+            # Une ligne récurrente se chiffre au mois : un abonnement vendu à l'année est ramené au mois.
+            prix = self.prix_mensuel_ht if self.recurrent else self.prix_vente_ht
+            total = (q * prix).quantize(CENTIME)
+            detail = f"{_n(q)} × {_n(prix)} €"
         elif mode == self.ModeTarif.PLANCHER:
             if None in (self.forfait_plancher, self.unites_incluses, self.prix_unite_sup):
                 raise ValidationError(_("Tarif plancher incomplet sur l'article."))

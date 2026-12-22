@@ -260,13 +260,13 @@ class EcransTests(Base):
                                   [{"hostId": "H1", "devices": [appareil("Switch baie", statut="offline")]}])[0])
 
     def test_rattacher_puis_panneau_sur_la_fiche(self):
-        fiche = self.client.get(f"/clients/{self.dupont.pk}/")
+        fiche = self.client.get(f"/clients/{self.dupont.pk}/infrastructure/")
         self.assertNotContains(fiche, "Réseau UniFi")
         r = self.client.post(f"/integrations/unifi/rattacher/{self.lien.pk}/", {"client": self.dupont.pk})
         self.assertEqual(r.status_code, 302)
         self.lien.refresh_from_db()
         self.assertEqual(self.lien.client, self.dupont)
-        fiche = self.client.get(f"/clients/{self.dupont.pk}/")
+        fiche = self.client.get(f"/clients/{self.dupont.pk}/infrastructure/")
         self.assertContains(fiche, "Réseau UniFi")
         self.assertContains(fiche, "Siège Dupont")
         self.assertContains(fiche, "1 hors ligne")
@@ -278,7 +278,7 @@ class EcransTests(Base):
 
     def test_site_plus_vu(self):
         LienExterne.objects.filter(pk=self.lien.pk).update(client=self.dupont, vu_le=timezone.now() - timedelta(days=3))
-        self.assertContains(self.client.get(f"/clients/{self.dupont.pk}/"), "Plus vu dans UniFi")
+        self.assertContains(self.client.get(f"/clients/{self.dupont.pk}/infrastructure/"), "Plus vu dans UniFi")
 
     def test_liste_et_onglets(self):
         r = self.client.get("/integrations/unifi/")
@@ -300,7 +300,7 @@ class EcransTests(Base):
         self.client.force_login(jp)
         self.assertEqual(self.client.get("/integrations/unifi/").status_code, 403)
         LienExterne.objects.filter(pk=self.lien.pk).update(client=self.dupont)
-        self.assertNotContains(self.client.get(f"/clients/{self.dupont.pk}/"), "Réseau UniFi")
+        self.assertNotContains(self.client.get(f"/clients/{self.dupont.pk}/infrastructure/"), "Réseau UniFi")
 
     def test_desactive_404(self):
         Integration.objects.filter(code="unifi").update(active=False)

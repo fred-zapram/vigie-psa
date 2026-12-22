@@ -39,8 +39,8 @@ class CentreAideTests(TestCase):
         self.assertNotIn(".md\"", a.html)
 
     def test_bloc_de_code_dans_une_liste(self):
-        html = rendu.article("integrations/datto").html
-        self.assertIn("<pre><code>sudo psa-secrets ajouter INTEGRATION_DATTO_CLE\n", html)
+        html = rendu.article("integrations/README").html
+        self.assertIn("<pre><code>sudo psa-secrets ajouter INTEGRATION_PENNYLANE_JETON", html)
         self.assertNotIn("```", html)
         for chemin in rendu.chemins():
             self.assertNotIn("```", rendu.article(chemin).html, chemin)

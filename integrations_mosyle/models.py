@@ -4,7 +4,7 @@ Deux façons de relier un client à Mosyle (réglage « Lien Mosyle » de la fic
 - compte Mosyle de la société, partagé : les appareils du client portent une étiquette (tag) Mosyle,
   par défaut son code client (CUAAMM-XXXX) ;
 - compte Mosyle dédié au client : ses identifiants d'API sont lus dans son coffre 1Password
-  (« <code> - <nom> », élément « Mosyle API »), jamais enregistrés par le PSA.
+  (« <code> - <nom> », élément « API - Mosyle - <nom> »), jamais enregistrés par le PSA. Voir cles.py.
 """
 from django.db import models
 from django.utils import timezone
@@ -24,9 +24,8 @@ class LienMosyle(models.Model):
         _("étiquette Mosyle"), max_length=100, blank=True,
         help_text=_("Tag porté par les appareils du client dans Mosyle. Vide : le code client."))
     element_1password = models.CharField(
-        _("élément 1Password"), max_length=100, default="Mosyle API", blank=True,
-        help_text="Compte dédié : élément du coffre « <code> - <nom> » avec les champs "
-                  "accessToken, username (e-mail administrateur) et password.")
+        _("élément 1Password"), max_length=100, default="", blank=True,
+        help_text=_("Compte dédié : titre de l'élément dans le coffre du client. Vide : « API - Mosyle - Nom du client »."))
     derniere_synchro = models.DateTimeField(_("dernière synchronisation"), null=True, blank=True)
     dernier_resultat = models.CharField(_("dernier résultat"), max_length=300, blank=True)
     en_erreur = models.BooleanField(default=False)
@@ -41,6 +40,46 @@ class LienMosyle(models.Model):
     @property
     def etiquette_effective(self):
         return (self.etiquette or self.client.code_client or "").strip()
+
+
+class CleMosyle(models.Model):
+    """Ce que le PSA sait de la clé d'API Mosyle d'un client : où elle est et si elle marche.
+
+    Jamais les valeurs, ni même une empreinte : elles sont relues dans 1Password à chaque usage."""
+    class Etat(models.TextChoices):
+        SANS_COFFRE = "sans_coffre", _("Coffre introuvable")
+        ABSENTE = "absente", _("Pas de clé")
+        INCOMPLETE = "incomplete", _("Incomplète")
+        ILLISIBLE = "illisible", _("Illisible")
+        PRETE = "prete", _("Prête")
+
+    class Test(models.TextChoices):
+        JAMAIS = "", _("Jamais testée")
+        OK = "ok", _("Acceptée")
+        REFUS = "erreur", _("En échec")
+
+    client = models.OneToOneField(Client, on_delete=models.CASCADE, related_name="cle_mosyle")
+    etat = models.CharField(_("état"), max_length=12, choices=Etat.choices)
+    coffre = models.CharField(_("coffre 1Password"), max_length=200, blank=True)
+    element = models.CharField(_("élément 1Password"), max_length=200, blank=True)
+    manquants = models.JSONField(_("champs manquants"), default=list, blank=True)
+    precision = models.CharField(_("précision"), max_length=300, blank=True)
+    lue_le = models.DateTimeField(_("lue dans 1Password le"))
+    test = models.CharField(_("test de connexion"), max_length=10, choices=Test.choices, default="", blank=True)
+    test_message = models.CharField(_("résultat du test"), max_length=500, blank=True)
+    teste_le = models.DateTimeField(_("testée le"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("clé Mosyle")
+        verbose_name_plural = _("clés Mosyle")
+
+    def __str__(self):
+        return _("Clé Mosyle · %(client)s") % {"client": self.client}
+
+    @property
+    def libelles_manquants(self):
+        from .api import LIBELLES
+        return ", ".join(str(LIBELLES.get(c, c)) for c in self.manquants)
 
 
 class AppareilMosyle(models.Model):

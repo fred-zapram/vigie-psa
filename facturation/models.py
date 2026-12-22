@@ -309,6 +309,7 @@ class Facture(models.Model):
 class LigneFacture(models.Model):
     facture = models.ForeignKey(Facture, on_delete=models.CASCADE, related_name="lignes")
     libelle = models.CharField(gettext_lazy("libellé"), max_length=250)
+    description = models.TextField(gettext_lazy("précisions"), blank=True)
     quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=10, decimal_places=2, default=1)
     prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=12, decimal_places=2,
                                         help_text=gettext_lazy("Négatif pour une déduction ou un avoir."))
@@ -627,6 +628,8 @@ class LigneContrat(models.Model):
         help_text="Préremplit le libellé, le prix et l'unité. La ligne garde ses valeurs si l'article change "
                   "ou disparaît.")
     libelle = models.CharField("libellé", max_length=250)
+    description = models.TextField(gettext_lazy("précisions"), blank=True,
+                                   help_text=gettext_lazy("Texte libre sous la ligne, repris sur la facture."))
     quantite = models.DecimalField("quantité", max_digits=10, decimal_places=2, default=1)
     prix_mensuel = models.DecimalField("prix unitaire mensuel HT", max_digits=12, decimal_places=2)
     remise = models.DecimalField("remise (%)", max_digits=5, decimal_places=2, default=0)
@@ -668,10 +671,7 @@ class LigneContrat(models.Model):
 
     def suspension_en_cours(self, jour=None):
         jour = jour or timezone.localdate()
-        for s in self.suspensions.all():
-            if s.du <= jour and (s.au is None or s.au >= jour):
-                return s
-        return None
+        return next((s for s in self.suspensions.all() if s.couvre(jour)), None)
 
     def statut(self, jour=None):
         jour = jour or timezone.localdate()
@@ -679,7 +679,7 @@ class LigneContrat(models.Model):
             return self.Statut.FERMEE
         if self.debut and self.debut > jour:
             return self.Statut.A_VENIR
-        if self.suspension_en_cours(jour):
+        if self.suspension_en_cours(jour) or self.conditions.contrat.suspension_en_cours(jour):
             return self.Statut.SUSPENDUE
         return self.Statut.EN_SERVICE
 
@@ -694,17 +694,20 @@ class LigneContrat(models.Model):
         if f < d:
             return 0
         jours = (f - d).days + 1
-        for s in self.suspensions.all():
-            sd, sf = max(d, s.du), min(f, s.au) if s.au else f
+        # Pauses de la ligne et du contrat entier : un jour couvert par les deux ne se retire qu'une fois.
+        pauses = sorted((max(d, s.du), min(f, s.au) if s.au else f)
+                        for s in (*self.suspensions.all(), *self.conditions.contrat.suspensions.all()))
+        vu = d - timedelta(days=1)  # dernier jour déjà retiré
+        for sd, sf in pauses:
+            sd = max(sd, vu + timedelta(days=1))
             if sf >= sd:
                 jours -= (sf - sd).days + 1
+                vu = sf
         return max(jours, 0)
 
 
-class SuspensionLigne(models.Model):
-    """Suspension (mise en pause) d'une ligne de contrat : les jours du `du` au `au` ne sont pas facturés.
-    `au` vide : suspendue jusqu'à la reprise."""
-    ligne = models.ForeignKey(LigneContrat, on_delete=models.CASCADE, related_name="suspensions")
+class Suspension(models.Model):
+    """Mise en pause : les jours du `du` au `au` ne sont pas facturés. `au` vide : jusqu'à la reprise."""
     du = models.DateField("suspendue du")
     au = models.DateField("au", null=True, blank=True, help_text="Vide : jusqu'à la reprise.")
     motif = models.CharField(max_length=200, blank=True)
@@ -713,7 +716,58 @@ class SuspensionLigne(models.Model):
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        abstract = True
         ordering = ["du", "pk"]
+
+    def couvre(self, jour):
+        return self.du <= jour and (self.au is None or self.au >= jour)
+
+
+class SuspensionContrat(Suspension):
+    """Contrat entier en pause (impayés, fermeture du client…), à ne pas confondre avec sa clôture (`fin`).
+
+    Pendant la pause, rien n'est facturé et le contrat ne couvre plus les nouveaux tickets. Existe même
+    sans l'option « contrats_recurrents »."""
+    contrat = models.ForeignKey(Contrat, on_delete=models.CASCADE, related_name="suspensions")
+
+    class Meta(Suspension.Meta):
+        verbose_name = gettext_lazy("suspension de contrat")
+        verbose_name_plural = gettext_lazy("suspensions de contrats")
+
+    def __str__(self):
+        return f"{self.contrat} suspendu du {self.du:%d/%m/%Y}" + (f" au {self.au:%d/%m/%Y}" if self.au else "")
+
+    @classmethod
+    def contrats_suspendus(cls, jour=None):
+        """Identifiants des contrats en pause au jour donné (à employer dans un filtre pk__in)."""
+        jour = jour or timezone.localdate()
+        return (cls.objects.filter(du__lte=jour).filter(models.Q(au__isnull=True) | models.Q(au__gte=jour))
+                .values("contrat_id"))
+
+
+class RevisionPrix(models.Model):
+    """Changement de prix d'une ligne de contrat, fait en ouvrant le cadenas : l'ancien prix reste connu."""
+    ligne = models.ForeignKey(LigneContrat, on_delete=models.CASCADE, related_name="revisions")
+    ancien = models.DecimalField(gettext_lazy("ancien prix"), max_digits=12, decimal_places=2)
+    nouveau = models.DecimalField(gettext_lazy("nouveau prix"), max_digits=12, decimal_places=2)
+    par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                            related_name="+")
+    le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-le", "-pk"]
+        verbose_name = gettext_lazy("révision de prix")
+        verbose_name_plural = gettext_lazy("révisions de prix")
+
+    def __str__(self):
+        return f"{self.ligne} : {self.ancien} → {self.nouveau}"
+
+
+class SuspensionLigne(Suspension):
+    """Suspension d'une seule ligne de contrat."""
+    ligne = models.ForeignKey(LigneContrat, on_delete=models.CASCADE, related_name="suspensions")
+
+    class Meta(Suspension.Meta):
         verbose_name = "suspension de ligne de contrat"
         verbose_name_plural = "suspensions de lignes de contrat"
 

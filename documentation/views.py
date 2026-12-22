@@ -14,7 +14,7 @@ from config.securite import adresse_ip
 from espace.views import ecran
 import fichiers
 
-from . import compilation, generation, onepassword, plan, rendu
+from . import compilation, generation, onepassword, pdf_charte, plan, rendu
 from .forms import GenerationForm, ReglagesForm
 from .models import AccesSecret, Documentation, ModeleDocumentation
 from django.utils.translation import gettext as _
@@ -111,8 +111,15 @@ def _commencer(request, client):
             return redirect("doc_edition", pk=client.pk)
         Documentation.pour(client, modele)
         return redirect("doc_edition", pk=client.pk)
+    sensibilite, niveau = request.GET.get("donnees", ""), request.GET.get("niveau", "")
+    if sensibilite not in ModeleDocumentation.Sensibilite.values:
+        sensibilite = ""
+    if niveau not in ModeleDocumentation.Niveau.values:
+        niveau = ""
     return render(request, "documentation/commencer.html", {
-        "client": client, "modeles": modeles, "conseille": ModeleDocumentation.conseille(client)})
+        "client": client, "modeles": modeles, "sensibilite": sensibilite, "niveau": niveau,
+        "sensibilites": ModeleDocumentation.Sensibilite.choices, "niveaux": ModeleDocumentation.Niveau.choices,
+        "conseille": ModeleDocumentation.conseille(client, sensibilite, niveau)})
 
 
 def _depuis_fiche(c):
@@ -138,6 +145,19 @@ def _depuis_fiche(c):
             + "\n\n## Contrat\n\n" + ("\n".join(f"- {k.get_type_display()}{' : ' + k.intitule if k.intitule else ''}"
                                                f", depuis le {k.debut:%d/%m/%Y}" for k in c.contrats.all())
                                      or "- [[type de contrat]]"))
+
+
+@ecran
+def a_completer(request, pk):
+    """Tout ce qui manque, section par section, avec un lien direct vers chacune."""
+    client = get_object_or_404(Client, pk=pk)
+    doc = Documentation.objects.filter(client=client).first()
+    if doc is None:
+        return redirect("doc_edition", pk=pk)
+    incompletes, vides = doc.a_completer()
+    return render(request, "documentation/a_completer.html", {
+        "doc": doc, "client": client, "avancement": doc.avancement(), "incompletes": incompletes, "vides": vides,
+        "nb_zones": sum(len(s.manques) for s in incompletes)})
 
 
 @ecran
@@ -296,6 +316,20 @@ def pdf(request, pk):
             _deposer_pdf(request, doc, nom, octets)
     r = HttpResponse(octets, content_type="application/pdf")
     r["Content-Disposition"] = f'attachment; filename="{get_valid_filename(nom)}"'
+    r["Cache-Control"] = "no-store"
+    return r
+
+
+@ecran
+def pdf_sans_secrets(request, pk):
+    """PDF aux couleurs de la société, sans aucun secret : ni 1Password ni XeLaTeX nécessaires."""
+    client = get_object_or_404(Client, pk=pk)
+    doc = get_object_or_404(Documentation, client=client)
+    octets = pdf_charte.pdf(doc, finale=bool(request.GET.get("finale")),
+                            garder_vides=bool(request.GET.get("garder_vides")))
+    r = HttpResponse(octets, content_type="application/pdf")
+    nom = _("%(valeur)s - Documentation permanente") % {"valeur": client.code_client or doc.volume}
+    r["Content-Disposition"] = f'attachment; filename="{get_valid_filename(nom + ".pdf")}"'
     r["Cache-Control"] = "no-store"
     return r
 

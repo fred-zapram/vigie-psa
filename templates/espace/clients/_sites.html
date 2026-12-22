@@ -1,0 +1,13 @@
+{% load espace parc i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Sites et déplacement" %}</h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'site_nouveau' client.pk %}">{% icone 'plus' 15 %} {% translate "Ajouter" %}</a></div>
+  {% if sites %}<ul class="liste">
+    {% for s in sites %}<li><span class="avatar">{% icone 'lieu' 16 %}</span><div class="corps">
+      <a class="titre" href="{% url 'site_modifier' s.pk %}">{{ s.nom }}</a>
+      <div class="meta">{{ s.adresse }}{% if s.adresse %}, {% endif %}{{ s.code_postal }} {{ s.commune }}</div>
+      <div class="meta">{% if s.distance_ar_km is not None %}{% blocktranslate with distance_ar_km_nombre=s.distance_ar_km|nombre %}{{ distance_ar_km_nombre }} km aller-retour{% endblocktranslate %}{% if s.montagne %} · {% translate "montagne" %}{% endif %}{% if s.peage_ar %} · {% blocktranslate with peage_ar_euros=s.peage_ar|euros:2 %}péage {{ peage_ar_euros }}{% endblocktranslate %}{% endif %}{% else %}{% translate "Distance à renseigner" %}{% endif %}</div>
+      {% if s.notes_acces %}<div class="meta">{{ s.notes_acces }}</div>{% endif %}
+    </div>
+    <div class="droite">{% if s.distance_ar_km is None %}<span class="discret">—</span>{% elif s.prix is None %}<span class="pastille pastille--attention">{% translate "Sur devis" %}</span>{% elif s.prix == 0 %}<span class="pastille pastille--ok">{% translate "Gratuit" %}</span>{% else %}<b class="montant">{{ s.prix|euros:2 }}</b><div class="meta" style="color:var(--texte-3);font-size:12px">{% if client.est_particulier %}TTC{% else %}HT{% endif %}</div>{% endif %}</div></li>{% endfor %}
+  </ul>{% else %}<div class="vide">{% translate "Aucun site. Le prix du déplacement se calcule par site." %}</div>{% endif %}
+</section>

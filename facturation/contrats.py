@@ -16,8 +16,10 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
-from .models import ConditionsContrat, Echeancier, Facture, LigneContrat, SuspensionLigne, arrondi, option_active
+from .models import (ConditionsContrat, Echeancier, Facture, LigneContrat, SuspensionContrat, SuspensionLigne, arrondi,
+                     option_active)
 
 DETAIL_MAX = 60  # lignes de périmètre au plus dans le texte libre de la facture
 
@@ -157,7 +159,7 @@ def preparer_echeance(conditions, debut, fin, fraction=Decimal("1"), utilisateur
             libelle += f" (remise {_nb(l.remise)} %)"
         if jours != jours_periode:
             libelle += f" ({jours} j en service sur {jours_periode})"
-        lignes.append((libelle, l.quantite, prix, l.unite, conditions.taux_tva))
+        lignes.append((libelle, l.quantite, prix, l.unite, conditions.taux_tva, l.description))
     titre = contrat.intitule or contrat.get_type_display()
     mentions = f"Contrat « {titre} » du {_date(contrat.debut)}, période du {_date(debut)} au {_date(fin)}."
     if conditions.engagement_mois:
@@ -181,7 +183,7 @@ def a_facturer(jusquau=None):
         return []
     resultat = []
     for c in (ConditionsContrat.objects.filter(facturer=True).select_related("contrat__client")
-              .prefetch_related("lignes")):
+              .prefetch_related("lignes__suspensions", "contrat__suspensions")):
         periodes = c.periodes_a_facturer(jusquau)
         if periodes and c.lignes.exists():
             resultat.append((c, periodes, ecarts(c)))
@@ -239,7 +241,8 @@ def reprendre_commande(conditions, bon):
         if l.remise:
             prix = arrondi(prix * (1 - Decimal(l.remise) / 100))
         creees.append(LigneContrat.objects.create(
-            conditions=conditions, article=l.article, libelle=l.libelle[:250], quantite=quantite, prix_mensuel=prix,
+            conditions=conditions, article=l.article, libelle=l.libelle[:250], description=l.description,
+            quantite=quantite, prix_mensuel=prix,
             unite=l.prestation.get_unite_display() if l.prestation_id else "", ordre=depart + i))
     return creees
 
@@ -257,9 +260,9 @@ def _lignes_visees(conditions, ligne_pk):
     return list(lignes.prefetch_related("suspensions"))
 
 
-def deja_facture_apres(conditions, jour):
+def deja_facture_apres(contrat, jour):
     """Échéances déjà préparées qui couvrent des jours à partir de `jour` (à corriger par un avoir)."""
-    return list(conditions.contrat.factures_psa.filter(genre=Facture.Genre.CONTRAT, periode_fin__gte=jour)
+    return list(contrat.factures_psa.filter(genre=Facture.Genre.CONTRAT, periode_fin__gte=jour)
                 .exclude(statut=Facture.Statut.ANNULEE).order_by("periode_debut"))
 
 
@@ -300,6 +303,35 @@ def reprendre(conditions, jour, ligne_pk=None):
     if not faites:
         raise ValidationError("Aucune ligne suspendue.")
     return faites
+
+
+@transaction.atomic
+def suspendre_contrat(contrat, jour, motif, utilisateur=None):
+    """Met tout le contrat en pause à partir de `jour`. Le motif est obligatoire (impayés, fermeture…)."""
+    motif = (motif or "").strip()
+    if not motif:
+        raise ValidationError(_("Indiquer pourquoi le contrat est suspendu."))
+    if jour < contrat.debut:
+        raise ValidationError(_("Le contrat n'a pas encore commencé à cette date (début le %(date)s).") % {"date": _date(contrat.debut)})
+    if contrat.fin and contrat.fin < jour:
+        raise ValidationError(_("Le contrat est déjà terminé à cette date (fin le %(date)s).") % {"date": _date(contrat.fin)})
+    if any(s.au is None or s.au >= jour for s in contrat.suspensions.all()):
+        raise ValidationError(_("Le contrat a déjà une suspension à cette date ou après."))
+    return SuspensionContrat.objects.create(contrat=contrat, du=jour, motif=motif[:200], cree_par=utilisateur)
+
+
+@transaction.atomic
+def reprendre_contrat(contrat, jour):
+    """Remet le contrat en service à partir de `jour` (inclus)."""
+    s = contrat.suspensions.filter(au__isnull=True).first()
+    if s is None:
+        raise ValidationError(_("Ce contrat n'est pas suspendu."))
+    if jour <= s.du:
+        s.delete()  # reprise avant le début de la pause : elle n'a pas lieu
+        return None
+    s.au = jour - timedelta(days=1)
+    s.save(update_fields=["au"])
+    return s
 
 
 @transaction.atomic

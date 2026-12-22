@@ -46,6 +46,6 @@ Nextcloud et envoie le lien au client, qui rejoint depuis son navigateur, sans c
 
 En gras : obligatoire avant d'activer.
 
-Aucun secret à poser sur le serveur.
+Aucun secret à fournir.
 
 <!-- fiche:fin -->

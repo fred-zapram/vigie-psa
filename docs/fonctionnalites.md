@@ -8,7 +8,7 @@ Ce document décrit les écrans et les règles codées dans Vigie PSA. Pour inst
 L'espace de travail est à la racine du site ; `/admin/` ne sert plus qu'aux réglages.
 
 - **Tableau de bord** : relances du jour et en retard, pipeline par étape, prévision pondérée par mois, nouvelles pistes, affaires endormies, transformation par source.
-- **Pipeline** : colonnes par étape, glisser-déposer. Gagnée : la société passe cliente et le contrat se crée pré-rempli. Perdue : motif obligatoire.
+- **Pipeline** : colonnes par étape, glisser-déposer. Gagnée : la société passe cliente et la fiche propose la suite d'après les lignes du devis (`commercial/suites.py`) : contrat pour les lignes mensuelles, commande pour le matériel, projet pour les prestations (un seul par devis). Perdue : motif obligatoire, comme pour un devis refusé.
 - **Pistes** : tri des demandes, conversion en affaire (crée la fiche société et le contact).
 - **Propositions** : lignes tirées du catalogue, versions, statuts ; « envoyée » crée la relance à 10 jours (`RELANCE_PROPOSITION_JOURS`).
 - **Sociétés** : fiche à 360° (affaires, relances, contacts, sites et déplacement, contrats, frise de l'historique).
@@ -118,6 +118,22 @@ panneau « Aide à la décision » de la fiche du devis : calcul, marge, stock i
 stock fournisseur (Ingram si le connecteur est actif, 15 minutes de cache ; `catalogue/disponibilites.py`).
 Rien de cela n'apparaît sur le PDF, l'envoi ni le portail.
 
+Une ligne récurrente est mensuelle : le prix d'un article vendu à l'année est divisé par 12.
+
+**Quantités à virgule** : le champ « quantités à virgule » de l'article les autorise ou non ; « Selon le type » les
+interdit pour un produit et les autorise pour un service. Le contrôle vaut sur les devis, commandes, achats,
+livraisons et contrats. Une ancienne quantité n'est revérifiée que si on la modifie.
+
+**Précisions** : chaque ligne a un texte libre (`description`), copié du devis à la commande, au contrat, à la
+facture et à Pennylane.
+
+## Champs de recherche
+
+Un champ qui choisit un client, un contact, une affaire ou un article se remplit en tapant. Dans un formulaire :
+`rechercher(self, "contact", "contacts", depend="client")` (`espace/recherche.py`) ; les réponses viennent de
+`/suggestions/<genre>/` (`espace/suggestions.py`), limitées aux modules de la personne. Avec `depend`, seuls les
+éléments du client choisi sont proposés ; le formulaire doit le vérifier aussi (`contact_du_client`).
+
 ## Bilan carbone
 
 Chaque article peut avoir une catégorie carbone (`CategorieCarbone` : facteur ADEME par appareil, ou au kg
@@ -191,7 +207,7 @@ Laissés de côté (faits pour des équipes) : changements et approbations, grou
 
 ## Documentation clients (documentation permanente)
 
-Sous `/documentation/` et depuis la fiche client (bouton et panneau « Documentation »). Au premier accès, on choisit
+Sous `/documentation/` et depuis la fiche client (onglet *Infrastructure*). Au premier accès, on choisit
 un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
 
 - **Plan** (onglet *Plan*) : quatre niveaux, partie, chapitre, section et titre (une ligne `##` du texte). Chacun
@@ -205,6 +221,9 @@ un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
   d'une page blanche, d'un autre modèle ou du plan d'un client (jamais ses textes).
 - **Un modèle modifié ne touche pas les documentations commencées** : l'onglet *Plan* propose d'ajouter les sections qui
   manquent, ou de changer de modèle. Les textes rédigés sont alors gardés.
+- **À compléter** (onglet) : toutes les zones `[[texte]]` et les sections vides, avec un lien vers chacune.
+- **Choix du modèle** : au type de client s'ajoutent les données (courantes ou sensibles) et le niveau du lecteur, réglés sur
+  chaque modèle.
 - **Rédaction** en Markdown réduit (`documentation/rendu.py`) avec aperçu ; `[[texte]]` marque une zone à compléter ;
   trames pour réseau, serveurs, imprimantes, APNs, comptes, procédures, PRA ; « Informations globales » se remplit
   depuis la fiche.
@@ -212,7 +231,8 @@ un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
   élément titré par la clé). Lecture à la demande par un serveur 1Password Connect (`documentation/onepassword.py`),
   chaque affichage ou copie inscrit au *Journal des accès*.
 - **Génération** : `.tex` pour `zapram.cls` (niveau TLP, version finale, `\importpassword{cle}` à la place des secrets),
-  aperçu expurgé, PDF compilé sur le serveur, dépôt du `.tex` dans Nextcloud, et script macOS qui met à jour une
+  aperçu expurgé, **PDF sans les secrets** au logo et aux couleurs de la société (WeasyPrint, `documentation/pdf_charte.py`,
+  avec la liste de ce qui manque tant qu'il n'est pas final), PDF compilé sur le serveur, dépôt du `.tex` dans Nextcloud, et script macOS qui met à jour une
   image disque chiffrée du client depuis 1Password, compile puis l'éjecte.
 
 ## Règles métier déjà codées

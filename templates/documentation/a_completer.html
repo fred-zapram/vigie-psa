@@ -1,0 +1,22 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with nom=client.nom %}À compléter · {{ nom }}{% endblocktranslate %}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documentation/_entete.html" with onglet="a_completer" %}
+<div class="pile">
+<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Informations manquantes" %} <span class="compteur">{{ nb_zones }}</span></h2></div>
+  {% if incompletes %}<ul class="liste">{% for s in incompletes %}<li><div class="corps">
+    <a class="titre" href="{% url 'doc_edition' client.pk %}?section={{ s.pk }}">{{ s.chapitre }}{% if s.titre %} › {{ s.titre }}{% endif %}</a>
+    <div class="doc-manques">{% for m in s.manques %}<mark class="a-completer">{{ m }}</mark> {% endfor %}</div>
+  </div><div class="droite"><a class="bouton bouton--petit" href="{% url 'doc_edition' client.pk %}?section={{ s.pk }}">{% translate "Compléter" %}</a></div></li>{% endfor %}</ul>
+  {% else %}<div class="vide">{% translate "Aucune zone à compléter dans les sections rédigées." %}</div>{% endif %}
+</section>
+{% if vides %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Sections vides" %} <span class="compteur">{{ vides|length }}</span></h2></div>
+  <ul class="liste">{% for s in vides %}<li><div class="corps">
+    <a class="titre" href="{% url 'doc_edition' client.pk %}?section={{ s.pk }}">{{ s.chapitre }}{% if s.titre %} › {{ s.titre }}{% endif %}</a>
+    {% if s.aide %}<div class="meta">{{ s.aide }}</div>{% endif %}</div></li>{% endfor %}</ul>
+</section>{% endif %}
+</div>
+{% endblock %}

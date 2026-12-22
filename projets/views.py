@@ -62,6 +62,10 @@ def nouveau(request):
     bc = None
     if request.GET.get("bc"):
         bc = get_object_or_404(BonCommande, pk=request.GET["bc"])
+        deja = bc.projets.exclude(statut=Projet.Statut.ANNULE).first()
+        if deja:
+            messages.info(request, _("Ce devis a déjà son projet : le voici."))
+            return redirect("projet", pk=deja.pk)
         initial.update(client=bc.client, bon_commande=bc, nom=bc.objet or f"Projet {bc.numero}",
                        responsable=bc.responsable or request.user)
     elif request.GET.get("client"):

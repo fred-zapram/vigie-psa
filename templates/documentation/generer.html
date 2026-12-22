@@ -10,7 +10,7 @@
         {% for champ in form %}<label class="doc-case">{{ champ }} {{ champ.label }}</label>{% endfor %}
         <div class="boutons" style="margin-top:12px;flex-wrap:wrap">
           <button class="bouton" name="maj" value="1">{% icone 'actualiser' 15 %} {% translate "Aperçu" %}</button>
-          <button class="bouton bouton--principal" name="fichier" value="tex">{% icone 'proposition' 15 %} {% translate ".tex" %}</button>
+          <button class="bouton" name="fichier" value="tex">{% icone 'proposition' 15 %} {% translate ".tex" %}</button>
           <button class="bouton" name="fichier" value="script">{% icone 'copie' 15 %} {% translate "Script du Mac" %}</button>
         </div>
       </form>
@@ -24,6 +24,13 @@
         <li>{% if avancement.a_completer %}<span class="pastille pastille--attention">{% blocktranslate with a_completer=avancement.a_completer %}{{ a_completer }} avec zones à compléter{% endblocktranslate %}</span>{% else %}<span class="pastille pastille--ok">{% translate "Aucune zone à compléter" %}</span>{% endif %}</li>
         <li>{% if manquants is None %}<span class="pastille pastille--neutre">{% blocktranslate count n=cites|length %}{{ n }} secret cité{% plural %}{{ n }} secrets cités{% endblocktranslate %}{% if not connect_actif %}{% translate ", coffre non vérifié" %}{% endif %}</span>{% elif manquants %}<span class="pastille pastille--alerte">{% blocktranslate count n=manquants|length %}{{ n }} absent de 1Password{% plural %}{{ n }} absents de 1Password{% endblocktranslate %}</span> <span class="petit">{{ manquants|join:", " }}</span>{% else %}<span class="pastille pastille--ok">{% blocktranslate count n=cites|length %}{{ n }} secret, tous dans 1Password{% plural %}{{ n }} secrets, tous dans 1Password{% endblocktranslate %}</span>{% endif %}</li>
       </ul>
+    </section>
+    <section class="panneau"><div class="panneau-tete"><h2>{% translate "PDF sans les secrets" %}</h2></div>
+      <form class="panneau-corps" method="get" action="{% url 'doc_pdf_sans_secrets' client.pk %}">
+        {% if options.finale %}<input type="hidden" name="finale" value="1">{% endif %}{% if options.garder_vides %}<input type="hidden" name="garder_vides" value="1">{% endif %}
+        <p class="petit">{% blocktranslate %}Au logo et aux couleurs de {{ societe }}. À la place d'un secret, le document indique qu'il est gardé dans 1Password.{% endblocktranslate %}{% if not options.finale %} {% translate "La liste de ce qui reste à compléter est ajoutée à la fin." %}{% endif %}</p>
+        <button class="bouton bouton--principal">{% icone 'proposition' 15 %} {% translate "Télécharger le PDF" %}</button>
+      </form>
     </section>
     <section class="panneau"><div class="panneau-tete"><h2>{% translate "PDF avec les secrets" %}</h2></div>
       {% if serveur.0 %}

@@ -248,7 +248,7 @@ class EcransTests(TestCase):
         contexte = td.contexte_client(self.duval, None)
         self.assertEqual(contexte["nb_commandes"], 1)
         self.assertIsNone(td.contexte_client(Client.objects.create(nom="Autre"), None))
-        r = self.client.get(f"/clients/{self.duval.pk}/")
+        r = self.client.get(f"/clients/{self.duval.pk}/commercial/")
         self.assertContains(r, "Commandes TD SYNNEX")
         self.assertContains(r, "Commande O-7")
 

@@ -195,7 +195,7 @@ class PostesTests(TestCase):
 
     def test_panneau_fiche_client(self):
         Poste.objects.create(identifiant="123456789", nom="PC de Sophie", client=self.pro, contact=self.sophie)
-        r = self.client.get(f"/clients/{self.pro.pk}/")
+        r = self.client.get(f"/clients/{self.pro.pk}/infrastructure/")
         self.assertContains(r, "Prise en main")
         self.assertContains(r, "PC de Sophie")
         r = self.client.post("/support/postes/nouveau/", {
@@ -295,7 +295,7 @@ class PlusieursLogicielsTests(TestCase):
         self.assertEqual(r.content.decode().count('id="prise-en-main"'), 1)
         self.assertContains(r, "TeamViewer · ")
         self.assertContains(r, '<option value="anydesk">AnyDesk</option>')
-        self.assertEqual(self.client.get(f"/clients/{self.pro.pk}/").content.decode().count("distance-ajout\""), 1)
+        self.assertEqual(self.client.get(f"/clients/{self.pro.pk}/infrastructure/").content.decode().count("distance-ajout\""), 1)
 
     def test_prendre_la_main_avec_le_logiciel_du_poste(self):
         p = Poste.objects.create(outil="teamviewer", identifiant="123456789", nom="PC TV", client=self.pro)

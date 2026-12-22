@@ -1,0 +1,11 @@
+{% load espace parc i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Contrats" %} <span class="compteur">{{ contrats|length }}</span></h2>
+    {% if 'commercial' in modules %}<a class="bouton bouton--petit bouton--discret" href="{% url 'contrat_nouveau' %}?client={{ client.pk }}&suivant={{ request.path|urlencode }}">{% icone 'plus' 15 %} {% translate "Ajouter" %}</a>{% endif %}</div>
+  {% if contrats %}<ul class="liste">
+    {% for c in contrats %}<li><div class="corps">
+      {% if 'commercial' in modules %}<a class="titre" href="{% url 'contrat_modifier' c.pk %}?suivant={{ request.path|urlencode }}">{{ c.intitule|default:c.get_type_display }}</a>{% else %}<span class="titre">{{ c.intitule|default:c.get_type_display }}</span>{% endif %}
+      <div class="meta">{% blocktranslate with get_type_display=c.get_type_display debut_date=c.debut|date:"SHORT_DATE_FORMAT" %}{{ get_type_display }} · du {{ debut_date }}{% endblocktranslate %}{% if c.fin %} {% blocktranslate with fin_date=c.fin|date:"SHORT_DATE_FORMAT" %}au {{ fin_date }}{% endblocktranslate %}{% endif %}{% if c.heures_incluses %} · {{ c.heures_incluses|nombre }} h{% endif %}</div>
+      {% perimetre_resume c as p %}{% if p %}<div class="meta">{% if 'commercial' in modules %}<a href="{% url 'contrat_perimetre' c.pk %}">MSP</a>{% else %}MSP{% endif %} · {{ p.utilisateurs }} {% translate "utilisateur" %}{{ p.utilisateurs|pluriel }} · {{ p.appareils }} {% translate "appareil" %}{{ p.appareils|pluriel }}{% if p.services %} · {% blocktranslate count n=p.services %}{{ n }} service{% plural %}{{ n }} services{% endblocktranslate %}{% endif %}</div>{% endif %}
+    </div><div class="droite montant">{{ c.montant_ht|euros }}{% if c.fin and c.fin < aujourdhui %}<div><span class="pastille pastille--neutre">{% translate "Terminé" %}</span></div>{% endif %}</div></li>{% endfor %}
+  </ul>{% else %}<div class="vide">{% translate "Aucun contrat." %}</div>{% endif %}
+</section>

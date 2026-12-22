@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AppareilMosyle, LienMosyle
+from .models import AppareilMosyle, CleMosyle, LienMosyle
 
 
 @admin.register(LienMosyle)
@@ -15,3 +15,10 @@ class AppareilMosyleAdmin(admin.ModelAdmin):
     list_display = ("nom", "client", "modele", "systeme", "version_systeme", "utilisateur", "dernier_contact")
     list_filter = ("systeme", "client")
     search_fields = ("nom", "numero_serie", "utilisateur", "numero_inventaire")
+
+
+@admin.register(CleMosyle)
+class CleMosyleAdmin(admin.ModelAdmin):
+    list_display = ("client", "etat", "element", "test", "lue_le")
+    list_filter = ("etat", "test")
+    search_fields = ("client__nom", "client__code_client")
