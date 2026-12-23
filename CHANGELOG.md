@@ -5,6 +5,16 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+Migrations appliquées au démarrage : `clients` 0014 et `documentation` 0007.
+
+### Ajouté
+
+- Le dossier d'un nouveau client est créé sur le serveur de fichiers dans la minute, sans attendre un premier fichier.
+  Clients déjà enregistrés : `python manage.py clients_dossiers --existants`.
+- Documentation client : le PDF sans les secrets est déposé dans le dossier du client quelques minutes après chaque
+  modification, y compris pour les documentations déjà commencées. Pour l'éviter : `documentation_deposer` dans
+  `PSA_TACHES_DESACTIVEES`, avant la mise à jour.
+
 ## [2.7.1] - 2026-12-22
 
 Correctif de la 2.7.0. Aucune migration, aucune variable ni dépendance nouvelle.

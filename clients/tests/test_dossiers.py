@@ -1,0 +1,46 @@
+from io import StringIO
+from unittest import mock
+
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
+
+from clients.models import Client
+from fichiers.kdrive import KDriveStorage
+
+
+@override_settings(SERVEUR_FICHIERS="kdrive", KDRIVE_ID="123", KDRIVE_UTILISATEUR="psa@exemple.fr",
+                   KDRIVE_MOT_DE_PASSE="x", KDRIVE_DOSSIER="Commun")
+class DossiersTests(TestCase):
+    def passer(self, *options):
+        with mock.patch.object(KDriveStorage, "_requete") as requete:
+            call_command("clients_dossiers", *options, stdout=StringIO())
+        return [(a.args[0], a.args[1]) for a in requete.call_args_list]
+
+    def test_dossier_cree_une_seule_fois(self):
+        c = Client.objects.create(nom="Ferme des Trois Chênes")
+        self.assertEqual(self.passer(), [
+            ("MKCOL", "Commun"), ("MKCOL", "Commun/EXEMPLE"), ("MKCOL", "Commun/EXEMPLE/CLIENTS"),
+            ("MKCOL", f"Commun/EXEMPLE/CLIENTS/{c.code_client}")])
+        self.assertEqual(self.passer(), [])
+
+    def test_panne_retentee_au_passage_suivant(self):
+        c = Client.objects.create(nom="Ferme")
+        with mock.patch.object(KDriveStorage, "_requete", side_effect=TimeoutError("délai")):
+            with self.assertRaisesRegex(CommandError, "kDrive : délai"):
+                call_command("clients_dossiers", stdout=StringIO())
+        c.refresh_from_db()
+        self.assertTrue(c.dossier_a_creer)
+        self.assertEqual(len(self.passer()), 4)
+
+    def test_clients_existants_sur_demande(self):
+        Client.objects.create(nom="Ancien")
+        Client.objects.update(dossier_a_creer=False)
+        self.assertEqual(self.passer(), [])
+        self.assertEqual(len(self.passer("--existants")), 4)
+
+    @override_settings(SERVEUR_FICHIERS="local")
+    def test_rien_sans_serveur_de_fichiers(self):
+        c = Client.objects.create(nom="Ferme")
+        self.assertEqual(self.passer(), [])
+        c.refresh_from_db()
+        self.assertTrue(c.dossier_a_creer)  # créé le jour où un serveur est branché

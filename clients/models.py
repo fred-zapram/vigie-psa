@@ -100,6 +100,8 @@ class Client(models.Model):
     dossier_nextcloud = models.CharField(
         gettext_lazy("dossier Nextcloud"), max_length=300, blank=True,
         help_text=gettext_lazy("Chemin du dossier client, nommé par le code client."))
+    # Vrai tant que le dossier n'a pas été créé sur le serveur de fichiers (tâche clients_dossiers).
+    dossier_a_creer = models.BooleanField(gettext_lazy("dossier à créer"), default=True, editable=False)
     notes = models.TextField(blank=True)
     carbone_portail = models.BooleanField(
         gettext_lazy("montrer l'empreinte carbone du matériel sur le portail"), default=False,

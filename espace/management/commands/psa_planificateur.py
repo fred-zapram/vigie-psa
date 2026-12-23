@@ -26,6 +26,8 @@ TACHES = (
     ("droits_synchroniser", 60 * 60),
     ("projets_synchroniser_agendas", 30 * 60),
     ("mises_a_jour", 60),
+    ("clients_dossiers", 60),
+    ("documentation_deposer", 5 * 60),
 )
 
 
