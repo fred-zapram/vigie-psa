@@ -126,6 +126,8 @@
       <a class="barre-version" href="{% url 'aide_journal' %}" title="{% blocktranslate %}Vigie PSA {{ version }} : voir le journal des versions{% endblocktranslate %}"><span class="visuel-masque">{% translate "Vigie PSA, version" %} </span>v{{ version }}</a>
     </div>
   </aside>
+  {# Défilement du menu repris de l'écran précédent (enregistré par crm.js), avant l'affichage pour éviter un saut. #}
+  <script>try{document.getElementById("barre-menu").scrollTop=parseInt(sessionStorage.getItem("zapram-barre-defilement"),10)||0}catch(e){}</script>
   <div class="barre-poignee" data-barre-poignee role="separator" aria-orientation="vertical" tabindex="0" aria-controls="barre-menu"
        aria-label="{% translate 'Largeur du menu' %}" title="{% translate 'Glisser pour régler la largeur du menu. Double-clic : largeur d’origine.' %}"></div>
 
