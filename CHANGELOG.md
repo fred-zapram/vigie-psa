@@ -15,6 +15,15 @@ Migrations appliquées au démarrage : `clients` 0014 et `documentation` 0007.
   modification, y compris pour les documentations déjà commencées. Pour l'éviter : `documentation_deposer` dans
   `PSA_TACHES_DESACTIVEES`, avant la mise à jour.
 
+## [2.7.2] - 2026-12-23
+
+Correctif de la 2.7.1. Aucune migration, aucune variable ni dépendance nouvelle.
+
+### Corrigé
+
+- Menu latéral : il garde son défilement d'un écran à l'autre. Un clic sur une entrée du bas (*Livraisons*, par
+  exemple) ne le ramène plus en haut.
+
 ## [2.7.1] - 2026-12-22
 
 Correctif de la 2.7.0. Aucune migration, aucune variable ni dépendance nouvelle.
@@ -641,7 +650,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.2...HEAD
+[2.7.2]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...v2.6.0

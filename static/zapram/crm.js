@@ -67,6 +67,10 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     barre.addEventListener("mouseover", montrer); barre.addEventListener("mouseout", cacher);
     barre.addEventListener("focusin", montrer); barre.addEventListener("focusout", cacher);
     barre.addEventListener("scroll", function () { bulle.hidden = true; });
+    /* Le menu garde son défilement d'un écran à l'autre (repris dans base.html), dans cet onglet. */
+    window.addEventListener("pagehide", function () {
+      try { sessionStorage.setItem("zapram-barre-defilement", String(barre.scrollTop)); } catch (e) {}
+    });
 
     /* Bord de la barre : glisser à la souris (ou flèches du clavier) pour régler la largeur, mémorisée
        dans le navigateur comme le repli. Plus étroite que MIN, la barre passe en icônes seules ; tirée
