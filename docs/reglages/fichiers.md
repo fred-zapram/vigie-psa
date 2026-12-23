@@ -81,6 +81,19 @@ valable pour tous les serveurs). Le détail de chaque variable : « Serveur de f
 Le chiffrement SMB 3 est exigé. `SMB_CHIFFREMENT=0` ne se justifie que sur un réseau de confiance avec
 un NAS ancien.
 
+## Ce que le logiciel dépose tout seul
+
+- **Le dossier du client**, dans la minute qui suit la création de la fiche (tâche `clients_dossiers`). Si le serveur de
+  fichiers est en panne, la fiche est créée quand même et le dossier suit dès qu'il répond.
+- **Le PDF sans les secrets** de sa documentation, dans `Documentation permanente/`, quelques minutes après la dernière
+  modification (tâche `documentation_deposer`). Il remplace le précédent. Rien n'est déposé tant qu'aucune
+  section n'est rédigée.
+
+Les clients créés avant la version qui apporte cette fonction gardent leur fonctionnement : dossier créé au premier
+fichier. Pour créer aussi les leurs, 50 par minute : `python manage.py clients_dossiers --existants`.
+
+Pour ne pas en vouloir, ajoutez le nom de la tâche à `PSA_TACHES_DESACTIVEES`.
+
 ## Vérifier
 
 Ouvrez la fiche d'un client : le panneau « Dossier » nomme le serveur utilisé. Ajoutez une pièce

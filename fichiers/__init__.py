@@ -13,8 +13,8 @@ du client sur UN serveur de fichiers, choisi par la variable d'environnement SER
 
 Sans SERVEUR_FICHIERS, le PSA garde son ancien comportement : Nextcloud si NEXTCLOUD_URL est
 renseigné, sinon le dossier local. Chaque fournisseur est une classe de stockage Django qui ajoute
-au contrat habituel (save, open, exists, delete, size) : dossier_existe(nom), deplacer(source,
-destination) et tester() (message « Connecté à … » ou exception). Ajouter un fournisseur : une
+au contrat habituel (save, open, exists, delete, size) : dossier_existe(nom), preparer_dossier(nom),
+remplacer(nom, contenu), deplacer(source, destination) et tester() (message « Connecté à … » ou exception). Ajouter un fournisseur : une
 classe dans ce paquet et une ligne dans FOURNISSEURS.
 """
 from dataclasses import dataclass

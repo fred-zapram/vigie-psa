@@ -97,6 +97,14 @@ class StockageWebDAV(Storage):
     def dossier_existe(self, nom):
         return self._existe(nom)
 
+    def preparer_dossier(self, nom):
+        """Crée le dossier et ses parents ; ne dit rien s'il existe déjà."""
+        self._creer_dossiers(f"{nom.strip('/')}/_")
+
+    def remplacer(self, nom, contenu):
+        """Enregistre sous ce nom exact, en écrasant la version précédente."""
+        return self._save(nom, contenu)
+
     def deplacer(self, source, destination):
         """Renomme un fichier ou un dossier (WebDAV MOVE), sans écraser la destination."""
         self._creer_dossiers(destination)

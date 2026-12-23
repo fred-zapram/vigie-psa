@@ -105,6 +105,14 @@ class StockageAPI(Storage):
         infos = self.infos(self.traduire(nom))
         return bool(infos and infos["dossier"])
 
+    def preparer_dossier(self, nom):
+        """Crée le dossier et ses parents ; ne dit rien s'il existe déjà."""
+        self._creer_parents(f"{self.traduire(nom)}/_")
+
+    def remplacer(self, nom, contenu):
+        """Enregistre sous ce nom exact, en écrasant la version précédente."""
+        return self._save(nom, contenu)
+
     def deplacer(self, source, destination):
         """Renomme un fichier ou un dossier, sans écraser la destination."""
         cible = self.traduire(destination)
