@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Menu latéral : il garde son défilement d'un écran à l'autre. Un clic sur une entrée du bas (*Livraisons*, par
+  exemple) ne le ramène plus en haut.
+
 ## [2.7.1] - 2026-12-22
 
 Correctif de la 2.7.0. Aucune migration, aucune variable ni dépendance nouvelle.
