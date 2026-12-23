@@ -30,6 +30,7 @@
         {% if options.finale %}<input type="hidden" name="finale" value="1">{% endif %}{% if options.garder_vides %}<input type="hidden" name="garder_vides" value="1">{% endif %}
         <p class="petit">{% blocktranslate %}Au logo et aux couleurs de {{ societe }}. À la place d'un secret, le document indique qu'il est gardé dans 1Password.{% endblocktranslate %}{% if not options.finale %} {% translate "La liste de ce qui reste à compléter est ajoutée à la fin." %}{% endif %}</p>
         <button class="bouton bouton--principal">{% icone 'proposition' 15 %} {% translate "Télécharger le PDF" %}</button>
+        {% if nextcloud %}<p class="discret">{% blocktranslate %}Une copie de ce PDF est déposée automatiquement dans {{ serveur_fichiers }}, dans le dossier du client, quelques minutes après chaque modification.{% endblocktranslate %}</p>{% endif %}
       </form>
     </section>
     <section class="panneau"><div class="panneau-tete"><h2>{% translate "PDF avec les secrets" %}</h2></div>
