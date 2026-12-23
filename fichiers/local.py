@@ -14,6 +14,13 @@ class StockageLocal(FileSystemStorage):
     def dossier_existe(self, nom):
         return os.path.isdir(self.path(nom.strip("/") or "."))
 
+    def preparer_dossier(self, nom):
+        os.makedirs(self.path(nom.strip("/")), exist_ok=True)
+
+    def remplacer(self, nom, contenu):
+        self.delete(nom)
+        return self.save(nom, contenu)
+
     def deplacer(self, source, destination):
         """Renomme un fichier ou un dossier, sans écraser la destination."""
         cible = self.path(destination.strip("/"))

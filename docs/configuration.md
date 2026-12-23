@@ -119,7 +119,7 @@ en ligne (les cookies de session ne réclament alors pas HTTPS).
 | `GUNICORN_WORKERS` | `2` | Processus web (image Docker). Environ 120 Mo chacun. |
 | `PSA_SECRETS_HOTE` | `./secrets` | Docker Compose : dossier de la machine monté dans les conteneurs. `/run/vigie-psa/secrets` avec les secrets chiffrés. |
 | `COMPOSE_PROFILES` | vide | Docker Compose : `https` lance Caddy (certificats, redirection HTTPS). |
-| `PSA_TACHES_DESACTIVEES` | vide | Tâches que `psa_planificateur` ne lance pas, séparées par des virgules (`support_relever_mails`, `integrations_synchroniser`, `support_automatismes`, `droits_synchroniser`). |
+| `PSA_TACHES_DESACTIVEES` | vide | Tâches que `psa_planificateur` ne lance pas, séparées par des virgules (`support_relever_mails`, `integrations_synchroniser`, `support_automatismes`, `droits_synchroniser`, `clients_dossiers`, `documentation_deposer`). |
 
 ## Base de données (PostgreSQL 14 ou plus)
 

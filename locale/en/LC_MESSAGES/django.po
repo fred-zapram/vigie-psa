@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:19+0100\n"
+"POT-Creation-Date: 2026-12-23 19:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -876,6 +876,9 @@ msgstr "Nextcloud folder"
 
 msgid "Chemin du dossier client, nommé par le code client."
 msgstr "Path of the client folder, named after the client code."
+
+msgid "dossier à créer"
+msgstr "folder to create"
 
 msgid "montrer l'empreinte carbone du matériel sur le portail"
 msgstr "show the hardware carbon footprint on the portal"
@@ -2197,6 +2200,10 @@ msgstr ""
 "Disk image name “%(volume)s” rejected: letters, numbers, “-”, “_” or “.” "
 "only."
 
+#, python-format
+msgid "%(valeur)s - Documentation permanente - sans les secrets"
+msgstr "%(valeur)s - Permanent documentation - without secrets"
+
 msgid "Version finale (sans filigrane)"
 msgstr "Final version (no watermark)"
 
@@ -3309,6 +3316,9 @@ msgstr "1Password vault"
 
 msgid "image disque des secrets"
 msgstr "secrets disk image"
+
+msgid "PDF déposé, modification du"
+msgstr "PDF uploaded, change of"
 
 msgid "créée le"
 msgstr "created on"
@@ -18332,6 +18342,14 @@ msgstr "The list of what is still missing is added at the end."
 
 msgid "Télécharger le PDF"
 msgstr "Download the PDF"
+
+#, python-format
+msgid ""
+"Une copie de ce PDF est déposée automatiquement dans %(serveur_fichiers)s, "
+"dans le dossier du client, quelques minutes après chaque modification."
+msgstr ""
+"A copy of this PDF is uploaded automatically to %(serveur_fichiers)s, in the "
+"client’s folder, a few minutes after each change."
 
 msgid "PDF avec les secrets"
 msgstr "PDF with secrets"

@@ -136,6 +136,8 @@ class Documentation(models.Model):
     image_disque = models.CharField(
         gettext_lazy("image disque des secrets"), max_length=80, blank=True,
         help_text="Nom du volume lu par \\importpassword. Vide : <code client>-IDs, ex. CUAAMM-0001-IDs.")
+    # Date de la dernière modification contenue dans le PDF déposé (tâche documentation_deposer).
+    pdf_depose_pour = models.DateTimeField(gettext_lazy("PDF déposé, modification du"), null=True, blank=True, editable=False)
     cree_le = models.DateTimeField(gettext_lazy("créée le"), auto_now_add=True)
     modifie_le = models.DateTimeField(gettext_lazy("modifiée le"), auto_now=True)
 
@@ -185,6 +187,10 @@ class Documentation(models.Model):
         for s in self.sections.all():
             cles += rendu.references(s.contenu)
         return list(dict.fromkeys(cles))
+
+    def derniere_modification(self):
+        """Dernier changement du texte, du plan ou des réglages."""
+        return max([self.modifie_le, *(s.modifie_le for s in self.sections.all())])
 
     def a_completer(self):
         """Sections où il manque quelque chose : zones [[à compléter]], puis sections vides."""
