@@ -5,19 +5,20 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
-Migrations appliquées au démarrage : `clients` 0014 et `documentation` 0007.
+## [2.8.0] - 2026-12-23
+
+Version mineure, compatible avec la 2.7.1. Migrations appliquées au démarrage : `clients` 0014 et `documentation` 0007.
+Aucune variable ni dépendance nouvelle. La 2.7.2 n'a pas été publiée : son correctif est ici.
+
+**Avant la mise à jour**, si un serveur de fichiers est branché : le PDF sans les secrets des documentations déjà
+rédigées y sera déposé tout seul. Pour l'éviter, ajouter `documentation_deposer` à `PSA_TACHES_DESACTIVEES`.
 
 ### Ajouté
 
 - Le dossier d'un nouveau client est créé sur le serveur de fichiers dans la minute, sans attendre un premier fichier.
   Clients déjà enregistrés : `python manage.py clients_dossiers --existants`.
 - Documentation client : le PDF sans les secrets est déposé dans le dossier du client quelques minutes après chaque
-  modification, y compris pour les documentations déjà commencées. Pour l'éviter : `documentation_deposer` dans
-  `PSA_TACHES_DESACTIVEES`, avant la mise à jour.
-
-## [2.7.2] - 2026-12-23
-
-Correctif de la 2.7.1. Aucune migration, aucune variable ni dépendance nouvelle.
+  modification, et remplace le précédent.
 
 ### Corrigé
 
@@ -650,8 +651,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.2...HEAD
-[2.7.2]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...v2.7.2
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...v2.8.0
 [2.7.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.5.0...v2.6.0
