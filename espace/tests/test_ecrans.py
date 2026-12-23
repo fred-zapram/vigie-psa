@@ -51,6 +51,12 @@ class EcransSocleTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 200)
         self.assertContains(self.client.get(f"/clients/{self.c.pk}/commercial/"), "39,00")
 
+    def test_menu_reprend_son_defilement_avant_le_contenu(self):
+        page = self.client.get("/clients/").content.decode()
+        reprise = page.index('sessionStorage.getItem("zapram-barre-defilement")')
+        self.assertLess(page.index("</aside>"), reprise)
+        self.assertLess(reprise, page.index('<main class="contenu">'))
+
     def test_modifier_un_contrat_garde_sa_date_de_debut(self):
         contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2025-10-01")
         r = self.client.get(f"/contrats/{contrat.pk}/")
