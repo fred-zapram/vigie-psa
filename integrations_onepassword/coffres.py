@@ -43,9 +43,14 @@ def a_un_coffre(client):
     return bool(l and not l.id_externe.startswith(ATTENTE))
 
 
+def particulier_exclu(connecteur, client):
+    """Particulier sans coffre automatique (réglage) : le bouton de sa fiche reste disponible."""
+    return bool(client.est_particulier and connecteur.reglage("sans_particuliers"))
+
+
 def concerne(connecteur, client):
-    """Le client doit-il avoir un coffre ? Il lui faut un code ; prospects selon le réglage."""
-    if not client.code_client:
+    """Le client doit-il avoir un coffre ? Il lui faut un code ; prospects et particuliers selon les réglages."""
+    if not client.code_client or particulier_exclu(connecteur, client):
         return False
     statuts = {Client.Statut.CLIENT}
     if connecteur.reglage("des_le_prospect"):
