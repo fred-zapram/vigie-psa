@@ -105,9 +105,9 @@ class CoffresTests(TestCase):
         self.admin = User.objects.create_user("admin", password="x", is_staff=True, is_superuser=True)
         self.client.force_login(self.admin)
 
-    def nouveau(self, nom="Menuiserie Duval", statut="client"):
+    def nouveau(self, nom="Menuiserie Duval", statut="client", categorie=""):
         with self.captureOnCommitCallbacks(execute=True):
-            return Client.objects.create(nom=nom, statut=statut)
+            return Client.objects.create(nom=nom, statut=statut, categorie=categorie)
 
     def test_creation_du_client_cree_le_coffre(self):
         faux = Faux1Password()
@@ -135,6 +135,29 @@ class CoffresTests(TestCase):
             with self.captureOnCommitCallbacks(execute=True):
                 c.save()
         self.assertEqual(len(faux.coffres), 1)
+
+    def test_particulier_a_un_coffre_par_defaut(self):
+        faux = Faux1Password()
+        with simuler(faux):
+            self.nouveau("DURAND Marie", categorie="particulier")
+        self.assertEqual(len(faux.coffres), 1)
+
+    def test_particulier_sans_coffre_automatique(self):
+        self.integration.reglages.update(sans_particuliers=True, creer_existants=True)
+        self.integration.save()
+        faux = Faux1Password()
+        with simuler(faux):
+            c = self.nouveau("DURAND Marie", categorie="particulier")
+            lancer(connecteur("onepassword"), "coffres")
+            self.assertEqual(faux.coffres, [])
+            self.assertIsNone(coffres.lien(c))
+            r = self.client.get(f"/clients/{c.pk}/infrastructure/")
+            self.assertContains(r, "Pas de coffre automatique pour les particuliers")
+            self.assertContains(r, "Créer le coffre")
+            self.client.post(f"/integrations/onepassword/clients/{c.pk}/coffre/")  # à la demande
+            self.assertEqual([v.title for v in faux.coffres], [f"{c.code_client} - DURAND Marie"])
+            self.nouveau()  # un professionnel garde son coffre automatique
+        self.assertEqual(len(faux.coffres), 2)
 
     def test_coffre_existant_retrouve_sans_doublon(self):
         c = Client.objects.create(nom="Duval", statut="prospect")

@@ -83,14 +83,16 @@ un NAS ancien.
 
 ## Ce que le logiciel dépose tout seul
 
-- **Le dossier du client**, dans la minute qui suit la création de la fiche (tâche `clients_dossiers`). Si le serveur de
-  fichiers est en panne, la fiche est créée quand même et le dossier suit dès qu'il répond.
+- **Le dossier du client**, dans la minute qui suit son passage au statut Client, ou la création de sa fiche à ce
+  statut (tâche `clients_dossiers`). Suspects, prospects et anciens clients n'en ont pas : importer d'anciens clients ne
+  crée aucun dossier. Un premier fichier (devis signé, pièce jointe) crée quand même le dossier. Si le serveur de
+  fichiers est en panne, la fiche est créée et le dossier suit dès qu'il répond.
 - **Le PDF sans les secrets** de sa documentation, dans `Documentation permanente/`, quelques minutes après la dernière
   modification (tâche `documentation_deposer`). Il remplace le précédent. Rien n'est déposé tant qu'aucune
   section n'est rédigée.
 
 Les clients créés avant la version qui apporte cette fonction gardent leur fonctionnement : dossier créé au premier
-fichier. Pour créer aussi les leurs, 50 par minute : `python manage.py clients_dossiers --existants`.
+fichier. Pour créer aussi ceux des fiches au statut Client, 50 par minute : `python manage.py clients_dossiers --existants`.
 
 Pour ne pas en vouloir, ajoutez le nom de la tâche à `PSA_TACHES_DESACTIVEES`.
 

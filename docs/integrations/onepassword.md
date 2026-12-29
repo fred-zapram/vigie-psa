@@ -30,6 +30,7 @@ créer un autre. Un compte de service ne peut ni modifier ni supprimer un coffre
     | Les administrateurs voient les nouveaux coffres | coché |
     | Note « Lisez-moi » et mots de passe générés | coché |
     | Créer dès le statut Prospect | décoché : un coffre par vrai client |
+    | Pas de coffre automatique pour les particuliers | à cocher si vous suivez beaucoup de particuliers |
     | Créer aussi les coffres des clients déjà présents | décoché au début |
     | Lire les secrets par le compte de service | à cocher une fois le test réussi |
 
@@ -55,6 +56,8 @@ coffre existe, le groupe y a accès, la note et les mots de passe générés son
 - **Panne de 1Password** à la création : le client est enregistré quand même, son coffre passe « en
   attente » et la synchronisation (toutes les quinze minutes) ou le bouton **Créer le coffre** le
   reprend.
+- **Particuliers** : avec « Pas de coffre automatique pour les particuliers », le bouton **Créer le coffre** de la fiche
+  crée le leur à la demande. Les coffres déjà créés ne changent pas ; ceux déjà « en attente » sont encore créés.
 - **Client renommé** : le coffre garde son nom ; il est retrouvé par le code client.
 - **Nomenclature** : page *Nomenclature* du connecteur, à suivre par toute l'équipe. Le titre d'un
   élément est la clé citée dans la documentation du client.
@@ -82,6 +85,7 @@ coffre existe, le groupe y a accès, la note et les mots de passe générés son
 | Les administrateurs 1Password voient les nouveaux coffres | case à cocher | cochée |  |
 | Poser la note « Lisez-moi » et générer les mots de passe de l'image disque et de la copie PDF | case à cocher | cochée |  |
 | Créer le coffre dès le statut Prospect (sinon : au statut Client) | case à cocher | décochée |  |
+| Pas de coffre automatique pour les particuliers | case à cocher | décochée | Le coffre d'un particulier se crée alors à la demande, par le bouton « Créer le coffre » de sa fiche. |
 | Créer aussi les coffres des clients déjà présents dans le PSA | case à cocher | décochée | La synchronisation retrouve d'abord les coffres existants par leur nom : aucun doublon si le compte de service peut les lire. |
 | Lire les secrets par le compte de service (à la place de Connect) | case à cocher | décochée |  |
 
