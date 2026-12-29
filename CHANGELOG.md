@@ -5,6 +5,18 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+Aucune migration, aucune variable ni dépendance nouvelle.
+
+### Ajouté
+
+- 1Password : réglage « Pas de coffre automatique pour les particuliers », décoché au départ. Leur coffre se crée alors
+  à la demande, depuis leur fiche.
+
+### Modifié
+
+- Le dossier d'un client est créé sur le serveur de fichiers à son passage au statut Client, comme son coffre
+  1Password, et non plus dès la création de la fiche. Importer d'anciens clients ne crée plus de dossiers.
+
 ## [2.8.0] - 2026-12-23
 
 Version mineure, compatible avec la 2.7.1. Migrations appliquées au démarrage : `clients` 0014 et `documentation` 0007.

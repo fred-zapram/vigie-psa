@@ -46,6 +46,7 @@ Il ne peut ni modifier ni supprimer un coffre qu'il n'a pas créé.
 | Les administrateurs voient les nouveaux coffres | coché |
 | Note « Lisez-moi » et mots de passe générés | coché |
 | Créer dès le statut Prospect | décoché : un coffre par vrai client |
+| Pas de coffre automatique pour les particuliers | à cocher si vous suivez beaucoup de particuliers : leur coffre se crée alors depuis leur fiche |
 | Créer aussi les coffres des clients déjà présents | décoché au début ; le cocher une fois les coffres existants visibles par le compte de service |
 | Lire les secrets par le compte de service | coché une fois le test réussi : Connect n'est plus nécessaire |
 
