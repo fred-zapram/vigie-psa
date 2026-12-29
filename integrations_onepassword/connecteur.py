@@ -47,6 +47,10 @@ class OnePassword(Connecteur):
                                               "disque et de la copie PDF"), type="case", defaut=True),
         Champ("des_le_prospect", gettext_lazy("Créer le coffre dès le statut Prospect (sinon : au statut Client)"),
               type="case", defaut=False),
+        Champ("sans_particuliers", gettext_lazy("Pas de coffre automatique pour les particuliers"),
+              type="case", defaut=False,
+              aide=gettext_lazy("Le coffre d'un particulier se crée alors à la demande, par le bouton « Créer le coffre » "
+                                "de sa fiche.")),
         Champ("creer_existants", gettext_lazy("Créer aussi les coffres des clients déjà présents dans le PSA"),
               type="case", defaut=False,
               aide=gettext_lazy("La synchronisation retrouve d'abord les coffres existants par leur nom : aucun doublon "
@@ -110,4 +114,5 @@ class OnePassword(Connecteur):
         lien = coffres.lien(client)
         return {"lien": lien, "en_attente": bool(lien and lien.id_externe.startswith(coffres.ATTENTE)),
                 "concerne": coffres.concerne(self, client),
+                "particulier_exclu": coffres.particulier_exclu(self, client),
                 "avertissements": (lien.donnees or {}).get("avertissements") if lien else None}
