@@ -18,7 +18,7 @@ def sites_vue(request):
     return render(request, "integrations_jamf/sites.html", {
         "liens": sites().select_related("client").annotate(nb=Count("appareils_jamf")).order_by("libelle"),
         "integration": connecteur(CODE).integration,
-        "clients": Client.objects.exclude(statut=Client.Statut.ANCIEN).only("pk", "nom", "code_client")})
+        "clients": Client.objects.exclude(statut=Client.Statut.ARCHIVE).only("pk", "nom", "code_client")})
 
 
 @ecran

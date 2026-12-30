@@ -762,6 +762,9 @@ msgstr ""
 msgid "Ancien client"
 msgstr ""
 
+msgid "Archivé"
+msgstr ""
+
 msgid "Recommandation"
 msgstr ""
 
@@ -5344,8 +5347,8 @@ msgid "Statut"
 msgstr ""
 
 msgid ""
-"Suspect, Prospect, Client ou Ancien client. Vide : la valeur choisie au "
-"mappage."
+"Suspect, Prospect, Client, Ancien client ou Archivé. Vide : la valeur "
+"choisie au mappage."
 msgstr ""
 
 msgid "Ancien numéro client"
@@ -19511,8 +19514,9 @@ msgid "Infrastructure · %(nom)s"
 msgstr ""
 
 msgid ""
-"Suspects, prospects et clients, professionnels comme particuliers. Les "
-"anciens clients sont dans « Archivés »."
+"Suspects, prospects, clients et anciens clients, professionnels comme "
+"particuliers. Ceux avec qui vous ne travaillez plus se rangent dans « "
+"Archivés »."
 msgstr ""
 
 msgid "Nom, code client, commune, contact…"

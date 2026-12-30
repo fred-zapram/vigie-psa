@@ -190,8 +190,8 @@ CATEGORIES = {
     "professionnel": "", "pro": "", "entreprise": "", "societe": "",
 }
 STATUTS = {"suspect": "suspect", "prospect": "prospect", "client": "client", "actif": "client",
-           "ancien": "ancien", "ancien client": "ancien", "inactif": "ancien", "perdu": "ancien",
-           "ferme": "ancien", "fermee": "ancien"}
+           "ancien": "ancien", "ancien client": "ancien", "archive": "archive",
+           "archivee": "archive", "inactif": "archive", "perdu": "archive", "ferme": "archive", "fermee": "archive"}
 SOURCES = {normaliser(v): k for k, v in Client.Source.choices} | {k: k for k in Client.Source.values} | {
     "salon": "salon", "site": "site", "web": "site", "bouche a oreille": "recommandation",
     "reseau": "reseau", "apporteur": "reseau", "appel": "appel", "telephone": "appel"}

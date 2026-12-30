@@ -15,6 +15,12 @@ def fichier(texte, nom="clients.csv", encodage="utf-8"):
     return SimpleUploadedFile(nom, texte.encode(encodage), content_type="text/csv")
 
 
+class StatutsTests(TestCase):
+    def test_ancien_client_et_archive_distincts(self):
+        attendus = {"Ancien client": "ancien", "Archivé": "archive", "Inactif": "archive", "Fermé": "archive"}
+        self.assertEqual({t: moteur.STATUTS[normaliser(t)] for t in attendus}, attendus)
+
+
 class LectureTests(TestCase):
     def test_point_virgule_et_bom(self):
         entetes, lignes, sep, enc = moteur.lire_csv("﻿Nom;Ville\nDuval;Valence\n\n;\nMartin;Vannes\n".encode())

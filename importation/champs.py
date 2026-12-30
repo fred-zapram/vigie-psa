@@ -42,7 +42,7 @@ CLIENTS = (
           synonymes=("type", "type client", "categorie", "forme", "segment", "typologie"),
           aide=_("TPE, PME, Association, Collectivité ou Particulier."), exemples=("TPE", "Particulier")),
     Cible("statut", _("Statut"), _("Client"), synonymes=("etat", "status", "cycle de vie"),
-          aide=_("Suspect, Prospect, Client ou Ancien client. Vide : la valeur choisie au mappage."),
+          aide=_("Suspect, Prospect, Client, Ancien client ou Archivé. Vide : la valeur choisie au mappage."),
           exemples=("Client", "Prospect")),
     Cible("reference_externe", _("Ancien numéro client"), _("Client"),
           synonymes=("numero client", "n client", "code client", "ancien n", "ancien numero", "ancien code", "ref client", "reference client", "id client",

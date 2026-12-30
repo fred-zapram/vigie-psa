@@ -4,8 +4,9 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.db.models import ProtectedError
-from django.db import transaction
-from django.test import TestCase
+from django.db import connection, transaction
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase
 
 from catalogue.models import Article
 from clients.models import Client, Contact, Contrat, Note, Site
@@ -28,7 +29,7 @@ class ListeClientsTests(TestCase):
         self.client.force_login(self.camille)
         Client.objects.create(nom="Menuiserie Duval", statut="client")
         Client.objects.create(nom="Garage Rhône", statut="prospect")
-        Client.objects.create(nom="Transports Benoît", statut="ancien")
+        Client.objects.create(nom="Transports Benoît", statut="archive")
 
     def test_tous_les_clients_sans_les_archives(self):
         r = self.client.get("/clients/")
@@ -41,17 +42,60 @@ class ListeClientsTests(TestCase):
         self.assertNotContains(r, "Supprimer définitivement")
 
     def test_onglet_archives_et_mode_modifier(self):
-        r = self.client.get("/clients/?statut=ancien")
+        r = self.client.get("/clients/?statut=archive")
         self.assertContains(r, "Transports Benoît")
         self.assertNotContains(r, "Menuiserie Duval")
         self.assertContains(r, "modifier=1")
         self.assertNotContains(r, 'name="client"')
-        r = self.client.get("/clients/?statut=ancien&modifier=1")
+        r = self.client.get("/clients/?statut=archive&modifier=1")
         self.assertContains(r, 'name="client"')
         self.assertContains(r, "Supprimer définitivement")
         # Le mode Modifier n'existe que pour les archivés.
         r = self.client.get("/clients/?statut=client&modifier=1")
         self.assertNotContains(r, 'name="client"')
+
+
+    def test_ancien_client_reste_visible(self):
+        Client.objects.create(nom="Boulangerie Petit", statut="ancien")
+        r = self.client.get("/clients/")
+        self.assertContains(r, "Boulangerie Petit")
+        onglets = {libelle: n for _cle, libelle, n in r.context["onglets"]}
+        self.assertEqual((onglets["Tous les clients"], onglets["Ancien client"], onglets["Archivés"]), (3, 1, 1))
+        r = self.client.get("/clients/?statut=ancien&modifier=1")
+        self.assertContains(r, "Boulangerie Petit")
+        self.assertNotContains(r, "Transports Benoît")
+        self.assertNotContains(r, "Supprimer définitivement")
+
+    def test_un_ancien_client_n_est_pas_supprimable(self):
+        c = Client.objects.create(nom="Boulangerie Petit", statut="ancien")
+        self.client.post("/clients/supprimer/", {"client": [c.pk]})
+        self.assertTrue(Client.objects.filter(pk=c.pk).exists())
+
+    def test_affaire_gagnee_ancien_client_redevient_client(self):
+        c = Client.objects.create(nom="Boulangerie Petit", statut="ancien")
+        devis(c).opportunite.changer_etape(Etape.objects.filter(nature="gagnee").first())
+        c.refresh_from_db()
+        self.assertEqual(c.statut, "client")
+
+
+class MigrationStatutArchiveTests(TransactionTestCase):
+    avant, apres = [("clients", "0018_grille_particuliers_entreprises")], [("clients", "0019_statut_archive")]
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_les_anciens_clients_deviennent_archives(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.avant)
+        Avant = executor.loader.project_state(self.avant).apps.get_model("clients", "Client")
+        ancien = Avant.objects.create(nom="Transports Benoît", statut="ancien", code="TB", code_client="CU2601-0001").pk
+        prospect = Avant.objects.create(nom="Garage Rhône", statut="prospect", code="GR", code_client="CU2601-0002").pk
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.apres)
+        Apres = executor.loader.project_state(self.apres).apps.get_model("clients", "Client")
+        self.assertEqual(Apres.objects.get(pk=ancien).statut, "archive")
+        self.assertEqual(Apres.objects.get(pk=prospect).statut, "prospect")
 
 
 class SuppressionClientsTests(TestCase):
@@ -60,7 +104,7 @@ class SuppressionClientsTests(TestCase):
         self.client.force_login(self.camille)
 
     def archive(self, nom):
-        return Client.objects.create(nom=nom, statut="ancien")
+        return Client.objects.create(nom=nom, statut="archive")
 
     def test_suppression_groupee_des_archives_sans_pieces(self):
         a, b = self.archive("Transports Benoît"), self.archive("Boulangerie des Halles")
@@ -72,8 +116,8 @@ class SuppressionClientsTests(TestCase):
         partage.clients.add(a, b)
         actif = Client.objects.create(nom="Menuiserie Duval", statut="client")
         r = self.client.post("/clients/supprimer/", {"client": [a.pk, actif.pk],
-                                                     "suivant": "/clients/?statut=ancien&modifier=1"})
-        self.assertRedirects(r, "/clients/?statut=ancien&modifier=1", fetch_redirect_response=False)
+                                                     "suivant": "/clients/?statut=archive&modifier=1"})
+        self.assertRedirects(r, "/clients/?statut=archive&modifier=1", fetch_redirect_response=False)
         self.assertFalse(Client.objects.filter(pk=a.pk).exists())
         self.assertFalse(Site.objects.filter(commune="Crest").exists())
         # Le contact qui ne suivait que ce client part avec lui ; celui d'un autre client reste.

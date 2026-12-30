@@ -189,8 +189,8 @@ def clients_liste(request):
                            | Q(telephone__icontains=q) | Q(sites__commune__icontains=q)
                            | Q(contacts__nom__icontains=q) | Q(secteur__icontains=q)).distinct()
     compteurs = dict(base.values_list("statut").annotate(n=Count("id", distinct=True)))
-    archives = Client.Statut.ANCIEN
-    # « Tous les clients » laisse de côté les archivés (anciens clients) : ils ont leur onglet.
+    archives = Client.Statut.ARCHIVE
+    # « Tous les clients » laisse de côté les archivés : ils ont leur onglet.
     onglets = ([("", _("Tous les clients"), sum(n for k, n in compteurs.items() if k != archives))]
                + [(k, v, compteurs.get(k, 0)) for k, v in Client.Statut.choices if k != archives]
                + [(archives, _("Archivés"), compteurs.get(archives, 0))])
@@ -220,12 +220,12 @@ def clients_liste(request):
 def clients_supprimer(request):
     """Suppression définitive des clients archivés cochés dans la liste (mode Modifier).
 
-    Seuls les archivés (anciens clients) peuvent partir, et jamais avec leurs pièces : un client
+    Seuls les archivés peuvent partir, et jamais avec leurs pièces : un client
     qui a des devis, contrats, factures, bons, tickets ou projets est gardé, avec la raison.
     """
-    retour = suivant(request, "/clients/?statut=ancien&modifier=1")
+    retour = suivant(request, "/clients/?statut=archive&modifier=1")
     choisis = Client.objects.filter(pk__in=[pk for pk in request.POST.getlist("client") if pk.isdigit()],
-                                    statut=Client.Statut.ANCIEN)
+                                    statut=Client.Statut.ARCHIVE)
     supprimes, gardes = [], []
     for client in choisis:
         nom = str(client)

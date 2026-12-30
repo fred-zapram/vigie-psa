@@ -1,7 +1,8 @@
 """Données clients de Vigie PSA (lot 1 : le socle).
 
 Un Client est un professionnel ou un particulier, du premier contact
-(suspect, prospect) à la fin de la relation (ancien client). Les modules
+(suspect, prospect) à la fin de la relation : ancien client, qu'on peut relancer,
+puis archivé, rangé à part. Les modules
 commercial, support et forfaits viendront s'y rattacher dans les lots suivants.
 """
 from decimal import ROUND_HALF_UP, Decimal
@@ -54,6 +55,7 @@ class Client(models.Model):
         PROSPECT = "prospect", gettext_lazy("Prospect")
         CLIENT = "client", gettext_lazy("Client")
         ANCIEN = "ancien", gettext_lazy("Ancien client")
+        ARCHIVE = "archive", gettext_lazy("Archivé")
 
     class Source(models.TextChoices):
         RECOMMANDATION = "recommandation", gettext_lazy("Recommandation")

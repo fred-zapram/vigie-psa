@@ -27,7 +27,7 @@ def locataires_vue(request):
         lien.consentement = c.lien_consentement(lien.id_externe) if c.reglage("client_id") else ""
     return render(request, "integrations_intune/locataires.html", {
         "liens": liens, "integration": c.integration,
-        "clients": Client.objects.exclude(statut=Client.Statut.ANCIEN).only("pk", "nom", "code_client")})
+        "clients": Client.objects.exclude(statut=Client.Statut.ARCHIVE).only("pk", "nom", "code_client")})
 
 
 @ecran

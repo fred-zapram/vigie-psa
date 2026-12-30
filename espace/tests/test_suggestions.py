@@ -30,8 +30,8 @@ class Suggestions(TestCase):
         Client.objects.create(nom="Duval Conseil")
         self.assertEqual(self.textes("clients/?q=duval")[0], "Duval Conseil")
 
-    def test_ancien_client_absent(self):
-        Client.objects.filter(pk=self.garage.pk).update(statut="ancien")
+    def test_client_archive_absent(self):
+        Client.objects.filter(pk=self.garage.pk).update(statut="archive")
         self.assertEqual(self.textes("clients/?q=garage"), [])
 
     def test_contacts_du_client_choisi_seulement(self):
