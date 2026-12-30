@@ -5,6 +5,13 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Relances : *Écrire* reprend le destinataire, l'objet et le texte du mail déjà préparé dans le résultat de la relance,
+  au lieu d'un message vide.
+- Guides d'installation : les commandes prennent la dernière version publiée, au lieu de la 2.4.0. Le script de mise à
+  jour par webhook ne s'arrête plus quand le dépôt est sur une étiquette de version.
+
 ## [2.11.0] - 2026-12-30
 
 Version mineure, compatible avec la 2.10.0. Migrations appliquées au démarrage : `commercial` 0012, `comptes` 0007 et
