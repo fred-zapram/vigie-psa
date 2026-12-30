@@ -1,3 +1,6 @@
+import re
+
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -74,6 +77,13 @@ class CentreAideTests(TestCase):
         sommaire = (rendu.RACINE / "README.md").read_text(encoding="utf-8")
         for chemin in rendu.chemins():
             self.assertIn(f"({chemin}.md)", sommaire, f"{chemin}.md absent de docs/README.md")
+
+    def test_guides_sans_numero_de_version_fige(self):
+        """Un numéro écrit dans une commande vieillit : les guides prennent la dernière version publiée."""
+        fige = re.compile(r"(--branch |checkout |vigie-psa:)v?\d+\.\d+")
+        for f in [settings.BASE_DIR / "README.md", *(settings.BASE_DIR / "docs").rglob("*.md")]:
+            if f.name != "developpement.md":  # exemple des étiquettes d'image publiées
+                self.assertIsNone(fige.search(f.read_text(encoding="utf-8")), f"Version figée dans {f}")
 
     def test_bulles_de_l_assistant_pointent_vers_un_guide(self):
         from installation.catalogue import ETAPES

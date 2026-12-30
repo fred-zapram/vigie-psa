@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | [Docker Compose](docker-compose.md) | Un serveur ou une VM Linux. **Méthode recommandée.** | `docker compose pull`, puis redémarrage du service | Faible |
 | [Coolify](coolify.md) | Vous gérez déjà vos applications avec Coolify | Bouton *Redeploy* | Faible |
-| [VM sans conteneur](vm-sans-conteneur.md) | Politique interne sans conteneurs | `git pull`, `pip`, `migrate`, redémarrage | Moyen |
+| [VM sans conteneur](vm-sans-conteneur.md) | Politique interne sans conteneurs | `git checkout`, `pip`, `migrate`, redémarrage | Moyen |
 | [Kubernetes](kubernetes.md) | Un cluster existant, haute disponibilité | Nouvelle étiquette d'image | Élevé |
 
 Toutes les méthodes font tourner le même code et les mêmes composants :

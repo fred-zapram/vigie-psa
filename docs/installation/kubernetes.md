@@ -36,6 +36,10 @@ Sealed Secrets ou Vault, produisez le même `Secret` `psa-secrets`.
 
 ## Manifestes
 
+Remplacez les deux `X.Y.Z` par le numéro de la dernière
+[version publiée](https://github.com/fred-zapram/vigie-psa/releases/latest), sans le `v`. Évitez `latest` :
+un pod recréé changerait de version sans prévenir.
+
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -57,7 +61,7 @@ spec:
       securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, runAsNonRoot: true}
       containers:
         - name: psa
-          image: ghcr.io/fred-zapram/vigie-psa:2.4.0     # une version précise
+          image: ghcr.io/fred-zapram/vigie-psa:X.Y.Z     # une version précise
           ports: [{containerPort: 8000}]
           envFrom: [{configMapRef: {name: psa-config}}]
           env:
@@ -74,7 +78,7 @@ spec:
             limits: {memory: 1Gi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
         - name: taches
-          image: ghcr.io/fred-zapram/vigie-psa:2.4.0
+          image: ghcr.io/fred-zapram/vigie-psa:X.Y.Z
           command: [python, manage.py, psa_planificateur]
           envFrom: [{configMapRef: {name: psa-config}}]
           env:

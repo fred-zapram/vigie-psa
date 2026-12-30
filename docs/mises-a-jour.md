@@ -71,7 +71,8 @@ d'Ubuntu et Debian) :
     set -e
     cd /opt/vigie-psa
     /usr/local/sbin/psa-sauvegarde            # voir exploitation.md
-    git pull --ff-only                         # ou : git fetch --tags && git checkout vX.Y.Z
+    git fetch --tags
+    git checkout "$(git tag --sort=-v:refname | head -n 1)"    # dernière version publiée
     docker compose pull
     systemctl restart vigie-psa
     ```

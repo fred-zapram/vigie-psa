@@ -113,7 +113,7 @@ def relance(request, pk):
         return redirect(retour)
     form = EnvoiForm(request.POST or None, user=request.user)
     adresse, reglage = _boite(form)
-    form.initial = _initial(services.destinataire_relance(a)[1], *services.message_relance(a, request.user, adresse))
+    form.initial = _initial(services.adresse_relance(a), *services.message_relance(a, request.user, adresse))
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
