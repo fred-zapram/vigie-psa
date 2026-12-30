@@ -285,8 +285,10 @@ def documents(request):
         from catalogue.carbone import bilan
         carbone = bilan(clients=partages)
     return render(request, "support/portail/documents.html", {
-        "devis": devis, "factures": factures, "plusieurs": _clients(request.acces).count() > 1,
-        "carbone": carbone})
+        "devis": devis, "montants_ht": not devis or any(not d.cesu for d in devis), "factures": factures, "plusieurs": _clients(request.acces).count() > 1,
+        "carbone": carbone,
+        # Employeur CESU : jamais de facture, le tableau vide n'apprendrait rien (les anciennes restent).
+        "sans_factures": not factures and all(c.cesu for c in _clients(request.acces))})
 
 
 @client_portail

@@ -34,7 +34,7 @@ chaque intégration ouvrent directement le bon guide.
 
 | Thème | Fiches |
 | --- | --- |
-| Commerce | [Pennylane](integrations/pennylane.md), [Sign (Docuseal)](integrations/docuseal.md) |
+| Commerce | [Pennylane](integrations/pennylane.md), [Sign (Docuseal)](integrations/docuseal.md), [Cal.diy](integrations/caldiy.md) |
 | Produits et services | [Ingram Micro](integrations/ingram.md), [TD SYNNEX](integrations/tdsynnex.md), [Pax8](integrations/pax8.md) |
 | Parc des clients | [Datto RMM](integrations/datto.md), [Mosyle](integrations/mosyle.md), [Jamf Pro](integrations/jamf.md), [Microsoft Intune](integrations/intune.md), [UniFi](integrations/unifi.md), [Infomaniak](integrations/infomaniak.md) |
 | Support | [RustDesk](integrations/rustdesk.md), [TeamViewer](integrations/teamviewer.md), [AnyDesk](integrations/anydesk.md), [Nextcloud Talk](integrations/talk.md), [Zoom](integrations/zoom.md), [Slack](integrations/slack.md) |

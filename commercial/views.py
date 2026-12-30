@@ -336,7 +336,7 @@ def proposition_formulaire(request, affaire_pk=None, pk=None):
     form = PropositionForm(request.POST or None, instance=prop,
                            initial=None if prop else {"objet": o.intitule})
     lignes = LignesFormSet(request.POST or None, instance=prop or Proposition(opportunite=o),
-                           prefix="lignes")
+                           prefix="lignes", form_kwargs={"cesu": o.client.cesu})
     if request.method == "POST" and form.is_valid() and lignes.is_valid():
         with transaction.atomic():
             nouvelle = form.save(commit=False)
@@ -350,6 +350,8 @@ def proposition_formulaire(request, affaire_pk=None, pk=None):
                  for p in Prestation.objects.filter(actif=True)}
     return render(request, "commercial/proposition_formulaire.html", {
         "form": form, "lignes": lignes, "o": o, "prop": prop, "catalogue": catalogue,
+        # Frais de déplacement de la grille (TTC pour un particulier) : une ligne à ajouter par site du client.
+        "trajets": [(s, s.prix_deplacement()) for s in o.client.sites.all()] if o.client.cesu else [],
         "catalogue_vide": not catalogue and not Article.objects.filter(actif=True).exists()})
 
 

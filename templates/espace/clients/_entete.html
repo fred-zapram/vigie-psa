@@ -3,9 +3,9 @@
     <span class="avatar avatar--grand{% if client.est_particulier %} avatar--part{% endif %}">{{ client.nom|initiales }}</span>
     <div style="min-width:0">
       <div class="surtitre"><a href="{% url 'clients' %}">{% translate "Clients" %}</a> <span>›</span> <span class="code-client" title="{% translate 'Code client' %}">{{ client.code_client }}</span></div>
-      <h1>{{ client.nom }} {% pastille client.statut client.get_statut_display %}</h1>
+      <h1>{{ client.nom }} {% pastille client.statut client.get_statut_display %}{% if client.cesu %} <span class="pastille pastille--marque">CESU</span>{% endif %}</h1>
       <div class="sous">
-        <span>{{ client.get_categorie_display|default:client.get_type_display }}{% if client.secteur %} · {{ client.secteur }}{% endif %}</span>
+        <span>{{ client.get_categorie_display|default:client.get_type_display }}{% if client.cesu %} {% translate "employeur CESU, hors facturation" %}{% endif %}{% if client.secteur %} · {{ client.secteur }}{% endif %}</span>
         {% if client.telephone %}<span>{% icone 'telephone' 15 %}<a href="tel:{{ client.telephone|cut:' ' }}">{{ client.telephone }}</a></span>{% endif %}
         {% if client.email %}<span>{% icone 'mail' 15 %}<a href="mailto:{{ client.email }}">{{ client.email }}</a></span>{% endif %}
       </div>

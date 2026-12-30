@@ -183,6 +183,7 @@ def mandat_actif(client):
 
 def demander_mandat(api, client):
     """Demande à Pennylane d'envoyer au client l'e-mail de mise en place du prélèvement GoCardless."""
+    services.refuser_cesu(client)
     lien = services.lien_de(client)
     if lien is None:
         raise ErreurConnecteur(f"{client.nom} n'est pas dans Pennylane : l'envoyer d'abord.")

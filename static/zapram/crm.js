@@ -497,8 +497,26 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     if (ajouter) ajouter.addEventListener("click", function () {
       ajouterLigne("ligne-vide", lignes.querySelector("tbody"), brancher);
     });
+    /* Devis CESU : le trajet du client, au prix de la grille des déplacements */
+    document.querySelectorAll("[data-ajouter-trajet]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        ajouterLigne("ligne-vide", lignes.querySelector("tbody"), brancher);
+        var tr = lignes.querySelector("tbody").lastElementChild, c = function (n) { return tr.querySelector('[name$="-' + n + '"]'); };
+        c("libelle").value = b.dataset.libelle; c("prix_unitaire").value = b.dataset.prix; c("quantite").value = 1;
+        c("deplacement").value = "True"; c("quantite").focus(); totaux();
+      });
+    });
     totaux();
   }
+  /* Grille des déplacements : l'aller-retour suit la distance aller saisie */
+  document.querySelectorAll("[data-grille-zones] [data-aller-retour]").forEach(function (sortie) {
+    var champ = sortie.closest("tr").querySelector('[name$="-aller"]');
+    var suivre = function () {
+      var km = parseFloat(champ.value.replace(",", "."));
+      sortie.textContent = km > 0 ? (km * 2).toLocaleString(document.documentElement.lang || "fr") + " km" : "—";
+    };
+    champ.addEventListener("input", suivre); suivre();
+  });
   /* Nouveau client : recherche dans l'annuaire officiel et préremplissage */
   var annuaire = document.querySelector("[data-annuaire]");
   if (annuaire) {
@@ -508,7 +526,7 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     var poser = function (nom, valeur) {
       var c = document.querySelector('form [name="' + nom + '"]');
       if (!c || valeur === null || valeur === undefined || valeur === "") return;
-      c.value = valeur; c.classList.remove("rempli"); void c.offsetWidth; c.classList.add("rempli");
+      c.value = valeur; c.dispatchEvent(new Event("change")); c.classList.remove("rempli"); void c.offsetWidth; c.classList.add("rempli");
     };
     var chercher = function () {
       var q = champQ.value.trim(), moi = ++numero;
@@ -554,6 +572,20 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
       var nom = document.querySelector('form [name="nom"]'); if (nom) nom.focus();
     });
   }
+})();
+
+/* Case qui dépend d'un autre champ (data-si-champ, data-si-valeur) : masquée, elle n'est pas envoyée. */
+(function () {
+  "use strict";
+  document.querySelectorAll("[data-si-champ]").forEach(function (c) {
+    var source = c.form && c.form.elements[c.dataset.siChamp], zone = c.closest(".rang") || c.parentNode;
+    if (!source) return;
+    var regler = function () {
+      var oui = source.value === c.dataset.siValeur;
+      zone.hidden = !oui; c.disabled = !oui;
+    };
+    source.addEventListener("change", regler); regler();
+  });
 })();
 
 /* Barre latérale : chacun range les modules dans l'ordre qu'il veut (souris, doigt ou clavier). */

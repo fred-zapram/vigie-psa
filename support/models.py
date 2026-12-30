@@ -383,6 +383,8 @@ class Ticket(models.Model):
         self._priorite_initiale = self.priorite
         facturation = (self.client_id, self.contrat_id, self.facturable)
         if not nouveau and self._facturation_initiale is not None and facturation != self._facturation_initiale:
+            if self._facturation_initiale[0] != self.client_id:
+                self.saisies_temps.filter(facture__isnull=True).update(cesu=self.client_cesu)
             self.reaffecter_temps()
         self._facturation_initiale = facturation
 
@@ -397,8 +399,15 @@ class Ticket(models.Model):
             self.contrat = contrat_de_support(self.client, timezone.localdate(self.cree_le))
 
     @property
+    def client_cesu(self):
+        return bool(self.client_id and self.client.cesu)
+
+    @property
     def mode_facturation(self):
-        """'forfait' (heures prépayées), 'contrat' (inclus), 'mensuel' (cumul du mois) ou 'non_facture'."""
+        """'forfait' (heures prépayées), 'cesu' (client employeur), 'contrat' (inclus), 'mensuel' (cumul du
+        mois) ou 'non_facture'."""
+        if self.client_cesu and not (self.contrat_id and self.contrat.type == Contrat.Type.HEURES):
+            return "cesu"
         if self.contrat_id:
             if self.contrat.type == Contrat.Type.HEURES:
                 return "forfait"
@@ -410,6 +419,7 @@ class Ticket(models.Model):
         "contrat": gettext_lazy("Inclus au contrat"),
         "mensuel": gettext_lazy("Cumul mensuel facturable"),
         "non_facture": gettext_lazy("Non facturé"),
+        "cesu": gettext_lazy("CESU, hors facturation"),
     }
 
     @property
@@ -532,15 +542,17 @@ class PieceJointe(models.Model):
         return self.nom
 
 
-def forfait_actif(client, jour=None):
+def forfait_actif(client, jour=None, mode=None):
     """Forfait d'heures prépayé en cours de validité (ni échu ni suspendu) qui a encore du solde, le plus
-    ancien d'abord."""
+    ancien d'abord. Sur place, un forfait d'assistance à distance ne compte pas."""
     from facturation.models import SuspensionContrat
     jour = jour or timezone.localdate()
     forfaits = (Contrat.objects.filter(client=client, type=Contrat.Type.HEURES, debut__lte=jour)
                 .filter(Q(fin__isnull=True) | Q(fin__gte=jour))
                 .exclude(pk__in=SuspensionContrat.contrats_suspendus(jour)).order_by("debut", "id"))
     for f in forfaits:
+        if f.distance_seule and mode == SaisieTemps.Mode.SUR_PLACE:
+            continue
         if solde_forfait_minutes(f) > 0:
             return f
     return None
@@ -601,19 +613,31 @@ def conditions_arrondi(contrat):
         return None
 
 
-def arrondir_duree(minutes, mode, contrat=None):
-    """Durée facturée : au quart d'heure entamé, et une heure au moins sur place.
+TRANCHE_DISTANCE_MIN = 30  # forfait d'assistance à distance, et particulier sans contrat (option)
+
+
+def arrondir_duree(minutes, mode, contrat=None, client=None, site=None):
+    """Durée facturée : au quart d'heure entamé, et une heure au moins sur place (davantage pour un particulier
+    si la grille des déplacements fixe un minimum pour la distance du site).
 
     Avec l'option contrats_recurrents, un contrat peut fixer ses propres règles (pas de 5 min,
-    première heure indivisible…)."""
+    première heure indivisible…). Un forfait d'assistance à distance se décompte par tranche de 30 min,
+    comme le temps à distance d'un particulier sans contrat si l'option est réglée (facturation.tickets.article_tranche)."""
     conditions = conditions_arrondi(contrat)
+    if (contrat is not None and contrat.forfait_distance and mode == SaisieTemps.Mode.DISTANCE
+            and (conditions is None or conditions.arrondi_minutes is None)):
+        return max(0, math.ceil(minutes / TRANCHE_DISTANCE_MIN) * TRANCHE_DISTANCE_MIN)
     if conditions is not None:
         return conditions.arrondir(minutes, mode == SaisieTemps.Mode.SUR_PLACE)
     if minutes <= 0:
         return 0
+    if contrat is None and mode == SaisieTemps.Mode.DISTANCE:
+        from facturation.tickets import article_tranche
+        if article_tranche(client):
+            return math.ceil(minutes / TRANCHE_DISTANCE_MIN) * TRANCHE_DISTANCE_MIN
     quarts = math.ceil(minutes / 15) * 15
     if mode == SaisieTemps.Mode.SUR_PLACE:
-        return max(60, quarts)
+        return max(60, site and site.minimum_sur_place() or 0, quarts)
     return quarts
 
 
@@ -637,9 +661,14 @@ class SaisieTemps(models.Model):
         gettext_lazy("frais de déplacement"), max_digits=8, decimal_places=2, null=True, blank=True,
         help_text=gettext_lazy("Repris de la grille selon le site du ticket. Vide = sans frais ou sur devis."))
     description = models.CharField(max_length=300, blank=True)
+    # Sert aussi au temps inclus d'une maintenance (facturation/inclus.py) : rempli quand la facture est préparée.
     hors_forfait_min = models.PositiveIntegerField(
         gettext_lazy("dépassement du forfait (min)"), default=0, editable=False,
         help_text=gettext_lazy("Part de la durée décomptée qui dépassait le solde du forfait : facturée au mois."))
+    cesu = models.BooleanField(
+        gettext_lazy("temps CESU"), default=False, editable=False,
+        help_text=gettext_lazy("Saisi pour un client employeur CESU : ne se facture jamais, même si la case de sa "
+                               "fiche est décochée plus tard."))
     facture = models.ForeignKey("facturation.Facture", on_delete=models.SET_NULL, null=True, blank=True,
                                 editable=False, related_name="saisies_temps",
                                 help_text=gettext_lazy("Facture mensuelle qui a repris ce temps ou ce déplacement."))
@@ -653,9 +682,12 @@ class SaisieTemps(models.Model):
         return (_("%(reference)s · %(duree_facturee_min)s min (%(date)s)") % {"reference": self.ticket.reference, "duree_facturee_min": self.duree_facturee_min, "date": date_format(self.date, "SHORT_DATE_FORMAT")})
 
     def save(self, *args, **kwargs):
+        if self._state.adding and self.ticket.client_cesu:
+            self.cesu = True
         if self._state.adding and not self.forfait_id:
             self.forfait = self.forfait_pour()
-        self.duree_facturee_min = arrondir_duree(self.duree_reelle_min, self.mode, self.contrat_arrondi)
+        self.duree_facturee_min = arrondir_duree(self.duree_reelle_min, self.mode, self.contrat_arrondi, self.ticket.client,
+                                                 self.ticket.site)
         if self._state.adding:
             self.hors_forfait_min = self.calculer_hors_forfait()
             if self.mode == self.Mode.SUR_PLACE and self.frais_deplacement is None and self.ticket.site_id:
@@ -669,7 +701,10 @@ class SaisieTemps(models.Model):
     @property
     def contrat_arrondi(self):
         """Contrat dont les règles d'arrondi s'appliquent : celui du ticket, sinon le forfait décompté."""
-        return self.ticket.contrat if self.ticket.contrat_id else (self.forfait if self.forfait_id else None)
+        contrat = self.ticket.contrat if self.ticket.contrat_id else (self.forfait if self.forfait_id else None)
+        if contrat is not None and contrat.forfait_distance and self.mode == self.Mode.SUR_PLACE:
+            return None
+        return contrat
 
     def calculer_hors_forfait(self):
         if not self.forfait_id:
@@ -686,16 +721,19 @@ class SaisieTemps(models.Model):
         if t.contrat_id:
             if t.contrat.type != Contrat.Type.HEURES:
                 return None
+            if t.contrat.distance_seule and self.mode == self.Mode.SUR_PLACE:
+                return None
             if solde_forfait_minutes(t.contrat) > 0:
                 return t.contrat
             return None  # forfait épuisé : le dépassement passe au cumul mensuel
         if not t.facturable:
             return None
-        return forfait_actif(t.client, self.date)
+        return forfait_actif(t.client, self.date, self.mode)
 
     @property
     def etat_facturation(self):
-        """(code, libellé) : où va ce temps. Codes : facture, forfait, contrat, mensuel, non_facture."""
+        """(code, libellé) : où va ce temps. Codes : facture, forfait, cesu, contrat, mensuel, non_facture."""
+        from facturation import inclus
         from facturation.tickets import a_facturer
         if self.facture_id:
             return "facture", "facturé"
@@ -704,6 +742,13 @@ class SaisieTemps(models.Model):
             if temps:
                 return "forfait", (_("forfait, %(duree_lisible)s de dépassement à facturer") % {"duree_lisible": duree_lisible(self.hors_forfait_min)})
             return "forfait", "forfait"
+        if self.cesu or self.ticket.client_cesu:
+            if self.mode == self.Mode.DISTANCE:  # le CESU ne couvre pas l'assistance à distance
+                return "cesu", _("à distance, hors forfait : non facturé")
+            return "cesu", _("CESU, hors facturation")
+        if temps and inclus.concerne(self) and not inclus.sur_place(self):
+            return "mensuel", _("%(duree)s au-delà du temps inclus, à facturer en fin de mois") % {
+                "duree": duree_lisible(inclus.depassement(self))}
         if temps or deplacement:
             return "mensuel", _("à facturer") if temps else _("déplacement à facturer")
         if self.facturable and self.ticket.mode_facturation == "contrat":

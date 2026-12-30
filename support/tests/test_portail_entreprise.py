@@ -177,6 +177,17 @@ class EntrepriseTests(TestCase):
             r = self.get(f"/devis/{mien.pk}/pdf/")
         self.assertEqual((r.status_code, r["Content-Type"]), (200, "application/pdf"))
 
+    def test_employeur_cesu_garde_ses_devis_sans_tableau_de_factures(self):
+        self.passer_manager()
+        self.pro.categorie, self.pro.cesu = "particulier", True
+        self.pro.save()
+        mien = devis(self.pro, objet="Remise en route du Mac")
+        r = self.get("/devis-et-factures/")
+        self.assertContains(r, mien.numero)
+        self.assertNotContains(r, "Aucune facture pour le moment")
+        Document.objects.create(genre="facture", pennylane_id=9, client=self.pro, numero="F-2026-009")
+        self.assertContains(self.get("/devis-et-factures/"), "F-2026-009")  # facture d'avant la case
+
     # --- Demandes de changement ------------------------------------------------
 
     def test_arrivee_et_depart_reserves_aux_managers(self):

@@ -42,7 +42,7 @@
       <div class="doc-papier-titre">{{ form.titre.value|default:_("Proposition commerciale") }}<small>{{ o.client.nom }}</small></div>
       {% for titre, html in apercu %}{% if html %}<h2 class="pc-section">{{ titre|capfirst }}</h2>{{ html }}{% endif %}{% endfor %}
       {% if form.inclure_couts.value %}<h2 class="pc-section">{% translate "Résumé des coûts" %}</h2>
-      <p>{% blocktranslate with numero=devis.numero total_ponctuel_euros=devis.total_ponctuel|euros:2 %}Repris des lignes du devis {{ numero }} : {{ total_ponctuel_euros }} HT{% endblocktranslate %}{% if devis.total_mensuel %} {% blocktranslate with total_mensuel_euros=devis.total_mensuel|euros:2 %}et {{ total_mensuel_euros }} HT par mois{% endblocktranslate %}{% endif %}.</p>{% endif %}
+      <p>{% if devis.cesu %}{% blocktranslate with numero=devis.numero %}Repris des lignes du devis {{ numero }}, sans TVA, à déclarer au CESU{% endblocktranslate %}{% else %}{% blocktranslate with numero=devis.numero total_ponctuel_euros=devis.total_ponctuel|euros:2 %}Repris des lignes du devis {{ numero }} : {{ total_ponctuel_euros }} HT{% endblocktranslate %}{% if devis.total_mensuel %} {% blocktranslate with total_mensuel_euros=devis.total_mensuel|euros:2 %}et {{ total_mensuel_euros }} HT par mois{% endblocktranslate %}{% endif %}{% endif %}.</p>{% endif %}
     </div>
   </section>
 </div>

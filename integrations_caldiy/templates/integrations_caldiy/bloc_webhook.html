@@ -1,0 +1,12 @@
+{% load espace i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Webhook à déclarer dans Cal.diy" %}</h2><span class="pastille pastille--{% if bloc.recue %}ok{% else %}neutre{% endif %}">{% if bloc.recue %}{% blocktranslate with quand=bloc.recue.debut|date:_("d/m à H:i") %}Reçu le {{ quand }}{% endblocktranslate %}{% else %}{% translate "Rien reçu" %}{% endif %}</span></div>
+  <div class="panneau-corps">
+    <label for="caldiy-adresse">{% translate "Adresse à coller" %}</label>
+    <input class="champ caldiy-adresse" id="caldiy-adresse" value="{{ bloc.adresse }}" readonly>
+    <p class="petit discret caldiy-suite">{% translate "Dans Cal.diy : Paramètres › Développeur › Webhooks. Cochez les événements « réservation créée », « reprogrammée » et « annulée »." %}</p>
+  </div>
+</section>
+<style>
+.caldiy-adresse { margin-top: 5px; font-family: ui-monospace, monospace; font-size: 13px; }
+.caldiy-suite { margin: 10px 0 0; }
+</style>

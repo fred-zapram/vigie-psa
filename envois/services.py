@@ -127,6 +127,9 @@ def message_devis(prop, user=None):
              + f"{en_ligne}\n"
              + _("Pour l'accepter, il suffit de nous le renvoyer daté et signé avec la mention « Bon pour accord », "
                  "ou de répondre simplement à ce message.") + "\n\n"
+             + (_("Les heures effectuées seront à déclarer par vos soins au CESU.")
+                + (" " + _("Salarié à déclarer : %(nom)s.") % {"nom": settings.DEVIS_CESU_SALARIE}
+                   if settings.DEVIS_CESU_SALARIE else "") + "\n\n" if prop.cesu else "")
              + _("Je reste à votre disposition pour en parler.") + "\n\n"
              + _("Bien cordialement,") + f"\n{_signature(user)}")
     return (_("Devis %(numero)s : %(objet)s") % {"numero": prop.numero, "objet": objet_devis})[:200], corps

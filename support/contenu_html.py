@@ -77,12 +77,13 @@ def _inliner(source):
     """Recopie les <style> de la page dans les attributs style. Ne charge jamais rien sur le réseau."""
     if "<style" not in source.lower():
         return source
-    try:
-        import css_inline
+    import css_inline
 
-        inliner = css_inline.CSSInliner(load_remote_stylesheets=False, keep_style_tags=False, keep_link_tags=False,
-                                        keep_at_rules=False, resolve_css_variables=True, keep_classes=False,
-                                        keep_ids=False)
+    # Créé hors du try : une option refusée par une nouvelle version de css_inline doit se voir, pas faire perdre
+    # leur mise en forme aux articles en silence. link_tags="remove" : aucune feuille liée n'est chargée.
+    inliner = css_inline.CSSInliner(style_tags="inline", link_tags="remove", keep_uninlined_css="none",
+                                    resolve_css_variables=True, keep_classes=False, keep_ids=False)
+    try:
         return inliner.inline(source)
     except Exception:  # CSS invalide : on garde la page sans sa feuille de style plutôt que de refuser
         return source
