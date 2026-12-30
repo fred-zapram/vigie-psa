@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:28+0100\n"
+"POT-Creation-Date: 2026-12-30 09:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,10 +144,23 @@ msgstr ""
 msgid " (remise %(nombre)s~\\%%)"
 msgstr ""
 
+#, python-format
+msgid "%(q)s trajet"
+msgid_plural "%(q)s trajets"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Total par mois"
 msgstr ""
 
 msgid "Total"
+msgstr ""
+
+#, python-format
+msgid ""
+"Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la "
+"présente proposition, valable jusqu'au %(validite)s. À déclarer par vos "
+"soins au CESU."
 msgstr ""
 
 #, python-format
@@ -537,6 +550,14 @@ msgstr ""
 msgid "prix par unité en plus HT"
 msgstr ""
 
+msgid "heures d'assistance à distance"
+msgstr ""
+
+msgid ""
+"Pour un forfait : heures incluses, reprises dans le contrat du client. Vide "
+"pour les autres articles."
+msgstr ""
+
 msgid "empreinte du fabricant (kg CO2e)"
 msgstr ""
 
@@ -702,7 +723,7 @@ msgstr ""
 msgid "Renseigner la distance aller-retour"
 msgstr ""
 
-msgid "Sur devis (plus de 50 km aller-retour)"
+msgid "Sur devis"
 msgstr ""
 
 msgid "Entreprise"
@@ -767,6 +788,15 @@ msgid ""
 msgstr ""
 
 msgid "type de client"
+msgstr ""
+
+msgid "employeur CESU (hors facturation)"
+msgstr ""
+
+msgid ""
+"Ce particulier déclare lui-même les heures sur le portail CESU : ni facture, "
+"ni échéance, ni envoi à Pennylane. Devis, support, portail et e-mails "
+"restent ouverts."
 msgstr ""
 
 msgid "raison sociale ou nom"
@@ -865,6 +895,9 @@ msgstr ""
 msgid "Un particulier n'a pas de SIREN."
 msgstr ""
 
+msgid "Seul un particulier peut être employeur CESU."
+msgstr ""
+
 msgid "Impossible d'attribuer un code client unique."
 msgstr ""
 
@@ -926,7 +959,21 @@ msgstr ""
 msgid "Laisser vide pour la dernière tranche (au-delà)."
 msgstr ""
 
+msgid "prix particuliers TTC"
+msgstr ""
+
 msgid "Vide = sur devis."
+msgstr ""
+
+msgid "prix entreprises HT"
+msgstr ""
+
+msgid "minimum sur place, particuliers (min)"
+msgstr ""
+
+msgid ""
+"Durée décomptée au moins pour une intervention sur place. Vide = règle "
+"habituelle."
 msgstr ""
 
 msgid "tranche de déplacement"
@@ -1007,11 +1054,51 @@ msgstr ""
 msgid "taux horaire HT"
 msgstr ""
 
-msgid "Régie, ou dépassement d'un forfait d'heures. Vide : tarif du catalogue."
+msgid ""
+"Régie, dépassement d'un forfait d'heures ou du temps inclus par utilisateur. "
+"Vide : tarif du catalogue."
 msgstr ""
-"Time and materials, or overrun of a block of hours. Empty: catalogue rate."
+"Time and materials, or time beyond a block of hours or the time included per "
+"user. Empty: catalogue rate."
+
+msgid "temps inclus par utilisateur (min par mois)"
+msgstr ""
+
+msgid ""
+"À distance, mis en commun entre les utilisateurs du contrat, sans report "
+"d'un mois à l'autre. Le dépassement et le temps sur place se facturent en "
+"fin de mois. Vide : tout le temps est inclus."
+msgstr ""
+
+msgid "nombre d'utilisateurs"
+msgstr ""
+
+msgid ""
+"Vide : les utilisateurs couverts du périmètre, comptés à la fin du mois."
+msgstr ""
+
+msgid "décompte à partir du mois de"
+msgstr ""
+
+msgid "Avant ce mois, tout le temps reste inclus. Vide : le mois en cours."
+msgstr ""
+
+msgid "assistance à distance seulement"
+msgstr ""
+
+msgid ""
+"Forfait pour le téléphone et la prise en main à distance, décompté par "
+"tranche de 30 min entamée. Le temps sur place n'y touche pas. Seul forfait "
+"facturable à un client employeur CESU."
+msgstr ""
 
 msgid "La fin précède le début."
+msgstr ""
+
+msgid "Réservé à un forfait d'heures prépayé."
+msgstr ""
+
+msgid "Réservé à un contrat de maintenance."
 msgstr ""
 
 msgid "Appel"
@@ -1422,6 +1509,9 @@ msgstr ""
 msgid "JSON attendu."
 msgstr ""
 
+msgid "Test du webhook reçu : la signature est bonne."
+msgstr ""
+
 msgid "réservation incomplète"
 msgstr ""
 
@@ -1554,6 +1644,9 @@ msgstr ""
 msgid "motif du refus"
 msgstr ""
 
+msgid "devis CESU"
+msgstr ""
+
 #, python-format
 msgid "Relancer la proposition %(numero)s"
 msgstr ""
@@ -1562,6 +1655,14 @@ msgid "calcul du prix (interne)"
 msgstr ""
 
 msgid "Texte libre sous la ligne, visible par le client."
+msgstr ""
+
+msgid "frais de déplacement"
+msgstr ""
+
+msgid ""
+"Devis CESU : trajet repris de la grille, compté à part des heures et sans "
+"cotisations."
 msgstr ""
 
 msgid "Rendez-vous"
@@ -1930,6 +2031,15 @@ msgid "choisie par la personne"
 msgstr ""
 
 msgid "fournisseur d'identité"
+msgstr ""
+
+msgid "Tri : nom"
+msgstr ""
+
+msgid "Tri : code client"
+msgstr ""
+
+msgid "tri de la liste des clients"
 msgstr ""
 
 msgid "photo"
@@ -3700,6 +3810,13 @@ msgid ""
 "« Bon pour accord », ou de répondre simplement à ce message."
 msgstr ""
 
+msgid "Les heures effectuées seront à déclarer par vos soins au CESU."
+msgstr ""
+
+#, python-format
+msgid "Salarié à déclarer : %(nom)s."
+msgstr ""
+
 msgid "Je reste à votre disposition pour en parler."
 msgstr ""
 
@@ -3930,6 +4047,12 @@ msgstr ""
 msgid "Remise %"
 msgstr ""
 
+#, python-format
+msgid ""
+"« %(article)s » ne relève pas du CESU : l'assistance à distance se vend au "
+"forfait, depuis les contrats de la fiche client."
+msgstr ""
+
 msgid "Choisir une prestation ou saisir un libellé."
 msgstr ""
 
@@ -3949,6 +4072,27 @@ msgid "Commune en montagne (majoration)"
 msgstr ""
 
 msgid "Client particulier (prix TTC)"
+msgstr ""
+
+msgid "Prix particuliers TTC"
+msgstr ""
+
+msgid "Minimum sur place, particuliers (heures)"
+msgstr ""
+
+msgid "Prix entreprises HT"
+msgstr ""
+
+msgid "Distance aller, moins de (km)"
+msgstr ""
+
+msgid "Au demi-kilomètre près : 7,5 par exemple."
+msgstr "To the nearest half kilometre: 7.5 for example."
+
+msgid "Indiquer la distance, ou vider toute la ligne pour la retirer."
+msgstr ""
+
+msgid "Deux lignes ont la même distance."
 msgstr ""
 
 msgid "Rechercher…"
@@ -4054,6 +4198,19 @@ msgid ""
 "Aucun contact à inviter dans la sélection (déjà sur le portail ou sans "
 "adresse mail)."
 msgstr ""
+
+msgid ""
+"Ce client redevient facturable. Le temps saisi pendant la période CESU ne se "
+"facturera pas. Ses mensualités et contrats restent arrêtés : vérifier leur "
+"date de début avant de les relancer."
+msgstr ""
+
+#, python-format
+msgid "%(n)s facture préparée ne partira plus, à abandonner : %(liste)s."
+msgid_plural ""
+"%(n)s factures préparées ne partiront plus, à abandonner : %(liste)s."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Fiche enregistrée."
 msgstr ""
@@ -4177,6 +4334,13 @@ msgid "Nouveau contrat"
 msgstr ""
 
 msgid "Contrats"
+msgstr ""
+
+msgid "Grille enregistrée. Les déplacements déjà saisis gardent leur prix."
+msgstr ""
+
+#, python-format
+msgid "Sans engagement depuis le %(date)s, reconduit mois par mois."
 msgstr ""
 
 msgid "Indiquer pourquoi le contrat est suspendu."
@@ -4309,6 +4473,9 @@ msgstr ""
 msgid "Échéance de contrat"
 msgstr ""
 
+msgid "Forfait d'assistance"
+msgstr ""
+
 msgid "À émettre"
 msgstr ""
 
@@ -4375,6 +4542,19 @@ msgstr ""
 msgid "ligne de facture"
 msgstr ""
 
+msgid "puis sans engagement, reconduit mois par mois"
+msgstr ""
+
+msgid ""
+"À la fin de l'engagement, le contrat continue de mois en mois et se résilie "
+"avec le préavis. Décoché : il repart pour toute la durée d'engagement."
+msgstr ""
+
+msgid ""
+"Cocher aussi la reconduction tacite, sinon le contrat s'arrête à la fin de "
+"l'engagement."
+msgstr ""
+
 msgid "Texte libre sous la ligne, repris sur la facture."
 msgstr ""
 
@@ -4396,11 +4576,70 @@ msgstr ""
 msgid "révisions de prix"
 msgstr ""
 
+msgid "mois"
+msgstr ""
+
+msgid "Premier jour du mois."
+msgstr ""
+
+msgid "utilisateurs"
+msgstr ""
+
+msgid "minutes par utilisateur"
+msgstr ""
+
+msgid "temps inclus du mois"
+msgstr ""
+
+msgid "temps inclus par mois"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(client)s est employeur CESU : pas de facture. Décocher la case sur sa "
+"fiche pour le facturer."
+msgstr ""
+
 msgid "Seul un devis accepté se facture."
+msgstr ""
+
+msgid ""
+"Devis établi pour le CESU : il ne se facture pas. En créer une nouvelle "
+"version."
 msgstr ""
 
 #, python-format
 msgid " (remise %(taux)s %%)"
+msgstr ""
+
+msgid ""
+"Seul un forfait d'assistance à distance pas encore facturé, d'un client "
+"employeur CESU, se facture ici."
+msgstr ""
+
+msgid ""
+"Renseigner les heures incluses et le montant HT du forfait avant de le "
+"facturer."
+msgstr ""
+
+msgid "Forfait d'assistance à distance"
+msgstr ""
+
+#, python-format
+msgid "Valable du %(debut)s au %(fin)s."
+msgstr ""
+
+#, python-format
+msgid "Valable à partir du %(debut)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(heures)s h d'assistance par téléphone et prise en main à distance, "
+"décomptées par tranche de 30 min entamée."
+msgstr ""
+
+msgid "forfait"
 msgstr ""
 
 msgid "Le pourcentage d'acompte va de 0 à 100 %."
@@ -4531,7 +4770,17 @@ msgstr ""
 msgid "assistance à distance"
 msgstr ""
 
+#, python-format
+msgid ", minimum de %(duree)s"
+msgstr ""
+
+msgid ", minimum déjà facturé"
+msgstr ""
+
 msgid ", hors forfait"
+msgstr ""
+
+msgid ", au-delà du temps inclus"
 msgstr ""
 
 #, python-format
@@ -4543,8 +4792,22 @@ msgstr ""
 "in the catalogue, or the contract's hourly rate."
 
 #, python-format
+msgid ", à %(prix)s € TTC l'heure"
+msgstr ""
+
+#, python-format
 msgid "Déplacement du %(date)s%(lieu)s (%(reference)s)"
 msgstr ""
+
+#, python-format
+msgid ""
+"Assistance de %(mois)s : %(passe)s passées pour %(inclus)s incluses (%(n)s "
+"utilisateur × %(minutes)s min). Détail : %(detail)s."
+msgid_plural ""
+"Assistance de %(mois)s : %(passe)s passées pour %(inclus)s incluses (%(n)s "
+"utilisateurs × %(minutes)s min). Détail : %(detail)s."
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "Temps compté %(regle)s."
@@ -4553,11 +4816,20 @@ msgstr ""
 msgid "Temps compté selon les règles d'arrondi de chaque contrat."
 msgstr ""
 
+msgid ""
+"Temps compté par tranche de 30 min entamée à distance, une heure minimum sur "
+"place."
+msgstr ""
+
 msgid "Temps compté au quart d'heure entamé, une heure minimum sur place."
 msgstr ""
 
 #, python-format
 msgid "Interventions de %(nom_du_mois)s : %(refs)s."
+msgstr ""
+
+#, python-format
+msgid "À distance hors contrat : %(duree)s minimum par ticket."
 msgstr ""
 
 msgid " Comprend des interventions antérieures pas encore facturées."
@@ -4651,6 +4923,9 @@ msgstr ""
 
 msgid "Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser »."
 msgstr "Draft created in Pennylane: review it there, then “Finalise”."
+
+msgid "Facture du forfait préparée : la relire, puis l'émettre dans Pennylane."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -6561,6 +6836,148 @@ msgstr ""
 msgid "Ou le lien de votre client AnyDesk personnalisé."
 msgstr ""
 
+msgid "Intégration Cal.diy"
+msgstr ""
+
+msgid ""
+"Un rendez-vous pris sur votre page de réservation retrouve le client, ou "
+"crée le prospect et son contact."
+msgstr ""
+
+msgid ""
+"Le client est cherché par l'e-mail, puis le domaine de l'adresse, puis le "
+"nom. S'il n'existe pas, le PSA crée un prospect avec son contact. Le rendez-"
+"vous s'ajoute à ses relances."
+msgstr ""
+
+msgid "Types de rendez-vous concernés"
+msgstr ""
+
+msgid ""
+"Fin de l'adresse de chaque type, séparées par des virgules (ex. decouverte, "
+"rdv-commercial). Vide : tous."
+msgstr ""
+
+msgid "Secret du webhook"
+msgstr ""
+
+msgid "Le même que dans Cal.diy, Paramètres › Développeur › Webhooks."
+msgstr ""
+
+#, python-format
+msgid "%(hote)s répond."
+msgstr ""
+
+msgid ""
+"Aucune notification reçue pour l'instant : lancez le test du webhook depuis "
+"Cal.diy."
+msgstr ""
+
+#, python-format
+msgid "Dernière notification reçue le %(quand)s."
+msgstr ""
+
+#, python-format
+msgid "%(jour)s à %(heure)s"
+msgstr ""
+
+#, python-format
+msgid "%(titre)s avec %(qui)s : %(quand)s"
+msgstr ""
+
+#, python-format
+msgid "Rendez-vous pris sur cal.diy : %(objet)s."
+msgstr ""
+
+#, python-format
+msgid "Coordonnées saisies : %(valeurs)s"
+msgstr ""
+
+#, python-format
+msgid "Lieu : %(lieu)s"
+msgstr ""
+
+#, python-format
+msgid "Message : %(texte)s"
+msgstr ""
+
+msgid "Prospect créé automatiquement : fiche à compléter."
+msgstr ""
+
+msgid "Client retrouvé par son nom seulement : à vérifier. Contact non ajouté."
+msgstr ""
+
+msgid "Client retrouvé par le domaine de l'adresse. Contact ajouté."
+msgstr ""
+
+msgid ""
+"Client retrouvé par le domaine de l'adresse. Contact non ajouté : à vérifier."
+msgstr ""
+
+msgid "Notification de Cal.diy"
+msgstr ""
+
+msgid " : annulée."
+msgstr ": cancelled."
+
+#, python-format
+msgid "Rendez-vous annulé : %(objet)s"
+msgstr "Appointment cancelled: %(objet)s"
+
+#, python-format
+msgid "Rendez-vous déplacé : %(objet)s"
+msgstr ""
+
+#, python-format
+msgid "Type de rendez-vous « %(type)s » non concerné."
+msgstr ""
+
+msgid "type de rendez-vous non concerné"
+msgstr ""
+
+msgid "Réservation sans nom ni adresse."
+msgstr ""
+
+msgid "réservation sans nom ni adresse"
+msgstr ""
+
+msgid "Réservation prise par l'équipe : rien à créer."
+msgstr ""
+
+msgid "adresse de l'équipe"
+msgstr ""
+
+#, python-format
+msgid "Prospect %(code)s créé : %(nom)s."
+msgstr ""
+
+#, python-format
+msgid "Rendez-vous rattaché à %(code)s, %(nom)s."
+msgstr ""
+
+msgid "Webhook à déclarer dans Cal.diy"
+msgstr ""
+
+msgid "d/m à H:i"
+msgstr "d/m \\a\\t H:i"
+
+#, python-format
+msgid "Reçu le %(quand)s"
+msgstr ""
+
+msgid "Rien reçu"
+msgstr ""
+
+msgid "Adresse à coller"
+msgstr ""
+
+msgid ""
+"Dans Cal.diy : Paramètres › Développeur › Webhooks. Cochez les événements « "
+"réservation créée », « reprogrammée » et « annulée »."
+msgstr ""
+"In Cal.diy: Settings › Developer › Webhooks. Tick the “booking created”, "
+"“rescheduled” and “cancelled” events."
+
 msgid "Merlot (Europe, Irlande)"
 msgstr ""
 
@@ -7094,9 +7511,6 @@ msgid "Jeton d'API"
 msgstr ""
 
 msgid "Clé de Réglages › API dans Sign."
-msgstr ""
-
-msgid "Secret du webhook"
 msgstr ""
 
 msgid ""
@@ -9733,6 +10147,10 @@ msgstr ""
 "of a site on the client record."
 
 #, python-format
+msgid "%(client)s est employeur CESU : rien ne part dans Pennylane."
+msgstr ""
+
+#, python-format
 msgid ""
 "%(nom)s n'existe pas dans Pennylane (code client %(code_client)s) : le créer "
 "là-bas avec ce code en référence externe, ou utiliser « Envoyer à Pennylane "
@@ -9760,6 +10178,9 @@ msgstr ""
 
 #, python-format
 msgid "Cette proposition est déjà dans Pennylane (devis %(valeur)s)."
+msgstr ""
+
+msgid "Devis établi pour le CESU : rien ne part dans Pennylane."
 msgstr ""
 
 msgid "La facture n'a aucune ligne : rien à envoyer."
@@ -9913,6 +10334,9 @@ msgstr ""
 
 #, python-format
 msgid "Dans Pennylane : %(libelle)s"
+msgstr ""
+
+msgid "Employeur CESU : rien ne part dans Pennylane."
 msgstr ""
 
 #, python-format
@@ -11474,9 +11898,6 @@ msgid "fin de l'IBAN"
 msgstr ""
 
 msgid "finale"
-msgstr ""
-
-msgid "forfait"
 msgstr ""
 
 msgid "fournisseur"
@@ -13538,6 +13959,9 @@ msgstr ""
 msgid "Sans contrat ou forfait épuisé : temps facturé en fin de mois."
 msgstr ""
 
+msgid "Client employeur CESU : le temps est noté, jamais facturé."
+msgstr ""
+
 msgid "Ce contrat appartient à un autre client."
 msgstr ""
 
@@ -13545,6 +13969,12 @@ msgid "Assigné à"
 msgstr ""
 
 msgid "Choisissez une catégorie."
+msgstr ""
+
+msgid "Assigner à"
+msgstr ""
+
+msgid "Choisir…"
 msgstr ""
 
 msgid "Ajouter un intervenant"
@@ -14088,6 +14518,9 @@ msgstr ""
 msgid "Non facturé"
 msgstr ""
 
+msgid "CESU, hors facturation"
+msgstr ""
+
 msgid "Réponse au client"
 msgstr ""
 
@@ -14128,9 +14561,6 @@ msgstr ""
 msgid "Rempli automatiquement avec le forfait en cours du client."
 msgstr ""
 
-msgid "frais de déplacement"
-msgstr ""
-
 msgid ""
 "Repris de la grille selon le site du ticket. Vide = sans frais ou sur devis."
 msgstr ""
@@ -14141,6 +14571,14 @@ msgstr ""
 msgid ""
 "Part de la durée décomptée qui dépassait le solde du forfait : facturée au "
 "mois."
+msgstr ""
+
+msgid "temps CESU"
+msgstr ""
+
+msgid ""
+"Saisi pour un client employeur CESU : ne se facture jamais, même si la case "
+"de sa fiche est décochée plus tard."
 msgstr ""
 
 msgid "Facture mensuelle qui a repris ce temps ou ce déplacement."
@@ -14158,6 +14596,13 @@ msgstr ""
 
 #, python-format
 msgid "forfait, %(duree_lisible)s de dépassement à facturer"
+msgstr ""
+
+msgid "à distance, hors forfait : non facturé"
+msgstr ""
+
+#, python-format
+msgid "%(duree)s au-delà du temps inclus, à facturer en fin de mois"
 msgstr ""
 
 msgid "à facturer"
@@ -14367,9 +14812,6 @@ msgid "jour(s)"
 msgstr ""
 
 msgid "semaine(s)"
-msgstr ""
-
-msgid "mois"
 msgstr ""
 
 msgid "an(s)"
@@ -14655,6 +15097,10 @@ msgstr ""
 
 #, python-format
 msgid "Assigné à %(nom)s (au lieu de %(nom2)s)."
+msgstr ""
+
+#, python-format
+msgid "Assigné à %(nom)s."
 msgstr ""
 
 #, python-format
@@ -15067,7 +15513,16 @@ msgid "Qualification incomplète : "
 msgstr ""
 
 #, python-format
-msgid "Ticket assigné à %(nom)s."
+msgid ""
+"%(reference)s est déjà assigné à %(nom)s : passez par « Modifier » pour "
+"changer."
+msgstr ""
+
+#, python-format
+msgid "%(reference)s assigné à %(nom)s."
+msgstr ""
+
+msgid "Choisissez un membre de l'équipe."
 msgstr ""
 
 #, python-format
@@ -15082,9 +15537,6 @@ msgstr ""
 msgid ""
 "%(nom)s suit maintenant le ticket : réponse possible, et alerte à chaque "
 "message du client."
-msgstr ""
-
-msgid "Choisissez un membre de l'équipe."
 msgstr ""
 
 #, python-format
@@ -15540,6 +15992,10 @@ msgid "texte seul, mise en page dans le PDF"
 msgstr ""
 
 msgid "Résumé des coûts"
+msgstr ""
+
+#, python-format
+msgid "Repris des lignes du devis %(numero)s, sans TVA, à déclarer au CESU"
 msgstr ""
 
 #, python-format
@@ -16172,6 +16628,12 @@ msgstr ""
 msgid "Effacer"
 msgstr ""
 
+msgid "Heures"
+msgstr ""
+
+msgid "Taux horaire net"
+msgstr ""
+
 msgid "sur 12 mois"
 msgstr ""
 
@@ -16290,10 +16752,25 @@ msgstr ""
 msgid "Affaire"
 msgstr ""
 
+msgid "Prix unitaire"
+msgstr ""
+
 msgid "Remise"
 msgstr ""
 
 msgid "Prestations ponctuelles"
+msgstr ""
+
+msgid "Salaire net"
+msgstr ""
+
+msgid "Déplacements"
+msgstr ""
+
+msgid "Cotisations sociales (estimation)"
+msgstr ""
+
+msgid "Coût total estimé"
 msgstr ""
 
 #, python-format
@@ -16303,13 +16780,45 @@ msgstr ""
 msgid "Total TTC"
 msgstr ""
 
+msgid "Chaque mois"
+msgstr ""
+
 msgid "Abonnement mensuel"
+msgstr ""
+
+msgid "Salaire net / mois"
+msgstr ""
+
+msgid "Total / mois"
 msgstr ""
 
 msgid "Total HT / mois"
 msgstr ""
 
+msgid "Coût total estimé / mois"
+msgstr ""
+
 msgid "Total TTC / mois"
+msgstr ""
+
+msgid "À déclarer par vos soins au CESU."
+msgstr ""
+
+#, python-format
+msgid "Salarié à déclarer : %(salarie)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Cotisations salariales et patronales données à titre indicatif : taux "
+"%(annee)s hors Alsace-Moselle, déduction de %(deduction)s par heure "
+"comprise. Vous les réglez au CESU, qui calcule le montant exact (cesu.urssaf."
+"fr)."
+msgstr ""
+
+msgid ""
+"Les déplacements sont remboursés, sans cotisations dans la limite du barème "
+"fiscal : à déclarer en indemnités kilométriques."
 msgstr ""
 
 msgid "TVA non applicable, article 293 B du CGI."
@@ -16457,6 +16966,9 @@ msgstr ""
 msgid "Aucune piste dans cette vue."
 msgstr ""
 
+msgid "à déclarer par le client au CESU"
+msgstr ""
+
 msgid "Renvoyer par e-mail"
 msgstr ""
 
@@ -16480,6 +16992,12 @@ msgid "Prestation"
 msgstr ""
 
 msgid "Ajouter des prestations"
+msgstr ""
+
+msgid "Total ponctuel"
+msgstr ""
+
+msgid "Total récurrent"
 msgstr ""
 
 msgid "Aide à la décision"
@@ -16512,6 +17030,11 @@ msgid "Libellé et précisions"
 msgstr ""
 
 msgid ""
+"Client employeur CESU : saisir des heures et un taux horaire sans TVA. Le "
+"devis porte la mention « À déclarer par vos soins au CESU »."
+msgstr ""
+
+msgid ""
 "Les totaux du dernier devis non refusé deviennent le montant de l'affaire "
 "dans le pipeline."
 msgstr ""
@@ -16522,6 +17045,21 @@ msgid ""
 msgstr ""
 
 msgid "Ajouter une ligne"
+msgstr ""
+
+msgid "Déplacement aller-retour"
+msgstr ""
+
+#, python-format
+msgid "Déplacement %(site)s, %(montant)s"
+msgstr ""
+
+#, python-format
+msgid "Déplacement %(site)s : distance à renseigner sur le site, ou sur devis."
+msgstr ""
+
+#, python-format
+msgid "Déplacement %(site)s : gratuit d'après la grille."
 msgstr ""
 
 msgid "Le catalogue est vide :"
@@ -18126,9 +18664,6 @@ msgid ""
 "pour changer l'ordre"
 msgstr ""
 
-msgid "Déplacements"
-msgstr ""
-
 msgid ""
 "Achats et stock : Entrée pour replier ou déplier, flèches haut et bas pour "
 "changer l'ordre"
@@ -18305,11 +18840,20 @@ msgstr ""
 msgid "Tous les contacts (%(contacts)s)"
 msgstr ""
 
+msgid "Vendre un forfait à distance :"
+msgstr ""
+
+msgid "à distance, par 30 min"
+msgstr ""
+
 #, python-format
 msgid "%(n)s service"
 msgid_plural "%(n)s services"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Préparer la facture"
+msgstr ""
 
 msgid "Aucun contrat."
 msgstr ""
@@ -18324,6 +18868,9 @@ msgid ""
 "Aucun serveur de fichiers n'est branché : pièces jointes, annexes et PDF "
 "sont gardés sur le serveur de Vigie PSA. Pour les ranger dans Nextcloud, "
 "kDrive, un NAS ou un autre espace : Réglages › Installation › Fichiers."
+msgstr ""
+
+msgid "employeur CESU, hors facturation"
 msgstr ""
 
 msgid "Secteur, effectif et siège depuis l'annuaire officiel des entreprises"
@@ -18485,7 +19032,15 @@ msgid "Sites et déplacement"
 msgstr ""
 
 #, python-format
+msgid "%(km)s km aller"
+msgstr ""
+
+#, python-format
 msgid "%(distance_ar_km_nombre)s km aller-retour"
+msgstr ""
+
+#, python-format
+msgid "%(heures)s h minimum sur place"
 msgstr ""
 
 msgid "montagne"
@@ -18496,9 +19051,6 @@ msgid "péage %(peage_ar_euros)s"
 msgstr ""
 
 msgid "Distance à renseigner"
-msgstr ""
-
-msgid "Sur devis"
 msgstr ""
 
 msgid "Gratuit"
@@ -18599,6 +19151,12 @@ msgid "Nom, code client, commune, contact…"
 msgstr ""
 
 msgid "Tous les types"
+msgstr ""
+
+msgid "Employeurs CESU"
+msgstr ""
+
+msgid "Ordre de la liste"
 msgstr ""
 
 msgid ""
@@ -18754,6 +19312,11 @@ msgstr ""
 msgid "Déjà suspendu du %(du)s au %(au)s : %(motif)s"
 msgstr ""
 
+msgid ""
+"Forfait à distance pas encore facturé. Il se facture avec TVA, à part du "
+"CESU."
+msgstr ""
+
 msgid "Maintenance, forfaits, régie et heures prépayées."
 msgstr ""
 
@@ -18764,9 +19327,6 @@ msgid "Période"
 msgstr ""
 
 msgid "Périmètre"
-msgstr ""
-
-msgid "Heures"
 msgstr ""
 
 msgid "Montant HT"
@@ -18803,14 +19363,26 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Distance aller-retour par la route depuis %(depart)s. HT pour un "
-"professionnel, TTC pour un particulier."
+"Par la route depuis %(depart)s. Distance aller et prix TTC pour un "
+"particulier, distance aller-retour et prix HT pour une entreprise."
 msgstr ""
 
 msgid "Modifier la grille"
 msgstr ""
 
 msgid "Grille"
+msgstr ""
+
+msgid "Particuliers"
+msgstr ""
+
+msgid "Entreprises"
+msgstr ""
+
+msgid "Distance aller"
+msgstr ""
+
+msgid "Prix TTC"
 msgstr ""
 
 msgid "Distance aller-retour"
@@ -18828,6 +19400,16 @@ msgstr ""
 msgid "Plus de %(depuis)s km"
 msgstr ""
 
+msgid "Toutes les distances"
+msgstr ""
+
+#, python-format
+msgid "%(heures)s h minimum"
+msgstr ""
+
+msgid "Grille vide : tout déplacement est sur devis."
+msgstr ""
+
 #, python-format
 msgid ""
 "Puis, dans cet ordre : +%(majoration_montagne)s %% si la commune est en "
@@ -18843,7 +19425,7 @@ msgstr ""
 msgid "Sites clients"
 msgstr ""
 
-msgid "Aller-retour"
+msgid "Distance"
 msgstr ""
 
 msgid "Péage"
@@ -18852,11 +19434,36 @@ msgstr ""
 msgid "Déplacement"
 msgstr ""
 
-#, python-format
-msgid "%(distance_ar_km_nombre)s km"
+msgid "Aucun site avec une distance renseignée."
 msgstr ""
 
-msgid "Aucun site avec une distance renseignée."
+#, python-format
+msgid ""
+"Chaque ligne est une zone autour de %(depart)s. La distance se saisit en "
+"aller simple ; l'aller-retour affiché aux entreprises en découle."
+msgstr ""
+
+msgid "Aller-retour"
+msgstr ""
+
+msgid "Particuliers, prix TTC"
+msgstr ""
+
+msgid "Particuliers, minimum sur place (h)"
+msgstr ""
+
+msgid "Entreprises, prix HT"
+msgstr ""
+
+msgid "Au-delà"
+msgstr ""
+
+#, python-format
+msgid ""
+"Prix vide : sur devis. Prix à 0 : gratuit. Pour retirer une zone, vider "
+"toute sa ligne. Le minimum ne s'applique pas à un client employeur CESU. La "
+"majoration en montagne (+%(majoration_montagne)s %%) et le péage s'ajoutent "
+"ensuite."
 msgstr ""
 
 msgid "Supprimer définitivement ?"
@@ -19016,6 +19623,11 @@ msgid "n° %(numero)s"
 msgstr ""
 
 msgid ""
+"Client employeur CESU : ce devis accepté ne se facture pas. Le client "
+"déclare les heures sur le portail CESU."
+msgstr ""
+
+msgid ""
 "Devis accepté : acomptes, mensualités et solde se préparent ici, puis "
 "partent dans Pennylane."
 msgstr ""
@@ -19034,11 +19646,38 @@ msgstr ""
 msgid "m/Y"
 msgstr "m/Y"
 
+msgid "CESU, à abandonner"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(client)s est employeur CESU : le contrat garde ses lignes, mais aucune "
+"échéance ne se facture."
+msgstr ""
+
+msgid "Fiche client"
+msgstr ""
+
+msgid "reconduit mois par mois"
+msgstr ""
+
+msgid "puis mois par mois"
+msgstr ""
+
+#, python-format
+msgid "pour une fin le %(fin)s"
+msgstr ""
+
 #, python-format
 msgid "Prix revu le %(le)s : %(ancien)s → %(nouveau)s"
 msgstr ""
 
 msgid "avec le contrat"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(client)s est employeur CESU : aucune facture ne se prépare pour ce devis."
 msgstr ""
 
 msgid "Ponctuel du devis"
@@ -19167,6 +19806,18 @@ msgid "Finaliser dans Pennylane"
 msgstr "Finalise in Pennylane"
 
 #, python-format
+msgid ""
+"%(client)s est employeur CESU : cette facture ne peut plus partir. "
+"L'abandonner."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(client)s est employeur CESU : cette facture ne peut plus être finalisée. "
+"Supprimer son brouillon dans Pennylane, puis l'abandonner ici."
+msgstr ""
+
+#, python-format
 msgid "Pennylane a refusé l'envoi : %(erreur)s"
 msgstr ""
 
@@ -19186,6 +19837,10 @@ msgid "Abandonner la facture ou faire un avoir les remet à facturer."
 msgstr ""
 
 msgid "(forfait)"
+msgstr ""
+
+#, python-format
+msgid "(dont %(duree)s au-delà du temps inclus)"
 msgstr ""
 
 #, python-format
@@ -19300,10 +19955,10 @@ msgstr ""
 
 msgid ""
 "Temps hors contrat et déplacements, cumulés par client jusqu'à la fin du "
-"mois. Le temps couvert par un contrat ou un forfait n'apparaît pas ici."
+"mois. Le temps couvert par un contrat ou un forfait n'est pas facturé."
 msgstr ""
 "Out-of-contract time and travel, totalled per client up to the end of the "
-"month. Time covered by a contract or a block of hours does not appear here."
+"month. Time covered by a contract or a block of hours is not invoiced."
 
 msgid "Mois précédent"
 msgstr ""
@@ -19380,6 +20035,42 @@ msgid ""
 "Rien à facturer pour %(mois)s. Le temps des tickets sans contrat (case « "
 "facturable au mois » cochée), la régie, les dépassements de forfait et les "
 "déplacements arrivent ici."
+msgstr ""
+
+#, python-format
+msgid "Temps inclus des contrats · %(mois)s"
+msgstr ""
+
+msgid "Inclus"
+msgstr ""
+
+msgid "Reste"
+msgstr ""
+
+msgid "Dépassement"
+msgstr ""
+
+#, python-format
+msgid "%(n)s intervention"
+msgid_plural "%(n)s interventions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "nombre d'utilisateurs à renseigner"
+msgstr ""
+
+#, python-format
+msgid "%(n)s utilisateur"
+msgid_plural "%(n)s utilisateurs"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(duree)s à facturer"
+msgstr ""
+
+#, python-format
+msgid "%(duree)s sur facture"
 msgstr ""
 
 #, python-format
@@ -20001,9 +20692,6 @@ msgstr ""
 
 msgid "à la demande"
 msgstr ""
-
-msgid "d/m à H:i"
-msgstr "d/m \\a\\t H:i"
 
 #, python-format
 msgid "Dernière : %(quand)s"
@@ -21135,9 +21823,6 @@ msgstr ""
 msgid "Aucune demande."
 msgstr ""
 
-msgid "Forfait d'assistance"
-msgstr ""
-
 #, python-format
 msgid "%% consommé"
 msgstr ""
@@ -21264,6 +21949,9 @@ msgstr ""
 msgid "Envoyé le"
 msgstr ""
 
+msgid "Montant"
+msgstr ""
+
 msgid "À signer"
 msgstr ""
 
@@ -21276,6 +21964,9 @@ msgstr ""
 
 #, python-format
 msgid "%(montant)s / mois"
+msgstr ""
+
+msgid "sans TVA, à déclarer au CESU"
 msgstr ""
 
 msgid "Aucun devis pour le moment."
@@ -21855,14 +22546,14 @@ msgid "Message"
 msgstr ""
 
 msgid ""
-"Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure "
-"(1 h minimum sur place). Décoché : le chrono continue."
+"Coché : la réponse arrête le chrono et décompte son temps, arrondi selon les "
+"règles du client. Décoché : le chrono continue."
 msgstr ""
 
 msgid "Arrêter le chrono et compter"
 msgstr ""
 
-msgid "Temps passé, arrondi au quart d'heure (1 h minimum sur place)"
+msgid "Temps passé en minutes, arrondi selon les règles du client"
 msgstr ""
 
 msgid "min"
@@ -21958,6 +22649,18 @@ msgstr ""
 msgid "Avis client"
 msgstr ""
 
+msgid "Personne ne suit encore ce ticket"
+msgstr ""
+
+msgid "Assigner"
+msgstr ""
+
+msgid "Me l'assigner"
+msgstr ""
+
+msgid "Modifier l'assigné"
+msgstr ""
+
 msgid "intervenant · peut répondre"
 msgstr ""
 
@@ -22037,7 +22740,24 @@ msgstr ""
 msgid "restantes"
 msgstr ""
 
+msgid ""
+"Temps inclus limité, mais nombre d'utilisateurs inconnu : le renseigner sur "
+"le contrat."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(passe)s passées à distance sur %(inclus)s incluses ce mois-ci pour tout le "
+"contrat. Le dépassement, le temps sur place et les déplacements se facturent "
+"en fin de mois."
+msgstr ""
+
 msgid "Temps inclus au contrat, déplacements facturés en plus."
+msgstr ""
+
+msgid ""
+"Le client déclare au CESU les heures faites chez lui. Le temps à distance se "
+"décompte d'un forfait à distance ; sans forfait, il n'est pas facturé."
 msgstr ""
 
 msgid "Facturé en fin de mois"
@@ -22239,6 +22959,10 @@ msgstr ""
 msgid "Client à qualifier"
 msgstr ""
 
+#, python-format
+msgid "Assigner %(reference)s"
+msgstr ""
+
 msgid "Aucun ticket ne correspond à ces filtres."
 msgstr ""
 
@@ -22249,6 +22973,9 @@ msgid "Tous les tickets ouverts sont qualifiés et assignés."
 msgstr ""
 
 msgid "Aucun ticket ici."
+msgstr ""
+
+msgid "moi"
 msgstr ""
 
 msgid "Visioconférence"

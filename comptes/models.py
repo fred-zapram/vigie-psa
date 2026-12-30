@@ -106,7 +106,7 @@ class EvenementConnexion(models.Model):
 
 
 class Profil(models.Model):
-    """Photo de profil d'un compte de l'équipe.
+    """Photo de profil et préférences d'écran d'un compte de l'équipe.
 
     La photo est rangée dans la base (petite image carrée, réencodée) : pas de volume de fichiers à
     prévoir, et elle n'est servie qu'aux comptes connectés de l'équipe (comptes.views.photo).
@@ -119,7 +119,13 @@ class Profil(models.Model):
         PERSO = "perso", _("choisie par la personne")
         IDP = "idp", _("fournisseur d'identité")
 
+    class TriClients(models.TextChoices):
+        NOM = "nom", _("Tri : nom")
+        CODE = "code", _("Tri : code client")
+
     utilisateur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profil")
+    tri_clients = models.CharField(_("tri de la liste des clients"), max_length=10,
+                                   choices=TriClients.choices, default=TriClients.NOM)
     photo = models.BinaryField(_("photo"), null=True, blank=True, editable=False)
     photo_type = models.CharField(_("type de la photo"), max_length=30, blank=True)
     photo_source = models.CharField(_("origine de la photo"), max_length=10, choices=Source.choices, blank=True)

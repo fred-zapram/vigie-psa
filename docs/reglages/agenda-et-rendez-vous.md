@@ -89,6 +89,9 @@ créneau. La réservation revient dans le bon de commande.
    (la fin de l'adresse du type de rendez-vous).
 4. `sudo psa-secrets ajouter CALDIY_WEBHOOK_SECRET` (le même secret qu'à l'étape 2), puis redémarrez.
 
+Le secret peut aussi se coller à l'écran, dans *Réglages › Intégrations › Cal.diy*. Ce connecteur, une fois
+activé, crée aussi le prospect quand un inconnu prend rendez-vous : voir [Cal.diy](../integrations/caldiy.md).
+
 Calendly et Microsoft Bookings sont proposés dans l'assistant avec la mention « bientôt » : le choix
 est noté, le connecteur arrive dans une prochaine version.
 

@@ -97,6 +97,10 @@ class Article(models.Model):
                                           null=True, blank=True)
     prix_unite_sup = models.DecimalField(gettext_lazy("prix par unité en plus HT"), max_digits=10,
                                          decimal_places=2, null=True, blank=True)
+    heures_distance = models.DecimalField(
+        gettext_lazy("heures d'assistance à distance"), max_digits=6, decimal_places=2, null=True, blank=True,
+        help_text=gettext_lazy("Pour un forfait : heures incluses, reprises dans le contrat du client. Vide pour les "
+                               "autres articles."))
     # Bilan carbone : valeur du fabricant (PCF) si connue, sinon facteur ADEME de la catégorie.
     categorie_carbone = models.ForeignKey(CategorieCarbone, on_delete=models.SET_NULL, null=True, blank=True,
                                           related_name="articles", verbose_name=gettext_lazy("catégorie carbone"))

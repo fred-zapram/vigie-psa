@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+from clients.models import Client
 from commercial.models import Proposition
 
 
@@ -19,8 +20,20 @@ def preparer_apres_acceptation(pk):
     from . import services
     from .models import Echeancier
     proposition = Proposition.objects.filter(pk=pk, statut=Proposition.Statut.ACCEPTEE).first()
-    if proposition is None or Echeancier.objects.filter(proposition=proposition).exists():
+    if (proposition is None or proposition.cesu or proposition.opportunite.client.cesu
+            or Echeancier.objects.filter(proposition=proposition).exists()):
         return
     echeancier, cree = services.ouvrir_echeancier(proposition)
     if cree and echeancier.acompte_pourcentage > 0 and echeancier.total_ponctuel_devis > 0:
         services.preparer_acompte(echeancier)
+
+
+@receiver(post_save, sender=Client)
+def client_cesu(sender, instance, raw=False, **kwargs):
+    """Client employeur CESU : ses mensualités et ses échéances de contrat s'arrêtent. Elles ne repartent pas
+    seules si la case est décochée, sinon toutes les périodes passées se factureraient d'un coup."""
+    if raw or not instance.cesu:
+        return
+    from .models import ConditionsContrat, Echeancier
+    Echeancier.objects.filter(client=instance, actif=True).update(actif=False)
+    ConditionsContrat.objects.filter(contrat__client=instance, facturer=True).update(facturer=False)

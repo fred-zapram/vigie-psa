@@ -147,6 +147,9 @@ class ProprietesForm(_ChampsEquipe, Disposition, forms.ModelForm):
         limiter_contrats(self.fields["contrat"], self.instance.client_id, self.instance.contrat_id)
         self.fields["contrat"].help_text = ""
         self.fields["facturable"].help_text = _("Sans contrat ou forfait épuisé : temps facturé en fin de mois.")
+        if self.instance.client_cesu:
+            self.fields["facturable"].disabled = True
+            self.fields["facturable"].help_text = _("Client employeur CESU : le temps est noté, jamais facturé.")
         if self.instance.type != Ticket.Type.CHANGEMENT and not self.instance.devis_id:
             del self.fields["devis"]  # proposé seulement pour une demande de changement
 
@@ -191,9 +194,9 @@ class QualificationForm(Disposition, forms.ModelForm):
 
 
 class AssignationForm(forms.Form):
-    """Responsable du ticket, choisi dans le panneau Équipe."""
-    assigne = forms.ModelChoiceField(queryset=User.objects.none(), label=gettext_lazy("Assigné à"), required=False,
-                                     empty_label=gettext_lazy("Personne"), widget=forms.Select(attrs={"class": "champ"}))
+    """Premier responsable d'un ticket sans assigné (panneau Équipe, liste). Ensuite, on passe par « Modifier »."""
+    assigne = forms.ModelChoiceField(queryset=User.objects.none(), label=gettext_lazy("Assigner à"),
+                                     empty_label=gettext_lazy("Choisir…"), widget=forms.Select(attrs={"class": "champ"}))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -5,14 +5,16 @@ Chaque formulaire déclare `rangs` : la disposition des champs, rang par rang
 s'en sert ; les widgets reçoivent ici leurs classes et types HTML5.
 """
 import re
+from decimal import Decimal
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
-from clients.models import Client, Contact, Contrat, Note, Site
+from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacement
 from commercial.models import (Activite, Etape, LigneProposition, Opportunite, Piste,
                                Proposition)
 from django.utils.translation import gettext as _, gettext_lazy
@@ -80,12 +82,14 @@ class Disposition:
 class ClientForm(Disposition, forms.ModelForm):
     class Meta:
         model = Client
-        fields = ["categorie", "statut", "nom", "code", "email", "telephone", "siren", "secteur",
+        fields = ["categorie", "statut", "cesu", "nom", "code", "email", "telephone", "siren", "secteur",
                   "effectif", "duns", "compte_apple", "source", "apporteur", "responsable", "reference_externe",
                   "notes", "note_privee", "carbone_portail"]
-        widgets = {"duns": forms.TextInput(attrs={"inputmode": "numeric", "placeholder": "123456789"})}
+        widgets = {"duns": forms.TextInput(attrs={"inputmode": "numeric", "placeholder": "123456789"}),
+                   # Montré seulement pour un particulier (crm.js) ; masqué, il n'est pas envoyé.
+                   "cesu": forms.CheckboxInput(attrs={"data-si-champ": "categorie", "data-si-valeur": "particulier"})}
     sections = [
-        (gettext_lazy("Identité"), [("categorie", "statut"), ("nom", "code"), ("email", "telephone")]),
+        (gettext_lazy("Identité"), [("categorie", "statut"), ("cesu",), ("nom", "code"), ("email", "telephone")]),
         (gettext_lazy("Portail support"), ["domaines", "carbone_portail"]),
         (gettext_lazy("Entreprise"), [("siren", "secteur", "effectif"), ("duns", "compte_apple")]),
         (gettext_lazy("Suivi commercial"), [("source", "apporteur"), ("responsable", "reference_externe")]),
@@ -202,13 +206,18 @@ def contact_du_client(form, donnees, nom="contact"):
 class ContratForm(Disposition, forms.ModelForm):
     class Meta:
         model = Contrat
-        fields = ["client", "type", "intitule", "debut", "fin", "heures_incluses", "montant_ht", "taux_horaire_ht"]
+        fields = ["client", "type", "intitule", "debut", "fin", "heures_incluses", "montant_ht", "taux_horaire_ht",
+                  "distance_seule", "minutes_par_utilisateur", "utilisateurs_inclus", "temps_inclus_depuis"]
+        widgets = {"distance_seule": forms.CheckboxInput(attrs={"data-si-champ": "type", "data-si-valeur": "heures"})}
     rangs = [("client",), ("type", "intitule"), ("debut", "fin"), ("heures_incluses", "montant_ht"),
+             ("distance_seule",), ("minutes_par_utilisateur", "utilisateurs_inclus", "temps_inclus_depuis"),
              ("taux_horaire_ht",)]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         rechercher(self, "client", "clients")
+        for nom in ("minutes_par_utilisateur", "utilisateurs_inclus", "temps_inclus_depuis"):
+            self.fields[nom].widget.attrs.update({"data-si-champ": "type", "data-si-valeur": "maintenance"})
 
 
 class NoteForm(Disposition, forms.ModelForm):
@@ -282,15 +291,17 @@ class LigneForm(Disposition, forms.ModelForm):
     class Meta:
         model = LigneProposition
         fields = ["prestation", "article", "libelle", "description", "quantite", "prix_unitaire", "remise",
-                  "recurrent", "detail_calcul"]
+                  "recurrent", "detail_calcul", "deplacement"]
         # Prestation et article se choisissent dans un seul champ de recherche (gabarit _ligne.html).
         widgets = {"detail_calcul": forms.HiddenInput, "prestation": forms.HiddenInput, "article": forms.HiddenInput,
+                   "deplacement": forms.HiddenInput,
                    "description": forms.Textarea(attrs={
                        "class": "champ champ--precisions", "rows": 1, "data-precisions": "",
                        "placeholder": gettext_lazy("Précisions (facultatif)"), "aria-label": gettext_lazy("Précisions")})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, cesu=False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.cesu = cesu
         # Le choix déjà enregistré reste valable même si l'article ou la prestation a été désactivé depuis.
         for nom in ("article", "prestation"):
             actuel = getattr(self.instance, f"{nom}_id", None)
@@ -328,6 +339,12 @@ class LigneForm(Disposition, forms.ModelForm):
                 d["prix_unitaire"] = p.prix_unitaire
             d["recurrent"] = d.get("recurrent") or p.recurrent
         a = d.get("article")
+        if a or p or not self.cesu:
+            d["deplacement"] = False  # la ligne de trajet a été remplacée par un article, ou le client n'est plus CESU
+        if a and self.cesu and (a.heures_distance
+                                or a.reference == settings.FACTURATION_ARTICLE_TRANCHE_PARTICULIER):
+            raise ValidationError(_("« %(article)s » ne relève pas du CESU : l'assistance à distance se vend au "
+                                    "forfait, depuis les contrats de la fiche client.") % {"article": a.libelle})
         if not a:
             d["detail_calcul"] = ""
         if a:
@@ -389,3 +406,64 @@ class CalculDeplacementForm(Disposition, forms.Form):
     montagne = forms.BooleanField(label=gettext_lazy("Commune en montagne (majoration)"), required=False)
     particulier = forms.BooleanField(label=gettext_lazy("Client particulier (prix TTC)"), required=False)
     rangs = [("distance", "peage"), ("montagne",), ("particulier",)]
+
+
+class HorsZoneForm(Disposition, forms.Form):
+    """Prix d'une ligne de la grille des déplacements. Vide = sur devis, 0 = gratuit."""
+    prix_particulier = forms.DecimalField(label=gettext_lazy("Prix particuliers TTC"), min_value=0, required=False,
+                                          max_digits=7, decimal_places=2)
+    minimum = forms.DecimalField(label=gettext_lazy("Minimum sur place, particuliers (heures)"), min_value=0,
+                                 max_value=24, required=False, max_digits=4, decimal_places=2)
+    prix = forms.DecimalField(label=gettext_lazy("Prix entreprises HT"), min_value=0, required=False,
+                              max_digits=7, decimal_places=2)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nom in ("prix_particulier", "prix"):
+            self.fields[nom].widget.attrs["placeholder"] = _("Sur devis")
+        for champ in self.fields.values():
+            champ.widget.attrs["aria-label"] = champ.label
+
+    @staticmethod
+    def valeurs(tranche):
+        return {"aller": tranche.jusqu_a_aller, "prix_particulier": tranche.prix_particulier,
+                "minimum": tranche.minimum_heures, "prix": tranche.prix}
+
+    def tranche(self):
+        d = self.cleaned_data
+        aller = d.get("aller")
+        return TrancheDeplacement(
+            jusqu_a_km=int(aller * 2) if aller else None, prix_particulier=d["prix_particulier"], prix=d["prix"],
+            minimum_particulier_min=round(d["minimum"] * 60) if d["minimum"] else None)
+
+
+class ZoneForm(HorsZoneForm):
+    aller = forms.DecimalField(label=gettext_lazy("Distance aller, moins de (km)"), min_value=Decimal("0.5"),
+                               max_digits=6, decimal_places=1, required=False)
+    field_order = ["aller"]
+
+    def clean_aller(self):
+        aller = self.cleaned_data["aller"]
+        if aller is not None and aller * 2 != int(aller * 2):
+            raise ValidationError(_("Au demi-kilomètre près : 7,5 par exemple."))
+        return aller
+
+    def clean(self):
+        d = super().clean()
+        if d.get("aller") is None and "aller" not in self.errors and any(v is not None for v in d.values()):
+            self.add_error("aller", _("Indiquer la distance, ou vider toute la ligne pour la retirer."))
+        return d
+
+
+class BaseZonesFormSet(forms.BaseFormSet):
+    def clean(self):
+        distances = [f.cleaned_data.get("aller") for f in self.forms if hasattr(f, "cleaned_data")]
+        distances = [d for d in distances if d is not None]
+        if len(distances) != len(set(distances)):
+            raise ValidationError(_("Deux lignes ont la même distance."))
+
+    def tranches(self):
+        return [f.tranche() for f in self.forms if f.cleaned_data.get("aller")]
+
+
+ZonesFormSet = forms.formset_factory(ZoneForm, formset=BaseZonesFormSet, extra=2)

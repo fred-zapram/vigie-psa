@@ -3,22 +3,25 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Avg, Case, Count, F, IntegerField, Q, Sum, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from chrono import services as chrono_services
 from clients.models import Contact, Contrat
 from config.securite import servir_fichier
 from espace.views import ecran
+from facturation.tickets import minimum_distance
 from integrations.panneaux import panneaux_ticket
 
 from . import authentik, notifications, rendezvous, services
 from .forms import (ArticleForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, NotePriveeForm,
                     ProfilAgentForm, ProprietesForm, QualificationForm, ReponseForm,
-                    RetourNiveau1Form, TacheTicketForm, TempsForm, TicketForm, equipe)
+                    RetourNiveau1Form, TacheTicketForm, TempsForm, TicketForm, equipe, equipe_par_niveau, nom_agent)
 from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAgent, Categorie, PieceJointe, Priorite,
                      ReponseType, SaisieTemps, Ticket,
                      numero_de_reference,
@@ -50,6 +53,12 @@ def _vues(user, maintenant):
         "resolus": (_("Résolus"), Ticket.objects.filter(statut__in=Ticket.STATUTS_TERMINES)),
         "tous": (_("Tous"), Ticket.objects.all()),
     }
+
+
+def _assignables(user):
+    """Équipe proposée pour un ticket sans assigné : soi-même d'abord, puis les collègues, niveau 2 en tête."""
+    gens = [(u.pk, nom_agent(u), u) for u in equipe_par_niveau()]
+    return sorted(gens, key=lambda g: g[0] != user.pk)
 
 
 @ecran
@@ -92,7 +101,7 @@ def tickets(request):
     return render(request, "support/tickets.html", {
         "page": page, "onglets": onglets, "vue": vue, "q": q, "priorite": priorite, "categorie": categorie,
         "priorites": Priorite.choices, "categories": Categorie.objects.filter(parent__isnull=True),
-        "agent": agent, "agents": equipe(), "a_qualifier": a_qualifier,
+        "agent": agent, "agents": equipe(), "assignables": _assignables(request.user), "a_qualifier": a_qualifier,
         "reste": f"&vue={vue}&q={q}&priorite={priorite}&categorie={categorie}&agent={agent}"})
 
 
@@ -118,12 +127,19 @@ def ticket_nouveau(request):
 
 @ecran
 def ticket_modifier(request, numero):
-    ticket = get_object_or_404(Ticket, numero=numero)
+    ticket = get_object_or_404(Ticket.objects.select_related("assigne"), numero=numero)
+    precedent = ticket.assigne
     form = TicketForm(request.POST or None, instance=ticket)
     if request.method == "POST" and form.is_valid():
-        t = form.save()
-        if t.assigne_id:
-            t.intervenants.remove(t.assigne)
+        with transaction.atomic():
+            # L'assigné change par le service : trace dans le fil, et l'ancien reste intervenant.
+            t = form.save(commit=False)
+            nouveau, t.assigne = t.assigne, precedent
+            t.save()
+            form.save_m2m()
+            services.assigner(t, nouveau, auteur=request.user)
+            if t.assigne_id:
+                t.intervenants.remove(t.assigne)
         messages.success(request, _("Ticket enregistré."))
         return redirect("ticket", numero=numero)
     return render(request, "support/ticket_formulaire.html", {
@@ -138,6 +154,16 @@ ORDRE_STATUTS_ENVOI = (S.ATTENTE_CLIENT, S.ATTENTE_TIERS, S.OUVERT, S.RESOLU, S.
 def _statuts_envoi(t):
     return [(v, Ticket.Statut(v).label, TON_STATUT.get(v, "neutre"), v in Ticket.STATUTS_TERMINES)
             for v in ORDRE_STATUTS_ENVOI if v != t.statut]
+
+
+def _decompte_du_mois(t):
+    """Temps inclus et temps passé du mois en cours, si le contrat du ticket limite l'assistance."""
+    if not t.contrat_id or not t.contrat.temps_limite or t.mode_facturation != "contrat":
+        return None
+    from facturation import inclus
+    from facturation.tickets import bornes_du_mois
+    return next((d for d in inclus.decomptes(*bornes_du_mois(timezone.localdate()), t.client)
+                 if d["contrat"].pk == t.contrat_id), None)
 
 
 @ecran
@@ -167,15 +193,15 @@ def ticket(request, numero):
             sans_texte = not (d["texte"] or "").strip() and not d["fichiers"]
             messages.success(request, (_("Ticket mis à jour") if sans_texte else
                                        _("Ajouté à la note privée") if interne else _("Réponse envoyée au client"))
-                             + ((_(", chrono arrêté (%(duree_lisible)s décomptées).") % {"duree_lisible": duree_lisible(arrondir_duree(temps_min, d['mode'], t.contrat))})
+                             + ((_(", chrono arrêté (%(duree_lisible)s décomptées).") % {"duree_lisible": duree_lisible(arrondir_duree(temps_min, d['mode'], t.contrat, t.client, t.site))})
                                 if par_chrono else "."))
             return redirect("ticket", numero=numero)
     else:
         form = ReponseForm()
     fil = (t.messages.select_related("auteur", "auteur_contact").prefetch_related("pieces_jointes"))
     forfait = t.contrat if t.mode_facturation == "forfait" else (
-        t.forfait_actif() if t.mode_facturation == "mensuel" and not t.contrat_id else None)
-    saisies = t.saisies_temps.select_related("intervenant", "forfait", "facture", "ticket__contrat")
+        t.forfait_actif() if t.mode_facturation in ("mensuel", "cesu") and not t.contrat_id else None)
+    saisies = t.saisies_temps.select_related("intervenant", "forfait", "facture", "ticket__contrat", "ticket__client")
     taches = list(t.taches.select_related("assigne", "faite_par"))
     reponses = [(r.titre, r.rendre(t)) for r in ReponseType.objects.filter(
         Q(categorie__isnull=True) | Q(categorie=t.categorie_id) | Q(categorie__parent=t.categorie_id)
@@ -184,6 +210,7 @@ def ticket(request, numero):
         "t": t, "fil": fil, "form": form, "proprietes": ProprietesForm(instance=t), "etat": t.etat_sla(),
         "reponses_types": reponses, "saisies": saisies, "temps_form": TempsForm(),
         "temps_total": duree_lisible(saisies.aggregate(s=Sum("duree_facturee_min"))["s"] or 0),
+        "decompte": _decompte_du_mois(t), "minimum_distance": minimum_distance(t),
         "forfait": forfait, "forfait_solde": duree_lisible(solde_forfait_minutes(forfait)) if forfait else None,
         "forfait_reste": bool(forfait) and solde_forfait_minutes(forfait) > 0,
         "autres": (t.client.tickets.exclude(pk=t.pk).order_by("-numero")[:5] if t.client_id else []),
@@ -191,7 +218,7 @@ def ticket(request, numero):
         "statuts_envoi": _statuts_envoi(t),
         **_contexte_probleme(t),
         "intervenants": [u for u in t.intervenants.all() if u.pk != t.assigne_id],
-        "intervenant_form": IntervenantForm(ticket=t), "assignation_form": AssignationForm(initial={"assigne": t.assigne_id}), "escalade_form": EscaladeForm(ticket=t),
+        "intervenant_form": IntervenantForm(ticket=t), "assignation_form": None if t.assigne_id else AssignationForm(), "escalade_form": EscaladeForm(ticket=t),
         "retour_form": RetourNiveau1Form(ticket=t),
         "commercial_form": CommercialForm(),
         "qualification_form": (QualificationForm(instance=t, utilisateur=request.user)
@@ -345,17 +372,35 @@ def ticket_qualifier(request, numero):
     return redirect("ticket", numero=numero)
 
 
+def _assigner_directement(request, numero):
+    """Seulement tant que personne n'a le ticket ; ensuite, l'assigné se change par « Modifier »."""
+    donnees = {"assigne": request.user.pk} if "moi" in request.POST else request.POST
+    form = AssignationForm(donnees)
+    with transaction.atomic():
+        # Verrou : deux collègues qui prennent le même ticket en même temps ne s'écrasent pas.
+        t = get_object_or_404(Ticket.objects.select_for_update(), numero=numero)
+        if t.assigne_id:
+            messages.error(request, _("%(reference)s est déjà assigné à %(nom)s : passez par « Modifier » pour changer.")
+                           % {"reference": t.reference, "nom": services.nom(t.assigne)})
+        elif form.is_valid():
+            services.assigner(t, form.cleaned_data["assigne"], auteur=request.user)
+            messages.success(request, _("%(reference)s assigné à %(nom)s.")
+                             % {"reference": t.reference, "nom": services.nom(t.assigne)})
+        else:
+            messages.error(request, _("Choisissez un membre de l'équipe."))
+    retour = request.POST.get("retour", "")
+    if url_has_allowed_host_and_scheme(retour, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(retour)
+    return redirect("ticket", numero=numero)
+
+
 @ecran
 @require_POST
 def ticket_intervenants(request, numero):
-    """Panneau Équipe : changer l'assigné, ajouter ou retirer un collègue."""
-    t = get_object_or_404(Ticket, numero=numero)
+    """Panneau Équipe : assigner un ticket qui ne l'est pas encore, ajouter ou retirer un collègue."""
     if request.POST.get("action") == "assigner":
-        form = AssignationForm(request.POST)
-        if form.is_valid():
-            services.assigner(t, form.cleaned_data["assigne"], auteur=request.user)
-            messages.success(request, (_("Ticket assigné à %(nom)s.") % {"nom": services.nom(t.assigne)}))
-        return redirect("ticket", numero=numero)
+        return _assigner_directement(request, numero)
+    t = get_object_or_404(Ticket, numero=numero)
     retirer = request.POST.get("retirer", "")
     if retirer.isdigit():
         u = t.intervenants.filter(pk=retirer).first()

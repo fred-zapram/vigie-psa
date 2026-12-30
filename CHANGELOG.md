@@ -5,6 +5,61 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.10.0] - 2026-12-30
+
+Version mineure, compatible avec la 2.9.0. Migrations appliquées au démarrage : `catalogue` 0006, `clients` 0015 à 0018,
+`commercial` 0010 et 0011, `comptes` 0006, `facturation` 0006 à 0008 et `support` 0016. Dépendances mises à jour, dont
+`css-inline` 1.0.2 : reconstruire l'image. Variables nouvelles, toutes facultatives et éteintes par défaut :
+`DEVIS_CESU_SALARIE`, `DEVIS_CESU_TAUX_…`, `FACTURATION_ARTICLE_TRANCHE_PARTICULIER`,
+`FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER` et `FACTURATION_MINIMUM_DISTANCE_MIN`.
+
+### Ajouté
+
+- Tickets : un ticket sans assigné s'assigne directement depuis la liste ou sa fiche (*Assigner*, *Me l'assigner*).
+- Clients : case *Employeur CESU (hors facturation)* pour un particulier. Aucune facture ne se prépare ni ne part à
+  Pennylane pour lui (devis, mensualités, contrats, tickets) ; devis, support, portail et e-mails restent ouverts.
+  Migrations `clients` 0015 et `support` 0016.
+- Devis d'un client employeur CESU : heures, taux horaire net sans TVA, mention « À déclarer par vos soins au CESU » et
+  estimation indicative des cotisations. Variables facultatives `DEVIS_CESU_SALARIE` (nom à déclarer) et
+  `DEVIS_CESU_TAUX_…` (taux de l'année). Migration `commercial` 0010.
+- Forfait d'heures *Assistance à distance seulement* : décompté par tranche de 30 min entamée, sans toucher au temps sur
+  place. Il se facture, avec TVA, même à un client employeur CESU. Migrations `clients` 0016 et `facturation` 0006.
+- Devis CESU : bouton *Déplacement* au prix de la grille, compté à part des heures et sans cotisations. Migration
+  `commercial` 0011.
+- Articles : *heures d'assistance à distance* d'un forfait, reprises dans le contrat du client. Commande
+  `articles_particuliers --tarif …` (`--remise` facultative) pour créer l'heure CESU et les forfaits de 2 h et 5 h. Migration `catalogue` 0006.
+- Contrats de maintenance : temps d'assistance à distance inclus par utilisateur et par mois, mis en commun et sans
+  report. Le dépassement du mois et le temps sur place rejoignent *Tickets à facturer*, au taux du contrat, avec le
+  décompte sur la facture. Sans ce réglage, tout le temps reste inclus comme avant. Migrations `clients` 0017 et `facturation` 0007.
+- Contrats récurrents : *puis sans engagement, reconduit mois par mois*. Après l'engagement (12 mois par exemple), le
+  contrat continue de mois en mois au lieu de repartir pour la même durée. Migration `facturation` 0008.
+- Facturation des tickets : option `FACTURATION_ARTICLE_TRANCHE_PARTICULIER`, éteinte par défaut, pour compter le temps à
+  distance d'un particulier sans contrat par tranche de 30 min.
+- Clients : la liste se trie *par nom* ou *par code client*. Le choix est retenu pour chaque utilisateur. Migration
+  `comptes` 0006.
+- Déplacements : prix séparés pour les particuliers (distance aller, TTC) et les entreprises (distance aller-retour, HT)
+  dans la même grille, et durée minimale sur place par zone pour les particuliers (hors CESU). La grille se modifie
+  d'un coup dans *Déplacements › Modifier la grille*. À la mise à jour, les particuliers gardent les prix en place.
+  Migration `clients` 0018.
+- Facturation des tickets : option `FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER`, éteinte par défaut, pour donner aux
+  particuliers leur propre prix de l'heure sur place, facturé au centime près en TTC. `articles_particuliers
+  --sur-place-ttc …` crée l'article.
+- Facturation des tickets : option `FACTURATION_MINIMUM_DISTANCE_MIN`, éteinte par défaut, pour facturer un minimum par
+  ticket à distance aux entreprises sans contrat (60 : première heure due, puis au quart d'heure entamé).
+- Intégration *Cal.diy* : un rendez-vous pris sur la page de réservation retrouve le client (e-mail, domaine, nom) ou
+  crée le prospect et son contact, et s'ajoute aux relances. Éteinte par défaut ; même webhook que les bons de commande.
+
+### Modifié
+
+- Tickets : une fois le ticket assigné, l'assigné se change par *Modifier*. Le changement laisse une trace dans le fil
+  et l'ancien assigné reste intervenant.
+- Base de connaissances : passage à `css-inline` 1.0.2. Les pages HTML collées gardent leur mise en forme, toujours sans
+  charger de feuille de style distante.
+
+### Corrigé
+
+- Clients : l'ordre alphabétique de la liste ne tient plus compte des majuscules ni des accents (« Électricité » à E).
+
 ## [2.9.0] - 2026-12-29
 
 Version mineure, compatible avec la 2.8.0. Aucune migration, aucune variable ni dépendance nouvelle.
@@ -665,7 +720,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.9.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.10.0...HEAD
+[2.10.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...v2.8.0
 [2.7.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.0...v2.7.1

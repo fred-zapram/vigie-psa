@@ -272,6 +272,8 @@ class Proposition(models.Model):
     envoyee_le = models.DateField(gettext_lazy("envoyé le"), null=True, blank=True, editable=False)
     conditions = models.TextField(gettext_lazy("conditions, remarques"), blank=True)
     motif_refus = models.CharField(gettext_lazy("motif du refus"), max_length=200, blank=True, editable=False)
+    # Figé à l'envoi : cocher ou décocher la case du client ne réécrit pas un devis déjà reçu ou signé.
+    cesu = models.BooleanField(gettext_lazy("devis CESU"), default=False, editable=False)
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -292,6 +294,8 @@ class Proposition(models.Model):
             self.version = self.opportunite.propositions.count() + 1
         if not self.validite:
             self.validite = timezone.localdate() + timedelta(days=30)
+        if self._state.adding or self.statut == self.Statut.BROUILLON:
+            self.cesu = self.opportunite.client.cesu
         super().save(*args, **kwargs)
 
     @property
@@ -301,6 +305,11 @@ class Proposition(models.Model):
     @property
     def total_mensuel(self):
         return sum((l.total for l in self.lignes.all() if l.recurrent), Decimal("0"))
+
+    @property
+    def a_l_heure(self):
+        """Devis CESU au taux horaire : aucune ligne du catalogue vendue dans une autre unité que l'heure."""
+        return self.cesu and all(l.a_l_heure for l in self.lignes.select_related("article", "prestation"))
 
     @property
     def lignes_articles(self):
@@ -336,12 +345,22 @@ class LigneProposition(models.Model):
     remise = models.DecimalField(gettext_lazy("remise (%)"), max_digits=5, decimal_places=2, default=0,
                                  validators=[MinValueValidator(0), MaxValueValidator(100)])
 
+    deplacement = models.BooleanField(gettext_lazy("frais de déplacement"), default=False, help_text=gettext_lazy(
+        "Devis CESU : trajet repris de la grille, compté à part des heures et sans cotisations."))
+
     class Meta:
         ordering = ["id"]
         verbose_name = "ligne"
 
     def __str__(self):
         return self.libelle
+
+    @property
+    def a_l_heure(self):
+        if self.deplacement:
+            return True  # compté à part, ne change pas la présentation au taux horaire
+        source = self.article or self.prestation
+        return source is None or source.unite == "heure"  # ligne libre d'un devis CESU : des heures
 
     @property
     def prix_remise(self):
@@ -373,6 +392,14 @@ def synchroniser_affaire(opportunite_id):
 @receiver([post_save, post_delete], sender=Proposition)
 def _proposition_modifiee(sender, instance, **kwargs):
     synchroniser_affaire(instance.opportunite_id)
+
+
+@receiver(post_save, sender="clients.Client")
+def _client_cesu(sender, instance, raw=False, **kwargs):
+    """Les brouillons suivent la case CESU du client ; les devis envoyés gardent leur présentation."""
+    if not raw:
+        Proposition.objects.filter(opportunite__client=instance, statut=Proposition.Statut.BROUILLON).exclude(
+            cesu=instance.cesu).update(cesu=instance.cesu)
 
 
 @receiver([post_save, post_delete], sender=LigneProposition)

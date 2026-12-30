@@ -188,6 +188,31 @@ class FicheClientTests(TestCase):
         self.assertContains(r, "Club de foot")
         self.assertNotContains(r, "Mairie de Valence")
 
+    def _noms(self, adresse):
+        return [c.nom for c in self.client.get(adresse).context["page"]]
+
+    def test_tri_par_nom_ou_par_code_retenu_pour_la_personne(self):
+        Client.objects.all().delete()
+        for nom in ["Zinc et Toits", "iConseil", "Électricité Martin", "Fournil"]:
+            Client.objects.create(nom=nom)
+        alphabetique = ["Électricité Martin", "Fournil", "iConseil", "Zinc et Toits"]
+        creation = ["Zinc et Toits", "iConseil", "Électricité Martin", "Fournil"]
+        self.assertEqual(self._noms("/clients/"), alphabetique)
+        self.assertEqual(self._noms("/clients/?tri=code"), creation)
+        self.assertEqual(self._noms("/clients/"), creation)  # choix retenu
+        self.assertEqual(self._noms("/clients/?tri=inconnu"), creation)
+        self.assertEqual(self._noms("/clients/?q=i"), ["Zinc et Toits", "iConseil", "Électricité Martin", "Fournil"])
+        autre = User.objects.create_user("alix", password="x", is_staff=True, is_superuser=True)
+        self.client.force_login(autre)
+        self.assertEqual(self._noms("/clients/"), alphabetique)  # chacun le sien
+
+    def test_tri_garde_les_filtres_et_les_pages(self):
+        Client.objects.all().delete()
+        for i in range(51):
+            Client.objects.create(nom=f"Client {51 - i:02d}", categorie="association")
+        self.assertEqual(self._noms("/clients/?type=association&page=2"), ["Client 51"])
+        self.assertEqual(self._noms("/clients/?type=association&tri=code&page=2"), ["Client 01"])
+
     def test_barre_laterale(self):
         r = self.client.get("/clients/")
         self.assertContains(r, "Relation client")

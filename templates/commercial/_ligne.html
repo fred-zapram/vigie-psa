@@ -1,12 +1,13 @@
 {% load i18n %}<tr data-ligne>
-  <td class="ligne-recherche">{{ f.id }}{{ f.detail_calcul }}{{ f.prestation }}{{ f.article }}
+  <td class="ligne-recherche">{{ f.id }}{{ f.detail_calcul }}{{ f.deplacement }}{{ f.prestation }}{{ f.article }}
     <div class="recherche" data-recherche="{% url 'suggestions' 'catalogue' %}" data-recherche-ligne><input type="text" class="champ" id="{{ f.prefix }}_catalogue" value="{{ f.choix.libelle|default:'' }}" placeholder="{% translate 'Produit ou service…' %}" aria-label="{% translate 'Produit ou service du catalogue' %}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ f.prefix }}_catalogue_liste" autocomplete="off" spellcheck="false"><button type="button" class="recherche-vider" data-recherche-vider tabindex="-1" aria-label="{% translate 'Effacer' %}"{% if not f.choix %} hidden{% endif %}>×</button><ul class="recherche-liste" id="{{ f.prefix }}_catalogue_liste" role="listbox" hidden></ul></div></td>
   <td class="ligne-libelle">{{ f.libelle }}{% for e in f.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}{{ f.description }}
+    {% if f.non_field_errors %}<div class="message-erreur">{{ f.non_field_errors|join:" " }}</div>{% endif %}
     <div class="aide-interne" data-aide-interne {% if not f.instance.detail_calcul %}hidden{% endif %}><span data-calcul>{{ f.instance.detail_calcul }}</span><span data-dispo></span></div></td>
-  <td class="ligne-nombre" data-titre="{% translate 'Quantité' %}"{% if f.quantite_entiere %} data-entier{% endif %}>{{ f.quantite }}{% for e in f.quantite.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
-  <td class="ligne-pu" data-titre="{% translate 'Prix unitaire HT' %}">{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+  <td class="ligne-nombre" data-titre="{% if o.client.cesu %}{% translate 'Heures' %}{% else %}{% translate 'Quantité' %}{% endif %}"{% if f.quantite_entiere %} data-entier{% endif %}>{{ f.quantite }}{% for e in f.quantite.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+  <td class="ligne-pu" data-titre="{% if o.client.cesu %}{% translate 'Taux horaire net' %}{% else %}{% translate 'Prix unitaire HT' %}{% endif %}">{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
   <td class="ligne-nombre" data-titre="{% translate 'Remise %' %}">{{ f.remise }}{% for e in f.remise.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
   <td class="ligne-case" data-titre="{% translate 'Mensuel' %}">{{ f.recurrent }}</td>
-  <td class="nombre ligne-total" data-titre="{% translate 'Total HT' %}"><span data-total>—</span></td>
+  <td class="nombre ligne-total" data-titre="{% if o.client.cesu %}{% translate 'Total' %}{% else %}{% translate 'Total HT' %}{% endif %}"><span data-total>—</span></td>
   <td class="ligne-case" data-titre="{% translate 'Retirer' %}">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
 </tr>

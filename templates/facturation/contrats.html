@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Contrats récurrents{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -26,7 +26,7 @@
   <div class="panneau-tete"><h2>Résiliation possible bientôt <span class="compteur">{{ a_echeance|length }}</span></h2></div>
   <ul class="liste">{% for cond, limite, echeance in a_echeance %}
     <li><div class="corps"><a class="titre" href="{% url 'facturation_contrat' cond.contrat.pk %}">{{ cond.contrat.intitule|default:cond.contrat.get_type_display }}</a> <span class="discret">{{ cond.contrat.client }}</span>
-      <div class="meta">Préavis jusqu'au {{ limite|date:"d/m/Y" }}, engagement jusqu'au {{ echeance|date:"d/m/Y" }}{% if cond.reconduction_tacite %}, puis reconduction tacite{% endif %}</div></div></li>
+      <div class="meta">Préavis jusqu'au {{ limite|date:"d/m/Y" }}, engagement jusqu'au {{ echeance|date:"d/m/Y" }}{% if cond.reconduction_mensuelle %}, {% translate "puis mois par mois" %}{% elif cond.reconduction_tacite %}, puis reconduction tacite{% endif %}</div></div></li>
   {% endfor %}</ul>
 </section>
 {% endif %}
@@ -38,7 +38,7 @@
       <td><a class="lien-ligne" href="{% url 'facturation_contrat' cond.contrat.pk %}">{{ cond.contrat.intitule|default:cond.contrat.get_type_display }}</a>{% if not cond.facturer %}<div class="sous-ligne">facturation arrêtée</div>{% endif %}</td>
       <td><a href="{% url 'client' cond.contrat.client.pk %}">{{ cond.contrat.client }}</a></td>
       <td class="masque-mobile">{{ cond.get_periodicite_display }}, {{ cond.get_terme_display|lower }}</td>
-      <td class="masque-mobile">{% if cond.engagement_mois %}{{ cond.engagement_mois }} mois{% else %}<span class="discret">sans</span>{% endif %}</td>
+      <td class="masque-mobile">{% if cond.engagement_mois %}{{ cond.engagement_mois }} mois{% if cond.reconduction_mensuelle %}<div class="sous-ligne">{% translate "puis mois par mois" %}</div>{% endif %}{% else %}<span class="discret">sans</span>{% endif %}</td>
       <td class="nombre">{{ cond.total_mensuel|euros }}</td>
     </tr>{% empty %}<tr><td colspan="5" class="vide">Aucun contrat n'a encore de conditions de facturation : ouvrir un contrat depuis la liste des contrats.</td></tr>{% endfor %}</tbody>
   </table>

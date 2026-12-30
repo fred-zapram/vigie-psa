@@ -7,20 +7,20 @@
 <h2 class="titre-section">{% translate "Devis" %}</h2>
 <div class="panneau tableau-cadre" style="margin-bottom:24px">
   <table class="tableau">
-    <thead><tr><th>{% translate "Devis" %}</th><th>{% translate "État" %}</th><th class="masque-mobile">{% translate "Envoyé le" %}</th><th class="nombre">{% translate "Montant HT" %}</th><th class="masque-mobile"><span class="sr">PDF</span></th></tr></thead>
+    <thead><tr><th>{% translate "Devis" %}</th><th>{% translate "État" %}</th><th class="masque-mobile">{% translate "Envoyé le" %}</th><th class="nombre">{% if montants_ht %}{% translate "Montant HT" %}{% else %}{% translate "Montant" %}{% endif %}</th><th class="masque-mobile"><span class="sr">PDF</span></th></tr></thead>
     <tbody>
     {% for d in devis %}<tr>
       <td><div class="ref">{{ d.numero }}{% if d.version > 1 %} · v{{ d.version }}{% endif %}</div><a class="lien-ligne" href="{% url 'portail_devis_pdf' d.pk %}" target="_blank" rel="noopener">{{ d.objet|default:d.opportunite }}</a>{% if plusieurs %}<div class="sous-ligne">{{ d.opportunite.client.nom }}</div>{% endif %}</td>
       <td>{% if d.statut == 'acceptee' %}<span class="pastille pastille--ok">{% translate "Accepté" %}</span>{% elif d.statut == 'refusee' %}<span class="pastille pastille--neutre">{% translate "Refusé" %}</span>{% elif d.signature_en_cours and d.signature_en_cours.statut in 'envoyee,ouverte' %}<span class="pastille pastille--attention">{% translate "À signer" %}</span><div class="sous-ligne">{% translate "Lien de signature envoyé par mail" %}</div>{% else %}<span class="pastille pastille--info">{% translate "En attente" %}</span>{% if d.validite %}<div class="sous-ligne masque-mobile">{% blocktranslate with validite_date=d.validite|date:"DATE_FORMAT" %}Valable jusqu'au {{ validite_date }}{% endblocktranslate %}</div>{% endif %}{% endif %}</td>
       <td class="masque-mobile discret">{{ d.envoyee_le|date:_("j M Y")|default:"—" }}</td>
-      <td class="nombre">{% with p=d.total_ponctuel m=d.total_mensuel %}{% if p %}{{ p|euros:2 }}{% endif %}{% if m %}{% if p %}<br>{% endif %}{% blocktranslate with montant=m|euros:2 %}{{ montant }} / mois{% endblocktranslate %}{% endif %}{% endwith %}</td>
+      <td class="nombre">{% with p=d.total_ponctuel m=d.total_mensuel %}{% if p %}{{ p|euros:2 }}{% endif %}{% if m %}{% if p %}<br>{% endif %}{% blocktranslate with montant=m|euros:2 %}{{ montant }} / mois{% endblocktranslate %}{% endif %}{% endwith %}{% if d.cesu %}<div class="sous-ligne">{% translate "sans TVA, à déclarer au CESU" %}</div>{% endif %}</td>
       <td class="masque-mobile"><a class="bouton bouton--discret bouton--petit" href="{% url 'portail_devis_pdf' d.pk %}" target="_blank" rel="noopener">PDF</a></td>
     </tr>{% empty %}<tr><td colspan="5" class="vide">{% translate "Aucun devis pour le moment." %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
 
-<h2 class="titre-section">{% translate "Factures" %}</h2>
+{% if not sans_factures %}<h2 class="titre-section">{% translate "Factures" %}</h2>
 <div class="panneau tableau-cadre">
   <table class="tableau">
     <thead><tr><th>{% translate "Facture" %}</th><th>{% translate "État" %}</th><th class="masque-mobile">{% translate "Échéance" %}</th><th class="nombre">{% translate "Montant TTC" %}</th><th class="masque-mobile"><span class="sr">PDF</span></th></tr></thead>
@@ -34,7 +34,7 @@
     </tr>{% empty %}<tr><td colspan="5" class="vide">{% translate "Aucune facture pour le moment." %}</td></tr>{% endfor %}
     </tbody>
   </table>
-</div>
+</div>{% endif %}
 
 {% if carbone and carbone.par_article %}
 <h2 class="titre-section" style="margin-top:24px">{% translate "Empreinte carbone du matériel fourni" %}</h2>

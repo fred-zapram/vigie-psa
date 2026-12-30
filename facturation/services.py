@@ -45,12 +45,23 @@ def pourcentage_defaut():
     return Decimal(str(getattr(settings, "FACTURATION_ACOMPTE_POURCENTAGE", 30)))
 
 
+def refuser_cesu(client):
+    """Le client employeur CESU ne se facture pas. Restent possibles l'avoir d'une facture déjà émise et le
+    forfait d'assistance à distance, qui ne relève pas du CESU (preparer_forfait)."""
+    if client.cesu:
+        raise ValidationError(_("%(client)s est employeur CESU : pas de facture. Décocher la case sur sa fiche "
+                                "pour le facturer.") % {"client": client})
+
+
 # --- Échéancier --------------------------------------------------------------------------------
 
 def ouvrir_echeancier(proposition):
     """Échéancier du devis, créé au premier besoin. Le devis doit être accepté (signé)."""
     if proposition.statut != Proposition.Statut.ACCEPTEE:
         raise ValidationError(_("Seul un devis accepté se facture."))
+    refuser_cesu(proposition.opportunite.client)
+    if proposition.cesu:  # accepté sans TVA, à déclarer au CESU : le facturer changerait le prix convenu
+        raise ValidationError(_("Devis établi pour le CESU : il ne se facture pas. En créer une nouvelle version."))
     echeancier, cree = Echeancier.objects.get_or_create(
         proposition=proposition,
         defaults={"client": proposition.opportunite.client, "acompte_pourcentage": pourcentage_defaut(),
@@ -69,6 +80,8 @@ def _nouvelle_facture(echeancier, genre, suffixe, lignes, utilisateur=None, clie
     Sans échéancier (facture d'interventions), `client` et `base` (début de la référence) sont donnés.
     `premier_sans_numero` : « T202701 », puis « T202701-2 »… si la référence est déjà prise."""
     client = client or echeancier.client
+    if genre not in (Facture.Genre.AVOIR, Facture.Genre.FORFAIT):
+        refuser_cesu(client)
     base = base or echeancier.proposition.numero
     if "{n}" in suffixe:
         n = 1
@@ -101,6 +114,31 @@ def _ligne_devis(echeancier, l, suffixe_libelle=""):
         libelle += _(" (remise %(taux)s %%)") % {"taux": nombre(remise, grouper=False)}
     unite = l.prestation.get_unite_display() if getattr(l, "prestation", None) else ("mois" if l.recurrent else "")
     return (libelle + suffixe_libelle, quantite, prix, unite, echeancier.taux_tva, l.description)
+
+
+# --- Forfait d'assistance à distance d'un client employeur CESU ----------------------------------
+
+@en_langue_documents
+@transaction.atomic
+def preparer_forfait(contrat, utilisateur=None):
+    """Facture « à émettre » d'un forfait à distance : la seule vente facturée à un client employeur CESU."""
+    from clients.models import Contrat
+    contrat = Contrat.objects.select_for_update().get(pk=contrat.pk)  # deux clics : une seule facture
+    if not contrat.forfait_a_facturer:
+        raise ValidationError(_("Seul un forfait d'assistance à distance pas encore facturé, d'un client employeur "
+                                "CESU, se facture ici."))
+    if not contrat.montant_ht or contrat.montant_ht <= 0 or contrat.heures_incluses <= 0:
+        raise ValidationError(_("Renseigner les heures incluses et le montant HT du forfait avant de le facturer."))
+    titre = contrat.intitule or _("Forfait d'assistance à distance")
+    validite = (_("Valable du %(debut)s au %(fin)s.") % {"debut": _date(contrat.debut), "fin": _date(contrat.fin)}
+                if contrat.fin else _("Valable à partir du %(debut)s.") % {"debut": _date(contrat.debut)})
+    precisions = _("%(heures)s h d'assistance par téléphone et prise en main à distance, décomptées par tranche de "
+                   "30 min entamée.") % {"heures": nombre(contrat.heures_incluses, grouper=False)} + " " + validite
+    return _nouvelle_facture(
+        None, Facture.Genre.FORFAIT, f"FD{contrat.pk}{{n}}",
+        [(titre, Decimal("1"), contrat.montant_ht, _("forfait"), taux_tva_defaut(), precisions)], utilisateur,
+        client=contrat.client, base=contrat.client.code_client or f"CLIENT{contrat.client_id}",
+        premier_sans_numero=True, contrat=contrat, objet=titre[:250])
 
 
 # --- Acompte, solde, totale --------------------------------------------------------------------
@@ -201,7 +239,7 @@ def preparer_mensualite(echeancier, debut, fin, utilisateur=None):
 def generer_mensualites(jusquau=None, utilisateur=None):
     """Prépare toutes les mensualités dues des échéanciers actifs. Renvoie les factures créées."""
     creees = []
-    for e in Echeancier.objects.filter(actif=True, mensuel_debut__isnull=False).select_related("proposition"):
+    for e in Echeancier.objects.filter(actif=True, mensuel_debut__isnull=False).select_related("proposition", "client"):
         for debut, fin in e.periodes_a_facturer(jusquau):
             creees.append(preparer_mensualite(e, debut, fin, utilisateur))
     return creees

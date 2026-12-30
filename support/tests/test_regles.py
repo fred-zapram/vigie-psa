@@ -107,6 +107,14 @@ class TempsEtForfaitTests(TestCase):
         self.assertEqual(solde_forfait_minutes(f), 5 * 60 - 90)
         self.assertIsNone(forfait_actif(self.part, date(2028, 2, 1)))  # expiré
 
+    def test_minimum_sur_place_de_la_grille(self):
+        from clients.models import TrancheDeplacement
+        TrancheDeplacement.objects.filter(jusqu_a_km=35).update(minimum_particulier_min=120)
+        t = Ticket.objects.create(sujet="x", client=self.part, site=self.part.sites.first())
+        temps = lambda minutes, mode="sur_place": SaisieTemps.objects.create(  # noqa: E731
+            ticket=t, duree_reelle_min=minutes, mode=mode).duree_facturee_min
+        self.assertEqual((temps(40), temps(130), temps(20, "distance")), (120, 135, 30))
+
     def test_forfait_epuise_passe_au_suivant(self):
         f1 = Contrat.objects.create(client=self.part, type="heures", debut=date(2027, 1, 1), heures_incluses=1)
         f2 = Contrat.objects.create(client=self.part, type="heures", debut=date(2027, 2, 1), heures_incluses=5)

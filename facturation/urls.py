@@ -12,6 +12,7 @@ urlpatterns = [
     path("tickets/preparer/", views.tickets_preparer, name="facturation_tickets_preparer"),
     path("contrats/", views.contrats, name="facturation_contrats"),
     path("contrats/preparer/", views.contrats_preparer, name="facturation_contrats_preparer"),
+    path("forfaits/<int:pk>/preparer/", views.forfait_preparer, name="facturation_forfait"),
     path("contrats/<int:pk>/", views.contrat, name="facturation_contrat"),
     path("contrats/<int:pk>/action/", views.contrat_action, name="facturation_contrat_action"),
     path("factures/<int:pk>/", views.facture, name="facture"),

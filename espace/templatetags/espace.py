@@ -172,3 +172,10 @@ def photo(u):
         return format_html('<img src="{}?v={}" alt="" loading="lazy" decoding="async">',
                            reverse("photo_profil", args=[u.pk]), v)
     return initiales(personne(u))
+
+
+@register.simple_tag
+def forfaits_distance():
+    """Articles « forfait d'assistance à distance » en vente, du plus petit au plus grand."""
+    from catalogue.models import Article
+    return Article.objects.filter(actif=True, heures_distance__isnull=False).order_by("heures_distance", "pk")
