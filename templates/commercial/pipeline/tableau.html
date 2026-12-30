@@ -1,0 +1,47 @@
+{% extends "commercial/pipeline/_base.html" %}{% load espace i18n %}
+{% block vue %}
+{% if pistes %}
+<section class="panneau groupe-pipeline">
+  <div class="panneau-tete"><h2>{% translate "Pistes à traiter" %} <span class="compteur">{{ pistes|length }}</span></h2><span class="discret">{% translate "Hors montants" %}</span></div>
+  <div class="tableau-cadre"><table class="tableau tableau--pipeline">
+    <tbody>
+    {% for p in pistes %}<tr>
+      <td class="col-affaire"><a class="lien-ligne" href="{% url 'piste' p.pk %}">{{ p.nom }}</a><div class="sous-ligne">{{ p.nom_societe|default:p.contact_nom|default:_("Société inconnue") }}</div></td>
+      <td>{% pastille p.statut p.get_statut_display %}</td>
+      <td data-titre="{% translate 'Commercial' %}">{{ p.responsable|personne }}</td>
+      <td data-titre="{% translate 'Reçue' %}" class="discret">{{ p.cree_le|relatif }}</td>
+      <td class="nombre"><form method="post" action="{% url 'piste_convertir' p.pk %}">{% csrf_token %}<button class="bouton bouton--petit">{% icone 'fleche' 14 %} {% translate "Convertir en affaire" %}</button></form></td>
+    </tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+<div class="panneau tableau-cadre">
+  <table class="tableau tableau--pipeline tableau--affaires">
+    <thead><tr>
+      <th>{% translate "Affaire" %}</th><th>{% translate "Étape" %}</th><th>{% translate "Commercial" %}</th>
+      <th class="nombre"><a href="?vue=tableau&amp;tri=valeur{% if filtres %}&amp;{{ filtres }}{% endif %}" {% if tri == 'valeur' %}aria-current="true"{% endif %}>{% translate "Sur 12 mois" %}{% if tri == 'valeur' %} {% icone 'descendre' 12 %}{% endif %}</a></th>
+      <th><a href="?vue=tableau&amp;tri=cloture{% if filtres %}&amp;{{ filtres }}{% endif %}" {% if tri == 'cloture' %}aria-current="true"{% endif %}>{% translate "Clôture prévue" %}{% if tri == 'cloture' %} {% icone 'monter' 12 %}{% endif %}</a></th>
+      <th><a href="?vue=tableau&amp;tri=relance{% if filtres %}&amp;{{ filtres }}{% endif %}" {% if tri == 'relance' %}aria-current="true"{% endif %}>{% translate "Prochaine relance" %}{% if tri == 'relance' %} {% icone 'monter' 12 %}{% endif %}</a></th>
+      <th class="nombre"><a href="?vue=tableau&amp;tri=age{% if filtres %}&amp;{{ filtres }}{% endif %}" {% if tri == 'age' %}aria-current="true"{% endif %}>{% translate "À cette étape" %}{% if tri == 'age' %} {% icone 'descendre' 12 %}{% endif %}</a></th>
+    </tr></thead>
+    {% for g in groupes %}
+    <tbody style="--p:{{ g.etape.probabilite }}%">
+      <tr class="ligne-groupe"><th colspan="3" scope="rowgroup"><span class="etape-point"></span>{{ g.etape.nom }} <span class="compteur">{{ g.affaires|length }}</span></th><td class="nombre"><b>{{ g.valeur|euros }}</b></td><td colspan="3" class="discret">{% blocktranslate with p=g.etape.probabilite %}{{ p }} % de chances{% endblocktranslate %}</td></tr>
+      {% for o in g.affaires %}
+      <tr>
+        <td class="col-affaire"><a class="lien-ligne" href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a><div class="sous-ligne">{{ o.client }}{% if o.ref %} · {{ o.ref.numero }}{% endif %}</div></td>
+        <td data-titre="{% translate 'Étape' %}"><select class="champ champ--ligne champ--etape" name="etape" data-ligne="{% url 'affaire_etape' o.pk %}" autocomplete="off" aria-label="{% translate 'Étape' %} : {{ o.intitule }}">{% for e in etapes %}<option value="{{ e.pk }}" {% if e.pk == o.etape_id %}selected{% endif %}>{{ e.nom }}</option>{% endfor %}</select></td>
+        <td data-titre="{% translate 'Commercial' %}"><select class="champ champ--ligne" name="responsable" data-ligne="{% url 'affaire_commercial' o.pk %}" autocomplete="off" aria-label="{% translate 'Commercial' %} : {{ o.intitule }}"><option value="">—</option>{% for u in commerciaux %}<option value="{{ u.pk }}" {% if u.pk == o.responsable_id %}selected{% endif %}>{{ u|personne }}</option>{% endfor %}</select></td>
+        <td data-titre="{% translate 'Sur 12 mois' %}" class="nombre"><b>{{ o.valeur|euros }}</b>{% if o.montant_mensuel %}<div class="sous-ligne">{% blocktranslate with montant_mensuel_euros=o.montant_mensuel|euros %}dont {{ montant_mensuel_euros }}/mois{% endblocktranslate %}</div>{% endif %}</td>
+        <td data-titre="{% translate 'Clôture prévue' %}"><input class="champ champ--ligne{% if o.cloture_prevue and o.cloture_prevue < aujourdhui %} champ--retard{% endif %}" type="date" name="date" min="2000-01-01" max="2100-12-31" value="{{ o.cloture_prevue|date:'Y-m-d' }}" data-ligne="{% url 'affaire_cloture' o.pk %}" autocomplete="off" aria-label="{% translate 'Clôture prévue' %} : {{ o.intitule }}"></td>
+        <td data-titre="{% translate 'Prochaine relance' %}" class="col-relance">{% if o.prochaine %}<span class="{% if o.prochaine.en_retard %}echeance--retard{% endif %}">{{ o.prochaine.echeance|relatif }}</span><div class="sous-ligne">{{ o.prochaine.objet }}</div>{% else %}<span class="pastille pastille--attention">{% translate "Aucune" %}</span>{% endif %}</td>
+        <td data-titre="{% translate 'À cette étape' %}" class="nombre">{% blocktranslate count n=o.jours_etape %}{{ n }} jour{% plural %}{{ n }} jours{% endblocktranslate %}</td>
+      </tr>
+      {% empty %}<tr class="ligne-vide"><td colspan="7">{% translate "Aucune affaire à cette étape." %}</td></tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

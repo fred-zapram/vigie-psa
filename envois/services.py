@@ -1,18 +1,20 @@
-"""Envoi des devis et des factures au client, depuis la boîte commerciale (ENVOIS_EMAIL).
+"""Envoi des devis, des factures et des relances au client, depuis la boîte choisie (envois.boites).
 
-- SMTP : le compte ENVOIS_SMTP_UTILISATEUR si ENVOIS_SMTP_MOT_DE_PASSE est fourni (secret du serveur,
+- Boîte du serveur : le compte ENVOIS_SMTP_UTILISATEUR si ENVOIS_SMTP_MOT_DE_PASSE est fourni (secret du serveur,
   valeur de référence dans le coffre), sinon le compte SMTP général du PSA (EMAIL_HOST_USER,
-  qui est déjà ENVOIS_EMAIL). Jamais de mot de passe en base ni dans un journal.
+  qui est déjà ENVOIS_EMAIL).
+- Boîtes ajoutées à l'écran : leur propre compte, mot de passe chiffré en base, jamais dans un journal.
 - Copie dans le dossier « Envoyés » de la boîte par IMAP (beaucoup d'hébergeurs ne la rangent pas pour
   un envoi SMTP), pour que le mail apparaisse dans la messagerie du commercial comme s'il l'avait envoyé lui-même.
 - Devis : PDF du devis (et ses annexes PDF) généré à l'instant ; un brouillon passe « envoyé ».
+- Relance : la relance de type « Mail » est cochée une fois le message parti.
 - Facture : PDF de Pennylane (seule source du numéro et des mentions légales) ; facture émise seulement.
 """
 import imaplib
 import logging
 import time
 import urllib.request
-from email.utils import getaddresses, make_msgid
+from email.utils import getaddresses, make_msgid, parseaddr
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -41,35 +43,48 @@ def compte_smtp():
     return settings.EMAIL_HOST_USER, settings.EMAIL_HOST_PASSWORD
 
 
-def connexion():
+DELAI = 30  # secondes : un serveur de messagerie muet ne bloque pas l'écran
+
+
+def connexion(boite=None):
+    """Connexion SMTP de cette boîte ; sans boîte, ou boîte du compte du serveur : le compte du serveur."""
+    if boite is not None and boite.compte_propre:
+        return get_connection(username=boite.utilisateur, password=boite.mot_de_passe, timeout=DELAI)
     utilisateur, mot_de_passe = compte_smtp()
     if settings.ENVOIS_SMTP_MOT_DE_PASSE:
-        return get_connection(username=utilisateur, password=mot_de_passe)
-    return get_connection()
+        return get_connection(username=utilisateur, password=mot_de_passe, timeout=DELAI)
+    return get_connection(timeout=DELAI)
 
 
-def expediteur(user=None):
-    """« Prénom Nom · <société> <ENVOIS_EMAIL> », ou le nom réglé dans ENVOIS_NOM."""
-    nom = settings.ENVOIS_NOM
+def expediteur(user=None, boite=None):
+    """« Nom <adresse> » : le nom réglé pour la boîte, sinon « Prénom Nom · <société> »."""
+    adresse = boite.adresse if boite else settings.ENVOIS_EMAIL
+    nom = boite.nom if boite else settings.ENVOIS_NOM
     if not nom:
         personne = user.get_full_name().strip() if user is not None else ""
         societe = societe_nom()
         nom = f"{personne} · {societe}" if personne else societe
-    nom = nom.replace('"', "").replace("<", "").replace(">", "")
-    return f'"{nom}" <{settings.ENVOIS_EMAIL}>' if "," in nom else f"{nom} <{settings.ENVOIS_EMAIL}>"
+    nom = " ".join(nom.replace('"', "").replace("<", "").replace(">", "").split())
+    return f'"{nom}" <{adresse}>' if "," in nom else f"{nom} <{adresse}>"
 
 
-def etat_reglage():
+def etat_reglage(boite=None):
     """Ce que l'écran d'envoi affiche : adresse, compte SMTP, alerte si rien n'est réglé."""
-    utilisateur, mot_de_passe = compte_smtp()
+    adresse = boite.adresse if boite else settings.ENVOIS_EMAIL
     smtp = settings.EMAIL_BACKEND.endswith("smtp.EmailBackend")
+    if boite is not None and boite.compte_propre:
+        utilisateur, mot_de_passe = boite.utilisateur, boite.mot_de_passe
+    else:
+        utilisateur, mot_de_passe = compte_smtp()
     alerte = ""
-    if smtp and not mot_de_passe:
+    if boite is not None and boite.illisible:
+        alerte = _("Le mot de passe de %(adresse)s ne se relit plus : il faut le saisir de nouveau.") % {"adresse": adresse}
+    elif smtp and not mot_de_passe:
         alerte = (_("Aucun mot de passe SMTP : régler EMAIL_HOST_PASSWORD (ou ENVOIS_SMTP_MOT_DE_PASSE) dans "
                   "les secrets du serveur avant d'envoyer."))
-    elif smtp and utilisateur.lower() != settings.ENVOIS_EMAIL.lower():
-        alerte = ((_("Le compte SMTP est %(utilisateur)s : %(ENVOIS_EMAIL)s doit y être déclarée comme adresse d'envoi chez votre hébergeur de messagerie, sinon le mail sera refusé.") % {"utilisateur": utilisateur, "ENVOIS_EMAIL": settings.ENVOIS_EMAIL}))
-    return {"adresse": settings.ENVOIS_EMAIL, "compte": utilisateur, "alerte": alerte,
+    elif smtp and not (boite and boite.compte_propre) and utilisateur.lower() != adresse.lower():
+        alerte = ((_("Le compte SMTP est %(utilisateur)s : %(ENVOIS_EMAIL)s doit y être déclarée comme adresse d'envoi chez votre hébergeur de messagerie, sinon le mail sera refusé.") % {"utilisateur": utilisateur, "ENVOIS_EMAIL": adresse}))
+    return {"adresse": adresse, "compte": utilisateur, "alerte": alerte,
             "copie_envoyes": bool(settings.ENVOIS_IMAP_ENVOYES and mot_de_passe and smtp)}
 
 
@@ -102,9 +117,9 @@ def _bonjour(nom):
     return (_("Bonjour %(nom)s,") % {"nom": nom}) if nom else _("Bonjour,")
 
 
-def _signature(user):
+def _signature(user, adresse=""):
     nom = user.get_full_name().strip() if user is not None else ""
-    return "\n".join(x for x in (nom, societe_nom(), settings.ENVOIS_EMAIL) if x)
+    return "\n".join(x for x in (nom, societe_nom(), adresse or settings.ENVOIS_EMAIL) if x)
 
 
 def _euros(montant):
@@ -113,7 +128,7 @@ def _euros(montant):
 
 
 @en_langue_documents
-def message_devis(prop, user=None):
+def message_devis(prop, user=None, adresse=""):
     nom, _x = destinataire(prop)
     objet_devis = prop.objet or prop.opportunite.intitule
     validite = (_(", valable jusqu'au %(validite)s") % {"validite": date_format(prop.validite, "SHORT_DATE_FORMAT")}) if prop.validite else ""
@@ -131,12 +146,12 @@ def message_devis(prop, user=None):
                 + (" " + _("Salarié à déclarer : %(nom)s.") % {"nom": settings.DEVIS_CESU_SALARIE}
                    if settings.DEVIS_CESU_SALARIE else "") + "\n\n" if prop.cesu else "")
              + _("Je reste à votre disposition pour en parler.") + "\n\n"
-             + _("Bien cordialement,") + f"\n{_signature(user)}")
+             + _("Bien cordialement,") + f"\n{_signature(user, adresse)}")
     return (_("Devis %(numero)s : %(objet)s") % {"numero": prop.numero, "objet": objet_devis})[:200], corps
 
 
 @en_langue_documents
-def message_facture(facture, user=None):
+def message_facture(facture, user=None, adresse=""):
     prop = facture.proposition
     nom, _x = destinataire_facture(facture)
     numero = facture.numero or facture.reference
@@ -162,7 +177,49 @@ def message_facture(facture, user=None):
         objet += f" : {facture.objet}"
     corps = (f"{_bonjour(nom)}\n\n{detail}\n"
              + _("Pour toute question, il suffit de répondre à ce message.") + "\n\n"
-             + _("Bien cordialement,") + f"\n{_signature(user)}")
+             + _("Bien cordialement,") + f"\n{_signature(user, adresse)}")
+    return objet[:200], corps
+
+
+def destinataire_relance(activite):
+    """(nom, e-mail) : contact de l'affaire, sinon celui de la piste, sinon un contact du client."""
+    o, piste = activite.opportunite, activite.piste
+    if o is not None:
+        return destinataire_client(o.client, o.contact if o.contact_id else None)
+    if piste is not None and piste.email:
+        return (piste.contact_nom, piste.email)
+    return destinataire_client(activite.client) if activite.client_id else ("", "")
+
+
+def devis_a_relancer(activite):
+    """Dernier devis envoyé de l'affaire, encore sans réponse."""
+    from commercial.models import Proposition
+    if not activite.opportunite_id:
+        return None
+    return (activite.opportunite.propositions.filter(statut=Proposition.Statut.ENVOYEE)
+            .order_by("-envoyee_le", "-pk").first())
+
+
+@en_langue_documents
+def message_relance(activite, user=None, adresse=""):
+    """Objet et texte proposés, à relire : le devis en attente s'il y en a un, sinon un message à compléter."""
+    nom, _x = destinataire_relance(activite)
+    prop = devis_a_relancer(activite)
+    if prop is not None:
+        intitule = prop.objet or prop.opportunite.intitule
+        objet = _("Devis %(numero)s : %(objet)s") % {"numero": prop.numero, "objet": intitule}
+        if prop.envoyee_le:
+            texte = _("Je reviens vers vous au sujet de notre devis %(numero)s du %(date)s : %(objet)s.") % {
+                "numero": prop.numero, "date": date_format(prop.envoyee_le, "SHORT_DATE_FORMAT"), "objet": intitule}
+        else:
+            texte = _("Je reviens vers vous au sujet de notre devis %(numero)s : %(objet)s.") % {
+                "numero": prop.numero, "objet": intitule}
+        texte += "\n" + _("Avez-vous pu en prendre connaissance ?")
+    else:
+        objet = activite.opportunite.intitule if activite.opportunite_id else activite.objet
+        texte = ""
+    corps = (f"{_bonjour(nom)}\n\n{texte}\n\n" + _("Je reste à votre disposition pour en parler.") + "\n\n"
+             + _("Bien cordialement,") + f"\n{_signature(user, adresse)}")
     return objet[:200], corps
 
 
@@ -233,9 +290,10 @@ def adresses(texte):
     return [a for _, a in getaddresses([texte or ""]) if a]
 
 
-def _copier_dans_envoyes(mail):
+def _copier_dans_envoyes(mail, boite=None):
     """Range une copie du mail dans le dossier « Envoyés » de la boîte (IMAP). Renvoie True si c'est fait."""
-    utilisateur, mot_de_passe = compte_smtp()
+    utilisateur, mot_de_passe = ((boite.utilisateur, boite.mot_de_passe) if boite is not None and boite.compte_propre
+                                 else compte_smtp())
     if not (settings.ENVOIS_IMAP_ENVOYES and mot_de_passe
             and settings.EMAIL_BACKEND.endswith("smtp.EmailBackend")):
         return False
@@ -250,20 +308,27 @@ def _copier_dans_envoyes(mail):
         return False
 
 
-def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, proposition=None, facture=None):
-    """Envoie le mail et garde la trace (réussie ou non). Renvoie l'Envoi ; lève ValidationError si échec."""
+def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, proposition=None, facture=None,
+            activite=None, boite=None):
+    """Envoie le mail et garde la trace (réussie ou non). Renvoie l'Envoi ; lève ValidationError si échec.
+
+    `boite` : une envois.boites.Boite que `user` a le droit d'utiliser (à vérifier avant). Sans boîte :
+    celle du serveur (ENVOIS_EMAIL)."""
     destinataires, en_copie = adresses(a), adresses(copie)
     if not destinataires:
         raise ValidationError(_("Indiquer au moins un destinataire."))
-    de = expediteur(user)
-    domaine = settings.ENVOIS_EMAIL.split("@")[-1]
-    mail = EmailMessage(objet, corps, de, destinataires, cc=en_copie, connection=connexion(),
-                        reply_to=[settings.ENVOIS_EMAIL],
+    if boite is not None and boite.illisible:
+        raise ValidationError(etat_reglage(boite)["alerte"])
+    de = expediteur(user, boite)
+    adresse = boite.adresse if boite else settings.ENVOIS_EMAIL
+    domaine = adresse.split("@")[-1]
+    mail = EmailMessage(objet, corps, de, destinataires, cc=en_copie, connection=connexion(boite),
+                        reply_to=[adresse],
                         headers={"Message-ID": make_msgid(domain=domaine)})
     for nom, octets, type_mime in pieces:
         mail.attach(nom, octets, type_mime)
-    trace = Envoi(genre=genre, client=client, proposition=proposition, facture=facture, expediteur=de,
-                  destinataires=", ".join(destinataires), copie=", ".join(en_copie), objet=objet, corps=corps,
+    trace = Envoi(genre=genre, client=client, proposition=proposition, facture=facture, activite=activite,
+                  expediteur=de, destinataires=", ".join(destinataires), copie=", ".join(en_copie), objet=objet, corps=corps,
                   pieces=[{"nom": n, "octets": len(o)} for n, o, _x in pieces], par=user,
                   message_id=mail.extra_headers["Message-ID"])
     try:
@@ -273,7 +338,7 @@ def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, prop
         trace.statut, trace.erreur = Envoi.Statut.ECHEC, str(e)[:1000]
         trace.save()
         raise ValidationError((_("Le mail n'est pas parti : %(e)s") % {"e": e}))
-    trace.copie_envoyes = _copier_dans_envoyes(mail)
+    trace.copie_envoyes = _copier_dans_envoyes(mail, boite)
     trace.save()
     return trace
 
@@ -298,3 +363,16 @@ def apres_envoi_facture(facture, trace, user=None):
     _noter(facture.client, ((_("Avoir n° %(numero)s envoyé par e-mail à %(destinataires)s.") if facture.est_avoir
                              else _("Facture n° %(numero)s envoyée par e-mail à %(destinataires)s."))
                             % {"numero": facture.numero or facture.reference, "destinataires": trace.destinataires}), user)
+
+
+@en_langue_documents
+@transaction.atomic
+def apres_envoi_relance(activite, trace):
+    """La relance est faite. Son résultat garde à qui et d'où : la fiche du client l'affiche dans l'historique."""
+    from commercial.models import Activite
+    a = Activite.objects.select_for_update().get(pk=activite.pk)
+    ligne = _("Mail « %(objet)s » envoyé à %(destinataires)s depuis %(adresse)s.") % {
+        "objet": trace.objet, "destinataires": trace.destinataires, "adresse": parseaddr(trace.expediteur)[1]}
+    a.resultat = f"{a.resultat}\n{ligne}" if a.resultat else ligne
+    a.fait = True
+    a.save()

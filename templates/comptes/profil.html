@@ -58,5 +58,17 @@
     <a class="bouton" href="{% url 'securite' %}#double-authentification">{% icone 'cadenas' 16 %} {% translate "Gérer mes méthodes" %}</a>
   </div>
 </section>{% endif %}
+
+{% if 'commercial' in modules %}<section class="panneau" id="boites-envoi">
+  <div class="panneau-tete"><h2>{% translate "Ma boîte d'envoi" %}</h2></div>
+  <div class="panneau-corps">
+    <p class="petit discret">{% translate "Pour écrire aux clients depuis votre propre adresse : devis, factures et relances. Vous seul vous en servez." %}</p>
+    {% with boites=user.boites_envoi.all %}{% if boites %}<ul class="methodes">
+      {% for b in boites %}<li class="methode"><span class="methode-icone" aria-hidden="true">{% icone 'mail' 18 %}</span><div class="methode-corps"><b>{{ b.adresse }}</b>{% if not b.mot_de_passe %}<span class="petit" style="color:var(--attention)">{% translate "Mot de passe à ressaisir" %}</span>{% elif b.nom %}<span class="petit discret">{{ b.nom }}</span>{% endif %}</div>
+        <a class="bouton bouton--petit" href="{% url 'boite_perso' b.pk %}" aria-label="{% translate 'Modifier' %} {{ b.adresse }}">{% translate "Modifier" %}</a></li>{% endfor %}
+    </ul>{% endif %}{% endwith %}
+    <a class="bouton" href="{% url 'boite_perso_nouvelle' %}">{% icone 'plus' 16 %} {% translate "Ajouter une boîte" %}</a>
+  </div>
+</section>{% endif %}
 </div>
 {% endblock %}

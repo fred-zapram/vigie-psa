@@ -15,6 +15,7 @@
       {% if a.fait and a.resultat %}· {{ a.resultat|truncatechars:90 }}{% endif %}
     </div>
   </div>
+  {% if a.type == 'mail' and not a.fait and 'commercial' in modules %}<a class="bouton bouton--petit pas-imprimer" href="{% url 'relance_ecrire' a.pk %}?suivant={{ suivant|default:request.get_full_path|urlencode }}" aria-label="{% translate 'Écrire le mail' %} : {{ a.objet }}">{% icone 'mail' 15 %} {% translate "Écrire" %}</a>{% endif %}
   <div class="petit {% if a.fait %}discret{% elif a.en_retard %}echeance--retard{% elif a.echeance == aujourdhui %}echeance--jour{% else %}discret{% endif %}" style="white-space:nowrap">
     {% if a.fait %}{% blocktranslate with fait_le_relatif=a.fait_le|relatif %}fait {{ fait_le_relatif }}{% endblocktranslate %}{% else %}{{ a.echeance|relatif }}{% endif %}
   </div>

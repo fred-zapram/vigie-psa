@@ -153,25 +153,33 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
     s.addEventListener("change", function () { s.form.submit(); });
   });
 
-  /* Kanban (pipeline, tâches de projet) : glisser-déposer. data-kanban = adresse, {id} = la carte */
+  /* Kanban (pipeline, tâches de projet) : glisser-déposer. data-kanban = adresse, {id} = la carte.
+     Une carte peut porter sa propre adresse (data-adresse : une piste se convertit) ; elle ne se pose alors
+     que sur une étape ouverte (data-ouverte). Une colonne data-figee ne reçoit rien. */
   var kanban = document.querySelector("[data-kanban]");
   if (kanban) {
-    var enVol = null;
+    var enVol = null, origine = null, posee = false;
+    var refuse = function (colonne) {
+      return colonne.hasAttribute("data-figee") || (enVol.dataset.adresse && !colonne.hasAttribute("data-ouverte"));
+    };
     kanban.querySelectorAll(".carte").forEach(function (carte) {
       carte.addEventListener("dragstart", function (e) {
-        enVol = carte; carte.classList.add("en-vol");
+        enVol = carte; carte.classList.add("en-vol"); posee = false;
+        origine = { corps: carte.parentNode, suivante: carte.nextElementSibling };
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", carte.dataset.id);
       });
       carte.addEventListener("dragend", function () {
         carte.classList.remove("en-vol"); enVol = null;
+        /* Lâchée hors d'une colonne : rien n'est enregistré, la carte revient à sa place. */
+        if (!posee && origine) origine.corps.insertBefore(carte, origine.suivante);
         kanban.querySelectorAll(".survolee").forEach(function (c) { c.classList.remove("survolee"); });
       });
     });
     kanban.querySelectorAll(".colonne").forEach(function (colonne) {
       var corps = colonne.querySelector(".colonne-corps");
       colonne.addEventListener("dragover", function (e) {
-        if (!enVol) return;
+        if (!enVol || refuse(colonne)) return;
         e.preventDefault(); colonne.classList.add("survolee");
         var apres = null;
         corps.querySelectorAll(".carte:not(.en-vol)").forEach(function (c) {
@@ -185,15 +193,36 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
         if (!colonne.contains(e.relatedTarget)) colonne.classList.remove("survolee");
       });
       colonne.addEventListener("drop", function (e) {
-        if (!enVol) return;
-        e.preventDefault(); colonne.classList.remove("survolee");
-        var ordre = Array.prototype.map.call(corps.querySelectorAll(".carte"), function (c) { return c.dataset.id; });
-        envoyer((kanban.dataset.kanban || "/affaires/{id}/etape/").replace("{id}", enVol.dataset.id), { etape: colonne.dataset.etape, ordre: JSON.stringify(ordre) })
+        if (!enVol || refuse(colonne)) return;
+        e.preventDefault(); colonne.classList.remove("survolee"); posee = true;
+        var ordre = Array.prototype.map.call(corps.querySelectorAll(".carte:not([data-adresse])"), function (c) { return c.dataset.id; });
+        envoyer((enVol.dataset.adresse || kanban.dataset.kanban || "/affaires/{id}/etape/").replace("{id}", enVol.dataset.id), { etape: colonne.dataset.etape, ordre: JSON.stringify(ordre) })
           .then(function (r) { if (r.aller) window.location.href = r.aller; else window.location.reload(); })
           .catch(function () { window.location.reload(); });
       });
     });
   }
+
+  /* Vue Tableau du pipeline : étape, commercial et clôture se changent dans la ligne. data-ligne = adresse,
+     le nom du champ = le paramètre. La page se recharge : la ligne change de groupe et les totaux suivent. */
+  document.querySelectorAll("[data-ligne]").forEach(function (champ) {
+    var avant = champ.value, minuteur = null;
+    var enregistrer = function () {
+      clearTimeout(minuteur);
+      if (champ.value === avant || !champ.checkValidity()) return;
+      avant = champ.value;
+      var donnees = {}; donnees[champ.name] = champ.value;
+      champ.setAttribute("aria-busy", "true");
+      envoyer(champ.dataset.ligne, donnees)
+        .then(function (r) { if (r.aller) window.location.href = r.aller; else window.location.reload(); })
+        .catch(function () { window.location.reload(); });
+    };
+    if (champ.type === "date") {
+      /* Au clavier, « change » part à chaque chiffre de l'année : attendre la fin de la saisie. */
+      champ.addEventListener("change", function () { clearTimeout(minuteur); minuteur = setTimeout(enregistrer, 1200); });
+      champ.addEventListener("blur", enregistrer);
+    } else champ.addEventListener("change", enregistrer);
+  });
 
   /* Champs de recherche avec suggestions (espace/recherche.py). La liste vient du serveur pendant la
      frappe ; le choix pose l'identifiant dans le champ caché et envoie l'événement « recherche:choix ». */
@@ -1006,6 +1035,21 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
       cible.replaceChildren(img);
       var bouton = form.querySelector("[data-envoi-bouton]");
       if (bouton) { bouton.hidden = false; bouton.focus(); }
+    });
+  });
+})();
+
+/* Envoi d'un mail : l'adresse écrite dans la signature suit la boîte choisie dans « De ». */
+(function () {
+  document.querySelectorAll("select[data-boite-envoi]").forEach(function (choix) {
+    var texte = document.getElementById(choix.dataset.boiteEnvoi);
+    if (!texte || !choix.options.length) return;
+    function adresse() { return choix.options[choix.selectedIndex].text.trim().split(/\s/)[0]; }
+    var avant = adresse();
+    choix.addEventListener("change", function () {
+      var apres = adresse(), i = avant ? texte.value.lastIndexOf(avant) : -1;
+      if (i >= 0) texte.value = texte.value.slice(0, i) + apres + texte.value.slice(i + avant.length);
+      avant = apres;
     });
   });
 })();
