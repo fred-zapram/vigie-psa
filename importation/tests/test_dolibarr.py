@@ -100,7 +100,7 @@ class ConversionsTests(TestCase):
         self.assertEqual((particulier["statut"], particulier["categorie"], particulier["email"]),
                          ("prospect", "particulier", ""))
         ancien, _ = dolibarr.valeurs_client(DONNEES["tiers"][3])
-        self.assertEqual((ancien["statut"], ancien["reference_externe"]), ("ancien", "DOLI-13"))
+        self.assertEqual((ancien["statut"], ancien["reference_externe"]), ("archive", "DOLI-13"))
 
     def test_produit(self):
         v = dolibarr.valeurs_article(DONNEES["produits"][1])

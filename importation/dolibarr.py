@@ -232,7 +232,7 @@ def valeurs_client(tiers):
     nature = _entier(tiers.get("client"))
     statut = "client" if nature in (1, 3) else "prospect"
     if _entier(tiers.get("status"), 1) == 0:
-        statut = "ancien"
+        statut = "archive"  # tiers clos
     categorie = CATEGORIES.get(_t(tiers, "typent_code"), "")
     siren = re.sub(r"\D", "", _t(tiers, "idprof1")) or re.sub(r"\D", "", _t(tiers, "idprof2"))[:9]
     if len(siren) != 9 or categorie == "particulier":

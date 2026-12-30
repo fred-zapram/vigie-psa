@@ -5,6 +5,20 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+Migration appliquée au démarrage : `clients` 0019. Les fiches au statut *Ancien client*, jusqu'ici rangées dans *Archivés*,
+passent au statut *Archivé* : rien ne change de place. Aucune variable ni dépendance nouvelle.
+
+### Ajouté
+
+- Clients : statut *Archivé*, distinct d'*Ancien client*. Un ancien client reste dans *Tous les clients*, avec son
+  onglet, et se choisit dans les listes et les recherches ; un client archivé n'est plus que dans l'onglet *Archivés*.
+  Gagner une affaire fait toujours passer la fiche au statut *Client*.
+
+### Modifié
+
+- Importation : « Ancien client » donne un ancien client visible ; « Archivé », « Inactif », « Perdu » et « Fermé »
+  donnent un client archivé, comme les tiers clos de Dolibarr.
+
 ### Corrigé
 
 - Relances : *Écrire* reprend le destinataire, l'objet et le texte du mail déjà préparé dans le résultat de la relance,

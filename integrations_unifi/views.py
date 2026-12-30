@@ -39,7 +39,7 @@ def sites(request):
         "onglets": [("tous", _("Tous"), len(filtres["tous"])),
                     ("a_rattacher", _("À rattacher"), len(filtres["a_rattacher"])),
                     ("alertes", _("En alerte"), len(filtres["alertes"]))],
-        "clients": Client.objects.exclude(statut=Client.Statut.ANCIEN).only("pk", "nom", "code_client"),
+        "clients": Client.objects.exclude(statut=Client.Statut.ARCHIVE).only("pk", "nom", "code_client"),
         "integration": c.integration,
     })
 

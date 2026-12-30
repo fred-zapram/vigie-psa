@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Clients" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>{% translate "Clients" %}</h1><div class="sous">{% translate "Suspects, prospects et clients, professionnels comme particuliers. Les anciens clients sont dans « Archivés »." %}</div></div>
+  <div><h1>{% translate "Clients" %}</h1><div class="sous">{% translate "Suspects, prospects, clients et anciens clients, professionnels comme particuliers. Ceux avec qui vous ne travaillez plus se rangent dans « Archivés »." %}</div></div>
   <div class="boutons"><a class="bouton bouton--principal" href="{% url 'client_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau client" %}</a></div>
 </div>
 <form class="filtres filtres--clients" method="get">

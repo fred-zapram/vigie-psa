@@ -69,7 +69,7 @@ def element_prestation(p):
 
 
 def _clients(request, q):
-    qs = Client.objects.exclude(statut=Client.Statut.ANCIEN).order_by("nom")
+    qs = Client.objects.exclude(statut=Client.Statut.ARCHIVE).order_by("nom")
     return [element_client(c) for c in filtrer(qs, q, "nom", "code", "code_client", "email")[:MAXIMUM]]
 
 
