@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:53+0100\n"
+"POT-Creation-Date: 2026-12-30 15:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1605,6 +1605,9 @@ msgstr ""
 msgid "close le"
 msgstr ""
 
+msgid "à cette étape depuis"
+msgstr ""
+
 msgid "opportunité"
 msgstr ""
 
@@ -1715,6 +1718,9 @@ msgid "Créer le projet"
 msgstr ""
 
 msgid "Créer le bon de commande"
+msgstr ""
+
+msgid "Date incomprise."
 msgstr ""
 
 msgid "Affaire gagnée."
@@ -1857,6 +1863,61 @@ msgstr ""
 
 #, python-format
 msgid "Version %(version)s créée en brouillon."
+msgstr ""
+
+msgid "Relance en retard"
+msgstr ""
+
+msgid "Clôture dépassée"
+msgstr ""
+
+msgid "Devis expiré"
+msgstr ""
+
+msgid "Aucune relance prévue"
+msgstr ""
+
+#, python-format
+msgid "%(n)s jour sans avancer"
+msgid_plural "%(n)s jours sans avancer"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Date dépassée"
+msgstr ""
+
+msgid "Plus tard"
+msgstr ""
+
+msgid "Sans date"
+msgstr ""
+
+msgid "Relances en retard"
+msgstr ""
+
+msgid "Une promesse de rappel n'a pas été tenue."
+msgstr ""
+
+msgid "Dates de clôture dépassées"
+msgstr ""
+
+msgid "À signer, à repousser ou à classer perdues."
+msgstr ""
+
+msgid "Devis expirés"
+msgstr ""
+
+msgid "Le client n'a pas répondu avant la fin de validité."
+msgstr ""
+
+msgid "Personne n'a prévu de rappeler ce client."
+msgstr ""
+
+msgid "Affaires qui n'avancent plus"
+msgstr ""
+
+#, python-format
+msgid "Plus de %(n)s jours à la même étape."
 msgstr ""
 
 msgid "Envoyer un lien pour choisir le mot de passe"
@@ -2039,7 +2100,22 @@ msgstr ""
 msgid "Tri : code client"
 msgstr ""
 
+msgid "Colonnes"
+msgstr ""
+
+msgid "Tableau"
+msgstr ""
+
+msgid "Prévision"
+msgstr ""
+
+msgid "Priorités"
+msgstr ""
+
 msgid "tri de la liste des clients"
+msgstr ""
+
+msgid "vue du pipeline"
 msgstr ""
 
 msgid "photo"
@@ -3733,11 +3809,28 @@ msgstr ""
 msgid "Envois par e-mail"
 msgstr ""
 
+msgid "Trop de mots de passe refusés : réessayez dans une heure."
+msgstr ""
+
+msgid ""
+"Le serveur de messagerie refuse ce compte ou ce mot de passe. Si la double "
+"authentification est active, il faut un mot de passe d'application."
+msgstr ""
+
+msgid "Serveur de messagerie injoignable : réessayez dans un instant."
+msgstr ""
+
 msgid "Indiquer au moins une adresse."
 msgstr ""
 
 #, python-format
 msgid "Adresse illisible : %(a)s"
+msgstr ""
+
+msgid "de"
+msgstr ""
+
+msgid "Les réponses du client arrivent dans cette boîte."
 msgstr ""
 
 msgid "à"
@@ -3752,13 +3845,90 @@ msgstr ""
 msgid "joindre les annexes PDF (proposition commerciale, pièces du devis)"
 msgstr ""
 
+msgid "mot de passe d'application"
+msgstr ""
+
+msgid "Ce que lit le client. Vide : votre prénom, votre nom et la société."
+msgstr ""
+
+msgid "Cette boîte est déjà enregistrée."
+msgstr ""
+
+msgid ""
+"À créer chez votre hébergeur de messagerie, pour Vigie PSA seulement. Rangé "
+"chiffré, jamais réaffiché."
+msgstr ""
+
+msgid "Effacer le mot de passe et envoyer avec le compte du serveur"
+msgstr ""
+
+msgid "Connexion"
+msgstr ""
+
+msgid "Droits d'envoi"
+msgstr ""
+
+msgid ""
+"Ce que lit le client, par exemple « Service commercial ». Vide : le prénom "
+"et le nom de la personne qui écrit, et la société."
+msgstr ""
+
+msgid ""
+"Rangé chiffré, jamais réaffiché. Vide : le mail part avec le compte du "
+"serveur, chez qui cette adresse doit être déclarée comme alias."
+msgstr ""
+
+msgid "Seulement s'il diffère de l'adresse, pour un alias par exemple."
+msgstr ""
+
+msgid ""
+"Elles seules peuvent écrire depuis cette adresse. Il leur faut aussi le "
+"module Commerce."
+msgstr ""
+
+msgid "Saisir un mot de passe ou l'effacer, pas les deux."
+msgstr ""
+
+msgid "Indiquer le mot de passe de ce compte, ou laisser le compte vide."
+msgstr ""
+
+msgid "adresse"
+msgstr ""
+
+msgid "nom affiché"
+msgstr ""
+
+msgid "compte de connexion"
+msgstr ""
+
+msgid "mot de passe chiffré"
+msgstr ""
+
+msgid "propriétaire"
+msgstr ""
+
+msgid "personnes autorisées"
+msgstr "authorised people"
+
+msgid "boîte d'envoi"
+msgstr ""
+
+msgid "boîtes d'envoi"
+msgstr ""
+
 msgid "Devis"
 msgstr ""
 
 msgid "Facture"
 msgstr ""
 
+msgid "Relance"
+msgstr ""
+
 msgid "Échec"
+msgstr ""
+
+msgid "relance"
 msgstr ""
 
 msgid "Adresses séparées par des virgules."
@@ -3774,6 +3944,12 @@ msgid "envoi par e-mail"
 msgstr ""
 
 msgid "envois par e-mail"
+msgstr ""
+
+#, python-format
+msgid ""
+"Le mot de passe de %(adresse)s ne se relit plus : il faut le saisir de "
+"nouveau."
 msgstr ""
 
 msgid ""
@@ -3863,6 +4039,19 @@ msgid "Pour toute question, il suffit de répondre à ce message."
 msgstr ""
 
 #, python-format
+msgid ""
+"Je reviens vers vous au sujet de notre devis %(numero)s du %(date)s : "
+"%(objet)s."
+msgstr ""
+
+#, python-format
+msgid "Je reviens vers vous au sujet de notre devis %(numero)s : %(objet)s."
+msgstr ""
+
+msgid "Avez-vous pu en prendre connaissance ?"
+msgstr ""
+
+#, python-format
 msgid "Devis %(numero)s v%(version)s.pdf"
 msgstr ""
 
@@ -3913,6 +4102,15 @@ msgstr ""
 msgid "Facture n° %(numero)s envoyée par e-mail à %(destinataires)s."
 msgstr ""
 
+#, python-format
+msgid "Mail « %(objet)s » envoyé à %(destinataires)s depuis %(adresse)s."
+msgstr ""
+
+msgid ""
+"Aucune boîte d'envoi ne vous est ouverte. Ajoutez la vôtre dans Mon profil, "
+"ou demandez à un administrateur l'accès à une boîte partagée."
+msgstr ""
+
 msgid "Ajouter au moins une ligne avant d'envoyer le devis."
 msgstr ""
 
@@ -3943,6 +4141,45 @@ msgstr ""
 
 #, python-format
 msgid "Envoyer %(nom)s n° %(numero)s"
+msgstr ""
+
+msgid "Ce mail est déjà marqué comme fait."
+msgstr ""
+
+msgid "Cette relance n'est pas un mail."
+msgstr ""
+
+#, python-format
+msgid "Mail envoyé à %(destinataires)s. La relance est faite."
+msgstr ""
+
+msgid "Écrire le mail"
+msgstr ""
+
+#, python-format
+msgid "Boîte %(adresse)s retirée."
+msgstr ""
+
+#, python-format
+msgid "Boîte %(adresse)s enregistrée."
+msgstr ""
+
+msgid "Ajouter une boîte d'envoi"
+msgstr ""
+
+msgid "Boîtes d'envoi"
+msgstr ""
+
+msgid ""
+"Le compte est essayé auprès du serveur de messagerie au moment d'enregistrer."
+msgstr ""
+
+msgid "Mon profil"
+msgstr ""
+
+msgid ""
+"Vous seul écrirez depuis cette boîte. Le compte est essayé auprès du serveur "
+"de messagerie au moment d'enregistrer."
 msgstr ""
 
 msgid "Espace de travail"
@@ -4146,9 +4383,6 @@ msgid "Devis %(numero)s envoyé"
 msgstr ""
 
 msgid "Disposition illisible."
-msgstr ""
-
-msgid "Relance en retard"
 msgstr ""
 
 msgid "Contrat à renouveler"
@@ -9475,9 +9709,6 @@ msgstr ""
 msgid "PC, Mac, tablettes : admin local, BitLocker, FileVault, BIOS"
 msgstr ""
 
-msgid "Connexion"
-msgstr ""
-
 msgid "Serveurs, NAS, hyperviseurs, iDRAC ou iLO"
 msgstr ""
 
@@ -11516,9 +11747,6 @@ msgstr ""
 msgid "activités"
 msgstr ""
 
-msgid "adresse"
-msgstr ""
-
 msgid "adresse ip"
 msgstr ""
 
@@ -11715,9 +11943,6 @@ msgid "cree par"
 msgstr ""
 
 msgid "crees"
-msgstr ""
-
-msgid "de"
 msgstr ""
 
 msgid "debut"
@@ -15749,9 +15974,6 @@ msgstr ""
 msgid "Dans les 7 jours"
 msgstr ""
 
-msgid "Plus tard"
-msgstr ""
-
 msgid "Sans échéance"
 msgstr ""
 
@@ -16902,7 +17124,22 @@ msgstr[1] ""
 msgid "pondéré"
 msgstr ""
 
-msgid "ce mois-ci"
+msgid "gagné ce mois-ci"
+msgstr ""
+
+msgid "Vue du pipeline"
+msgstr ""
+
+msgid "Affaire, piste ou client…"
+msgstr ""
+
+msgid "Filtrer le pipeline"
+msgstr ""
+
+msgid "Mes affaires"
+msgstr ""
+
+msgid "Sans commercial"
 msgstr ""
 
 msgid "Montant repris du devis"
@@ -16911,20 +17148,104 @@ msgstr ""
 msgid "montant d'après le devis"
 msgstr ""
 
-#, python-format
-msgid "dont %(montant_mensuel_euros)s/mois"
+msgid "Clôture prévue"
 msgstr ""
 
 msgid "j b"
 msgstr "j M"
 
-msgid "Aucune relance prévue"
+#, python-format
+msgid "dont %(montant_mensuel_euros)s/mois"
+msgstr ""
+
+msgid "Pistes à traiter"
+msgstr ""
+
+msgid "Hors montants"
+msgstr ""
+
+msgid "Société inconnue"
+msgstr ""
+
+msgid "Convertir en affaire"
+msgstr ""
+
+msgid "Aucune piste à trier."
+msgstr ""
+
+msgid "Glisser une affaire ici"
+msgstr ""
+
+msgid "ce mois-ci"
 msgstr ""
 
 msgid "Rien ce mois-ci"
 msgstr ""
 
-msgid "Glisser une affaire ici"
+msgid ""
+"Barre pleine : montant pondéré par les chances de signer. Barre claire : "
+"montant si tout se signe. Glissez une affaire vers un autre mois pour "
+"changer sa date."
+msgstr ""
+
+#, python-format
+msgid "sur %(total)s"
+msgstr ""
+
+msgid "Toutes les affaires ont une date"
+msgstr ""
+
+#, python-format
+msgid ""
+"<b>%(n)s</b> affaire sur %(total)s demande une action, pour <b>%(montant)s</"
+"b>."
+msgid_plural ""
+"<b>%(n)s</b> affaires sur %(total)s demandent une action, pour "
+"<b>%(montant)s</b>."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Traiter la relance"
+msgstr ""
+
+msgid "Changer la date"
+msgstr ""
+
+msgid "Voir le devis"
+msgstr ""
+
+msgid "Prévoir une relance"
+msgstr ""
+
+msgid "Ouvrir l'affaire"
+msgstr ""
+
+msgid "Les plus prometteuses d'abord."
+msgstr ""
+
+msgid "Rien d'urgent : chaque affaire a une relance prévue et une date tenue."
+msgstr ""
+
+msgid "Sur 12 mois"
+msgstr ""
+
+msgid "Prochaine relance"
+msgstr ""
+
+msgid "À cette étape"
+msgstr ""
+
+#, python-format
+msgid "%(p)s %% de chances"
+msgstr ""
+
+#, python-format
+msgid "%(n)s jour"
+msgid_plural "%(n)s jours"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Aucune affaire à cette étape."
 msgstr ""
 
 #, python-format
@@ -16934,14 +17255,8 @@ msgstr ""
 msgid "Convertie"
 msgstr ""
 
-msgid "Société inconnue"
-msgstr ""
-
 #, python-format
 msgid "score %(score)s"
-msgstr ""
-
-msgid "Convertir en affaire"
 msgstr ""
 
 msgid "Convertie en affaire :"
@@ -17298,9 +17613,6 @@ msgid ""
 "connexion</a> à la place."
 msgstr ""
 
-msgid "Mon profil"
-msgstr ""
-
 msgid "Préférences"
 msgstr ""
 
@@ -17363,6 +17675,20 @@ msgid "Inactive"
 msgstr ""
 
 msgid "Gérer mes méthodes"
+msgstr ""
+
+msgid "Ma boîte d'envoi"
+msgstr ""
+
+msgid ""
+"Pour écrire aux clients depuis votre propre adresse : devis, factures et "
+"relances. Vous seul vous en servez."
+msgstr ""
+
+msgid "Mot de passe à ressaisir"
+msgstr ""
+
+msgid "Ajouter une boîte"
 msgstr ""
 
 msgid ""
@@ -17789,9 +18115,6 @@ msgid "Sous-titre"
 msgstr ""
 
 msgid "Gras"
-msgstr ""
-
-msgid "Tableau"
 msgstr ""
 
 #, python-format
@@ -18545,6 +18868,10 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "de %(expediteur)s"
+msgstr ""
+
+#, python-format
 msgid "à %(destinataires)s"
 msgstr ""
 
@@ -18552,14 +18879,55 @@ msgstr ""
 msgid "copie %(copie)s"
 msgstr ""
 
+msgid "Voir le message"
+msgstr ""
+
+msgid ""
+"Les adresses d'où partent les devis, les factures et les relances, et qui "
+"peut s'en servir."
+msgstr ""
+
+msgid "Boîtes partagées"
+msgstr ""
+
+msgid "Compte du serveur. Ouverte à tous ceux qui ont le module Commerce."
+msgstr ""
+
+msgid "Choisir les personnes"
+msgstr ""
+
+msgid "Personne ne peut s'en servir"
+msgstr ""
+
+msgid "Compte du serveur"
+msgstr ""
+
+msgid "Compte dédié"
+msgstr ""
+
+msgid "Aucune boîte pour l'instant."
+msgstr ""
+
+msgid "Boîtes personnelles"
+msgstr ""
+
+msgid "Chacun ajoute la sienne dans Mon profil. Elle ne sert qu'à lui."
+msgstr ""
+
 #, python-format
 msgid "%(get_genre_display)s n° %(numero)s"
 msgstr ""
 
-msgid "Envoyé depuis"
+#, python-format
+msgid "Relance « %(objet)s », %(echeance)s"
 msgstr ""
 
-msgid "; les réponses du client arrivent dans cette boîte."
+msgid "Ajouter ma boîte"
+msgstr ""
+
+msgid ""
+"Une fois le mail parti, la relance est cochée et l'envoi s'ajoute à "
+"l'historique."
 msgstr ""
 
 msgid "Joint :"
@@ -18583,11 +18951,11 @@ msgstr ""
 msgid "Marquer comme fait"
 msgstr ""
 
-#, python-format
-msgid "fait %(fait_le_relatif)s"
+msgid "Écrire"
 msgstr ""
 
-msgid "Relance"
+#, python-format
+msgid "fait %(fait_le_relatif)s"
 msgstr ""
 
 msgid "Aucun choix possible."
@@ -19572,9 +19940,6 @@ msgid "Pipeline par étape"
 msgstr ""
 
 msgid "Nouvelles pistes"
-msgstr ""
-
-msgid "Aucune piste à trier."
 msgstr ""
 
 msgid "Affaires endormies"

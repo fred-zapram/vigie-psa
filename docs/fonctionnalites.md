@@ -8,7 +8,7 @@ Ce document décrit les écrans et les règles codées dans Vigie PSA. Pour inst
 L'espace de travail est à la racine du site ; `/admin/` ne sert plus qu'aux réglages.
 
 - **Tableau de bord** : relances du jour et en retard, pipeline par étape, prévision pondérée par mois, nouvelles pistes, affaires endormies, transformation par source.
-- **Pipeline** : colonnes par étape, glisser-déposer. Gagnée : la société passe cliente et la fiche propose la suite d'après les lignes du devis (`commercial/suites.py`) : contrat pour les lignes mensuelles, commande pour le matériel, projet pour les prestations (un seul par devis). Perdue : motif obligatoire, comme pour un devis refusé.
+- **Pipeline** : quatre vues sur les mêmes affaires (`commercial/vues.py`) : *Colonnes* par étape, *Tableau* modifiable dans la ligne, *Prévision* par mois de clôture, *Priorités* (ce qui demande une action). Les pistes à traiter y figurent hors montants ; en glisser une vers une étape la convertit. Glisser-déposer. Gagnée : la société passe cliente et la fiche propose la suite d'après les lignes du devis (`commercial/suites.py`) : contrat pour les lignes mensuelles, commande pour le matériel, projet pour les prestations (un seul par devis). Perdue : motif obligatoire, comme pour un devis refusé.
 - **Pistes** : tri des demandes, conversion en affaire (crée la fiche société et le contact).
 - **Propositions** : lignes tirées du catalogue, versions, statuts ; « envoyée » crée la relance à 10 jours (`RELANCE_PROPOSITION_JOURS`).
 - **Sociétés** : fiche à 360° (affaires, relances, contacts, sites et déplacement, contrats, frise de l'historique).

@@ -51,7 +51,7 @@ class EcransEnAnglaisTests(TestCase):
                 "/deplacements/", "/recherche/?q=duv", "/pipeline/", "/affaires/nouvelle/", f"/affaires/{o}/",
                 f"/affaires/{o}/modifier/", f"/affaires/{o}/perdue/", "/pistes/", "/pistes/nouvelle/",
                 f"/pistes/{self.piste.pk}/", "/propositions/", f"/propositions/{p}/",
-                f"/propositions/{p}/modifier/", "/relances/", "/relances/nouvelle/", f"/relances/{self.action.pk}/",
+                f"/propositions/{p}/modifier/", "/relances/", "/reglages/boites-envoi/", "/reglages/boites-envoi/nouvelle/", "/preferences/boites-envoi/nouvelle/", "/relances/nouvelle/", f"/relances/{self.action.pk}/",
                 "/produits/", "/commandes/", "/facturation/"]
 
     def test_pages_en_anglais(self):

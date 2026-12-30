@@ -467,6 +467,95 @@ dl.donnees dd { margin: 0; overflow-wrap: anywhere; }
 .colonne-vide { color: var(--texte-3); font-size: 13px; text-align: center; padding: 18px 8px;
   border: 1px dashed var(--trait-fort); border-radius: 9px; }
 
+/* Vues du pipeline : barre commune, puis Colonnes, Tableau, Prévision, Priorités */
+.filtres--pipeline { justify-content: space-between; }
+.filtres--pipeline .onglets .n { background: var(--attention-fond); color: var(--attention); border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 600; }
+.filtres--pipeline form { display: flex; gap: 10px; flex: 0 1 460px; min-width: 0; }
+.filtres--pipeline select.champ { flex: 0 0 auto; max-width: 190px; }
+.aide-vue { color: var(--texte-2); margin: 0 0 14px; max-width: 78ch; }
+.aide-vue b { color: var(--texte); font-variant-numeric: tabular-nums; }
+.kanban { grid-auto-columns: minmax(206px, 1fr); }
+.carte .quand, .carte .prochaine > :last-child { white-space: nowrap; }
+.carte .quand.echeance--retard, .carte .prochaine.echeance--retard { color: var(--alerte); }
+.kanban > .colonne .colonne-tete { padding-left: 12px; padding-right: 10px; }
+.kanban > .colonne .colonne-tete .nom { font-size: 13.5px; gap: 6px; }
+.carte .par-mois { flex-basis: 100%; margin-top: -6px; color: var(--texte-3); font-weight: 400; }
+.carte .bas { align-items: flex-start; flex-wrap: wrap; }
+.colonne--pistes { background: var(--surface); border-style: dashed; border-color: var(--trait-fort); }
+.colonne--pistes .colonne-tete .nom a { color: inherit; }
+.colonne--pistes .colonne-tete { padding-bottom: 23px; }  /* aligne ses cartes sur les colonnes à jauge */
+.colonne--pistes .carte { background: var(--surface-2); }
+.colonne--pistes .carte form { position: relative; z-index: 1; margin: 10px 0 0; }
+.colonne--pistes .carte .bouton { width: 100%; justify-content: center; white-space: nowrap; }
+.colonne-pile { display: grid; gap: 12px; align-content: start; min-width: 0; max-height: calc(100vh - 210px); max-height: calc(100dvh - 210px); overflow-y: auto; scroll-snap-align: start; }
+.colonne-pile .colonne { max-height: none; }
+.colonne-pile .colonne-corps { min-height: 60px; }
+.etape-point { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--accent) calc(20% + var(--p, 0%) * .8), var(--surface)); }
+.groupe-pipeline { margin-bottom: 14px; }
+.groupe-pipeline .panneau-tete .sous-ligne { color: var(--texte-3); font-size: 13px; margin-top: 2px; }
+.tableau--pipeline form { margin: 0; }
+.tableau--pipeline .bouton { position: relative; z-index: 1; white-space: nowrap; }
+.tableau--pipeline .col-affaire { min-width: 210px; }
+.tableau--affaires th, .tableau--affaires td.nombre { white-space: nowrap; }
+.tableau--affaires th, .tableau--affaires td { padding-left: 8px; padding-right: 8px; }
+.tableau--affaires thead a { color: inherit; }
+.tableau--affaires thead a[aria-current="true"] { color: var(--texte); }
+.tableau--affaires .ligne-groupe th, .tableau--affaires .ligne-groupe td, .tableau--affaires .ligne-groupe:hover td { background: var(--survol); padding-top: 9px; padding-bottom: 9px; }
+.tableau--affaires .ligne-groupe th { font: 650 14px/1.3 Montserrat, sans-serif; color: var(--texte); }
+.tableau--affaires .ligne-groupe .etape-point { margin-right: 8px; }
+.tableau--affaires .ligne-groupe .compteur { color: var(--texte-3); font: 500 13px Inter, sans-serif; margin-left: 4px; }
+.tableau--affaires .ligne-vide td { color: var(--texte-3); font-size: 13px; }
+.tableau--affaires .col-relance { max-width: 190px; }
+.tableau--affaires .col-relance .sous-ligne { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.champ--ligne { position: relative; z-index: 1; width: auto; max-width: 196px; min-height: 34px; padding: 4px 10px; font-size: 14px; border-color: transparent; background-color: transparent; }
+select.champ--ligne { padding-right: 30px; text-overflow: ellipsis; }
+.champ--ligne:hover, .champ--ligne:focus { border-color: var(--trait-fort); background-color: var(--surface); }
+.champ--ligne[aria-busy="true"] { opacity: .5; }
+.champ--etape, .champ--etape:hover, .champ--etape:focus { font-weight: 600; background-color: color-mix(in srgb, var(--accent) calc(6% + var(--p, 0%) * .22), var(--surface)); }
+.champ--retard { color: var(--alerte); font-weight: 600; }
+.kanban--prevision .colonne-tete .prevu { margin-top: 6px; font-variant-numeric: tabular-nums; }
+.kanban--prevision .prevu b { font-size: 17px; }
+.kanban--prevision .prevu span { color: var(--texte-3); font-size: 12.5px; }
+.jauge--double { position: relative; }
+.colonne-tete .jauge--double { height: 6px; }
+.colonne-tete .jauge--double i { position: absolute; inset: 0 auto 0 0; }
+.colonne-tete .jauge--double i:first-child { opacity: .3; }
+.colonne--retard .prevu b { color: var(--alerte); }
+.colonne--retard .jauge i { background: var(--alerte); }
+.liste--priorites > li { align-items: center; }
+.liste--priorites .alertes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 7px; font-size: 13px; }
+.liste--priorites .droite { display: flex; align-items: center; gap: 14px; }
+.liste--priorites .droite form { margin: 0; }
+@media (min-width: 821px) and (max-width: 1420px) {
+  .tableau--affaires .col-affaire { min-width: 170px; }
+  .tableau--affaires .col-relance { max-width: 140px; }
+  .tableau--affaires .champ--ligne { max-width: 172px; font-size: 13.5px; padding-left: 7px; }
+  .tableau--affaires select.champ--ligne { padding-right: 24px; background-position: right 6px center; }
+  .tableau--affaires input.champ--ligne { width: 124px; padding-right: 4px; }
+}
+@media (max-width: 1080px) { .filtres--pipeline form { flex: 1 1 100%; } }
+@media (max-width: 820px) {
+  .filtres--pipeline form .champ { min-width: 0; flex: 1 1 0; max-width: none; }
+  .filtres--pipeline .onglets { justify-content: space-between; }
+  .filtres--pipeline .onglets .icone { display: none; }
+  .filtres--pipeline .onglets a { padding: 0 9px; }
+  .colonne-pile { max-height: none; }
+  .liste--priorites > li { flex-wrap: wrap; }
+  .liste--priorites .corps { flex-basis: 100%; }
+  .liste--priorites .droite { margin-left: 0; flex: 1; justify-content: space-between; }
+  /* Tableau : une affaire = une fiche, chaque valeur sous son titre */
+  .tableau--pipeline, .tableau--pipeline tbody { display: block; }
+  .tableau--affaires thead { display: none; }
+  .tableau--pipeline tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; padding: 14px 16px; border-bottom: 1px solid var(--trait); }
+  .tableau--pipeline tbody td, .tableau--pipeline tbody td:first-child, .tableau--pipeline tbody td:last-child, .tableau--affaires .ligne-groupe th { display: block; padding: 0; border: 0; min-width: 0; max-width: none; text-align: left; }
+  .tableau--pipeline td.col-affaire, .tableau--pipeline:not(.tableau--affaires) td.nombre, .tableau--affaires .ligne-vide td { grid-column: 1 / -1; }
+  .tableau--pipeline td[data-titre]::before { content: attr(data-titre); display: block; color: var(--texte-3); font-size: 12px; margin-bottom: 3px; }
+  .tableau--affaires .champ--ligne { width: 100%; max-width: none; min-height: 40px; border-color: var(--trait-fort); }
+  .tableau--affaires .ligne-groupe { background: var(--survol); }
+  .tableau--affaires .ligne-groupe td.nombre { text-align: right; }
+  .tableau--affaires .ligne-groupe td.discret { display: none; }
+}
+
 /* Étapes sur la fiche affaire */
 .etapes { display: flex; gap: 4px; flex-wrap: wrap; margin: 0; }
 .etapes form { margin: 0; flex: 1 1 110px; display: flex; }
@@ -557,7 +646,7 @@ dl.donnees dd { margin: 0; overflow-wrap: anywhere; }
   .contenu { padding: 4px 16px calc(92px + env(safe-area-inset-bottom)); }
   h1 { font-size: 21px; }
   .entete { margin: 6px 0 16px; }
-  .kanban { margin: 0 -16px; padding-left: 16px; padding-right: 16px; grid-auto-columns: 84%; }
+  .kanban, .kanban--prevision { margin: 0 -16px; padding-left: 16px; padding-right: 16px; grid-auto-columns: 84%; }
   .colonne { max-height: none; }
   .masque-mobile { display: none; }
   .tableau td, .tableau th { padding: 10px 10px; }

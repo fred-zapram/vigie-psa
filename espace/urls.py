@@ -46,6 +46,7 @@ urlpatterns = [
     path("affaires/<int:pk>/modifier/", c.affaire_formulaire, name="affaire_modifier"),
     path("affaires/<int:pk>/etape/", c.deplacer, name="affaire_etape"),
     path("affaires/<int:pk>/perdue/", c.affaire_perdue, name="affaire_perdue"),
+    path("affaires/<int:pk>/cloture/", c.affaire_cloture, name="affaire_cloture"),
     path("affaires/<int:pk>/commercial/", c.affaire_commercial, name="affaire_commercial"),
     path("affaires/<int:affaire_pk>/proposition/", c.proposition_formulaire, name="proposition_nouvelle"),
     path("pistes/", c.pistes_liste, name="pistes"),

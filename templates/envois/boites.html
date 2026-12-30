@@ -1,0 +1,33 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Boîtes d'envoi" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">{% translate "Réglages" %}</div>
+    <h1>{% translate "Boîtes d'envoi" %}</h1>
+    <div class="sous">{% translate "Les adresses d'où partent les devis, les factures et les relances, et qui peut s'en servir." %}</div>
+  </div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'boite_envoi_nouvelle' %}">{% icone 'plus' 17 %} {% translate "Ajouter une boîte" %}</a></div>
+</div>
+
+<section class="panneau" style="max-width:860px">
+  <div class="panneau-tete"><h2>{% translate "Boîtes partagées" %}</h2></div>
+  <ul class="liste">
+    {% if serveur %}<li><div class="corps"><span class="titre">{{ serveur.adresse }}</span>
+      <div class="meta">{% translate "Compte du serveur. Ouverte à tous ceux qui ont le module Commerce." %}</div></div>
+      <div class="droite"><a class="bouton bouton--petit" href="{% url 'boite_envoi_nouvelle' %}?adresse={{ serveur.adresse|urlencode }}">{% translate "Choisir les personnes" %}</a></div></li>{% endif %}
+    {% for b in partagees %}<li><div class="corps"><a class="titre" href="{% url 'boite_envoi' b.pk %}">{{ b.adresse }}</a>
+      <div class="meta">{% for p in b.personnes.all %}{{ p|personne }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Personne ne peut s'en servir" %}{% endfor %}</div></div>
+      <div class="droite">{% if not b.mot_de_passe_chiffre %}<span class="pastille pastille--neutre">{% translate "Compte du serveur" %}</span>{% elif b.mot_de_passe %}<span class="pastille pastille--ok">{% translate "Compte dédié" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Mot de passe à ressaisir" %}</span>{% endif %}</div></li>
+    {% empty %}{% if not serveur %}<li class="vide">{% translate "Aucune boîte pour l'instant." %}</li>{% endif %}{% endfor %}
+  </ul>
+</section>
+
+<section class="panneau" style="max-width:860px;margin-top:18px">
+  <div class="panneau-tete"><h2>{% translate "Boîtes personnelles" %}</h2></div>
+  {% if personnelles %}<ul class="liste">{% for b in personnelles %}
+    <li><div class="corps"><span class="titre">{{ b.adresse }}</span><div class="meta">{{ b.proprietaire|personne }}</div></div></li>
+  {% endfor %}</ul>
+  {% else %}<div class="vide">{% translate "Chacun ajoute la sienne dans Mon profil. Elle ne sert qu'à lui." %}</div>{% endif %}
+</section>
+{% endblock %}

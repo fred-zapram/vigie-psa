@@ -1,0 +1,26 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Pipeline" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>{% translate "Pipeline" %}</h1>
+    <div class="resume"><span><b>{{ nombre }}</b> {% blocktranslate count n=nombre %}affaire en cours{% plural %}affaires en cours{% endblocktranslate %}</span><span><b>{{ total|euros }}</b> {% translate "sur 12 mois" %}</span><span><b>{{ pondere|euros }}</b> {% translate "pondéré" %}</span><span><b>{{ gagne|euros }}</b> {% translate "gagné ce mois-ci" %}</span></div>
+  </div>
+  <div class="boutons"><a class="bouton" href="{% url 'piste_nouvelle' %}">{% icone 'plus' 17 %} {% translate "Nouvelle piste" %}</a><a class="bouton bouton--principal" href="{% url 'affaire_nouvelle' %}">{% icone 'plus' 17 %} {% translate "Nouvelle affaire" %}</a></div>
+</div>
+<div class="filtres filtres--pipeline">
+  <nav class="onglets" aria-label="{% translate 'Vue du pipeline' %}">
+    {% for cle, libelle, dessin in vues %}<a href="?vue={{ cle }}{% if filtres %}&amp;{{ filtres }}{% endif %}" {% if cle == vue %}aria-current="true"{% endif %}>{% icone dessin 15 %} {{ libelle }}{% if cle == 'priorites' and a_traiter %} <span class="n">{{ a_traiter }}</span>{% endif %}</a>{% endfor %}
+  </nav>
+  <form method="get" role="search">
+    <input type="hidden" name="vue" value="{{ vue }}">{% if tri and vue == 'tableau' %}<input type="hidden" name="tri" value="{{ tri }}">{% endif %}
+    <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Affaire, piste ou client…' %}" aria-label="{% translate 'Filtrer le pipeline' %}">
+    <select class="champ" name="commercial" data-auto aria-label="{% translate 'Commercial' %}">
+      <option value="">{% translate "Toute l'équipe" %}</option>
+      <option value="moi" {% if commercial == 'moi' %}selected{% endif %}>{% translate "Mes affaires" %}</option>
+      {% for u in commerciaux %}<option value="{{ u.pk }}" {% if commercial == u.pk|slugify %}selected{% endif %}>{{ u|personne }}</option>{% endfor %}
+      <option value="aucun" {% if commercial == 'aucun' %}selected{% endif %}>{% translate "Sans commercial" %}</option>
+    </select>
+  </form>
+</div>
+{% block vue %}{% endblock %}
+{% endblock %}

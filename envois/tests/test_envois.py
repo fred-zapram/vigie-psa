@@ -47,7 +47,7 @@ class Devis(TestCase):
         self.assertContains(page, "commercial@exemple.fr")
 
     def test_envoi_pdf_joint_et_devis_envoye(self):
-        reponse = self.client.post(self.url, {"a": "julie@duval.fr, Paul <paul@duval.fr>", "copie": "",
+        reponse = self.client.post(self.url, {"de": "serveur", "a": "julie@duval.fr, Paul <paul@duval.fr>", "copie": "",
                                               "objet": "Votre devis", "message": "Bonjour Julie", "annexes": ""})
         self.assertRedirects(reponse, reverse("proposition", args=[self.prop.pk]))
         self.assertEqual(len(mail.outbox), 1)
@@ -69,14 +69,14 @@ class Devis(TestCase):
         self.assertContains(fiche, "Renvoyer par e-mail")
 
     def test_adresse_illisible(self):
-        reponse = self.client.post(self.url, {"a": "pas-une-adresse", "objet": "x", "message": "y"})
+        reponse = self.client.post(self.url, {"de": "serveur", "a": "pas-une-adresse", "objet": "x", "message": "y"})
         self.assertContains(reponse, "Adresse illisible")
         self.assertEqual(len(mail.outbox), 0)
 
     def test_echec_smtp_garde_la_trace_et_le_brouillon(self):
         with mock.patch("django.core.mail.backends.locmem.EmailBackend.send_messages",
                         side_effect=OSError("Connexion refusée")):
-            reponse = self.client.post(self.url, {"a": "julie@duval.fr", "objet": "x", "message": "y"})
+            reponse = self.client.post(self.url, {"de": "serveur", "a": "julie@duval.fr", "objet": "x", "message": "y"})
         self.assertContains(reponse, "Connexion refusée")
         self.prop.refresh_from_db()
         self.assertEqual(self.prop.statut, Proposition.Statut.BROUILLON)
@@ -84,7 +84,7 @@ class Devis(TestCase):
 
     def test_annexes_ajoutees(self):
         with mock.patch("commercial.pdf.annexes", return_value=[("Proposition commerciale", b"%PDF-annexe")]):
-            self.client.post(self.url, {"a": "julie@duval.fr", "objet": "x", "message": "y", "annexes": "on"})
+            self.client.post(self.url, {"de": "serveur", "a": "julie@duval.fr", "objet": "x", "message": "y", "annexes": "on"})
         noms = [a[0] for a in mail.outbox[0].attachments]
         self.assertEqual(noms[1], "Proposition commerciale.pdf")
 
@@ -144,7 +144,7 @@ class Factures(BasePennylane):
         self.assertContains(page, f"Facture n° {self.acompte.numero}")
         self.assertContains(page, "compta@duval.fr")  # pas de contact : e-mail du client
         with mock.patch("envois.services._telecharger", return_value=PDF) as telecharger:
-            reponse = self.client.post(self.url, {"a": "compta@duval.fr", "objet": "Facture", "message": "Bonjour"})
+            reponse = self.client.post(self.url, {"de": "serveur", "a": "compta@duval.fr", "objet": "Facture", "message": "Bonjour"})
         self.assertRedirects(reponse, reverse("facture", args=[self.acompte.pk]), fetch_redirect_response=False)
         telecharger.assert_called_once_with("https://app.pennylane.com/public/invoice/pdf?x=2")
         self.assertEqual(mail.outbox[-1].attachments[0], (f"Facture {self.acompte.numero}.pdf", PDF,
@@ -155,6 +155,6 @@ class Factures(BasePennylane):
     def test_pdf_invalide(self):
         pl.emettre_facture(self.c.api(), self.acompte, finaliser=True)
         with mock.patch("envois.services._telecharger", return_value=b"<html>"):
-            reponse = self.client.post(self.url, {"a": "compta@duval.fr", "objet": "Facture", "message": "Bonjour"})
+            reponse = self.client.post(self.url, {"de": "serveur", "a": "compta@duval.fr", "objet": "Facture", "message": "Bonjour"})
         self.assertContains(reponse, "pas renvoyé un PDF")
         self.assertEqual(len(mail.outbox), 0)

@@ -1,0 +1,5 @@
+{% extends "espace/formulaire.html" %}{% load espace envois i18n %}
+{% block apres %}
+{% if relance.type == "mail" and not relance.fait %}<p style="margin-top:14px"><a class="bouton" href="{% url 'relance_ecrire' relance.pk %}?suivant={{ retour|urlencode }}">{% icone 'mail' 16 %} {% translate "Écrire le mail" %}</a></p>{% endif %}
+{% if relance %}{% envois_de relance %}{% endif %}
+{% endblock %}

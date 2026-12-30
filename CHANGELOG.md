@@ -5,6 +5,32 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.11.0] - 2026-12-30
+
+Version mineure, compatible avec la 2.10.0. Migrations appliquées au démarrage : `commercial` 0012, `comptes` 0007 et
+`envois` 0002. Aucune variable ni dépendance nouvelle.
+
+### Ajouté
+
+- Pipeline : les pistes à traiter ont leur colonne, à gauche des étapes et hors des montants. En glisser une vers une
+  étape (ou *Convertir en affaire*) ouvre l'affaire à cette étape.
+- Pipeline : quatre vues, *Colonnes*, *Tableau* (étape, commercial et date de clôture modifiables dans la ligne),
+  *Prévision* (par mois de clôture, montant pondéré et total, glisser pour changer de mois) et *Priorités* (relances en
+  retard, dates dépassées, devis expirés, affaires sans relance ou à la même étape depuis plus de 30 jours). Recherche et
+  filtre par commercial communs ; la dernière vue est retenue pour chaque utilisateur.
+- Relances : une relance de type *Mail* s'écrit et s'envoie depuis Vigie PSA (bouton *Écrire*). Le contact, l'objet et le
+  texte sont proposés, avec le devis en attente s'il y en a un. Une fois le mail parti, la relance est cochée et l'envoi
+  s'ajoute à l'historique du client.
+- Boîtes d'envoi : champ *De* pour les relances, les devis et les factures. Chacun ajoute sa propre boîte dans *Mon
+  profil* ; un administrateur ajoute les boîtes partagées et choisit qui s'en sert dans *Réglages › Boîtes d'envoi*. Mots
+  de passe chiffrés en base et essayés à la saisie. La boîte réglée sur le serveur reste ouverte au module Commerce tant
+  qu'un administrateur n'en a pas choisi les personnes.
+
+### Corrigé
+
+- Pipeline et tâches de projet : une carte lâchée hors d'une colonne revient à sa place au lieu de paraître déplacée.
+- Une piste convertie deux fois de suite (double clic) n'ouvre plus deux affaires.
+
 ## [2.10.0] - 2026-12-30
 
 Version mineure, compatible avec la 2.9.0. Migrations appliquées au démarrage : `catalogue` 0006, `clients` 0015 à 0018,
@@ -720,7 +746,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.10.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.0...HEAD
+[2.11.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.7.1...v2.8.0
