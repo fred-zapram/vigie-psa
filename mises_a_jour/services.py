@@ -160,7 +160,10 @@ def en_html(texte):
 
 
 def a_jour_depuis_lancement():
-    """Confirme les déploiements lancés : nouvelle version en ligne → « Installé » ; trop long → « À vérifier »."""
+    """Confirme les déploiements lancés : nouvelle version en ligne → « Installé » ; trop long → « À vérifier ».
+
+    « À vérifier » n'est pas définitif : si la version visée arrive plus tard, seule ou comprise dans une
+    version plus récente, le déploiement passe à « Installé »."""
     maintenant = timezone.now()
     # « Lancement… » compte aussi : le redéploiement peut arrêter le conteneur avant la fin de l'appel.
     for d in Deploiement.objects.filter(statut__in=(Deploiement.Statut.LANCE, Deploiement.Statut.EN_COURS)):
@@ -173,6 +176,11 @@ def a_jour_depuis_lancement():
             d.message = _("Toujours en version %(v)s une heure après l'appel du webhook : voir les journaux de la "
                           "plateforme d'hébergement.") % {"v": VERSION}
             d.save(update_fields=["statut", "termine_le", "message"])
+    for d in Deploiement.objects.filter(statut=Deploiement.Statut.A_VERIFIER):
+        if not plus_recente(d.version_cible):
+            d.statut = Deploiement.Statut.INSTALLE
+            d.message = _("Arrivée plus tard : comprise dans la version %(v)s, en ligne.") % {"v": VERSION}
+            d.save(update_fields=["statut", "message"])
     # La nouvelle version tourne : les nouveautés déjà installées ne sont plus proposées.
     reglage = Reglage.objects.filter(pk=1).first()
     if reglage and reglage.nouveautes:
