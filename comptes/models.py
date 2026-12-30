@@ -123,9 +123,17 @@ class Profil(models.Model):
         NOM = "nom", _("Tri : nom")
         CODE = "code", _("Tri : code client")
 
+    class VuePipeline(models.TextChoices):
+        COLONNES = "colonnes", _("Colonnes")
+        TABLEAU = "tableau", _("Tableau")
+        PREVISION = "prevision", _("Prévision")
+        PRIORITES = "priorites", _("Priorités")
+
     utilisateur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profil")
     tri_clients = models.CharField(_("tri de la liste des clients"), max_length=10,
                                    choices=TriClients.choices, default=TriClients.NOM)
+    vue_pipeline = models.CharField(_("vue du pipeline"), max_length=10,
+                                    choices=VuePipeline.choices, default=VuePipeline.COLONNES)
     photo = models.BinaryField(_("photo"), null=True, blank=True, editable=False)
     photo_type = models.CharField(_("type de la photo"), max_length=30, blank=True)
     photo_source = models.CharField(_("origine de la photo"), max_length=10, choices=Source.choices, blank=True)

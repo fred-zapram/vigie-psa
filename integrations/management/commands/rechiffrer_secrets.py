@@ -9,11 +9,12 @@ from django.db import transaction
 
 from integrations.chiffrement import chiffrer, dechiffrer
 
-# (modèle, champs chiffrés). SecretConnecteur donne en plus son `contexte`.
+# (modèle, champs chiffrés). SecretConnecteur et BoiteEnvoi donnent en plus leur `contexte`.
 CHAMPS = (
     ("integrations.SecretConnecteur", ("chiffree",)),
     ("integrations_unifi.CleUniFi", ("chiffree",)),
     ("comptes.AppAuthentification", ("secret_chiffre",)),
+    ("envois.BoiteEnvoi", ("mot_de_passe_chiffre",)),
     ("mises_a_jour.Reglage", ("webhook_chiffre", "jeton_chiffre")),
 )
 

@@ -41,7 +41,7 @@ Un test ne dépend jamais d'une vraie adresse, d'un vrai nom ou d'un vrai client
 | `commandes/` | Bons de commande, rendez-vous (cal.diy, agenda Nextcloud) |
 | `facturation/` | Échéancier, acomptes, mensualités, solde, avoirs (émis par Pennylane) |
 | `annexes/` | Annexes des devis, proposition commerciale LaTeX (`annexes/latex/zapram.cls`) |
-| `envois/` | Envoi des devis et factures depuis la boîte commerciale |
+| `envois/` | Envoi des devis, factures et relances, boîtes d'envoi partagées et personnelles |
 | `support/` | Tickets, SLA, mails, forfaits, base de connaissances, portail client, problèmes |
 | `chrono/` | Chrono de travail rattachable à toute fiche |
 | `parc/` | Appareils des clients et périmètre des contrats d'infogérance |

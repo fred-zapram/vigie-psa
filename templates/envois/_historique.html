@@ -3,7 +3,8 @@
   <div class="panneau-tete"><h2>{% icone 'mail' 16 %} {% translate "Envois par e-mail" %} <span class="compteur">{{ envois|length }}</span></h2></div>
   <ul class="liste">{% for e in envois %}
     <li><div class="corps"><span class="titre">{{ e.objet }}</span>
-      <div class="meta">{% blocktranslate with destinataires=e.destinataires %}à {{ destinataires }}{% endblocktranslate %}{% if e.copie %} · {% blocktranslate with copie=e.copie %}copie {{ copie }}{% endblocktranslate %}{% endif %}{% if e.pieces %} · {% for p in e.pieces %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+      <div class="meta">{% blocktranslate with expediteur=e.expediteur %}de {{ expediteur }}{% endblocktranslate %} · {% blocktranslate with destinataires=e.destinataires %}à {{ destinataires }}{% endblocktranslate %}{% if e.copie %} · {% blocktranslate with copie=e.copie %}copie {{ copie }}{% endblocktranslate %}{% endif %}{% if e.pieces %} · {% for p in e.pieces %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+      {% if e.genre == 'relance' %}<details class="petit"><summary>{% translate "Voir le message" %}</summary><div style="white-space:pre-line;margin-top:6px">{{ e.corps }}</div></details>{% endif %}
       {% if e.erreur %}<div class="meta" style="color:var(--attention)">{{ e.erreur }}</div>{% endif %}</div>
       <div class="droite">{% if e.reussi %}<span class="pastille pastille--ok">{% translate "Envoyé" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Échec" %}</span>{% endif %}
         <div class="meta">{{ e.cree_le|date:"SHORT_DATETIME_FORMAT" }}{% if e.par %} · {{ e.par.get_full_name|default:e.par.username }}{% endif %}</div></div></li>

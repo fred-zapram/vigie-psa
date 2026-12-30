@@ -68,8 +68,9 @@ class Piste(models.Model):
     def est_ouverte(self):
         return self.statut != self.Statut.ECARTEE and not self.opportunites.exists()
 
-    def convertir(self, utilisateur=None):
-        """Crée la fiche client (prospect) si besoin, le contact, puis l'opportunité."""
+    def convertir(self, utilisateur=None, etape=None):
+        """Crée la fiche client (prospect) si besoin, le contact, puis l'opportunité à l'étape
+        choisie (sans choix : la première du pipeline)."""
         client = self.client
         if client is None:
             client = Client.objects.create(
@@ -93,7 +94,7 @@ class Piste(models.Model):
         self.statut = self.Statut.QUALIFIEE
         self.save()
         self.activites.filter(client__isnull=True).update(client=client)
-        etape = Etape.objects.filter(nature=Etape.Nature.EN_COURS).first()
+        etape = etape or Etape.objects.filter(nature=Etape.Nature.EN_COURS).first()
         return Opportunite.objects.create(
             client=client, intitule=self.nom, etape=etape, contact=contact, piste=self,
             responsable=self.responsable or utilisateur, notes=self.besoin)
@@ -155,6 +156,7 @@ class Opportunite(models.Model):
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
     close_le = models.DateField(gettext_lazy("close le"), null=True, blank=True, editable=False)
+    etape_depuis = models.DateField(gettext_lazy("à cette étape depuis"), default=timezone.localdate, editable=False)
 
     objects = OpportuniteQuerySet.as_manager()
 
@@ -225,6 +227,8 @@ class Opportunite(models.Model):
 
     def changer_etape(self, etape):
         """Passe l'affaire à une autre étape. Gagnée : le prospect devient client."""
+        if self.etape_id != etape.pk:
+            self.etape_depuis = timezone.localdate()
         self.etape = etape
         self.close_le = timezone.localdate() if etape.est_close else None
         self.save()

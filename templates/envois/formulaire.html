@@ -4,23 +4,26 @@
 <div class="entete"><div>
   {% if genre == "devis" %}
   <div class="surtitre"><a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span> <a href="{% url 'proposition' prop.pk %}">{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}</a></div>
+  {% elif genre == "relance" %}
+  <div class="surtitre"><a href="{{ retour }}">{% translate "Relances" %}</a> <span>›</span> {% if client %}<a href="{% url 'client' client.pk %}">{{ client }}</a>{% elif a.piste %}<a href="{% url 'piste' a.piste.pk %}">{{ a.piste }}</a>{% endif %}</div>
   {% else %}
   <div class="surtitre"><a href="{% url 'facturation' %}">{% translate "Facturation" %}</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span> <a href="{% url 'facture' f.pk %}">{% blocktranslate with get_genre_display=f.get_genre_display numero=f.numero %}{{ get_genre_display }} n° {{ numero }}{% endblocktranslate %}</a></div>
   {% endif %}
   <h1>{{ titre }}</h1>
-  <div class="sous"><span>{% translate "Envoyé depuis" %} <b>{{ reglage.adresse }}</b> {% translate "; les réponses du client arrivent dans cette boîte." %}</span></div>
+  {% if genre == "relance" %}<div class="sous">{% blocktranslate with objet=a.objet echeance=a.echeance|relatif %}Relance « {{ objet }} », {{ echeance }}{% endblocktranslate %}</div>{% endif %}
 </div></div>
-{% if reglage.alerte %}<div class="bandeau bandeau--attention" style="margin-bottom:18px;max-width:760px" role="alert">{% icone 'alerte' 18 %}<span>{{ reglage.alerte }}</span></div>{% endif %}
+{% if reglage.alerte %}<div class="bandeau bandeau--attention" style="margin-bottom:18px;max-width:760px" role="alert">{% icone 'alerte' 18 %}<span>{{ reglage.alerte }}{% if reglage.aucune %} <a href="{% url 'boite_perso_nouvelle' %}">{% translate "Ajouter ma boîte" %}</a>{% endif %}</span></div>{% endif %}
 <form method="post" class="panneau formulaire" novalidate style="max-width:760px">{% csrf_token %}
+  {% if genre == "relance" %}<input type="hidden" name="suivant" value="{{ retour }}">{% endif %}
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-bottom:16px">
-    <div class="reserve">{% icone 'dossier' %}<span>{% translate "Joint :" %} {% for p in pieces %}<b>{{ p }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}{% if genre == "devis" %}{% translate ", généré à l'instant à partir du devis" %}{% else %}{% translate ", le PDF numéroté de Pennylane" %}{% endif %}.
+    <div class="reserve">{% if genre == 'relance' %}{% icone 'coche' %}{% else %}{% icone 'dossier' %}{% endif %}<span>{% if genre == "relance" %}{% translate "Une fois le mail parti, la relance est cochée et l'envoi s'ajoute à l'historique." %}{% else %}{% translate "Joint :" %} {% for p in pieces %}<b>{{ p }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}{% if genre == "devis" %}{% translate ", généré à l'instant à partir du devis" %}{% else %}{% translate ", le PDF numéroté de Pennylane" %}{% endif %}.{% endif %}
       {% if reglage.copie_envoyes %}<br>{% translate "Une copie se range dans le dossier « Envoyés » de la boîte." %}{% endif %}
       {% if genre == "devis" and brouillon %}<br>{% translate "Le devis passe « envoyé » et une relance est programmée." %}{% endif %}</span></div>
   </div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">{% icone 'mail' 16 %} {% translate "Envoyer l'e-mail" %}</button>
-    <a class="bouton bouton--discret" href="{% if genre == 'devis' %}{% url 'proposition' prop.pk %}{% else %}{% url 'facture' f.pk %}{% endif %}">{% translate "Annuler" %}</a>
+    <button class="bouton bouton--principal"{% if reglage.aucune %} disabled{% endif %}>{% icone 'mail' 16 %} {% translate "Envoyer l'e-mail" %}</button>
+    <a class="bouton bouton--discret" href="{% if genre == 'devis' %}{% url 'proposition' prop.pk %}{% elif genre == 'relance' %}{{ retour }}{% else %}{% url 'facture' f.pk %}{% endif %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% if envois %}<div style="max-width:760px;margin-top:18px">{% include "envois/_historique.html" %}</div>{% endif %}

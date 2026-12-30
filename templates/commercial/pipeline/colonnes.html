@@ -1,0 +1,49 @@
+{% extends "commercial/pipeline/_base.html" %}{% load espace i18n %}
+{% block vue %}
+<div class="kanban" data-kanban>
+  <section class="colonne colonne--pistes" data-figee aria-label="{% translate 'Pistes à traiter' %}">
+    <div class="colonne-tete">
+      <div class="nom"><a href="{% url 'pistes' %}">{% translate "Pistes à traiter" %}</a> <span class="n">{{ pistes|length }}</span></div>
+      <div class="somme">{% translate "Hors montants" %}</div>
+    </div>
+    <div class="colonne-corps">
+      {% for p in pistes %}
+      <article class="carte" draggable="true" data-id="{{ p.pk }}" data-adresse="{% url 'piste_convertir' p.pk %}">
+        <a class="titre" href="{% url 'piste' p.pk %}" draggable="false">{{ p.nom }}</a>
+        <div class="societe">{{ p.nom_societe|default:p.contact_nom|default:_("Société inconnue") }}</div>
+        <div class="bas">{% pastille p.statut p.get_statut_display %}<span class="quand">{{ p.cree_le|relatif }}</span></div>
+        <form method="post" action="{% url 'piste_convertir' p.pk %}">{% csrf_token %}<button class="bouton bouton--petit">{% icone 'fleche' 14 %} {% translate "Convertir en affaire" %}</button></form>
+      </article>
+      {% empty %}<div class="colonne-vide">{% translate "Aucune piste à trier." %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% for c in etapes_ouvertes %}
+  <section class="colonne colonne--{{ c.etape.nature }}" data-etape="{{ c.etape.pk }}" data-ouverte aria-label="{{ c.etape.nom }}">
+    <div class="colonne-tete">
+      <div class="nom">{{ c.etape.nom }} <span class="n">{{ c.affaires|length }}</span></div>
+      <div class="somme">{{ c.valeur|euros }} · {{ c.etape.probabilite }} %</div>
+      <div class="jauge"><i style="width:{{ c.etape.probabilite }}%"></i></div>
+    </div>
+    <div class="colonne-corps">
+      {% for o in c.affaires %}{% include "commercial/pipeline/_carte.html" with ouverte=1 %}
+      {% empty %}<div class="colonne-vide">{% translate "Glisser une affaire ici" %}</div>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <div class="colonne-pile">
+    {% for c in etapes_closes %}
+    <section class="colonne colonne--{{ c.etape.nature }} colonne--close" data-etape="{{ c.etape.pk }}" aria-label="{{ c.etape.nom }}">
+      <div class="colonne-tete">
+        <div class="nom">{{ c.etape.nom }} <span class="n">{{ c.affaires|length }}</span></div>
+        <div class="somme">{{ c.valeur|euros }} · {% translate "ce mois-ci" %}</div>
+      </div>
+      <div class="colonne-corps">
+        {% for o in c.affaires %}{% include "commercial/pipeline/_carte.html" %}
+        {% empty %}<div class="colonne-vide">{% translate "Rien ce mois-ci" %}</div>{% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
