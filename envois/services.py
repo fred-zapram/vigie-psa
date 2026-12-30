@@ -12,6 +12,7 @@
 """
 import imaplib
 import logging
+import re
 import time
 import urllib.request
 from email.utils import getaddresses, make_msgid, parseaddr
@@ -200,9 +201,48 @@ def devis_a_relancer(activite):
             .order_by("-envoyee_le", "-pk").first())
 
 
+# Un brouillon se reconnaît à sa ligne « Objet : … » ou à sa formule d'appel : une simple note interne
+# rangée dans le résultat ne doit jamais se retrouver dans un mail au client.
+_OBJET_BROUILLON = re.compile(r"^[ \t]*(?:Objet|Subject)[ \t\u00a0\u202f]*:[ \t\u00a0\u202f]*(.+)$", re.IGNORECASE | re.MULTILINE)
+_A_BROUILLON = re.compile(r"^[ \t]*(?:[ÀA]|To)[ \t\u00a0\u202f]*:[ \t\u00a0\u202f]*(\S*@\S*.*)$\n?", re.IGNORECASE | re.MULTILINE)
+_APPEL_BROUILLON = re.compile(r"^[ \t]*(?:Bonjour|Bonsoir|Madame|Monsieur|Ch[eè]re?s?|Hello|Hi|Dear)\b",
+                              re.IGNORECASE | re.MULTILINE)
+
+
+def brouillon_relance(activite):
+    """(note qui précède, destinataire, objet, texte) du mail préparé dans le résultat de la relance, sinon None.
+
+    Forme attendue : « À : … » (facultatif), « Objet : … », puis le texte, repris tel quel avec sa signature."""
+    texte = (activite.resultat or "").replace("\r\n", "\n")
+    debut = _OBJET_BROUILLON.search(texte)
+    if debut:
+        objet, corps = debut[1].strip(), texte[debut.end():].strip()
+    else:
+        debut = _APPEL_BROUILLON.search(texte)
+        if not debut:
+            return None
+        objet, corps = "", texte[debut.start():].strip()
+    if not corps:
+        return None
+    avant = texte[:debut.start()]
+    a = _A_BROUILLON.search(avant)
+    return _A_BROUILLON.sub("", avant).strip(), a[1].strip() if a else "", objet, corps
+
+
+def adresse_relance(activite):
+    """L'adresse écrite dans le brouillon, sinon celle du contact."""
+    brouillon = brouillon_relance(activite)
+    return (brouillon and brouillon[1]) or destinataire_relance(activite)[1]
+
+
 @en_langue_documents
 def message_relance(activite, user=None, adresse=""):
-    """Objet et texte proposés, à relire : le devis en attente s'il y en a un, sinon un message à compléter."""
+    """Objet et texte proposés, à relire : le brouillon préparé dans la relance, sinon le devis en attente,
+    sinon un message à compléter."""
+    brouillon = brouillon_relance(activite)
+    if brouillon:
+        _avant, _a, objet, corps = brouillon
+        return (objet or (activite.opportunite.intitule if activite.opportunite_id else activite.objet))[:200], corps
     nom, _x = destinataire_relance(activite)
     prop = devis_a_relancer(activite)
     if prop is not None:
@@ -373,6 +413,9 @@ def apres_envoi_relance(activite, trace):
     a = Activite.objects.select_for_update().get(pk=activite.pk)
     ligne = _("Mail « %(objet)s » envoyé à %(destinataires)s depuis %(adresse)s.") % {
         "objet": trace.objet, "destinataires": trace.destinataires, "adresse": parseaddr(trace.expediteur)[1]}
-    a.resultat = f"{a.resultat}\n{ligne}" if a.resultat else ligne
+    # Le brouillon a servi : le texte parti est gardé dans l'envoi, seule la note qui le précédait reste.
+    brouillon = brouillon_relance(a)
+    avant = brouillon[0] if brouillon else a.resultat
+    a.resultat = f"{avant}\n{ligne}" if avant else ligne
     a.fait = True
     a.save()

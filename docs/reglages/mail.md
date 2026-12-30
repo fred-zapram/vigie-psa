@@ -73,7 +73,9 @@ utilisable. Beaucoup de serveurs refusent un expéditeur qui n'est ni le compte 
 Une copie de chaque envoi est rangée dans le dossier « Envoyés » de la boîte (`ENVOIS_IMAP_ENVOYES`,
 `Sent` par défaut).
 
-Pour envoyer une relance : créez-la avec le type *Mail*, puis cliquez *Écrire*.
+Pour envoyer une relance : créez-la avec le type *Mail*, puis cliquez *Écrire*. Pour préparer le
+mail à l'avance, rangez-le dans le *Résultat* de la relance : une ligne `À : …` (facultative), une
+ligne `Objet : …`, puis le texte avec sa signature. *Écrire* le reprend tel quel.
 
 ## Dépannage
 
