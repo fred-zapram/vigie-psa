@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace i18n %}
+{% extends "espace/base.html" %}{% load espace i18n l10n %}
 {% block titre %}{% if prop %}{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}{% else %}{% translate "Nouveau devis" %}{% endif %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
@@ -13,16 +13,18 @@
     {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
     <div class="tableau-cadre">
     <table class="tableau tableau-lignes" data-lignes data-url-prix="{% url 'devis_article_prix' 0 %}" data-url-dispo="{% url 'devis_article_dispo' 0 %}">
-      <thead><tr><th>{% translate "Produit ou service" %}</th><th>{% translate "Libellé et précisions" %}</th><th>{% translate "Quantité" %}</th><th>{% translate "Prix unitaire HT" %}</th><th>{% translate "Remise %" %}</th><th>{% translate "Mensuel" %}</th><th class="nombre">{% translate "Total HT" %}</th><th>{% translate "Retirer" %}</th></tr></thead>
+      <thead><tr><th>{% translate "Produit ou service" %}</th><th>{% translate "Libellé et précisions" %}</th><th>{% if o.client.cesu %}{% translate "Heures" %}{% else %}{% translate "Quantité" %}{% endif %}</th><th>{% if o.client.cesu %}{% translate "Taux horaire net" %}{% else %}{% translate "Prix unitaire HT" %}{% endif %}</th><th>{% translate "Remise %" %}</th><th>{% translate "Mensuel" %}</th><th class="nombre">{% if o.client.cesu %}{% translate "Total" %}{% else %}{% translate "Total HT" %}{% endif %}</th><th>{% translate "Retirer" %}</th></tr></thead>
       <tbody>{% for f in lignes %}{% include "commercial/_ligne.html" %}{% endfor %}</tbody>
       <tfoot>
-        <tr class="total-ligne"><td colspan="6">{% translate "Total ponctuel HT" %}</td><td class="nombre" data-total-ponctuel></td><td></td></tr>
-        <tr class="total-ligne"><td colspan="6">{% translate "Total récurrent HT" %}</td><td class="nombre" data-total-mensuel></td><td></td></tr>
+        <tr class="total-ligne"><td colspan="6">{% if o.client.cesu %}{% translate "Total ponctuel" %}{% else %}{% translate "Total ponctuel HT" %}{% endif %}</td><td class="nombre" data-total-ponctuel></td><td></td></tr>
+        <tr class="total-ligne"><td colspan="6">{% if o.client.cesu %}{% translate "Total récurrent" %}{% else %}{% translate "Total récurrent HT" %}{% endif %}</td><td class="nombre" data-total-mensuel></td><td></td></tr>
       </tfoot>
     </table>
     </div>
+    {% if o.client.cesu %}<p class="petit" style="padding:10px 22px 0;margin:0">{% translate "Client employeur CESU : saisir des heures et un taux horaire sans TVA. Le devis porte la mention « À déclarer par vos soins au CESU »." %}</p>{% endif %}
     <p class="discret petit" style="padding:10px 22px 0;margin:0">{% translate "Les totaux du dernier devis non refusé deviennent le montant de l'affaire dans le pipeline." %} {% translate "Les notes en italique (calcul du prix, stocks) restent internes : le client ne les voit jamais." %}</p>
-    <div style="padding:12px 22px 4px"><button type="button" class="bouton bouton--petit" data-ajouter-ligne>{% icone 'plus' 15 %} {% translate "Ajouter une ligne" %}</button>
+    <div style="padding:12px 22px 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="bouton bouton--petit" data-ajouter-ligne>{% icone 'plus' 15 %} {% translate "Ajouter une ligne" %}</button>
+      {% for s, prix in trajets %}{% if prix %}<button type="button" class="bouton bouton--petit" data-ajouter-trajet data-prix="{{ prix|unlocalize }}" data-libelle="{% translate 'Déplacement aller-retour' %}{% if s.commune %}, {{ s.commune }}{% endif %}">{% icone 'plus' 15 %} {% blocktranslate with site=s.commune|default:s.nom montant=prix|euros:2 %}Déplacement {{ site }}, {{ montant }}{% endblocktranslate %}</button>{% elif prix is None %}<span class="discret petit">{% blocktranslate with site=s.commune|default:s.nom %}Déplacement {{ site }} : distance à renseigner sur le site, ou sur devis.{% endblocktranslate %}</span>{% else %}<span class="discret petit">{% blocktranslate with site=s.commune|default:s.nom %}Déplacement {{ site }} : gratuit d'après la grille.{% endblocktranslate %}</span>{% endif %}{% endfor %}
       {% if catalogue_vide %}<span class="discret petit" style="margin-left:10px">{% translate "Le catalogue est vide :" %} {% if user.is_superuser %}<a href="/admin/commercial/prestation/">{% translate "ajouter des prestations" %}</a>{% else %}{% translate "saisir les lignes à la main" %}{% endif %}.</span>{% endif %}</div>
   </div>
   <div class="form-pied">

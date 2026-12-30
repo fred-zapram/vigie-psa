@@ -1,0 +1,38 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Modifier la grille" %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'deplacements' %}">{% translate "Déplacements" %}</a> <span>›</span></div>
+  <h1>{% translate "Modifier la grille" %}</h1>
+  <div class="sous">{% blocktranslate %}Chaque ligne est une zone autour de {{ depart }}. La distance se saisit en aller simple ; l'aller-retour affiché aux entreprises en découle.{% endblocktranslate %}</div>
+</div></div>
+<form method="post" class="panneau" style="max-width:880px" novalidate>{% csrf_token %}
+  {{ zones.management_form }}
+  {% if zones.non_form_errors %}<div class="form-erreurs" role="alert">{{ zones.non_form_errors|join:" " }}</div>{% endif %}
+  <div class="tableau-cadre">
+    <table class="tableau tableau-lignes" data-grille-zones>
+      <thead><tr><th>{% translate "Distance aller, moins de (km)" %}</th><th>{% translate "Aller-retour" %}</th><th>{% translate "Particuliers, prix TTC" %}</th><th>{% translate "Particuliers, minimum sur place (h)" %}</th><th>{% translate "Entreprises, prix HT" %}</th></tr></thead>
+      <tbody>
+      {% for f in zones %}<tr>
+        <td class="ligne-nombre" data-titre="{% translate 'Distance aller, moins de (km)' %}">{{ f.aller }}{% for e in f.aller.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td class="ligne-total" data-titre="{% translate 'Aller-retour' %}"><span class="discret" data-aller-retour>—</span></td>
+        <td class="ligne-nombre" data-titre="{% translate 'Particuliers, prix TTC' %}">{{ f.prix_particulier }}{% for e in f.prix_particulier.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td class="ligne-nombre" data-titre="{% translate 'Particuliers, minimum sur place (h)' %}">{{ f.minimum }}{% for e in f.minimum.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td class="ligne-nombre" data-titre="{% translate 'Entreprises, prix HT' %}">{{ f.prix }}{% for e in f.prix.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+      </tr>{% endfor %}
+      {% with f=au_dela %}<tr>
+        <td class="ligne-total" colspan="2">{% translate "Au-delà" %}</td>
+        <td class="ligne-nombre" data-titre="{% translate 'Particuliers, prix TTC' %}">{{ f.prix_particulier }}{% for e in f.prix_particulier.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td class="ligne-nombre" data-titre="{% translate 'Particuliers, minimum sur place (h)' %}">{{ f.minimum }}{% for e in f.minimum.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td class="ligne-nombre" data-titre="{% translate 'Entreprises, prix HT' %}">{{ f.prix }}{% for e in f.prix.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+      </tr>{% endwith %}
+      </tbody>
+    </table>
+  </div>
+  <div class="form-section" style="padding-bottom:16px"><p class="discret petit" style="margin:0">{% blocktranslate %}Prix vide : sur devis. Prix à 0 : gratuit. Pour retirer une zone, vider toute sa ligne. Le minimum ne s'applique pas à un client employeur CESU. La majoration en montagne (+{{ majoration_montagne }} %) et le péage s'ajoutent ensuite.{% endblocktranslate %}</p></div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'deplacements' %}">{% translate "Annuler" %}</a>
+  </div>
+</form>
+{% endblock %}

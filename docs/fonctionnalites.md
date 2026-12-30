@@ -73,6 +73,50 @@ la référence externe chez Pennylane, ce qui évite les doublons si un envoi es
 - Avant la première facture réelle : régler dans Pennylane la numérotation des factures, les mentions
   (pénalités de retard, indemnité forfaitaire de 40 € entre pros, escompte) et le modèle de PDF.
 
+### Client employeur CESU : hors facturation
+
+Case **Employeur CESU (hors facturation)** de la fiche d'un particulier (*Modifier*, sous le type de client). Le
+client est l'employeur et déclare les heures lui-même sur le portail CESU : le PSA ne prépare plus aucune facture
+pour lui et n'envoie ni devis ni client à Pennylane.
+
+- **Ce qui continue** : devis, signature, bons de commande, projets, tickets, portail, e-mails. Le temps des tickets
+  sur place se note avec la mention « CESU, hors facturation » ; un forfait d'heures déjà vendu reste décompté.
+- **Quand on coche** : mensualités et échéances de contrat s'arrêtent. Les factures déjà préparées ne peuvent plus
+  partir : elles sont signalées, à abandonner. Une facture déjà émise reste valable et se corrige par un avoir.
+- **Quand on décoche** : le temps saisi pendant la période CESU ne se facture jamais. Mensualités et contrats
+  restent arrêtés ; vérifier leur date de début avant de les relancer, sinon les mois passés seraient dus.
+- Repérer ces clients : pastille « CESU » sur la fiche, filtre *Employeurs CESU* de la liste des clients.
+
+**Devis CESU** : heures et taux horaire net, sans TVA, avec la mention « À déclarer par vos soins au CESU ». Il reste
+émis par la société, sans ses mentions de bas de page ; `DEVIS_CESU_SALARIE` y ajoute le nom de la personne à déclarer.
+Sous le salaire net figurent une estimation des cotisations (salariales et patronales) et le coût total, à titre
+indicatif : hors Alsace-Moselle, exonérations liées à l'âge ou au handicap non comptées, taux réglables
+(`DEVIS_CESU_TAUX_…`) à revoir chaque année. Un brouillon suit la case du client ;
+un devis envoyé garde sa présentation, même si la case change ensuite. Un devis CESU accepté ne se facture jamais :
+créer une nouvelle version pour repasser en HT et TVA. Si une ligne du catalogue n'est pas vendue à l'heure, les
+colonnes redeviennent « Qté » et « Prix unitaire », sans estimation.
+
+**Déplacement sur un devis CESU** : le bouton *Déplacement* du devis ajoute une ligne au prix de la grille (Réglages des
+déplacements), d'après la distance du site du client. Le trajet est compté à part des heures et sans cotisations ; il se
+déclare en indemnités kilométriques. Au-delà du barème fiscal, l'excédent est soumis à cotisations : à vérifier.
+
+**Articles pour les particuliers** : `python manage.py articles_particuliers --tarif 80` crée l'heure à domicile
+(`SUPPORT-CESU`, taux net, sans TVA) et les forfaits à distance de 2 h et 5 h (`--heures` pour d'autres durées), au tarif
+horaire donné, HT. `--remise 5:10` retire 10 % au forfait de 5 h. Relancée, la commande ne modifie rien. Un article qui porte des *heures d'assistance à distance* se
+vend d'un clic depuis les contrats d'un client CESU ; pour les autres clients, le devis accepté propose le contrat
+pré-rempli. Il est refusé sur un devis CESU, car il a sa propre facture.
+
+**Forfait d'assistance à distance** : téléphone et prise en main à distance ne relèvent pas du CESU ; la société les vend
+et les facture avec TVA. *Contrats › Nouveau contrat*, type *Forfait d'heures prépayé*, cocher *Assistance à distance
+seulement*, puis renseigner heures et montant HT. Chaque saisie à distance se décompte par tranche de 30 min entamée ; le
+temps sur place n'y touche pas et reste au CESU. *Préparer la facture* (fiche du client ou du contrat) crée la facture,
+seule exception au blocage, à émettre à la main. Forfait épuisé ou absent : le temps à distance est noté, pas facturé.
+Pour un client ordinaire, ce forfait se facture par son devis.
+
+Le PSA ne déclare rien au CESU et ne calcule aucun avantage fiscal. L'assistance à distance (téléphone, prise
+en main) et le dépannage de matériel n'entrent pas dans l'[assistance informatique à
+domicile](https://www.servicesalapersonne.gouv.fr/tout-savoir-sur-les-services-la-personne/les-26-activites-de-services-la-personne).
+
 ## Droits d'accès par module
 
 Chaque groupe de la barre latérale est un module (`droits/modules.py`) : Relation client, Commercial,
@@ -192,11 +236,12 @@ choisie selon le nom d'hôte). Un seul fichier clients : chaque ticket pointe ve
 et le contact du CRM, les forfaits sont les contrats « Forfait d'heures prépayé ».
 
 - **Tickets TKT2612001** (TKT + année et mois de création + numéro global ; anciennes références TKT-0001 et ASK-0001 toujours reconnues) : mail (relève IMAP, `support_relever_mails`), portail, téléphone, sur place. Types, catégories sur deux niveaux, priorités, statuts dont « en attente du client » et « en attente d'un tiers », étiquettes, tickets liés, fusion des doublons.
+- **Assignation** : un ticket sans assigné s'assigne directement, depuis la liste ou le panneau *Équipe* de sa fiche (*Assigner*, *Me l'assigner*). Ensuite, l'assigné se change par *Modifier* : le changement est noté dans le fil et l'ancien assigné reste intervenant.
 - **Mails** : accusé de réception, réponses envoyées au client avec ses pièces jointes, `[TKT2612001]` dans l'objet pour rattacher les réponses (ou `In-Reply-To`), historique cité retiré, réponses automatiques ignorées. Un message sur un ticket fermé ouvre un nouveau ticket lié.
 - **SLA** (*Politiques SLA* dans l'admin) : première réponse et résolution par priorité, et par type de client si besoin ; heures ouvrées lun.–ven. 9 h–18 h hors jours fériés (`SUPPORT_HORAIRES`) ; le délai s'arrête pendant l'attente du client ou d'un tiers. Alerte par mail 2 h avant l'échéance.
 - **Conversation** : réponses au client, notes internes, réponses types (variables `{prenom}`, `{client}`, `{ticket}`, `{sujet}`, `{portail}`), pièces jointes dans `<dossier client>/Espace client/Support/TKT2612001/` sur Nextcloud.
 - **Export du ticket** (bouton *Exporter* de la fiche) : PDF mis en page sur le serveur, aux couleurs de l'installation, ou fichier Markdown pensé pour être donné à une IA. Deux versions au choix : *récapitulatif client* (seulement les échanges que le client a vus) ou *version complète* (notes internes, note privée, temps passé et suivi interne, marquée « usage interne »).
-- **Temps passé** : au quart d'heure entamé à distance, une heure minimum sur place ; décompté du forfait prépayé en cours (valable un an, le plus ancien d'abord) ; frais de déplacement repris de la grille selon le site du ticket.
+- **Temps passé** : au quart d'heure entamé à distance, une heure minimum sur place (plus si la grille des déplacements le prévoit) ; décompté du forfait prépayé en cours (valable un an, le plus ancien d'abord) ; frais de déplacement repris de la grille selon le site du ticket. Un contrat de maintenance peut limiter le temps à distance inclus à tant de minutes par utilisateur et par mois (mis en commun, sans report) : le dépassement et le temps sur place se facturent en fin de mois, avec le décompte.
 - **Automatisations** : règles à la création (si canal, type de client, mots, client → priorité, catégorie, type, étiquette, assignation), relance du client après 3 jours d'attente, résolution sans réponse 7 jours après, fermeture 5 jours après résolution (`support_automatismes`).
 - **Tickets récurrents** (*Support › Récurrents*) : ce qui revient à date fixe (mot de passe à renouveler, sauvegarde à vérifier). Le ticket s'ouvre tout seul tous les N jours, semaines, mois ou ans et prévient la personne assignée. Si le précédent est encore ouvert, il reçoit une ligne au lieu d'être doublé. Une pause ou un arrêt du serveur ne fait pas rattraper les dates manquées une par une. Ouverture par `support_automatismes`.
 - **Base de connaissances** : articles visibles de tous les clients, de certains clients seulement (leur portail seul les affiche) ou internes, suggérés pendant la saisie d'une demande sur le portail, votes « utile ». Contenu en texte simple ou en **HTML déjà mis en forme** : collé depuis un navigateur, Word, Freshservice ou une IA, ou importé depuis un fichier `.html` ; les feuilles de style de la page sont recopiées sur chaque élément, puis le HTML est nettoyé sur le serveur (ni script, ni formulaire, ni cadre, styles de mise en forme seulement), avec un aperçu avant d'enregistrer. **Export** d'un article en PDF (mis en page sur le serveur) ou en Markdown, et de toute la base en un PDF avec sommaire ou en archive `.zip` de fichiers `.md` rangés par rubrique. Les clients peuvent télécharger un guide en PDF depuis le portail.
@@ -238,6 +283,7 @@ un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
 ## Règles métier déjà codées
 
 - **Client** : case Professionnel / Particulier, statut suspect → prospect → client → ancien, source, apporteur, responsable du compte.
-- **Code client** `CUAAMM-XXXX` (compteur global, jamais réutilisé) et dossier Nextcloud `<NEXTCLOUD_RACINE_CLIENTS>/<code>/` remplis automatiquement.
-- **Déplacement** (grille modifiable dans *Grille des déplacements*) : distance aller-retour depuis `DEPLACEMENT_DEPART` ; tranches et prix réglables (grille d'exemple : moins de 5 km gratuit, 5–20 km 15 €, 20–35 km 30 €, 35–50 km 50 €, au-delà sur devis) ; majoration montagne `DEPLACEMENT_MAJORATION_MONTAGNE`, puis + péage aller-retour. HT pour un professionnel, TTC pour un particulier.
-- La distance, le péage et la case montagne se saisissent sur le site du client.
+- **Code client** `CUAAMM-XXXX` (compteur global, jamais réutilisé) et dossier Nextcloud `<NEXTCLOUD_RACINE_CLIENTS>/<code>/` remplis automatiquement. La liste des clients se trie par nom ou par code client ; le choix est retenu pour chaque utilisateur.
+- **Déplacement** (*Déplacements › Modifier la grille*, administrateurs) : une ligne par zone autour de `DEPLACEMENT_DEPART`, avec deux prix. Un particulier lit la distance aller et paie un prix TTC ; une entreprise lit la distance aller-retour et paie un prix HT. Prix vide : sur devis ; 0 : gratuit. S'ajoutent la majoration montagne `DEPLACEMENT_MAJORATION_MONTAGNE`, puis le péage aller-retour.
+- **Minimum sur place** : une zone peut fixer une durée minimale pour les particuliers (2 h au-delà de 30 km par exemple). Le temps sur place des tickets la reprend selon le site, sauf pour un client employeur CESU ou un contrat qui a ses propres règles d'arrondi.
+- La distance (toujours aller-retour), le péage et la case montagne se saisissent sur le site du client.

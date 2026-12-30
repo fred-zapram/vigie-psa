@@ -8,11 +8,12 @@
     <div class="sous"><span>{{ c.get_type_display }} · du {{ c.debut|date:"d/m/Y" }}{% if c.fin %} au {{ c.fin|date:"d/m/Y" }}{% else %}, sans date de fin{% endif %}</span> <a href="{% url 'contrat_modifier' c.pk %}?suivant={% url 'facturation_contrat' c.pk %}">Modifier le contrat</a></div>
   </div>
 </div>
+{% if c.client.cesu %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>{% blocktranslate with client=c.client %}{{ client }} est employeur CESU : le contrat garde ses lignes, mais aucune échéance ne se facture.{% endblocktranslate %}</span><a class="bouton bouton--petit" href="{% url 'client' c.client.pk %}">{% translate "Fiche client" %}</a></div>{% endif %}
 <div class="indicateurs indicateurs--5">
   <div class="indicateur"><div class="libelle">Par mois</div><div class="valeur">{{ conditions.total_mensuel|euros }}</div><div class="detail">HT, {{ statuts.en_service }} service{{ statuts.en_service|pluralize }} en service{% if prochaine %}, prochaine facture le {{ prochaine|date:"d/m/Y" }}{% endif %}</div></div>
   <div class="indicateur"><div class="libelle">Par échéance</div><div class="valeur">{{ conditions.total_periode|euros }}</div><div class="detail">{{ conditions.get_periodicite_display|lower }}, {{ conditions.get_terme_display|lower }}{% with p=conditions.periode_en_cours %}{% if p %}<br>période en cours du {{ p.0|date:"d/m/Y" }} au {{ p.1|date:"d/m/Y" }}{% endif %}{% endwith %}</div></div>
-  <div class="indicateur"><div class="libelle">Engagement</div><div class="valeur">{% if conditions.engagement_mois %}{{ conditions.engagement_mois }} mois{% else %}Sans{% endif %}</div><div class="detail">échéance le {{ echeance|date:"d/m/Y" }}{% if conditions.reconduction_tacite %}, reconduction tacite{% endif %}</div></div>
-  <div class="indicateur"><div class="libelle">Résiliation</div><div class="valeur">{{ limite|date:"d/m/Y" }}</div><div class="detail">au plus tard ({{ conditions.preavis_mois }} mois de préavis)</div></div>
+  <div class="indicateur"><div class="libelle">Engagement</div><div class="valeur">{% if sans_engagement %}{% translate "Terminé" %}{% elif conditions.engagement_mois %}{{ conditions.engagement_mois }} mois{% else %}Sans{% endif %}</div><div class="detail">échéance le {{ echeance|date:"d/m/Y" }}{% if conditions.reconduction_mensuelle %}, {% if sans_engagement %}{% translate "reconduit mois par mois" %}{% else %}{% translate "puis mois par mois" %}{% endif %}{% elif conditions.reconduction_tacite %}, reconduction tacite{% endif %}</div></div>
+  <div class="indicateur"><div class="libelle">Résiliation</div><div class="valeur">{{ resiliation.0|date:"d/m/Y" }}</div><div class="detail">au plus tard ({{ conditions.preavis_mois }} mois de préavis){% if conditions.reconduction_mensuelle %}<br>{% blocktranslate with fin=resiliation.1|date:"SHORT_DATE_FORMAT" %}pour une fin le {{ fin }}{% endblocktranslate %}{% endif %}</div></div>
   <div class="indicateur{% if ecarts %} indicateur--alerte{% endif %}"><div class="libelle">Échéances dues</div><div class="valeur">{{ dues|length }}</div><div class="detail">{% if ecarts %}écart avec le parc{% elif not conditions.facturer %}facturation arrêtée{% else %}pas encore préparées{% endif %}</div></div>
 </div>
 
@@ -75,10 +76,10 @@
             <select id="bon" class="champ" name="bon">{% for b in bons %}<option value="{{ b.pk }}">{{ b.numero }}{% if b.objet %} · {{ b.objet }}{% endif %}</option>{% endfor %}</select></div>
           <button class="bouton">Reprendre</button>
         </form>{% endif %}
-        <form method="post" action="{% url 'facturation_contrat_action' c.pk %}" style="margin:0">{% csrf_token %}
+        {% if not conditions.reconduction_mensuelle %}<form method="post" action="{% url 'facturation_contrat_action' c.pk %}" style="margin:0">{% csrf_token %}
           <button class="bouton" style="width:100%" name="action" value="renouveler" data-confirmer="Repousser la prochaine échéance du {{ echeance|date:'d/m/Y' }} de {{ conditions.duree_cycle }} mois ?">Renouveler le contrat</button>
           <div class="aide" style="margin-top:6px">Prochaine échéance le {{ echeance|date:"d/m/Y" }} : la repousse de {{ conditions.duree_cycle }} mois{% if c.fin %}, fin du contrat comprise{% endif %}. La date se modifie aussi à la main dans « Engagement ».</div>
-        </form>
+        </form>{% endif %}
       </div>
     </section>
     {% if comparaison %}

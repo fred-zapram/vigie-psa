@@ -38,6 +38,7 @@ urlpatterns = [
     path("contrats/<int:pk>/", v.contrat_formulaire, name="contrat_modifier"),
     path("contrats/<int:pk>/etat/", facturation.contrat_etat, name="contrat_etat"),
     path("deplacements/", v.deplacements, name="deplacements"),
+    path("deplacements/grille/", v.deplacements_grille, name="deplacements_grille"),
     # Commercial
     path("pipeline/", c.pipeline, name="pipeline"),
     path("affaires/nouvelle/", c.affaire_formulaire, name="affaire_nouvelle"),

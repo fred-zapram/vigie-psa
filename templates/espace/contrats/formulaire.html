@@ -1,2 +1,2 @@
-{% extends "espace/formulaire.html" %}
-{% block apres %}{% if contrat %}<div class="formulaire">{% include "espace/contrats/_etat.html" with c=contrat retour=request.path %}</div>{% endif %}{% endblock %}
+{% extends "espace/formulaire.html" %}{% load espace i18n %}
+{% block apres %}{% if contrat %}<div class="formulaire">{% if contrat.forfait_a_facturer %}<div class="bandeau" style="margin:18px 0">{% icone 'facture' 18 %}<span>{% translate "Forfait à distance pas encore facturé. Il se facture avec TVA, à part du CESU." %}</span><form method="post" action="{% url 'facturation_forfait' contrat.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit">{% translate "Préparer la facture" %}</button></form></div>{% endif %}{% include "espace/contrats/_etat.html" with c=contrat retour=request.path %}</div>{% endif %}{% endblock %}

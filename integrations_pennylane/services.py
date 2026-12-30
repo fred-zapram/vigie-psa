@@ -138,6 +138,13 @@ def type_pennylane(client):
     return "individual" if client.est_particulier else "company"
 
 
+def refuser_cesu(client):
+    """Client employeur CESU : rien ne part chez Pennylane, sauf l'avoir d'une facture déjà émise et le forfait
+    d'assistance à distance."""
+    if client.cesu:
+        raise ErreurConnecteur(_("%(client)s est employeur CESU : rien ne part dans Pennylane.") % {"client": client})
+
+
 def pousser_client(api, client, creer=True):
     """PSA → Pennylane : crée le client ou met à jour ses coordonnées. Renvoie (lien, créé chez Pennylane).
 
@@ -314,6 +321,9 @@ def envoyer_proposition(api, proposition, taux_tva="FR_200", creer_client=True):
     if deja:
         raise ErreurConnecteur((_("Cette proposition est déjà dans Pennylane (devis %(valeur)s).") % {"valeur": deja.numero or deja.pennylane_id}))
     client = proposition.opportunite.client
+    refuser_cesu(client)
+    if proposition.cesu:
+        raise ErreurConnecteur(_("Devis établi pour le CESU : rien ne part dans Pennylane."))
     lien, _x = pousser_client(api, client, creer=creer_client)
     reponse = api.creer_devis(corps_devis(proposition, lien, taux_tva))
     document, _x = enregistrer_document(Document.Genre.DEVIS, reponse, {lien.id_externe: client.pk}, proposition)
@@ -383,6 +393,8 @@ def emettre_facture(api, facture, finaliser=False, creer_client=True):
     from facturation.models import Facture
     if not facture.envoyable:
         raise ErreurConnecteur(_("Cette facture est déjà dans Pennylane."))
+    if not facture.est_avoir and facture.genre != Facture.Genre.FORFAIT:
+        refuser_cesu(facture.client)
     if facture.genre == Facture.Genre.SOLDE:
         attente = facture.echeancier.acomptes.exclude(statut=Facture.Statut.EMISE)
         if attente.exists():
@@ -407,8 +419,11 @@ def emettre_facture(api, facture, finaliser=False, creer_client=True):
 
 def finaliser_facture(api, facture):
     """Brouillon Pennylane → facture finalisée et numérotée."""
+    from facturation.models import Facture
     if not facture.finalisable:
         raise ErreurConnecteur(_("Seul un brouillon déjà dans Pennylane se finalise."))
+    if not facture.est_avoir and facture.genre != Facture.Genre.FORFAIT:
+        refuser_cesu(facture.client)
     reponse = api.finaliser_facture(facture.pennylane_id)
     lien = lien_de(facture.client)
     document, _x = enregistrer_document(Document.Genre.FACTURE, reponse,
@@ -434,7 +449,7 @@ def emettre_mensualites(api, journal, creer_client=True):
         for a in alertes:
             journal.erreur(a)
         genres.append(Facture.Genre.CONTRAT)
-    a_envoyer = Facture.objects.filter(genre__in=genres, statut=Facture.Statut.A_EMETTRE,
+    a_envoyer = Facture.objects.filter(genre__in=genres, statut=Facture.Statut.A_EMETTRE, client__cesu=False,
                                        date__lte=timezone.localdate()).select_related("echeancier", "client")
     for f in a_envoyer:
         try:

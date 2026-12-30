@@ -193,6 +193,11 @@ Voir [connexion-locale.md](connexion-locale.md).
 | `ENVOIS_IMAP_ENVOYES` | `Sent` | Dossier des messages envoyés. |
 | `DEVIS_EMETTEUR_NOM` | `PSA_SOCIETE_NOM` | Nom de l'émetteur sur les devis. |
 | `DEVIS_EMETTEUR_LIGNES` | vide | Adresse et coordonnées de l'émetteur, lignes séparées par `\|`. |
+| `DEVIS_CESU_SALARIE` | vide | Devis d'un client employeur CESU : nom de la personne à déclarer comme salariée, écrit sous le total. |
+| `DEVIS_CESU_TAUX_SALARIAL` | `21.88` | Estimation des cotisations CESU : part salariale, % du brut. |
+| `DEVIS_CESU_TAUX_PATRONAL` | `44.70` | Part patronale, % du brut, hors santé au travail. |
+| `DEVIS_CESU_DEDUCTION_HEURE` | `2` | Déduction forfaitaire par heure (€). |
+| `DEVIS_CESU_TAUX_ANNEE` | `2026` | Année de ces taux, écrite sur le devis. Les quatre valeurs sont à revoir chaque année. |
 | `DEVIS_TVA_TAUX` | `20` | Taux de TVA proposé par défaut (%). |
 | `RELANCE_PROPOSITION_JOURS` | `10` | Délai avant de proposer une relance d'un devis envoyé. |
 | `DEPLACEMENT_DEPART` | vide | Point de départ affiché pour le calcul des déplacements. |
@@ -200,6 +205,9 @@ Voir [connexion-locale.md](connexion-locale.md).
 | `FACTURATION_DELAI_PAIEMENT` | `30` | Délai de paiement des factures (jours). |
 | `FACTURATION_ARTICLE_HEURE_DISTANCE` | `SUPPORT-DISTANCE` | Code catalogue de l'heure de support à distance facturée depuis les tickets. |
 | `FACTURATION_ARTICLE_HEURE_SUR_PLACE` | `SUPPORT-SUR-PLACE` | Code catalogue de l'heure sur place. |
+| `FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER` | vide | Option : code de l'article dont le prix vaut une heure sur place d'un particulier sans taux au contrat. Le montant facturé tombe juste en TTC (83,33 € HT = 100 € TTC). Vide : même article que les entreprises. |
+| `FACTURATION_MINIMUM_DISTANCE_MIN` | `0` | Option : minutes facturées au moins par ticket pour l'assistance à distance d'une entreprise sans contrat (60 : première heure due, puis quart d'heure entamé). Le minimum compte une seule fois par ticket, même sur deux mois. 0 : pas de minimum. |
+| `FACTURATION_ARTICLE_TRANCHE_PARTICULIER` | vide | Option : code de l'article dont le prix vaut 30 min à distance d'un particulier sans contrat, compté alors par tranche de 30 min entamée. Vide : tarif horaire et quart d'heure. |
 | `DOCUSEAL_URL` | vide | Serveur Docuseal (signature électronique). Vide : désactivé. |
 | `CALDIY_URL` | vide | Serveur cal.diy (prise de rendez-vous). Vide : désactivé. |
 | `CALDIY_TYPE_RDV` | vide | Type de rendez-vous des interventions (`utilisateur/type`). |

@@ -18,6 +18,8 @@ from config.theme import chemin_local, theme_actif
 from django.utils.translation import gettext as _
 from langues.services import en_langue_documents
 
+from .cesu import estimation
+
 logger = logging.getLogger(__name__)
 
 STATIQUE = Path(settings.BASE_DIR) / "static" / "zapram"
@@ -33,8 +35,8 @@ def _deux(x):
 
 
 def totaux(prop):
-    """Totaux HT, TVA et TTC du devis (taux unique, réglage DEVIS_TVA_TAUX)."""
-    taux = Decimal(str(settings.DEVIS_TVA_TAUX))
+    """Totaux HT, TVA et TTC du devis (taux unique, réglage DEVIS_TVA_TAUX). Devis CESU : pas de TVA, un salaire."""
+    taux = Decimal(0) if prop.cesu else Decimal(str(settings.DEVIS_TVA_TAUX))
     ponctuel, mensuel = prop.total_ponctuel, prop.total_mensuel
     return {
         "taux": taux,
@@ -50,11 +52,15 @@ def contexte_devis(prop, pour_signature=False):
     client = o.client
     site = client.sites.first() if hasattr(client, "sites") else None
     lignes = list(prop.lignes.all())
+    # Mentions d'une société (SIREN, TVA…) : sans objet entre un particulier et son salarié.
+    mentions = [] if prop.cesu else settings.DEVIS_MENTIONS
     return {
         "prop": prop, "o": o, "client": client, "site": site, "contact": o.contact,
         "lignes": lignes, "remises": any(l.remise for l in lignes),
-        "t": totaux(prop), "emetteur": settings.DEVIS_EMETTEUR,
-        "mentions": settings.DEVIS_MENTIONS, "date": prop.envoyee_le or timezone.localdate(),
+        "t": totaux(prop), "emetteur": settings.DEVIS_EMETTEUR, "a_l_heure": prop.a_l_heure,
+        "salarie": settings.DEVIS_CESU_SALARIE if prop.cesu else "",
+        "cesu": estimation(prop) if prop.cesu else None,
+        "mentions": mentions, "date": prop.envoyee_le or timezone.localdate(),
         "pour_signature": pour_signature,
         "statique": STATIQUE.as_uri(),
         "couleurs": theme_actif()["couleurs"],

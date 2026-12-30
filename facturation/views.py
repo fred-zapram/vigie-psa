@@ -21,7 +21,7 @@ from integrations.base import ErreurConnecteur
 from integrations.registre import actif
 
 from . import contrats as recurrents
-from . import services, tickets as cumul
+from . import inclus, services, tickets as cumul
 from .forms import (ConditionsContratForm, EcheancierForm, FactureForm, LignesContratFormSet,
                     LignesFactureFormSet)
 from .models import Echeancier, Facture, option_active
@@ -50,7 +50,7 @@ def liste(request):
     vue = request.GET.get("vue", "a_emettre")
     if vue not in dict(ONGLETS):
         vue = "a_emettre"
-    base = Facture.objects.select_related("client", "echeancier__proposition").prefetch_related("lignes")
+    base = Facture.objects.select_related("client", "contrat", "echeancier__proposition").prefetch_related("lignes")
     filtres = {
         "a_emettre": base.filter(statut__in=(Facture.Statut.A_EMETTRE, Facture.Statut.ERREUR)),
         "brouillons": base.filter(statut=Facture.Statut.BROUILLON),
@@ -63,9 +63,10 @@ def liste(request):
     if q:
         factures = factures.filter(Q(numero__icontains=q) | Q(reference__icontains=q) | Q(objet__icontains=q)
                                    | Q(client__nom__icontains=q) | Q(client__code_client__icontains=q))
-    echeanciers = list(Echeancier.objects.select_related("proposition", "client")
+    # Un client employeur CESU n'a rien à facturer : ses devis acceptés ne sont pas « à facturer ».
+    echeanciers = list(Echeancier.objects.filter(client__cesu=False).select_related("proposition", "client")
                        .prefetch_related("proposition__lignes", "factures__lignes"))
-    a_emettre = list(filtres["a_emettre"])
+    a_emettre = [f for f in filtres["a_emettre"] if not f.bloquee_cesu]  # elles sont à abandonner
     dues = sum(len(e.periodes_a_facturer()) for e in echeanciers if e.actif)
     abonnements = [e for e in echeanciers if e.actif and e.mensuel_debut and e.total_mensuel]
     return render(request, "facturation/liste.html", {
@@ -79,7 +80,8 @@ def liste(request):
         "nb_abonnements": len(abonnements),
         "mensualites_dues": dues,
         "echeanciers": [e for e in echeanciers if e.reste_ponctuel or (e.actif and e.lignes_mensuelles)],
-        "devis_a_facturer": Proposition.objects.filter(statut=Proposition.Statut.ACCEPTEE, echeancier__isnull=True)
+        "devis_a_facturer": Proposition.objects.filter(
+            statut=Proposition.Statut.ACCEPTEE, echeancier__isnull=True, opportunite__client__cesu=False)
         .select_related("opportunite__client"),
         "pennylane": pennylane(),
         "tickets": _apercu_tickets(),
@@ -104,14 +106,17 @@ def tickets(request):
     suivant = fin + timedelta(days=1)
     deja = (Facture.objects.filter(genre=Facture.Genre.TICKETS, periode_debut=debut)
             .exclude(statut=Facture.Statut.ANNULEE).select_related("client").prefetch_related("lignes"))
+    articles = [settings.FACTURATION_ARTICLE_HEURE_DISTANCE, settings.FACTURATION_ARTICLE_HEURE_SUR_PLACE]
+    if settings.FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER:
+        articles.append(settings.FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER)
     return render(request, "facturation/tickets.html", {
         "debut": debut, "fin": fin, "mois": cumul.nom_du_mois(debut), "resume": resume,
         "precedent": precedent, "suivant": suivant if suivant <= timezone.localdate() else None,
         "en_cours": fin >= timezone.localdate(),
         "total": sum((r["total_ht"] for r in resume), Decimal("0")),
         "nb_problemes": sum(1 for r in resume if r["problemes"]),
-        "deja": deja, "pennylane": pennylane(),
-        "articles": [settings.FACTURATION_ARTICLE_HEURE_DISTANCE, settings.FACTURATION_ARTICLE_HEURE_SUR_PLACE],
+        "deja": deja, "pennylane": pennylane(), "decomptes": inclus.decomptes(debut, fin),
+        "articles": [", ".join(articles[:-1]), articles[-1]],
     })
 
 
@@ -164,8 +169,8 @@ def echeancier(request, pk):
     return render(request, "facturation/echeancier.html", {
         "e": e, "prop": e.proposition, "o": e.proposition.opportunite, "form": form, "factures": factures,
         "periodes": e.periodes_a_facturer(), "pennylane": pennylane(),
-        "acompte_possible": e.total_ponctuel_devis > 0 and not e.facture_finale and e.pourcentage_acomptes < 100,
-        "solde_possible": bool(e.lignes_ponctuelles) and not e.facture_finale,
+        "acompte_possible": not e.client.cesu and e.total_ponctuel_devis > 0 and not e.facture_finale and e.pourcentage_acomptes < 100,
+        "solde_possible": not e.client.cesu and bool(e.lignes_ponctuelles) and not e.facture_finale,
         "acomptes_non_emis": e.acomptes.exclude(statut=Facture.Statut.EMISE).exists(),
         "pourcentage_propose": min(e.acompte_pourcentage or Decimal("30"), 100 - e.pourcentage_acomptes),
     })
@@ -298,6 +303,21 @@ def facture_action(request, pk):
     return redirect("facture", pk=f.pk)
 
 
+@ecran
+@require_POST
+def forfait_preparer(request, pk):
+    """Facture d'un forfait d'assistance à distance (client employeur CESU)."""
+    from clients.models import Contrat
+    contrat = get_object_or_404(Contrat.objects.select_related("client"), pk=pk)
+    try:
+        facture = services.preparer_forfait(contrat, request.user)
+    except ValidationError as e:
+        messages.error(request, _erreur(e))
+        return redirect("contrat_modifier", pk=contrat.pk)
+    messages.success(request, _("Facture du forfait préparée : la relire, puis l'émettre dans Pennylane."))
+    return redirect("facture", pk=facture.pk)
+
+
 # --- Contrats récurrents (option « contrats_recurrents ») --------------------------------------
 
 def _option_contrats():
@@ -348,7 +368,8 @@ def contrat(request, pk):
         "c": c, "conditions": conditions, "form": form, "lignes": lignes, "controle": controle,
         "comparaison": recurrents.comparaison(conditions) if controle else [],
         "ecarts": recurrents.ecarts(conditions), "dues": conditions.periodes_a_facturer(),
-        "echeance": conditions.echeance_engagement(), "limite": conditions.date_limite_resiliation(),
+        "echeance": conditions.echeance_engagement(), "resiliation": conditions.resiliation(),
+        "sans_engagement": conditions.engagement_termine(),
         "factures": c.factures_psa.select_related("client").prefetch_related("lignes"), "bons": bons,
         "lignes_contrat": list(conditions.lignes.select_related("article")
                                .prefetch_related("suspensions", "revisions__par")),

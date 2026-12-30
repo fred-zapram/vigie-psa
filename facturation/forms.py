@@ -20,6 +20,11 @@ class EcheancierForm(Disposition, forms.ModelForm):
         (gettext_lazy("Mensualités"), [("mensuel_debut", "mensuel_fin"), ("terme",), ("finaliser_mensualites",), ("actif",)]),
     ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.client.cesu:
+            self.fields["actif"].disabled = True
+
     def clean(self):
         donnees = super().clean()
         pct = donnees.get("acompte_pourcentage")
@@ -64,13 +69,14 @@ class ConditionsContratForm(Disposition, forms.ModelForm):
     class Meta:
         model = ConditionsContrat
         fields = ["facturer", "periodicite", "terme", "facturation_debut", "prorata", "taux_tva", "delai_paiement",
-                  "finaliser", "engagement_mois", "reconduction_tacite", "preavis_mois", "renouvellement_le",
+                  "finaliser", "engagement_mois", "reconduction_tacite", "reconduction_mensuelle", "preavis_mois", "renouvellement_le",
                   "arrondi_minutes",
                   "minimum_distance_minutes", "minimum_sur_place_minutes", "controle_parc", "detail_perimetre"]
     sections = [
         ("Facturation", [("periodicite", "terme"), ("facturation_debut", "delai_paiement", "taux_tva"),
                          ("prorata",), ("finaliser",), ("facturer",)]),
-        ("Engagement", [("engagement_mois", "preavis_mois"), ("renouvellement_le",), ("reconduction_tacite",)]),
+        ("Engagement", [("engagement_mois", "preavis_mois"), ("renouvellement_le",), ("reconduction_tacite",),
+                        ("reconduction_mensuelle",)]),
         ("Temps passé sur les tickets", [("arrondi_minutes", "minimum_distance_minutes",
                                           "minimum_sur_place_minutes")]),
         ("Parc", [("controle_parc",), ("detail_perimetre",)]),
@@ -78,6 +84,8 @@ class ConditionsContratForm(Disposition, forms.ModelForm):
 
     def __init__(self, *args, controle_parc=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.contrat.client.cesu:
+            self.fields["facturer"].disabled = True
         for champ in self.fields.values():  # affiché hors du <form>, à côté des lignes (facturation/contrat.html)
             champ.widget.attrs["form"] = "conditions"
         if not controle_parc:  # option « controle_parc » absente

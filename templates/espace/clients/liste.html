@@ -5,13 +5,17 @@
   <div><h1>{% translate "Clients" %}</h1><div class="sous">{% translate "Suspects, prospects et clients, professionnels comme particuliers. Les anciens clients sont dans « Archivés »." %}</div></div>
   <div class="boutons"><a class="bouton bouton--principal" href="{% url 'client_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau client" %}</a></div>
 </div>
-<form class="filtres" method="get">
+<form class="filtres filtres--clients" method="get">
   {% with reste="&q="|add:q|add:"&type="|add:type %}{% include "espace/_onglets.html" with param="statut" actif=statut %}{% endwith %}
   <input type="hidden" name="statut" value="{{ statut }}">
   <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nom, code client, commune, contact…' %}" aria-label="{% translate 'Filtrer les clients' %}">
   <select class="champ" name="type" data-auto aria-label="{% translate 'Type de client' %}">
     <option value="">{% translate "Tous les types" %}</option>
     {% for k, v in types %}<option value="{{ k }}" {% if k == type %}selected{% endif %}>{{ v }}s</option>{% endfor %}
+    <option value="cesu" {% if type == "cesu" %}selected{% endif %}>{% translate "Employeurs CESU" %}</option>
+  </select>
+  <select class="champ" name="tri" data-auto aria-label="{% translate 'Ordre de la liste' %}">
+    {% for k, v in tris %}<option value="{{ k }}" {% if k == tri %}selected{% endif %}>{{ v }}</option>{% endfor %}
   </select>
 </form>
 {% if archives %}<div class="barre-selection">
@@ -38,7 +42,7 @@
         {% if modifier %}<td class="col-case"><input type="checkbox" class="case" name="client" value="{{ c.pk }}" aria-label="{% translate 'Sélectionner' %} {{ c.nom }}"></td>{% endif %}
         <td><div class="cellule-nom"><span class="avatar{% if c.est_particulier %} avatar--part{% endif %}">{{ c.nom|initiales }}</span>
           <div><a class="lien-ligne" href="{% url 'client' c.pk %}">{{ c.nom }}</a>
-          <div class="sous-ligne"><span class="code-client">{{ c.code_client }}</span> · {% if c.est_particulier %}{% translate "Particulier" %}{% else %}{{ c.get_categorie_display|default:_("Professionnel") }}{% if c.secteur %} · {{ c.secteur }}{% endif %}{% endif %}{% if site.commune %} · {{ site.commune }}{% endif %}</div></div></div></td>
+          <div class="sous-ligne"><span class="code-client">{{ c.code_client }}</span> · {% if c.est_particulier %}{% translate "Particulier" %}{% if c.cesu %} · CESU{% endif %}{% else %}{{ c.get_categorie_display|default:_("Professionnel") }}{% if c.secteur %} · {{ c.secteur }}{% endif %}{% endif %}{% if site.commune %} · {{ site.commune }}{% endif %}</div></div></div></td>
         <td class="masque-mobile">{% if contact %}{{ contact }}<div class="sous-ligne">{{ contact.mobile|default:contact.telephone|default:contact.email }}</div>{% else %}<span class="discret">{{ c.telephone|default:c.email|default:"—" }}</span>{% endif %}</td>
         <td>{% pastille c.statut c.get_statut_display %}</td>
         <td class="nombre masque-mobile">{% if c.affaires %}{{ c.affaires }}{% else %}<span class="discret">—</span>{% endif %}</td>

@@ -4,7 +4,8 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from catalogue.models import Article
 from clients.models import Contrat, creer_grille_exemple
@@ -68,6 +69,52 @@ class Regles(TestCase):
         self.assertEqual(t.saisies_temps.filter(facture=f).count(), 3)
         with self.assertRaisesMessage(ValidationError, "Rien à facturer"):
             cumul.preparer_facture(self.pro, JANVIER)
+
+    @override_settings(FACTURATION_MINIMUM_DISTANCE_MIN=60)
+    def test_minimum_a_distance_une_fois_par_ticket(self):
+        tarifs(distance="110")
+        for minutes, total in (([10], 110), ([10, 10], 110), ([60], 110), ([61], "137.50"), ([50, 20], 165)):
+            with self.subTest(minutes=minutes):
+                t = self.ticket()
+                for m in minutes:
+                    temps(t, m)
+                f = cumul.preparer_facture(self.pro, JANVIER)
+                self.assertEqual(f.total_ht, Decimal(total))
+                self.assertIn("1 h 00 minimum par ticket", f.mentions)
+        self.assertNotIn("minimum de", f.lignes.get().libelle)
+        temps(self.ticket(), 10)
+        temps(self.ticket(), 10)  # deux tickets, deux minimums
+        self.assertEqual(cumul.preparer_facture(self.pro, JANVIER).total_ht, 220)
+
+    @override_settings(FACTURATION_MINIMUM_DISTANCE_MIN=60)
+    def test_minimum_deja_facture_le_mois_d_avant(self):
+        fevrier = date(2027, 2, 28)
+        t = self.ticket()
+        temps(t, 10)
+        premiere = cumul.preparer_facture(self.pro, JANVIER)
+        self.assertIn("15 min (12/01), minimum de 1 h", premiere.lignes.get().libelle)
+        SaisieTemps.objects.create(ticket=t, date=date(2027, 2, 3), duree_reelle_min=15)
+        self.assertEqual(cumul.resume_du_mois(fevrier), [])  # tient dans la première heure : pas de facture à 0 €
+        SaisieTemps.objects.create(ticket=t, date=date(2027, 2, 4), duree_reelle_min=45)
+        ligne = cumul.preparer_facture(self.pro, fevrier).lignes.get()
+        self.assertEqual(ligne.quantite, Decimal("0.25"))  # 15 + 15 + 45 = 75 min, dont 60 déjà facturées
+        self.assertIn("minimum déjà facturé", ligne.libelle)
+
+    @override_settings(FACTURATION_MINIMUM_DISTANCE_MIN=60)
+    def test_minimum_reserve_aux_entreprises_sans_contrat(self):
+        temps(self.ticket(client=self.part), 10)
+        self.assertEqual(cumul.preparer_facture(self.part, JANVIER).total_ht, 15)
+        self.camille.is_superuser = True
+        self.camille.save()
+        self.client.force_login(self.camille)
+        for client, attendu in ((self.pro, True), (self.part, False)):
+            page = self.client.get(reverse("ticket", args=[self.ticket(client=client).numero]))
+            self.assertEqual("1 h 00 minimum par ticket" in page.content.decode(), attendu)
+        regie = Contrat.objects.create(client=self.pro, type=Contrat.Type.REGIE, debut=date(2027, 1, 1))
+        temps(self.ticket(contrat=regie), 10)
+        f = cumul.preparer_facture(self.pro, JANVIER)
+        self.assertEqual(f.total_ht, 15)
+        self.assertNotIn("par ticket", f.mentions)
 
     def test_case_decochee_rien_n_est_facture(self):
         t = self.ticket(facturable=False)

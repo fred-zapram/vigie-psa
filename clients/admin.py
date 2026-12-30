@@ -20,7 +20,7 @@ class SiteInline(admin.StackedInline):
             return _("Renseigner la distance aller-retour")
         prix = obj.prix_deplacement()
         if prix is None:
-            return _("Sur devis (plus de 50 km aller-retour)")
+            return _("Sur devis")
         return f"{montant(prix, 2)} {'TTC' if obj.client.est_particulier else 'HT'}"
 
 
@@ -54,13 +54,14 @@ class DomaineMailInline(admin.TabularInline):
 @admin.register(Client)
 class ClientAdmin(admin.ModelAdmin):
     list_display = ["code_client", "nom", "code", "type_badge", "statut", "source", "commune", "responsable"]
-    list_filter = ["statut", "categorie", "type", "source"]
+    list_filter = ["statut", "categorie", "type", "cesu", "source"]
     search_fields = ["code_client", "nom", "code", "siren", "duns", "compte_apple", "email", "telephone", "contacts__nom", "sites__commune"]
     list_per_page = 50
     readonly_fields = ["code_client", "type", "dossier_nextcloud", "cree_le", "modifie_le"]
     autocomplete_fields = []
     fieldsets = [
-        (None, {"fields": [("code_client", "type"), ("categorie", "statut"), ("nom", "code"), ("email", "telephone")]}),
+        (None, {"fields": [("code_client", "type"), ("categorie", "statut"), "cesu", ("nom", "code"),
+                           ("email", "telephone")]}),
         (gettext_lazy("Entreprise"), {"fields": [("siren", "secteur", "effectif"), ("duns", "compte_apple")], "classes": ["collapse"]}),
         (gettext_lazy("Commercial"), {"fields": [("source", "apporteur"), "responsable"]}),
         (gettext_lazy("Dossier"), {"fields": ["dossier_nextcloud", "notes", "note_privee", ("cree_le", "modifie_le")]}),
@@ -104,7 +105,7 @@ class ContactAdmin(admin.ModelAdmin):
 @admin.register(Contrat)
 class ContratAdmin(admin.ModelAdmin):
     list_display = ["client", "type", "intitule", "debut", "fin", "heures_incluses", "montant_ht"]
-    list_filter = ["type"]
+    list_filter = ["type", "distance_seule"]
     search_fields = ["client__nom", "intitule"]
     autocomplete_fields = ["client"]
     date_hierarchy = "debut"
@@ -112,6 +113,6 @@ class ContratAdmin(admin.ModelAdmin):
 
 @admin.register(TrancheDeplacement)
 class TrancheAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "jusqu_a_km", "prix"]
-    list_editable = ["prix"]
+    list_display = ["__str__", "jusqu_a_km", "prix_particulier", "minimum_particulier_min", "prix"]
+    list_editable = ["prix_particulier", "minimum_particulier_min", "prix"]
     list_display_links = ["__str__"]

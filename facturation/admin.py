@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ConditionsContrat, Echeancier, Facture, LigneContrat, LigneFacture
+from .models import ConditionsContrat, Echeancier, Facture, LigneContrat, LigneFacture, TempsInclusMois
 
 
 class LigneInline(admin.TabularInline):
@@ -31,3 +31,10 @@ class ConditionsContratAdmin(admin.ModelAdmin):
     list_display = ("contrat", "periodicite", "terme", "engagement_mois", "facturer", "controle_parc")
     list_filter = ("periodicite", "facturer")
     inlines = [LigneContratInline]
+
+
+@admin.register(TempsInclusMois)
+class TempsInclusMoisAdmin(admin.ModelAdmin):
+    """Corriger ici le nombre d'utilisateurs d'un mois passé."""
+    list_display = ("contrat", "mois", "utilisateurs", "minutes_par_utilisateur")
+    list_filter = ("mois",)

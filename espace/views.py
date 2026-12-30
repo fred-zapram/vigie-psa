@@ -1,5 +1,6 @@
 """Écrans du socle : connexion, tableau de bord, clients, contacts, contrats, déplacements."""
 import json
+import unicodedata
 from collections import OrderedDict
 from datetime import timedelta
 from decimal import Decimal
@@ -9,8 +10,9 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import user_passes_test
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Max, ProtectedError, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,8 +20,10 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacement, prix_deplacement
+from catalogue.models import Article
+from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacement, prix_deplacement, tranche_deplacement
 from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
+from comptes.models import Profil
 
 import fichiers
 from clients import annuaire
@@ -31,7 +35,7 @@ from integrations.panneaux import panneaux_client
 from . import disposition
 from .disposition import bloc
 from .forms import (ActiviteRapideForm, CalculDeplacementForm, ClientCreationForm, ClientForm,
-                    ContactForm, ContratForm, NoteForm, NotePriveeForm, SiteForm)
+                    ContactForm, ContratForm, HorsZoneForm, NoteForm, NotePriveeForm, SiteForm, ZonesFormSet)
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, ngettext, pgettext
 
@@ -150,13 +154,32 @@ def _tableau_commercial(aujourdhui):
 
 # --- Clients ----------------------------------------------------------------
 
+def _tri_clients(request):
+    """Tri de la liste des clients : celui demandé (?tri=), retenu pour la personne, sinon son dernier choix."""
+    demande = request.GET.get("tri")
+    retenu = (Profil.objects.filter(utilisateur=request.user).values_list("tri_clients", flat=True).first()
+              or Profil.TriClients.NOM)
+    if demande not in Profil.TriClients.values or demande == retenu:
+        return retenu
+    Profil.objects.update_or_create(utilisateur=request.user, defaults={"tri_clients": demande})
+    return demande
+
+
+def _cle_alphabetique(nom):
+    """« Électricité » se range à E et « iConseil » à I, quelle que soit la base (l'image PostgreSQL
+    Alpine classe les minuscules et les accents après Z)."""
+    return "".join(c for c in unicodedata.normalize("NFKD", nom.casefold()) if not unicodedata.combining(c))
+
+
 @ecran
 def clients_liste(request):
     q = request.GET.get("q", "").strip()
     statut = request.GET.get("statut", "")
     type_ = request.GET.get("type", "")
     base = Client.objects.all()
-    if type_ in Client.Type.values:
+    if type_ == "cesu":
+        base = base.filter(cesu=True)
+    elif type_ in Client.Type.values:
         base = base.filter(type=type_)
     elif type_ in Client.Categorie.values:
         base = base.filter(categorie=type_)
@@ -173,12 +196,20 @@ def clients_liste(request):
                + [(archives, _("Archivés"), compteurs.get(archives, 0))])
     liste = base.filter(statut=statut) if statut else base.exclude(statut=archives)
     modifier = statut == archives and request.GET.get("modifier") == "1"
-    liste = (liste.annotate(
+    tri = _tri_clients(request)
+    if tri == Profil.TriClients.CODE:
+        ordre = list(liste.order_by("code_client", "pk").values_list("pk", flat=True))
+    else:
+        ordre = [pk for pk, _nom in sorted(liste.order_by().values_list("pk", "nom"),
+                                           key=lambda c: (_cle_alphabetique(c[1]), c[0]))]
+    page = Paginator(ordre, 50).get_page(request.GET.get("page"))
+    fiches = (Client.objects.annotate(
                 affaires=Count("opportunites", filter=Q(opportunites__etape__nature="en_cours"), distinct=True),
                 dernier=Max("historique__date"))
-             .prefetch_related("sites", "contacts").order_by("nom"))
-    page = Paginator(liste, 50).get_page(request.GET.get("page"))
+              .prefetch_related("sites", "contacts").in_bulk(list(page.object_list)))
+    page.object_list = [fiches[pk] for pk in page.object_list if pk in fiches]
     return render(request, "espace/clients/liste.html", {
+        "tri": tri, "tris": Profil.TriClients.choices,
         "page": page, "q": q, "statut": statut, "type": type_, "onglets": onglets,
         "archives": statut == archives, "modifier": modifier, "modifier_param": "&modifier=1" if modifier else "",
         "types": [(k, v) for k, v in Client.Categorie.choices]})
@@ -503,6 +534,23 @@ def client_contacts_inviter(request, pk):
     return redirect(retour)
 
 
+def _signaler_cesu(request, client):
+    """Case CESU changée sur un client existant : ce qui s'arrête, et ce qui reste à faire à la main."""
+    if not client.cesu:
+        messages.info(request, _("Ce client redevient facturable. Le temps saisi pendant la période CESU ne se facturera "
+                                 "pas. Ses mensualités et contrats restent arrêtés : vérifier leur date de début avant "
+                                 "de les relancer."))
+        return
+    from facturation.models import Facture
+    bloquees = [f for f in client.factures_psa.select_related("client").filter(
+        statut__in=(Facture.Statut.A_EMETTRE, Facture.Statut.ERREUR, Facture.Statut.BROUILLON)) if f.bloquee_cesu]
+    if bloquees:
+        messages.warning(request, ngettext(
+            "%(n)s facture préparée ne partira plus, à abandonner : %(liste)s.",
+            "%(n)s factures préparées ne partiront plus, à abandonner : %(liste)s.", len(bloquees)) % {
+                "n": len(bloquees), "liste": ", ".join(f.reference for f in bloquees)})
+
+
 @ecran
 def client_formulaire(request, pk=None):
     client = get_object_or_404(Client, pk=pk) if pk else None
@@ -511,6 +559,8 @@ def client_formulaire(request, pk=None):
                       initial=None if client else {"responsable": request.user})
     if request.method == "POST" and form.is_valid():
         c = form.save()
+        if "cesu" in form.changed_data and client:
+            _signaler_cesu(request, c)
         if not client and (form.cleaned_data["commune"] or form.cleaned_data["adresse"]):
             Site.objects.create(client=c, nom="Siège" if c.siren else "Principal",
                                 adresse=form.cleaned_data["adresse"],
@@ -740,6 +790,14 @@ def _reprendre_devis(request, contrat, opportunite_pk):
                                            "%(n)s lignes mensuelles reprises du devis.", len(lignes)) % {"n": len(lignes)})
 
 
+def _forfait_distance(article, quantite, montant):
+    """Valeurs de départ du contrat né d'un article « forfait à distance » : heures, prix, un an."""
+    from support.models import fin_forfait_par_defaut
+    return {"type": Contrat.Type.HEURES, "intitule": article.libelle, "montant_ht": montant,
+            "heures_incluses": article.heures_distance * quantite, "distance_seule": True,
+            "fin": fin_forfait_par_defaut(timezone.localdate())}
+
+
 @ecran
 def contrat_formulaire(request, pk=None):
     contrat = get_object_or_404(Contrat, pk=pk) if pk else None
@@ -756,6 +814,14 @@ def contrat_formulaire(request, pk=None):
                 "client": o.client_id, "intitule": o.intitule,
                 "type": Contrat.Type.MAINTENANCE if o.montant_mensuel else Contrat.Type.FORFAIT,
                 "montant_ht": (p.total_ponctuel + 12 * p.total_mensuel) if p else o.valeur})
+            forfait = p and next((l for l in p.lignes.select_related("article")
+                                  if l.article_id and l.article.heures_distance), None)
+            if forfait:
+                initial.update(_forfait_distance(forfait.article, forfait.quantite, forfait.total))
+    if not contrat and str(request.GET.get("article", "")).isdigit():
+        article = Article.objects.filter(pk=request.GET["article"], heures_distance__isnull=False).first()
+        if article:
+            initial.update(_forfait_distance(article, 1, article.prix_vente_ht))
     form = ContratForm(request.POST or None, instance=contrat, initial=initial)
     retour = suivant(request, "/contrats/")
     if request.method == "POST":
@@ -783,14 +849,15 @@ def deplacements(request):
     tranches = list(TrancheDeplacement.objects.all())
     bas = 0
     for t in tranches:
-        t.depuis = bas
+        t.depuis, t.depuis_aller = bas, Decimal(bas) / 2
         bas = t.jusqu_a_km or bas
     form = CalculDeplacementForm(request.GET or None)
     resultat = None
     if request.GET and form.is_valid():
         d = form.cleaned_data
-        prix = prix_deplacement(d["distance"], d["montagne"], d["peage"] or Decimal(0))
-        resultat = {"prix": prix, "ttc": d["particulier"]}
+        prix = prix_deplacement(d["distance"], d["montagne"], d["peage"] or Decimal(0), d["particulier"])
+        tranche = tranche_deplacement(d["distance"]) if d["particulier"] else None
+        resultat = {"prix": prix, "ttc": d["particulier"], "minimum": tranche.minimum_heures if tranche else None}
     sites = list(Site.objects.select_related("client").filter(distance_ar_km__isnull=False)
                  .order_by("distance_ar_km"))
     for s in sites:
@@ -798,6 +865,27 @@ def deplacements(request):
     return render(request, "espace/deplacements.html", {
         "depart": settings.DEPLACEMENT_DEPART, "majoration_montagne": settings.DEPLACEMENT_MAJORATION_MONTAGNE,
         "tranches": tranches, "form": form, "resultat": resultat, "sites": sites})
+
+
+@ecran
+def deplacements_grille(request):
+    """Modifier toute la grille d'un coup (administrateurs)."""
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    tranches = list(TrancheDeplacement.objects.all())
+    zones = ZonesFormSet(request.POST or None, prefix="zones",
+                         initial=[HorsZoneForm.valeurs(t) for t in tranches if t.jusqu_a_km])
+    dernier = next((HorsZoneForm.valeurs(t) for t in tranches if not t.jusqu_a_km), None)
+    au_dela = HorsZoneForm(request.POST or None, prefix="au_dela", initial=dernier)
+    if request.method == "POST" and all([zones.is_valid(), au_dela.is_valid()]):
+        with transaction.atomic():
+            TrancheDeplacement.objects.all().delete()
+            TrancheDeplacement.objects.bulk_create(zones.tranches() + [au_dela.tranche()])
+        messages.success(request, _("Grille enregistrée. Les déplacements déjà saisis gardent leur prix."))
+        return redirect("deplacements")
+    return render(request, "espace/deplacements_grille.html", {
+        "zones": zones, "au_dela": au_dela, "depart": settings.DEPLACEMENT_DEPART,
+        "majoration_montagne": settings.DEPLACEMENT_MAJORATION_MONTAGNE})
 
 
 # --- Recherche ---------------------------------------------------------------

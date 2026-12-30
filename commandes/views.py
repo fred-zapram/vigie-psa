@@ -306,7 +306,9 @@ def webhook_caldiy(request):
     donnees = agenda.corps_json(request)
     if donnees is None:
         return HttpResponseBadRequest(_("JSON attendu."))
+    from integrations_caldiy import prospects
     if donnees.get("triggerEvent") == "PING":
+        prospects.journaliser(_("Test du webhook reçu : la signature est bonne."))
         return JsonResponse({"ok": True})
     infos = agenda.lire_reservation(donnees)
     if infos is None:
@@ -319,6 +321,9 @@ def webhook_caldiy(request):
     if resume is not None:
         return JsonResponse({"ok": True, **resume})
     with transaction.atomic():
+        resume = prospects.suivre(infos)
+        if resume is not None:
+            return JsonResponse({"ok": True, **resume})
         if evenement in ("BOOKING_CANCELLED", "BOOKING_REJECTED", "BOOKING_RESCHEDULED"):
             uid = infos["ancien_uid"] if evenement == "BOOKING_RESCHEDULED" else infos["uid"]
             for rdv in RendezVous.objects.filter(uid=uid, statut=RendezVous.Statut.CONFIRME):
@@ -333,7 +338,9 @@ def webhook_caldiy(request):
             return JsonResponse({"ok": True, "deja": True})
         bc = _bon_commande_de(infos)
         if bc is None:
-            return JsonResponse({"ok": True, "ignore": _("aucun bon de commande")})
+            # Ni ticket, ni portail, ni bon de commande : visiteur de la page publique.
+            resume = prospects.enregistrer(infos) or {"ignore": _("aucun bon de commande")}
+            return JsonResponse({"ok": True, **resume})
         rdv = enregistrer_rdv(bc, infos["debut"], infos["fin"], source=RendezVous.Source.CALDIY,
                               uid=infos["uid"], lieu=infos["lieu"],
                               participant=infos["nom"] or infos["email"])

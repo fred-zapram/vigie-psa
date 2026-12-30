@@ -75,8 +75,8 @@
         {% for e in form.texte.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
       </div>
       <div class="outils">
-        {% if chrono %}<span style="display:inline-flex;gap:6px;align-items:center"><label class="case-chrono" title="{% translate "Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure (1 h minimum sur place). Décoché : le chrono continue." %}"><input type="checkbox" name="chrono" value="1" data-arret-chrono> {% icone 'chrono' 16 %} {% translate "Arrêter le chrono et compter" %}</label> {{ form.mode }}</span>
-        {% else %}<span title="{% translate "Temps passé, arrondi au quart d'heure (1 h minimum sur place)" %}" style="display:inline-flex;gap:6px;align-items:center">{% icone 'horloge' 16 %}<input class="champ temps" type="number" name="temps_min" min="0" max="1440" placeholder="{% translate 'min' %}" inputmode="numeric" aria-label="{% translate 'Temps passé en minutes' %}"> {{ form.mode }}</span>{% endif %}
+        {% if chrono %}<span style="display:inline-flex;gap:6px;align-items:center"><label class="case-chrono" title="{% translate "Coché : la réponse arrête le chrono et décompte son temps, arrondi selon les règles du client. Décoché : le chrono continue." %}"><input type="checkbox" name="chrono" value="1" data-arret-chrono> {% icone 'chrono' 16 %} {% translate "Arrêter le chrono et compter" %}</label> {{ form.mode }}</span>
+        {% else %}<span title="{% translate "Temps passé en minutes, arrondi selon les règles du client" %}" style="display:inline-flex;gap:6px;align-items:center">{% icone 'horloge' 16 %}<input class="champ temps" type="number" name="temps_min" min="0" max="1440" placeholder="{% translate 'min' %}" inputmode="numeric" aria-label="{% translate 'Temps passé en minutes' %}"> {{ form.mode }}</span>{% endif %}
         <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer" title="{% translate 'Joindre des fichiers' %}">{% icone 'trombone' 16 %}<input type="file" name="fichiers" multiple></label>
         <div class="envoi" data-envoi>
           <button class="bouton bouton--principal envoyer" data-libelle-note="{% translate 'Ajouter à la note privée' %}" title="{% translate 'Envoyer sans changer le statut' %}">{% icone 'envoyer' 16 %} <span>{% translate "Envoyer" %}</span></button>
@@ -146,11 +146,20 @@
 
     <section class="panneau equipe">
       <div class="panneau-tete"><h2>{% translate "Équipe" %}</h2>{% if t.niveau == 2 %}<span class="pastille pastille--marque">{% translate "Niveau 2" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Niveau 1" %}</span>{% endif %}</div>
-      <form class="panneau-corps ligne-saisie" method="post" action="{% url 'ticket_intervenants' t.numero %}">{% csrf_token %}
+      {% if assignation_form %}<form class="panneau-corps assigner" method="post" action="{% url 'ticket_intervenants' t.numero %}">{% csrf_token %}
         <input type="hidden" name="action" value="assigner">
-        <span class="grandit"><label class="discret petit" for="id_assigne">{% translate "Assigné à" %}</label>{{ assignation_form.assigne }}</span>
-        <button class="bouton bouton--petit">{% translate "Changer" %}</button>
+        <div class="non-assigne">{% translate "Personne ne suit encore ce ticket" %}</div>
+        <div class="ligne-saisie">
+          <span class="grandit"><label class="discret petit" for="id_assigne">{{ assignation_form.assigne.label }}</label>{{ assignation_form.assigne }}</span>
+          <button class="bouton bouton--principal">{% translate "Assigner" %}</button>
+        </div>
+        {% if user.is_staff %}<button class="lien-action petit" name="moi" value="1" formnovalidate>{% translate "Me l'assigner" %}</button>{% endif %}
       </form>
+      {% else %}<div class="panneau-corps assigne-actuel">
+        <span class="avatar" style="width:32px;height:32px;font-size:12px;border-radius:8px">{% photo t.assigne %}</span>
+        <div class="corps"><div class="discret petit">{% translate "Assigné à" %}</div><div class="titre">{{ t.assigne|personne }}</div></div>
+        <a class="bouton bouton--petit" href="{% url 'ticket_modifier' t.numero %}#id_assigne" aria-label="{% translate "Modifier l'assigné" %}">{% translate "Modifier" %}</a>
+      </div>{% endif %}
       {% if intervenants %}<ul class="liste">{% for u in intervenants %}<li><span class="avatar" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo u %}</span><div class="corps"><span class="titre">{{ u|personne }}</span><div class="meta">{% translate "intervenant · peut répondre" %}</div></div>
         <form method="post" action="{% url 'ticket_intervenants' t.numero %}" class="droite">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--icone" name="retirer" value="{{ u.pk }}" aria-label="{% translate 'Retirer' %} {{ u|personne }} {% translate 'du ticket' %}" title="{% translate 'Retirer du ticket' %}">{% translate "×" %}</button></form></li>{% endfor %}</ul>{% endif %}
       {% if intervenant_form.fields.intervenant.queryset.exists %}<details class="panneau-corps"><summary class="petit lien-action">{% translate "Ajouter un intervenant" %}</summary>
@@ -226,10 +235,12 @@
       <div class="panneau-corps" style="padding-bottom:6px">
         <div class="discret petit">{% if t.contrat %}{{ t.contrat.get_type_display }}{% if t.contrat.intitule %} · {{ t.contrat.intitule }}{% endif %}{% else %}{{ t.mode_facturation_texte }}{% endif %}</div>
         {% if forfait %}<span class="chiffre-grand">{{ forfait_solde }}</span> <span class="discret">{% translate "restantes" %}{% if forfait.fin %} {% blocktranslate with fin_date=forfait.fin|date:"SHORT_DATE_FORMAT" %}jusqu'au {{ fin_date }}{% endblocktranslate %}{% endif %}</span>
+        {% elif decompte %}<div class="petit">{% if decompte.inclus is None %}{% translate "Temps inclus limité, mais nombre d'utilisateurs inconnu : le renseigner sur le contrat." %}{% else %}{% blocktranslate with passe=decompte.passe|minutes inclus=decompte.inclus|minutes %}{{ passe }} passées à distance sur {{ inclus }} incluses ce mois-ci pour tout le contrat. Le dépassement, le temps sur place et les déplacements se facturent en fin de mois.{% endblocktranslate %}{% endif %}</div>
         {% elif t.mode_facturation == "contrat" %}<div class="petit">{% translate "Temps inclus au contrat, déplacements facturés en plus." %}</div>
-        {% elif t.mode_facturation == "mensuel" %}<div class="petit">{% translate "Facturé en fin de mois" %}{% if t.contrat.taux_horaire_ht %}{% blocktranslate with taux_horaire_ht_euros=t.contrat.taux_horaire_ht|euros:2 %}, {{ taux_horaire_ht_euros }} HT de l'heure{% endblocktranslate %}{% endif %}.</div>
+        {% elif t.mode_facturation == "cesu" %}<div class="petit">{% translate "Le client déclare au CESU les heures faites chez lui. Le temps à distance se décompte d'un forfait à distance ; sans forfait, il n'est pas facturé." %}</div>
+        {% elif t.mode_facturation == "mensuel" %}<div class="petit">{% translate "Facturé en fin de mois" %}{% if t.contrat.taux_horaire_ht %}{% blocktranslate with taux_horaire_ht_euros=t.contrat.taux_horaire_ht|euros:2 %}, {{ taux_horaire_ht_euros }} HT de l'heure{% endblocktranslate %}{% endif %}.{% if minimum_distance %} {% blocktranslate with duree=minimum_distance|minutes %}À distance hors contrat : {{ duree }} minimum par ticket.{% endblocktranslate %}{% endif %}</div>
         {% elif t.mode_facturation == "non_facture" %}<div class="petit">{% translate "Ni le temps ni les déplacements ne sont facturés." %}</div>{% endif %}
-        {% if t.mode_facturation == "forfait" and not forfait_reste %}<div class="reserve" style="padding:8px 10px;margin-top:6px">{% icone 'alerte' 15 %}<span>{% translate "Forfait épuisé :" %} {% if t.facturable %}{% translate "le dépassement passe au cumul mensuel." %}{% else %}{% translate "le dépassement n'est pas facturé." %}{% endif %}</span></div>{% endif %}
+        {% if t.mode_facturation == "forfait" and not forfait_reste %}<div class="reserve" style="padding:8px 10px;margin-top:6px">{% icone 'alerte' 15 %}<span>{% translate "Forfait épuisé :" %} {% if t.facturable and not t.client.cesu %}{% translate "le dépassement passe au cumul mensuel." %}{% else %}{% translate "le dépassement n'est pas facturé." %}{% endif %}</span></div>{% endif %}
       </div>
       {% if saisies %}<ul class="liste">{% for s in saisies %}<li><div class="corps"><span class="titre">{{ s.duree_texte }}</span> <span class="discret petit">{{ s.get_mode_display|lower }}{% if s.duree_reelle_min != s.duree_facturee_min %} · {% blocktranslate with duree_reelle_min=s.duree_reelle_min %}réel {{ duree_reelle_min }} min{% endblocktranslate %}{% endif %}</span>
         <div class="meta">{{ s.date|date:"SHORT_DATE_FORMAT" }} · {{ s.intervenant|personne }}{% with e=s.etat_facturation %} · {% if e.0 == "facture" %}<a href="{% url 'facture' s.facture_id %}">{% translate "facturé" %}</a>{% else %}{{ e.1 }}{% endif %}{% endwith %}{% if s.frais_deplacement %} · {% blocktranslate with frais_deplacement_euros=s.frais_deplacement|euros:2 %}déplacement {{ frais_deplacement_euros }}{% endblocktranslate %}{% endif %}</div></div>

@@ -1,6 +1,9 @@
 """Base de connaissances : visibilité par client, HTML mis en forme collé (nettoyé), export PDF et Markdown."""
 import io
+import threading
 import zipfile
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -45,6 +48,37 @@ class NettoyageTests(TestCase):
         self.assertIn('<img src="https://images.exemple/capture.png" alt="Capture"', propre)
         self.assertIn("<td>⌘ + Q</td>", propre)
         self.assertIn("color:#c00", propre.replace(": ", ":"))
+
+    def test_feuilles_distantes_jamais_chargees(self):
+        """<link> et @import visent un vrai serveur local : il ne doit recevoir aucune requête."""
+        recues = []
+
+        class Serveur(BaseHTTPRequestHandler):
+            def do_GET(self):
+                recues.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/css")
+                self.end_headers()
+                self.wfile.write(b"p { color: red }")
+
+            def log_message(self, *args):
+                pass
+
+        serveur = HTTPServer(("127.0.0.1", 0), Serveur)
+        self.addCleanup(serveur.server_close)
+        threading.Thread(target=serveur.serve_forever, daemon=True).start()
+        self.addCleanup(serveur.shutdown)
+        url = f"http://127.0.0.1:{serveur.server_port}"
+        propre = nettoyer(f'<link rel="stylesheet" href="{url}/lien.css">'
+                          f'<style>@import url("{url}/import.css"); p {{ padding: 2px }}</style><p>Texte</p>')
+        self.assertEqual(recues, [])
+        self.assertEqual(propre.replace(": ", ":"), '<p style="padding:2px">Texte</p>')
+
+    def test_option_css_inline_refusee_se_voit(self):
+        """Une option retirée par une mise à jour de css_inline ne doit pas faire perdre les styles en silence."""
+        with mock.patch("css_inline.CSSInliner", side_effect=TypeError("option inconnue")):
+            with self.assertRaises(TypeError):
+                nettoyer("<style>p { color: red }</style><p>Texte</p>")
 
     def test_texte_brut_et_markdown(self):
         propre = nettoyer(PAGE_IA)

@@ -55,17 +55,87 @@ class EquipeTests(TestCase):
         self.assertEqual(sorted(mail.outbox[-1].to), ["camille@exemple.fr", "lea@exemple.fr"])
         self.assertIn(f"/support/{self.t.numero}/", mail.outbox[-1].body)
 
-    def test_panneau_equipe_ajouter_retirer_assigner(self):
+    def test_panneau_equipe_ajouter_retirer(self):
         url = f"/support/{self.t.numero}/equipe/"
         self.client.post(url, {"intervenant": self.camille.pk})
         self.assertEqual(list(self.t.intervenants.all()), [self.camille])
         self.client.post(url, {"retirer": self.camille.pk})
         self.assertFalse(self.t.intervenants.exists())
+
+    # --- Assignation directe, puis « Modifier » ----------------------------------
+    def _sans_assigne(self, **k):
+        t = services.creer_ticket(sujet="Écran noir", client=self.pro, demandeur=self.sophie, notifier=False, **k)
+        return t, f"/support/{t.numero}/equipe/"
+
+    def test_ticket_sans_assigne_s_assigne_directement(self):
+        t, url = self._sans_assigne()
+        r = self.client.get(f"/support/{t.numero}/")
+        self.assertContains(r, 'value="assigner"')
+        self.assertContains(r, "Me l'assigner")
         self.client.post(url, {"action": "assigner", "assigne": self.camille.pk})
+        t.refresh_from_db()
+        self.assertEqual(t.assigne, self.camille)
+        self.assertTrue(t.messages.filter(type="systeme", texte="Assigné à camille.").exists())
+
+    def test_me_l_assigner(self):
+        t, url = self._sans_assigne()
+        self.client.post(url, {"action": "assigner", "assigne": "", "moi": "1"})
+        t.refresh_from_db()
+        self.assertEqual(t.assigne, self.lea)
+
+    def test_assignation_sans_choix_refusee(self):
+        t, url = self._sans_assigne()
+        r = self.client.post(url, {"action": "assigner", "assigne": ""}, follow=True)
+        self.assertContains(r, "Choisissez un membre de l&#x27;équipe.")
+        t.refresh_from_db()
+        self.assertIsNone(t.assigne)
+
+    def test_ticket_deja_assigne_passe_par_modifier(self):
+        r = self.client.get(f"/support/{self.t.numero}/")
+        self.assertNotContains(r, 'value="assigner"')
+        self.assertContains(r, f"/support/{self.t.numero}/modifier/#id_assigne")
+        # Page restée ouverte pendant qu'un collègue prenait le ticket : rien n'est écrasé.
+        r = self.client.post(f"/support/{self.t.numero}/equipe/",
+                             {"action": "assigner", "assigne": self.camille.pk}, follow=True)
+        self.assertContains(r, "est déjà assigné à Léa Morel")
         self.t.refresh_from_db()
+        self.assertEqual(self.t.assigne, self.lea)
+
+    def _modifier(self, **k):
+        form = self.client.get(f"/support/{self.t.numero}/modifier/").context["form"]
+        donnees = {n: form[n].value() for n in form.fields}
+        donnees = {n: v for n, v in donnees.items() if v not in (None, False)} | k
+        r = self.client.post(f"/support/{self.t.numero}/modifier/", donnees)
+        self.assertRedirects(r, f"/support/{self.t.numero}/")
+        self.t.refresh_from_db()
+
+    def test_modifier_change_l_assigne_avec_sa_trace(self):
+        self._modifier(assigne=self.camille.pk)
         self.assertEqual(self.t.assigne, self.camille)
         self.assertEqual(list(self.t.intervenants.all()), [self.lea])  # l'ancienne assignée reste au courant
-        self.assertTrue(self.t.messages.filter(type="systeme", texte__startswith="Assigné à camille").exists())
+        self.assertTrue(self.t.messages.filter(
+            type="systeme", texte="Assigné à camille (au lieu de Léa Morel).").exists())
+
+    def test_modifier_sans_toucher_l_assigne_ne_laisse_pas_de_trace(self):
+        self._modifier(sujet="Serveur très lent")
+        self.assertEqual((self.t.sujet, self.t.assigne), ("Serveur très lent", self.lea))
+        self.assertFalse(self.t.messages.filter(texte__startswith="Assigné à").exists())
+
+    def test_assigner_depuis_la_liste_revient_a_la_liste_filtree(self):
+        t, url = self._sans_assigne()
+        page = self.client.get("/support/?vue=qualifier")
+        self.assertContains(page, f'data-assigner="{url}"')
+        self.assertNotContains(page, f'data-assigner="/support/{self.t.numero}/equipe/"')
+        self.assertEqual(page.context["assignables"][0][0], self.lea.pk)  # soi-même en premier
+        r = self.client.post(url, {"action": "assigner", "assigne": self.expert.pk, "retour": "/support/?vue=qualifier"})
+        self.assertRedirects(r, "/support/?vue=qualifier")
+        t.refresh_from_db()
+        self.assertEqual(t.assigne, self.expert)
+
+    def test_retour_vers_un_autre_site_ignore(self):
+        t, url = self._sans_assigne()
+        r = self.client.post(url, {"action": "assigner", "moi": "1", "retour": "https://ailleurs.example/"})
+        self.assertRedirects(r, f"/support/{t.numero}/")
 
     def test_vues_les_miens_niveau2_et_filtre_par_agent(self):
         self.t.intervenants.add(self.camille)
