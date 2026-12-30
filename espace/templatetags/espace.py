@@ -93,6 +93,8 @@ def relatif(d):
 ICONES = {
     "accueil": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
     "pipeline": '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+    "tableau": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.7h18M9.5 9.5V20"/>',
+    "prevision": '<path d="M4 20V4M4 20h16"/><path d="m7 15 4-4 3 2.5L20 7"/><path d="M16 7h4v4"/>',
     "pistes": '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
     "propositions": '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',
     "relances": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3 2 6M19 3l3 3"/>',

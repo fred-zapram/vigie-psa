@@ -17,7 +17,11 @@ Interface en français et en anglais (britannique ou américain), au choix de ch
 <table>
   <tr>
     <td width="50%" valign="top"><a href="docs/images/fr/tableau-de-bord.png"><img src="docs/images/fr/tableau-de-bord.png" alt="Tableau de bord"></a><br><b>Tableau de bord</b><br><sub>Pipeline, prévisions, relances du jour et nouvelles pistes.</sub></td>
-    <td width="50%" valign="top"><a href="docs/images/fr/pipeline.png"><img src="docs/images/fr/pipeline.png" alt="Pipeline commercial"></a><br><b>Pipeline commercial</b><br><sub>Les affaires par étape, à glisser-déposer, avec leur prochaine relance.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/fr/pipeline.png"><img src="docs/images/fr/pipeline.png" alt="Pipeline commercial"></a><br><b>Pipeline commercial</b><br><sub>Les pistes à trier et les affaires par étape, à glisser-déposer, avec leur prochaine relance.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/fr/pipeline-tableau.png"><img src="docs/images/fr/pipeline-tableau.png" alt="Pipeline en tableau"></a><br><b>Pipeline en tableau</b><br><sub>Étape, commercial et date de clôture se changent dans la ligne.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/fr/pipeline-prevision.png"><img src="docs/images/fr/pipeline-prevision.png" alt="Prévision des ventes"></a><br><b>Prévision des ventes</b><br><sub>Les affaires par mois de clôture, montant pondéré et montant total.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><a href="docs/images/fr/client.png"><img src="docs/images/fr/client.png" alt="Fiche client"></a><br><b>Fiche client</b><br><sub>Ce qui est à surveiller, les tickets, l'historique et les contacts clés d'un client.</sub></td>
@@ -194,7 +198,11 @@ The interface is available in French and English (UK or US), chosen by each user
 <table>
   <tr>
     <td width="50%" valign="top"><a href="docs/images/en/tableau-de-bord.png"><img src="docs/images/en/tableau-de-bord.png" alt="Dashboard"></a><br><b>Dashboard</b><br><sub>Pipeline, forecast, today's follow-ups and new leads.</sub></td>
-    <td width="50%" valign="top"><a href="docs/images/en/pipeline.png"><img src="docs/images/en/pipeline.png" alt="Sales pipeline"></a><br><b>Sales pipeline</b><br><sub>Deals by stage, drag and drop, each with its next follow-up.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/en/pipeline.png"><img src="docs/images/en/pipeline.png" alt="Sales pipeline"></a><br><b>Sales pipeline</b><br><sub>Leads to handle and deals by stage, drag and drop, each with its next follow-up.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/images/en/pipeline-tableau.png"><img src="docs/images/en/pipeline-tableau.png" alt="Pipeline as a table"></a><br><b>Pipeline as a table</b><br><sub>Stage, salesperson and close date are edited right in the row.</sub></td>
+    <td width="50%" valign="top"><a href="docs/images/en/pipeline-prevision.png"><img src="docs/images/en/pipeline-prevision.png" alt="Sales forecast"></a><br><b>Sales forecast</b><br><sub>Deals by expected close month, weighted and total amounts.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><a href="docs/images/en/client.png"><img src="docs/images/en/client.png" alt="Client record"></a><br><b>Client record</b><br><sub>What needs attention, tickets, history and key contacts for a client.</sub></td>

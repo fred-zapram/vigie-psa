@@ -1,6 +1,7 @@
 """Écrans commerciaux : pipeline, affaires, pistes, propositions, relances."""
 import json
-from decimal import Decimal
+from datetime import date
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -12,11 +13,13 @@ from django.views.decorators.http import require_POST
 
 from catalogue.models import Article
 from clients.models import Client
+from comptes.models import Profil
 from droits.modules import utilisateurs_du_module
 from espace.forms import (ActiviteForm, ActiviteRapideForm, OpportuniteForm, PisteForm,
                           PropositionForm, LignesFormSet)
 from espace.views import ecran, suivant
 
+from . import vues
 from .models import Activite, Etape, Opportunite, Piste, Prestation, Proposition
 from .services import marquer_acceptee, marquer_envoyee, marquer_refusee
 from .suites import suites_de_vente
@@ -25,30 +28,49 @@ from django.utils.translation import gettext as _
 
 # --- Pipeline ----------------------------------------------------------------
 
+def _vue_pipeline(request):
+    """Vue demandée (?vue=), retenue pour la personne, sinon son dernier choix."""
+    demande = request.GET.get("vue")
+    retenue = (Profil.objects.filter(utilisateur=request.user).values_list("vue_pipeline", flat=True).first()
+               or Profil.VuePipeline.COLONNES)
+    if demande not in Profil.VuePipeline.values or demande == retenue:
+        return retenue
+    Profil.objects.update_or_create(utilisateur=request.user, defaults={"vue_pipeline": demande})
+    return demande
+
+
 @ecran
 def pipeline(request):
-    depuis = timezone.localdate().replace(day=1)
-    affaires = (Opportunite.objects.select_related("client", "etape", "responsable")
-                .prefetch_related("activites", "propositions__lignes"))
-    colonnes = []
-    for e in Etape.objects.all():
-        lot = affaires.filter(etape=e)
-        if e.est_close:
-            lot = lot.filter(close_le__gte=depuis)
-        lot = list(lot)
-        for o in lot:
-            o.prochaine = next((a for a in o.activites.all() if not a.fait), None)
-            o.ref = o.proposition_de_reference
-        colonnes.append({"etape": e, "affaires": lot,
-                         "valeur": sum((o.valeur for o in lot), Decimal(0))})
-    ouvertes = [o for c in colonnes if not c["etape"].est_close for o in c["affaires"]]
-    return render(request, "commercial/pipeline.html", {
-        "colonnes": colonnes,
-        "total": sum((o.valeur for o in ouvertes), Decimal(0)),
-        "pondere": sum((o.valeur_ponderee for o in ouvertes), Decimal(0)),
-        "nombre": len(ouvertes),
-        "aujourdhui": timezone.localdate(),
-    })
+    vue = _vue_pipeline(request)
+    tri = request.GET.get("tri", "")
+    donnees = vues.Pipeline(request.user, q=request.GET.get("q", "").strip(),
+                            commercial=request.GET.get("commercial", ""),
+                            tri=tri if tri in vues.TRIS else "")
+    filtres = urlencode({k: v for k, v in (("q", donnees.q), ("commercial", donnees.commercial)) if v})
+    return render(request, f"commercial/pipeline/{vue}.html", {
+        **donnees.resume(), **getattr(donnees, vue)(),
+        "vue": vue, "vues": [(k, v, vues.ICONES[k]) for k, v in Profil.VuePipeline.choices],
+        "q": donnees.q, "commercial": donnees.commercial, "tri": donnees.tri,
+        "commerciaux": utilisateurs_du_module("commercial").order_by("first_name", "username"),
+        "filtres": filtres, "aujourdhui": donnees.aujourdhui})
+
+
+@ecran
+@require_POST
+def affaire_cloture(request, pk):
+    """Date de clôture prévue changée sans quitter le pipeline : une date (vue Tableau, vide = sans date)
+    ou un mois AAAA-MM (carte glissée dans la vue Prévision, le jour est gardé s'il existe)."""
+    o = get_object_or_404(Opportunite, pk=pk)
+    try:
+        if "etape" in request.POST:
+            jour = vues.date_dans_le_mois(request.POST["etape"], o.cloture_prevue)
+        else:
+            jour = date.fromisoformat(request.POST["date"]) if request.POST.get("date") else None
+    except ValueError:
+        return JsonResponse({"erreur": _("Date incomprise.")}, status=400)
+    o.cloture_prevue = jour
+    o.save(update_fields=["cloture_prevue", "modifie_le"])
+    return JsonResponse({"ok": True})
 
 
 @ecran
@@ -124,6 +146,8 @@ def affaire_commercial(request, pk):
     o.save(update_fields=["responsable", "modifie_le"])
     # Les relances encore sans responsable suivent l'affaire.
     o.activites.filter(fait=False, responsable__isnull=True).update(responsable=commercial)
+    if request.headers.get("x-requested-with") == "fetch":
+        return JsonResponse({"ok": True})
     messages.success(request, _("Commercial : %(valeur)s.") % {"valeur": commercial.get_full_name() or commercial.username} if commercial
                      else _("Affaire sans commercial."))
     return redirect("affaire", pk=pk)
@@ -248,8 +272,8 @@ def action_formulaire(request, pk=None):
             nouvelle.save()
             messages.success(request, _("Relance enregistrée."))
             return redirect(retour)
-    return render(request, "espace/formulaire.html", {
-        "form": form, "titre": _("Modifier la relance") if a else _("Nouvelle relance"),
+    return render(request, "commercial/relance_formulaire.html", {
+        "relance": a, "form": form, "titre": _("Modifier la relance") if a else _("Nouvelle relance"),
         "retour": retour, "supprimable": bool(a), "fil": [(_("Relances"), "/relances/")]})
 
 
@@ -305,10 +329,19 @@ def piste_formulaire(request, pk=None):
 @ecran
 @require_POST
 def piste_convertir(request, pk):
-    p = get_object_or_404(Piste, pk=pk)
+    """Bouton « Convertir », ou piste glissée vers une étape du pipeline (paramètre « etape »)."""
+    ajax = request.headers.get("x-requested-with") == "fetch"
+    etape = None
+    if request.POST.get("etape"):
+        etape = get_object_or_404(Etape, pk=request.POST["etape"], nature=Etape.Nature.EN_COURS)
     with transaction.atomic():
-        o = p.convertir(request.user)
-    messages.success(request, _("Piste convertie : affaire ouverte pour %(nom)s.") % {"nom": o.client.nom})
+        p = get_object_or_404(Piste.objects.select_for_update(), pk=pk)
+        o = p.opportunites.first()  # double clic, ou piste déjà convertie par quelqu'un d'autre
+        if o is None:
+            o = p.convertir(request.user, etape)
+            messages.success(request, _("Piste convertie : affaire ouverte pour %(nom)s.") % {"nom": o.client.nom})
+    if ajax:
+        return JsonResponse({"ok": True})
     return redirect("affaire", pk=o.pk)
 
 

@@ -1,0 +1,15 @@
+{% load espace i18n %}{# Carte d'une affaire (o). ouverte = affaire en cours, mois = vue Prévision (la date est l'information principale) #}
+<article class="carte" draggable="true" data-id="{{ o.pk }}">
+  <a class="titre" href="{% url 'affaire' o.pk %}" draggable="false">{{ o.intitule }}</a>
+  <div class="societe">{{ o.client }}{% if o.ref %} <span class="source-montant" title="{% translate 'Montant repris du devis' %} {{ o.ref.numero }} v{{ o.ref.version }} ({{ o.ref.get_statut_display|lower }})">{% icone 'proposition' 12 %}<span class="lecteur">{% translate "montant d'après le devis" %} </span>{{ o.ref.numero }}</span>{% endif %}</div>
+  <div class="bas">
+    <span class="valeur">{{ o.valeur|euros }}</span>
+    {% if o.cloture_prevue and ouverte %}<span class="quand{% if o.cloture_prevue < aujourdhui %} echeance--retard{% endif %}" title="{% translate 'Clôture prévue' %}">{% icone 'rdv' 13 %}{{ o.cloture_prevue|date:_("j b") }}</span>{% endif %}
+    {% if o.montant_mensuel %}<span class="par-mois">{% blocktranslate with montant_mensuel_euros=o.montant_mensuel|euros %}dont {{ montant_mensuel_euros }}/mois{% endblocktranslate %}</span>{% endif %}
+  </div>
+  {% if mois %}<div class="prochaine"><span class="etape-point" style="--p:{{ o.proba }}%"></span>{{ o.etape }}<span style="margin-left:auto">{{ o.proba }} %</span></div>
+  {% elif ouverte %}
+    {% if o.prochaine %}<div class="prochaine{% if o.prochaine.en_retard %} echeance--retard{% endif %}">{% icone o.prochaine.type 13 %}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ o.prochaine.objet }}</span><span style="margin-left:auto;white-space:nowrap">{{ o.prochaine.echeance|relatif }}</span></div>
+    {% else %}<div class="prochaine prochaine--endormie">{% icone 'alerte' 13 %} {% translate "Aucune relance prévue" %}</div>{% endif %}
+  {% elif o.motif_perte %}<div class="prochaine">{{ o.motif_perte|truncatechars:60 }}</div>{% endif %}
+</article>

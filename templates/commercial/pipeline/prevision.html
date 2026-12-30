@@ -1,0 +1,19 @@
+{% extends "commercial/pipeline/_base.html" %}{% load espace i18n %}
+{% block vue %}
+<p class="aide-vue">{% translate "Barre pleine : montant pondéré par les chances de signer. Barre claire : montant si tout se signe. Glissez une affaire vers un autre mois pour changer sa date." %}</p>
+<div class="kanban kanban--prevision" data-kanban="/affaires/{id}/cloture/">
+  {% for c in colonnes %}
+  <section class="colonne colonne--{{ c.genre }}" {% if c.genre == 'mois' or c.genre == 'sans' %}data-etape="{{ c.cle }}"{% else %}data-figee{% endif %}>
+    <div class="colonne-tete">
+      <div class="nom">{% if c.mois %}{{ c.mois|date:"F Y"|capfirst }}{% else %}{{ c.nom }}{% endif %} <span class="n">{{ c.affaires|length }}</span></div>
+      <div class="prevu"><b>{{ c.pondere|euros }}</b> <span>{% blocktranslate with total=c.valeur|euros %}sur {{ total }}{% endblocktranslate %}</span></div>
+      <div class="jauge jauge--double"><i style="width:{{ c.largeur }}%"></i><i style="width:{{ c.largeur_ponderee }}%"></i></div>
+    </div>
+    <div class="colonne-corps">
+      {% for o in c.affaires %}{% include "commercial/pipeline/_carte.html" with ouverte=1 mois=1 %}
+      {% empty %}<div class="colonne-vide">{% if c.genre == 'sans' %}{% translate "Toutes les affaires ont une date" %}{% else %}{% translate "Glisser une affaire ici" %}{% endif %}</div>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

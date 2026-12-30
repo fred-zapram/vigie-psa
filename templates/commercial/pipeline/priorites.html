@@ -1,0 +1,30 @@
+{% extends "commercial/pipeline/_base.html" %}{% load espace i18n %}
+{% block vue %}
+{% if a_traiter %}<p class="aide-vue">{% blocktranslate count n=a_traiter with total=nombre montant=en_jeu|euros %}<b>{{ n }}</b> affaire sur {{ total }} demande une action, pour <b>{{ montant }}</b>.{% plural %}<b>{{ n }}</b> affaires sur {{ total }} demandent une action, pour <b>{{ montant }}</b>.{% endblocktranslate %}</p>{% endif %}
+{% for g in groupes %}
+<section class="panneau groupe-pipeline">
+  <div class="panneau-tete"><div><h2>{{ g.titre }} <span class="compteur">{{ g.affaires|length }}</span></h2><div class="sous-ligne">{{ g.aide }}</div></div><b class="chiffre">{{ g.valeur|euros }}</b></div>
+  <ul class="liste liste--priorites">
+    {% for o in g.affaires %}<li>
+      <div class="corps"><a class="titre" href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a>
+        <div class="meta">{{ o.client }} · {{ o.etape }}{% if o.responsable %} · {{ o.responsable|personne }}{% endif %}</div>
+        <div class="alertes">{% for code, ton, libelle in o.alertes|slice:"1:" %}<span class="pastille pastille--{{ ton }}">{{ libelle }}</span>{% endfor %}{% if o.prochaine %}<span class="discret">{{ o.prochaine.objet }}, {{ o.prochaine.echeance|relatif }}</span>{% endif %}</div></div>
+      <div class="droite"><b class="chiffre">{{ o.valeur|euros }}</b>{% if g.code == 'relance' %}<a class="bouton bouton--petit" href="{% url 'action_modifier' o.prochaine.pk %}?suivant=/pipeline/">{% icone 'relances' 14 %} {% translate "Traiter la relance" %}</a>{% elif g.code == 'cloture' %}<a class="bouton bouton--petit" href="{% url 'affaire_modifier' o.pk %}">{% icone 'rdv' 14 %} {% translate "Changer la date" %}</a>{% elif g.code == 'devis' %}<a class="bouton bouton--petit" href="{% url 'proposition' o.ref.pk %}">{% icone 'proposition' 14 %} {% translate "Voir le devis" %}</a>{% elif g.code == 'endormie' %}<a class="bouton bouton--petit" href="{% url 'action_nouvelle' %}?opportunite={{ o.pk }}&amp;suivant=/pipeline/">{% icone 'relances' 14 %} {% translate "Prévoir une relance" %}</a>{% else %}<a class="bouton bouton--petit" href="{% url 'affaire' o.pk %}">{% icone 'fleche' 14 %} {% translate "Ouvrir l'affaire" %}</a>{% endif %}</div>
+    </li>{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if pistes %}
+<section class="panneau groupe-pipeline">
+  <div class="panneau-tete"><div><h2>{% translate "Pistes à traiter" %} <span class="compteur">{{ pistes|length }}</span></h2><div class="sous-ligne">{% translate "Les plus prometteuses d'abord." %}</div></div></div>
+  <ul class="liste liste--priorites">
+    {% for p in pistes %}<li>
+      <div class="corps"><a class="titre" href="{% url 'piste' p.pk %}">{{ p.nom }}</a>
+        <div class="meta">{{ p.nom_societe|default:p.contact_nom|default:_("Société inconnue") }} · {{ p.cree_le|relatif }}{% if p.telephone %} · <a href="tel:{{ p.telephone|cut:' ' }}">{{ p.telephone }}</a>{% endif %}</div></div>
+      <div class="droite">{% pastille p.statut p.get_statut_display %}<form method="post" action="{% url 'piste_convertir' p.pk %}">{% csrf_token %}<button class="bouton bouton--petit">{% icone 'fleche' 14 %} {% translate "Convertir en affaire" %}</button></form></div>
+    </li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if not a_traiter and not pistes %}<div class="panneau"><div class="vide">{% icone 'coche' 20 %} {% translate "Rien d'urgent : chaque affaire a une relance prévue et une date tenue." %}</div></div>{% endif %}
+{% endblock %}

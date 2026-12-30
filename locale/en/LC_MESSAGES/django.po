@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:53+0100\n"
+"POT-Creation-Date: 2026-12-30 15:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1693,6 +1693,9 @@ msgstr "reason for loss"
 msgid "close le"
 msgstr "closed on"
 
+msgid "à cette étape depuis"
+msgstr "at this stage since"
+
 msgid "opportunité"
 msgstr "deal"
 
@@ -1806,6 +1809,9 @@ msgstr "Create the project"
 
 msgid "Créer le bon de commande"
 msgstr "Create the sales order"
+
+msgid "Date incomprise."
+msgstr "Date not understood."
 
 msgid "Affaire gagnée."
 msgstr "Deal won."
@@ -1948,6 +1954,61 @@ msgstr "Say why the quote was declined."
 #, python-format
 msgid "Version %(version)s créée en brouillon."
 msgstr "Version %(version)s created as a draft."
+
+msgid "Relance en retard"
+msgstr "Overdue follow-up"
+
+msgid "Clôture dépassée"
+msgstr "Close date passed"
+
+msgid "Devis expiré"
+msgstr "Quote expired"
+
+msgid "Aucune relance prévue"
+msgstr "No follow-up planned"
+
+#, python-format
+msgid "%(n)s jour sans avancer"
+msgid_plural "%(n)s jours sans avancer"
+msgstr[0] "%(n)s day without progress"
+msgstr[1] "%(n)s days without progress"
+
+msgid "Date dépassée"
+msgstr "Date passed"
+
+msgid "Plus tard"
+msgstr "Later"
+
+msgid "Sans date"
+msgstr "No date"
+
+msgid "Relances en retard"
+msgstr "Overdue follow-ups"
+
+msgid "Une promesse de rappel n'a pas été tenue."
+msgstr "A promised call-back hasn't happened."
+
+msgid "Dates de clôture dépassées"
+msgstr "Close dates passed"
+
+msgid "À signer, à repousser ou à classer perdues."
+msgstr "Sign them, push them back or mark them lost."
+
+msgid "Devis expirés"
+msgstr "Expired quotes"
+
+msgid "Le client n'a pas répondu avant la fin de validité."
+msgstr "The client didn't reply before the quote expired."
+
+msgid "Personne n'a prévu de rappeler ce client."
+msgstr "Nobody has planned to call this client back."
+
+msgid "Affaires qui n'avancent plus"
+msgstr "Stalled deals"
+
+#, python-format
+msgid "Plus de %(n)s jours à la même étape."
+msgstr "More than %(n)s days at the same stage."
 
 msgid "Envoyer un lien pour choisir le mot de passe"
 msgstr "Send a link to choose the password"
@@ -2142,8 +2203,23 @@ msgstr "Sort: name"
 msgid "Tri : code client"
 msgstr "Sort: client code"
 
+msgid "Colonnes"
+msgstr "Columns"
+
+msgid "Tableau"
+msgstr "Table"
+
+msgid "Prévision"
+msgstr "Forecast"
+
+msgid "Priorités"
+msgstr "Priorities"
+
 msgid "tri de la liste des clients"
 msgstr "client list sort order"
+
+msgid "vue du pipeline"
+msgstr "pipeline view"
 
 msgid "photo"
 msgstr "photo"
@@ -3870,12 +3946,31 @@ msgstr "unreadable list"
 msgid "Envois par e-mail"
 msgstr "Sent emails"
 
+msgid "Trop de mots de passe refusés : réessayez dans une heure."
+msgstr "Too many rejected passwords: try again in an hour."
+
+msgid ""
+"Le serveur de messagerie refuse ce compte ou ce mot de passe. Si la double "
+"authentification est active, il faut un mot de passe d'application."
+msgstr ""
+"The mail server rejects this account or password. If two-factor "
+"authentication is on, you need an app password."
+
+msgid "Serveur de messagerie injoignable : réessayez dans un instant."
+msgstr "Mail server unreachable: try again in a moment."
+
 msgid "Indiquer au moins une adresse."
 msgstr "Enter at least one address."
 
 #, python-format
 msgid "Adresse illisible : %(a)s"
 msgstr "Unreadable address: %(a)s"
+
+msgid "de"
+msgstr "from"
+
+msgid "Les réponses du client arrivent dans cette boîte."
+msgstr "The client's replies arrive in this mailbox."
 
 msgid "à"
 msgstr "to"
@@ -3889,14 +3984,99 @@ msgstr "cc"
 msgid "joindre les annexes PDF (proposition commerciale, pièces du devis)"
 msgstr "attach the PDF appendices (commercial proposal, quote attachments)"
 
+msgid "mot de passe d'application"
+msgstr "app password"
+
+msgid "Ce que lit le client. Vide : votre prénom, votre nom et la société."
+msgstr ""
+"What the client sees. Empty: your first name, last name and the company."
+
+msgid "Cette boîte est déjà enregistrée."
+msgstr "This mailbox is already saved."
+
+msgid ""
+"À créer chez votre hébergeur de messagerie, pour Vigie PSA seulement. Rangé "
+"chiffré, jamais réaffiché."
+msgstr ""
+"Create it with your mail provider, for Vigie PSA only. Stored encrypted, "
+"never shown again."
+
+msgid "Effacer le mot de passe et envoyer avec le compte du serveur"
+msgstr "Delete the password and send with the server account"
+
+msgid "Connexion"
+msgstr "Sign in"
+
+msgid "Droits d'envoi"
+msgstr "Sending rights"
+
+msgid ""
+"Ce que lit le client, par exemple « Service commercial ». Vide : le prénom "
+"et le nom de la personne qui écrit, et la société."
+msgstr ""
+"What the client sees, for example “Sales team”. Empty: the first and last "
+"name of the person writing, and the company."
+
+msgid ""
+"Rangé chiffré, jamais réaffiché. Vide : le mail part avec le compte du "
+"serveur, chez qui cette adresse doit être déclarée comme alias."
+msgstr ""
+"Stored encrypted, never shown again. Empty: the email is sent with the "
+"server account, where this address must be declared as an alias."
+
+msgid "Seulement s'il diffère de l'adresse, pour un alias par exemple."
+msgstr "Only if it differs from the address, for an alias for example."
+
+msgid ""
+"Elles seules peuvent écrire depuis cette adresse. Il leur faut aussi le "
+"module Commerce."
+msgstr ""
+"Only they can write from this address. They also need the Sales module."
+
+msgid "Saisir un mot de passe ou l'effacer, pas les deux."
+msgstr "Enter a password or delete it, not both."
+
+msgid "Indiquer le mot de passe de ce compte, ou laisser le compte vide."
+msgstr "Enter this account's password, or leave the account empty."
+
+msgid "adresse"
+msgstr "address"
+
+msgid "nom affiché"
+msgstr "display name"
+
+msgid "compte de connexion"
+msgstr "login account"
+
+msgid "mot de passe chiffré"
+msgstr "encrypted password"
+
+msgid "propriétaire"
+msgstr "owner"
+
+msgid "personnes autorisées"
+msgstr "authorized people"
+
+msgid "boîte d'envoi"
+msgstr "sending mailbox"
+
+msgid "boîtes d'envoi"
+msgstr "sending mailboxes"
+
 msgid "Devis"
 msgstr "Quotes"
 
 msgid "Facture"
 msgstr "Invoice"
 
+msgid "Relance"
+msgstr "Follow-up"
+
 msgid "Échec"
 msgstr "Failed"
+
+msgid "relance"
+msgstr "follow-up"
 
 msgid "Adresses séparées par des virgules."
 msgstr "Addresses separated by commas."
@@ -3912,6 +4092,13 @@ msgstr "sent email"
 
 msgid "envois par e-mail"
 msgstr "sent emails"
+
+#, python-format
+msgid ""
+"Le mot de passe de %(adresse)s ne se relit plus : il faut le saisir de "
+"nouveau."
+msgstr ""
+"The password for %(adresse)s can no longer be read: it must be entered again."
 
 msgid ""
 "Aucun mot de passe SMTP : régler EMAIL_HOST_PASSWORD (ou "
@@ -4012,6 +4199,19 @@ msgid "Pour toute question, il suffit de répondre à ce message."
 msgstr "If you have any questions, simply reply to this message."
 
 #, python-format
+msgid ""
+"Je reviens vers vous au sujet de notre devis %(numero)s du %(date)s : "
+"%(objet)s."
+msgstr "I am following up on our quote %(numero)s dated %(date)s: %(objet)s."
+
+#, python-format
+msgid "Je reviens vers vous au sujet de notre devis %(numero)s : %(objet)s."
+msgstr "I am following up on our quote %(numero)s: %(objet)s."
+
+msgid "Avez-vous pu en prendre connaissance ?"
+msgstr "Have you had a chance to look at it?"
+
+#, python-format
 msgid "Devis %(numero)s v%(version)s.pdf"
 msgstr "Quote %(numero)s v%(version)s.pdf"
 
@@ -4066,6 +4266,17 @@ msgstr "Credit note no. %(numero)s emailed to %(destinataires)s."
 msgid "Facture n° %(numero)s envoyée par e-mail à %(destinataires)s."
 msgstr "Invoice no. %(numero)s emailed to %(destinataires)s."
 
+#, python-format
+msgid "Mail « %(objet)s » envoyé à %(destinataires)s depuis %(adresse)s."
+msgstr "Email “%(objet)s” sent to %(destinataires)s from %(adresse)s."
+
+msgid ""
+"Aucune boîte d'envoi ne vous est ouverte. Ajoutez la vôtre dans Mon profil, "
+"ou demandez à un administrateur l'accès à une boîte partagée."
+msgstr ""
+"No sending mailbox is open to you. Add your own in My profile, or ask an "
+"administrator for access to a shared mailbox."
+
 msgid "Ajouter au moins une ligne avant d'envoyer le devis."
 msgstr "Add at least one line before sending the quote."
 
@@ -4097,6 +4308,47 @@ msgstr "the invoice"
 #, python-format
 msgid "Envoyer %(nom)s n° %(numero)s"
 msgstr "Send %(nom)s no. %(numero)s"
+
+msgid "Ce mail est déjà marqué comme fait."
+msgstr "This email is already marked as done."
+
+msgid "Cette relance n'est pas un mail."
+msgstr "This follow-up is not an email."
+
+#, python-format
+msgid "Mail envoyé à %(destinataires)s. La relance est faite."
+msgstr "Email sent to %(destinataires)s. The follow-up is done."
+
+msgid "Écrire le mail"
+msgstr "Write the email"
+
+#, python-format
+msgid "Boîte %(adresse)s retirée."
+msgstr "Mailbox %(adresse)s removed."
+
+#, python-format
+msgid "Boîte %(adresse)s enregistrée."
+msgstr "Mailbox %(adresse)s saved."
+
+msgid "Ajouter une boîte d'envoi"
+msgstr "Add a sending mailbox"
+
+msgid "Boîtes d'envoi"
+msgstr "Sending mailboxes"
+
+msgid ""
+"Le compte est essayé auprès du serveur de messagerie au moment d'enregistrer."
+msgstr "The account is tested with the mail server when you save."
+
+msgid "Mon profil"
+msgstr "My profile"
+
+msgid ""
+"Vous seul écrirez depuis cette boîte. Le compte est essayé auprès du serveur "
+"de messagerie au moment d'enregistrer."
+msgstr ""
+"Only you will write from this mailbox. The account is tested with the mail "
+"server when you save."
 
 msgid "Espace de travail"
 msgstr "Workspace"
@@ -4305,9 +4557,6 @@ msgstr "Quote %(numero)s sent"
 
 msgid "Disposition illisible."
 msgstr "Unreadable layout."
-
-msgid "Relance en retard"
-msgstr "Overdue follow-up"
 
 msgid "Contrat à renouveler"
 msgstr "Contract up for renewal"
@@ -10039,9 +10288,6 @@ msgstr ""
 msgid "PC, Mac, tablettes : admin local, BitLocker, FileVault, BIOS"
 msgstr "PCs, Macs, tablets: local admin, BitLocker, FileVault, BIOS"
 
-msgid "Connexion"
-msgstr "Sign in"
-
 msgid "Serveurs, NAS, hyperviseurs, iDRAC ou iLO"
 msgstr "Servers, NAS, hypervisors, iDRAC or iLO"
 
@@ -12241,9 +12487,6 @@ msgstr "action"
 msgid "activités"
 msgstr "activities"
 
-msgid "adresse"
-msgstr "address"
-
 msgid "adresse ip"
 msgstr "IP address"
 
@@ -12441,9 +12684,6 @@ msgstr "created by"
 
 msgid "crees"
 msgstr "created"
-
-msgid "de"
-msgstr "from"
 
 msgid "debut"
 msgstr "start"
@@ -16643,9 +16883,6 @@ msgstr "Done in the last 30 days"
 msgid "Dans les 7 jours"
 msgstr "Within 7 days"
 
-msgid "Plus tard"
-msgstr "Later"
-
 msgid "Sans échéance"
 msgstr "No due date"
 
@@ -17859,8 +18096,23 @@ msgstr[1] "deals in progress"
 msgid "pondéré"
 msgstr "weighted"
 
-msgid "ce mois-ci"
-msgstr "this month"
+msgid "gagné ce mois-ci"
+msgstr "won this month"
+
+msgid "Vue du pipeline"
+msgstr "Pipeline view"
+
+msgid "Affaire, piste ou client…"
+msgstr "Deal, lead or client…"
+
+msgid "Filtrer le pipeline"
+msgstr "Filter the pipeline"
+
+msgid "Mes affaires"
+msgstr "My deals"
+
+msgid "Sans commercial"
+msgstr "No salesperson"
 
 msgid "Montant repris du devis"
 msgstr "Amount taken from the quote"
@@ -17868,21 +18120,110 @@ msgstr "Amount taken from the quote"
 msgid "montant d'après le devis"
 msgstr "amount from the quote"
 
-#, python-format
-msgid "dont %(montant_mensuel_euros)s/mois"
-msgstr "of which %(montant_mensuel_euros)s/month"
+msgid "Clôture prévue"
+msgstr "Expected close"
 
 msgid "j b"
 msgstr "M j"
 
-msgid "Aucune relance prévue"
-msgstr "No follow-up planned"
+#, python-format
+msgid "dont %(montant_mensuel_euros)s/mois"
+msgstr "of which %(montant_mensuel_euros)s/month"
+
+msgid "Pistes à traiter"
+msgstr "Leads to handle"
+
+msgid "Hors montants"
+msgstr "Not counted in amounts"
+
+msgid "Société inconnue"
+msgstr "Unknown company"
+
+msgid "Convertir en affaire"
+msgstr "Convert to a deal"
+
+msgid "Aucune piste à trier."
+msgstr "No lead to sort."
+
+msgid "Glisser une affaire ici"
+msgstr "Drag a deal here"
+
+msgid "ce mois-ci"
+msgstr "this month"
 
 msgid "Rien ce mois-ci"
 msgstr "Nothing this month"
 
-msgid "Glisser une affaire ici"
-msgstr "Drag a deal here"
+msgid ""
+"Barre pleine : montant pondéré par les chances de signer. Barre claire : "
+"montant si tout se signe. Glissez une affaire vers un autre mois pour "
+"changer sa date."
+msgstr ""
+"Solid bar: amount weighted by the chances of signing. Light bar: amount if "
+"everything is signed. Drag a deal to another month to change its date."
+
+#, python-format
+msgid "sur %(total)s"
+msgstr "of %(total)s"
+
+msgid "Toutes les affaires ont une date"
+msgstr "Every deal has a date"
+
+#, python-format
+msgid ""
+"<b>%(n)s</b> affaire sur %(total)s demande une action, pour <b>%(montant)s</"
+"b>."
+msgid_plural ""
+"<b>%(n)s</b> affaires sur %(total)s demandent une action, pour "
+"<b>%(montant)s</b>."
+msgstr[0] ""
+"<b>%(n)s</b> deal out of %(total)s needs action, worth <b>%(montant)s</b>."
+msgstr[1] ""
+"<b>%(n)s</b> deals out of %(total)s need action, worth <b>%(montant)s</b>."
+
+msgid "Traiter la relance"
+msgstr "Handle the follow-up"
+
+msgid "Changer la date"
+msgstr "Change the date"
+
+msgid "Voir le devis"
+msgstr "View the quote"
+
+msgid "Prévoir une relance"
+msgstr "Plan a follow-up"
+
+msgid "Ouvrir l'affaire"
+msgstr "Open the deal"
+
+msgid "Les plus prometteuses d'abord."
+msgstr "Most promising first."
+
+msgid "Rien d'urgent : chaque affaire a une relance prévue et une date tenue."
+msgstr ""
+"Nothing urgent: every deal has a planned follow-up and an upcoming date."
+
+msgid "Sur 12 mois"
+msgstr "Over 12 months"
+
+msgid "Prochaine relance"
+msgstr "Next follow-up"
+
+msgid "À cette étape"
+msgstr "At this stage"
+
+#, python-format
+msgid "%(p)s %% de chances"
+msgstr "%(p)s%% chance"
+
+#, python-format
+msgid "%(n)s jour"
+msgid_plural "%(n)s jours"
+msgstr[0] "%(n)s day"
+msgstr[1] "%(n)s days"
+
+msgid "Aucune affaire à cette étape."
+msgstr "No deal at this stage."
 
 #, python-format
 msgid "reçue %(cree_le_relatif)s"
@@ -17891,15 +18232,9 @@ msgstr "received %(cree_le_relatif)s"
 msgid "Convertie"
 msgstr "Converted"
 
-msgid "Société inconnue"
-msgstr "Unknown company"
-
 #, python-format
 msgid "score %(score)s"
 msgstr "score %(score)s"
-
-msgid "Convertir en affaire"
-msgstr "Convert to a deal"
 
 msgid "Convertie en affaire :"
 msgstr "Converted to a deal:"
@@ -18318,9 +18653,6 @@ msgid ""
 msgstr ""
 "Just want to get in? <a href=\"%(url_lien)s\">Get a sign-in link</a> instead."
 
-msgid "Mon profil"
-msgstr "My profile"
-
 msgid "Préférences"
 msgstr "Preferences"
 
@@ -18389,6 +18721,22 @@ msgstr "Off"
 
 msgid "Gérer mes méthodes"
 msgstr "Manage my methods"
+
+msgid "Ma boîte d'envoi"
+msgstr "My sending mailbox"
+
+msgid ""
+"Pour écrire aux clients depuis votre propre adresse : devis, factures et "
+"relances. Vous seul vous en servez."
+msgstr ""
+"To write to clients from your own address: quotes, invoices and follow-ups. "
+"Only you use it."
+
+msgid "Mot de passe à ressaisir"
+msgstr "Password to re-enter"
+
+msgid "Ajouter une boîte"
+msgstr "Add a mailbox"
 
 msgid ""
 "Votre compte passe par le fournisseur d'identité de l'entreprise : le mot de "
@@ -18846,9 +19194,6 @@ msgstr "Subheading"
 
 msgid "Gras"
 msgstr "Bold"
-
-msgid "Tableau"
-msgstr "Table"
 
 #, python-format
 msgid ""
@@ -19671,6 +20016,10 @@ msgstr ""
 "are the members of the “%(groupe_admins)s” group."
 
 #, python-format
+msgid "de %(expediteur)s"
+msgstr "from %(expediteur)s"
+
+#, python-format
 msgid "à %(destinataires)s"
 msgstr "to %(destinataires)s"
 
@@ -19678,15 +20027,60 @@ msgstr "to %(destinataires)s"
 msgid "copie %(copie)s"
 msgstr "cc %(copie)s"
 
+msgid "Voir le message"
+msgstr "View message"
+
+msgid ""
+"Les adresses d'où partent les devis, les factures et les relances, et qui "
+"peut s'en servir."
+msgstr ""
+"The addresses quotes, invoices and follow-ups are sent from, and who can use "
+"them."
+
+msgid "Boîtes partagées"
+msgstr "Shared mailboxes"
+
+msgid "Compte du serveur. Ouverte à tous ceux qui ont le module Commerce."
+msgstr "Server account. Open to everyone with the Sales module."
+
+msgid "Choisir les personnes"
+msgstr "Choose people"
+
+msgid "Personne ne peut s'en servir"
+msgstr "Nobody can use it"
+
+msgid "Compte du serveur"
+msgstr "Server account"
+
+msgid "Compte dédié"
+msgstr "Dedicated account"
+
+msgid "Aucune boîte pour l'instant."
+msgstr "No mailbox yet."
+
+msgid "Boîtes personnelles"
+msgstr "Personal mailboxes"
+
+msgid "Chacun ajoute la sienne dans Mon profil. Elle ne sert qu'à lui."
+msgstr "Everyone adds their own in My profile. Only they can use it."
+
 #, python-format
 msgid "%(get_genre_display)s n° %(numero)s"
 msgstr "%(get_genre_display)s no. %(numero)s"
 
-msgid "Envoyé depuis"
-msgstr "Sent from"
+#, python-format
+msgid "Relance « %(objet)s », %(echeance)s"
+msgstr "Follow-up “%(objet)s”, %(echeance)s"
 
-msgid "; les réponses du client arrivent dans cette boîte."
-msgstr "; the client's replies arrive in this mailbox."
+msgid "Ajouter ma boîte"
+msgstr "Add my mailbox"
+
+msgid ""
+"Une fois le mail parti, la relance est cochée et l'envoi s'ajoute à "
+"l'historique."
+msgstr ""
+"Once the email is sent, the follow-up is ticked and the message is added to "
+"the history."
 
 msgid "Joint :"
 msgstr "Attached:"
@@ -19709,12 +20103,12 @@ msgstr "Mark as not done"
 msgid "Marquer comme fait"
 msgstr "Mark as done"
 
+msgid "Écrire"
+msgstr "Write"
+
 #, python-format
 msgid "fait %(fait_le_relatif)s"
 msgstr "done %(fait_le_relatif)s"
-
-msgid "Relance"
-msgstr "Follow-up"
 
 msgid "Aucun choix possible."
 msgstr "No choices available."
@@ -20741,9 +21135,6 @@ msgstr "Pipeline by stage"
 
 msgid "Nouvelles pistes"
 msgstr "New leads"
-
-msgid "Aucune piste à trier."
-msgstr "No lead to sort."
 
 msgid "Affaires endormies"
 msgstr "Dormant deals"

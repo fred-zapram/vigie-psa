@@ -1,26 +1,79 @@
-"""Devis et factures envoyés au client par e-mail, depuis la boîte commerciale (ENVOIS_EMAIL).
+"""Devis, factures et relances envoyés au client par e-mail, et boîtes d'où ils partent.
 
 Chaque essai laisse une trace, réussi ou non : destinataires, objet, texte, pièces jointes. Le PDF lui-même
 n'est pas gardé (le devis se régénère, la facture est chez Pennylane).
 """
+import uuid
+
 from django.conf import settings
 from django.db import models
 
 from clients.models import Client
+from integrations.chiffrement import chiffrer, dechiffrer
 from django.utils.translation import gettext_lazy as _
+
+
+class BoiteEnvoi(models.Model):
+    """Boîte mail d'où l'équipe écrit aux clients (envois.boites dit qui peut se servir de laquelle).
+
+    - Personnelle (`proprietaire`) : ajoutée par la personne dans son profil, elle seule s'en sert.
+    - Partagée (sans propriétaire) : réglée par un administrateur, ouverte aux `personnes` choisies.
+    Le mot de passe est chiffré et jamais réaffiché. Une boîte partagée sans mot de passe est une autre
+    adresse du compte du serveur (alias) : elle s'envoie avec ce compte.
+    """
+    cle = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)  # lie le chiffré à cette ligne
+    adresse = models.EmailField(_("adresse"))
+    nom = models.CharField(_("nom affiché"), max_length=120, blank=True)
+    identifiant = models.CharField(_("compte de connexion"), max_length=250, blank=True)
+    mot_de_passe_chiffre = models.TextField(_("mot de passe chiffré"), blank=True, editable=False)
+    proprietaire = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True,
+                                     related_name="boites_envoi", verbose_name=_("propriétaire"))
+    personnes = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="boites_envoi_partagees",
+                                       verbose_name=_("personnes autorisées"))
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["adresse"]
+        verbose_name = _("boîte d'envoi")
+        verbose_name_plural = _("boîtes d'envoi")
+        constraints = [
+            models.UniqueConstraint(fields=["adresse"], condition=models.Q(proprietaire__isnull=True),
+                                    name="boite_envoi_partagee_unique"),
+            models.UniqueConstraint(fields=["adresse", "proprietaire"], name="boite_envoi_personnelle_unique"),
+        ]
+
+    def __str__(self):
+        return self.adresse
+
+    @property
+    def contexte(self):
+        return f"envois/boite/{self.cle}"
+
+    @property
+    def mot_de_passe(self):
+        return dechiffrer(self.mot_de_passe_chiffre, self.contexte) if self.mot_de_passe_chiffre else ""
+
+    @mot_de_passe.setter
+    def mot_de_passe(self, valeur):
+        self.mot_de_passe_chiffre = chiffrer(valeur, self.contexte) if valeur else ""
 
 
 class Envoi(models.Model):
     class Genre(models.TextChoices):
         DEVIS = "devis", _("Devis")
         FACTURE = "facture", _("Facture")
+        RELANCE = "relance", _("Relance")
 
     class Statut(models.TextChoices):
         ENVOYE = "envoye", _("Envoyé")
         ECHEC = "echec", _("Échec")
 
     genre = models.CharField(max_length=8, choices=Genre.choices)
-    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="envois")
+    # Vide pour la relance d'une piste qui n'a pas encore de fiche client.
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, null=True, blank=True, related_name="envois")
+    activite = models.ForeignKey("commercial.Activite", on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="envois", verbose_name=_("relance"))
     proposition = models.ForeignKey("commercial.Proposition", on_delete=models.CASCADE, null=True, blank=True,
                                     related_name="envois", verbose_name="devis")
     facture = models.ForeignKey("facturation.Facture", on_delete=models.CASCADE, null=True, blank=True,

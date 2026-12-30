@@ -185,7 +185,7 @@ Voir [connexion-locale.md](connexion-locale.md).
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
-| `ENVOIS_EMAIL` | `EMAIL_HOST_USER` | Boîte qui envoie devis et factures aux clients. |
+| `ENVOIS_EMAIL` | `EMAIL_HOST_USER` | Boîte d'envoi par défaut des devis, factures et relances. D'autres s'ajoutent dans *Réglages › Boîtes d'envoi*. |
 | `ENVOIS_NOM` | vide | Nom affiché de l'expéditeur. |
 | `ENVOIS_SMTP_UTILISATEUR` | `ENVOIS_EMAIL` | Compte SMTP de cette boîte. |
 | `ENVOIS_SMTP_MOT_DE_PASSE` | celui d'`EMAIL_HOST_USER` | **Secret.** |
