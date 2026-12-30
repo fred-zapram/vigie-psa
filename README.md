@@ -83,11 +83,12 @@ Sur une VM Ubuntu Server 24.04 avec Docker, dont le nom (par exemple `psa.exampl
 vers elle. Comptez 30 minutes. Chaque étape est détaillée dans le
 [guide Docker Compose](docs/installation/docker-compose.md).
 
-**1. Récupérer le logiciel.** Une version précise, jamais la branche de développement.
+**1. Récupérer le logiciel.** La dernière version publiée, jamais la branche de développement.
 
 ```sh
-git clone --branch v2.4.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
 cd /opt/vigie-psa
+git checkout "$(git tag --sort=-v:refname | head -n 1)"    # dernière version publiée
 ```
 
 **2. Écrire les réglages.** Le fichier `.env` décrit votre installation. Il ne contient **aucun mot
@@ -263,11 +264,12 @@ your own machine, with Docker, no domain name and nothing to connect.
 On an Ubuntu Server 24.04 VM with Docker, whose name (for example `psa.example.com`) already points
 to it. Allow 30 minutes.
 
-**1. Get the software.** A tagged version, never the development branch.
+**1. Get the software.** The latest released version, never the development branch.
 
 ```sh
-git clone --branch v2.4.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
+git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
 cd /opt/vigie-psa
+git checkout "$(git tag --sort=-v:refname | head -n 1)"    # latest released version
 ```
 
 **2. Write the settings.** The `.env` file describes your installation. It holds **no password**.
