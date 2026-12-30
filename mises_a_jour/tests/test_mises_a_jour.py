@@ -297,6 +297,17 @@ class TacheTests(TestCase):
         d.refresh_from_db()
         self.assertEqual(d.statut, "a_verifier")
 
+    def test_a_verifier_devient_installe_quand_la_version_arrive_plus_tard(self):
+        commun = dict(statut="a_verifier", prevu_le=timezone.now(), lance_le=timezone.now() - timedelta(days=1))
+        comprise = Deploiement.objects.create(version_cible="0.9.1", version_depart="0.9.0", **commun)
+        absente = Deploiement.objects.create(version_cible=suivante(1), version_depart=VERSION, **commun)
+        self._commande()
+        comprise.refresh_from_db()
+        absente.refresh_from_db()
+        self.assertEqual(comprise.statut, "installe")
+        self.assertIn(VERSION, comprise.message)
+        self.assertEqual(absente.statut, "a_verifier")
+
     def test_recherche_quotidienne(self):
         Reglage.objects.filter(pk=1).update(verifie_le=timezone.now() - timedelta(days=2))
         with mock.patch.object(services, "_telecharger", return_value=journal(suivante(3))) as lu:

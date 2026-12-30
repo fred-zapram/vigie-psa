@@ -12912,6 +12912,10 @@ msgid ""
 "journaux de la plateforme d'hébergement."
 msgstr ""
 
+#, python-format
+msgid "Arrivée plus tard : comprise dans la version %(v)s, en ligne."
+msgstr ""
+
 msgid "Aucun webhook de redéploiement réglé."
 msgstr ""
 

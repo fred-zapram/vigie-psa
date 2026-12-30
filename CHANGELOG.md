@@ -5,8 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
-Migration appliquée au démarrage : `clients` 0019. Les fiches au statut *Ancien client*, jusqu'ici rangées dans *Archivés*,
-passent au statut *Archivé* : rien ne change de place. Aucune variable ni dépendance nouvelle.
+## [2.11.1] - 2026-12-30
+
+Version corrective, compatible avec la 2.11.0. Migration appliquée au démarrage : `clients` 0019. Les fiches au statut
+*Ancien client*, jusqu'ici rangées dans *Archivés*, passent au statut *Archivé* : rien ne change de place. Aucune variable
+ni dépendance nouvelle.
 
 ### Ajouté
 
@@ -25,6 +28,8 @@ passent au statut *Archivé* : rien ne change de place. Aucune variable ni dépe
   au lieu d'un message vide.
 - Guides d'installation : les commandes prennent la dernière version publiée, au lieu de la 2.4.0. Le script de mise à
   jour par webhook ne s'arrête plus quand le dépôt est sur une étiquette de version.
+- Mises à jour : un déploiement resté *À vérifier* passe à *Installé* dès que la version visée, ou une plus récente, est
+  en ligne.
 
 ## [2.11.0] - 2026-12-30
 
@@ -767,7 +772,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.1...HEAD
+[2.11.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.0...v2.11.1
 [2.11.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.8.0...v2.9.0
