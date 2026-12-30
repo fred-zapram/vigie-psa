@@ -61,7 +61,8 @@ def client_par_nom(nom):
     cherche = _nom_comparable(nom)
     if not cherche:
         return None
-    trouves = [pk for pk, n in Client.objects.exclude(statut__in=(Client.Statut.SUSPECT, Client.Statut.ANCIEN))
+    trouves = [pk for pk, n in Client.objects.exclude(
+        statut__in=(Client.Statut.SUSPECT, Client.Statut.ANCIEN, Client.Statut.ARCHIVE))
                .values_list("pk", "nom") if _nom_comparable(n) == cherche]
     return Client.objects.get(pk=trouves[0]) if len(trouves) == 1 else None
 

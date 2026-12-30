@@ -64,7 +64,8 @@ def personne(u):
 
 TONS = {
     # clients
-    "suspect": "neutre", "prospect": "info", "client": "ok", "ancien": "neutre",
+    "suspect": "neutre", "prospect": "info", "client": "ok", "ancien": "attention",
+    "archive": "neutre",
     # pistes
     "nouvelle": "info", "contactee": "attention", "qualifiee": "ok", "ecartee": "neutre",
     # propositions
