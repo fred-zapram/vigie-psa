@@ -203,6 +203,30 @@ class Relances(Base):
         self.assertContains(page, "Bonjour Julie,")
         self.assertContains(page, f"notre devis {prop.numero} du")
 
+    def test_prerempli_avec_le_brouillon_prepare(self):
+        self.relance.resultat = ("À valider avant envoi.\r\nÀ : julie.perso@duval.fr\r\nObjet : Re: Merci de votre confiance\r\n\r\nBonjour Madame Duval,\r\n\r\n"
+                                 "Merci pour votre accueil.\r\n\r\nBien cordialement,\r\nCamille")
+        self.relance.save()
+        initial = self.client.get(self.url).context["form"].initial
+        self.assertEqual(initial["a"], "julie.perso@duval.fr")
+        self.assertEqual(initial["objet"], "Re: Merci de votre confiance")
+        self.assertEqual(initial["message"], "Bonjour Madame Duval,\n\nMerci pour votre accueil.\n\n"
+                                             "Bien cordialement,\nCamille")
+        self.client.post(self.url, {"de": "serveur", "a": "julie@duval.fr", "objet": initial["objet"],
+                                    "message": initial["message"]})
+        self.relance.refresh_from_db()
+        self.assertTrue(self.relance.resultat.startswith("À valider avant envoi.\nMail « Re: Merci de votre confiance »"))
+        self.assertNotIn("Merci pour votre accueil", self.relance.resultat)
+        self.assertIn("Merci pour votre accueil", Envoi.objects.get().corps)
+
+    def test_brouillon_sans_ligne_objet(self):
+        self.relance.resultat = "Bonjour Julie,\n\nMerci pour hier."
+        self.assertEqual(services.message_relance(self.relance), ("Réseau de l'atelier", self.relance.resultat))
+
+    def test_note_interne_jamais_reprise_dans_le_mail(self):
+        self.relance.resultat = "Pas joignable le lundi, attention au budget."
+        self.assertNotIn("budget", services.message_relance(self.relance)[1])
+
     def test_envoi_depuis_la_boite_choisie(self):
         boite("camille@exemple.fr", self.camille)
         contact = boite("contact@exemple.fr", personnes=[self.camille])

@@ -64,12 +64,16 @@ votre proxy vers `127.0.0.1:8000` (ou réglez `PSA_PORT`) en transmettant `X-For
 
 ```sh
 sudo mkdir -p /opt/vigie-psa && sudo chown "$USER": /opt/vigie-psa
-git clone --branch v2.4.0 https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa    # une version précise, jamais main
+git clone https://github.com/fred-zapram/vigie-psa.git /opt/vigie-psa
 cd /opt/vigie-psa
+git checkout "$(git tag --sort=-v:refname | head -n 1)"    # dernière version publiée, jamais main
 ```
 
 L'image publiée est utilisée par défaut (`PSA_IMAGE`). Pour la construire sur place :
 `docker compose build`.
+
+Pour une version précise : `git checkout vX.Y.Z`, avec `PSA_IMAGE=ghcr.io/fred-zapram/vigie-psa:X.Y.Z`
+dans `.env`. Les numéros sont dans les [versions publiées](https://github.com/fred-zapram/vigie-psa/releases).
 
 ## 5. Réglages
 
@@ -188,7 +192,8 @@ docker compose exec -T db pg_dump -U psa -Fc psa > /var/backups/psa-$(date +%F).
 ```sh
 cd /opt/vigie-psa
 /usr/local/sbin/psa-sauvegarde               # voir exploitation.md
-git fetch --tags && git checkout v2.4.0      # lire CHANGELOG.md avant
+git fetch --tags                             # lire CHANGELOG.md avant
+git checkout "$(git tag --sort=-v:refname | head -n 1)"    # dernière version publiée
 docker compose pull
 sudo systemctl restart vigie-psa
 docker compose logs --tail 50 psa            # migrations appliquées, puis gunicorn
