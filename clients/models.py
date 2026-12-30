@@ -8,6 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import IntegrityError, models, transaction
 from django.db.models import IntegerField, Max
 from django.db.models.functions import Cast, Substr
@@ -68,6 +69,12 @@ class Client(models.Model):
         help_text=gettext_lazy("Déduit du type de client : particulier (prix TTC) ou professionnel (prix HT)."))
     categorie = models.CharField(gettext_lazy("type de client"), max_length=12, choices=Categorie.choices, blank=True)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.PROSPECT)
+    # Le client est l'employeur (chèque emploi service universel) : rien ne se facture. Les contrôles sont
+    # dans facturation (services, tickets, signaux) et integrations_pennylane.
+    cesu = models.BooleanField(
+        gettext_lazy("employeur CESU (hors facturation)"), default=False,
+        help_text=gettext_lazy("Ce particulier déclare lui-même les heures sur le portail CESU : ni facture, ni "
+                               "échéance, ni envoi à Pennylane. Devis, support, portail et e-mails restent ouverts."))
     nom = models.CharField(
         gettext_lazy("raison sociale ou nom"), max_length=200,
         help_text=gettext_lazy("Raison sociale pour un professionnel, « NOM Prénom » pour un particulier."))
@@ -154,6 +161,8 @@ class Client(models.Model):
             raise ValidationError({"siren": _("Le SIREN compte 9 chiffres.")})
         if self.siren and self.est_particulier:
             raise ValidationError({"siren": _("Un particulier n'a pas de SIREN.")})
+        if self.cesu and not self.est_particulier:
+            raise ValidationError({"cesu": _("Seul un particulier peut être employeur CESU.")})
 
     def save(self, *args, **kwargs):
         self._type_depuis_categorie()
@@ -246,18 +255,25 @@ class Client(models.Model):
 
 
 class TrancheDeplacement(models.Model):
-    """Grille des frais de déplacement, distance ALLER-RETOUR depuis le point de départ de la société
+    """Grille des frais de déplacement : une ligne par zone autour du point de départ de la société
     (settings.DEPLACEMENT_DEPART). Vide à l'installation : tout déplacement est alors « sur devis ».
 
-    Le prix s'entend HT pour un professionnel et TTC pour un particulier.
-    Une tranche sans prix signifie « sur devis ».
+    La borne s'enregistre en distance ALLER-RETOUR. À l'écran, un professionnel la lit ainsi, un particulier
+    en distance aller (la moitié). Chacun a son prix : HT pour un professionnel, TTC pour un particulier.
+    Un prix vide signifie « sur devis ».
     """
     jusqu_a_km = models.PositiveIntegerField(
         gettext_lazy("jusqu'à (km aller-retour, exclu)"), null=True, blank=True, unique=True,
         help_text=gettext_lazy("Laisser vide pour la dernière tranche (au-delà)."))
+    prix_particulier = models.DecimalField(
+        gettext_lazy("prix particuliers TTC"), max_digits=7, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)], help_text=gettext_lazy("Vide = sur devis."))
     prix = models.DecimalField(
-        max_digits=7, decimal_places=2, null=True, blank=True,
-        help_text=gettext_lazy("Vide = sur devis."))
+        gettext_lazy("prix entreprises HT"), max_digits=7, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)], help_text=gettext_lazy("Vide = sur devis."))
+    minimum_particulier_min = models.PositiveSmallIntegerField(
+        gettext_lazy("minimum sur place, particuliers (min)"), null=True, blank=True,
+        help_text=gettext_lazy("Durée décomptée au moins pour une intervention sur place. Vide = règle habituelle."))
 
     class Meta:
         ordering = [models.F("jusqu_a_km").asc(nulls_last=True)]
@@ -269,6 +285,14 @@ class TrancheDeplacement(models.Model):
         prix = _("sur devis") if self.prix is None else montant(self.prix, 2)
         return f"{borne} : {prix}"
 
+    @property
+    def jusqu_a_aller(self):
+        return Decimal(self.jusqu_a_km) / 2 if self.jusqu_a_km else None
+
+    @property
+    def minimum_heures(self):
+        return Decimal(self.minimum_particulier_min) / 60 if self.minimum_particulier_min else None
+
 
 GRILLE_EXEMPLE = [(5, Decimal("0")), (20, Decimal("15")), (35, Decimal("30")), (50, Decimal("50")), (None, None)]
 
@@ -277,7 +301,7 @@ def creer_grille_exemple():
     """Grille d'exemple (données de démonstration, tests) : ne remplace jamais une grille existante."""
     if not TrancheDeplacement.objects.exists():
         TrancheDeplacement.objects.bulk_create(
-            TrancheDeplacement(jusqu_a_km=km, prix=prix) for km, prix in GRILLE_EXEMPLE)
+            TrancheDeplacement(jusqu_a_km=km, prix=prix, prix_particulier=prix) for km, prix in GRILLE_EXEMPLE)
 
 
 def majoration_montagne():
@@ -285,21 +309,27 @@ def majoration_montagne():
     return Decimal(str(settings.DEPLACEMENT_MAJORATION_MONTAGNE)) / 100
 
 
-def prix_deplacement(distance_ar_km, montagne=False, peage_ar=Decimal("0")):
-    """Prix d'un déplacement, ou None si sur devis.
+def tranche_deplacement(distance_ar_km):
+    """Ligne de la grille pour une distance aller-retour, ou None (grille vide ou distance inconnue)."""
+    if distance_ar_km is None:
+        return None
+    distance = Decimal(str(distance_ar_km))
+    for t in TrancheDeplacement.objects.all():
+        if t.jusqu_a_km is None or distance < t.jusqu_a_km:
+            return t
+    return None
+
+
+def prix_deplacement(distance_ar_km, montagne=False, peage_ar=Decimal("0"), particulier=False):
+    """Prix d'un déplacement (TTC pour un particulier, HT sinon), ou None si sur devis.
 
     Ordre : tranche de la grille selon la distance aller-retour, majoration en
     montagne (DEPLACEMENT_MAJORATION_MONTAGNE), puis + le péage aller-retour réel.
     """
-    distance = Decimal(str(distance_ar_km))
-    tranche = None
-    for t in TrancheDeplacement.objects.all():
-        if t.jusqu_a_km is None or distance < t.jusqu_a_km:
-            tranche = t
-            break
-    if tranche is None or tranche.prix is None:
+    tranche = tranche_deplacement(distance_ar_km)
+    prix = None if tranche is None else tranche.prix_particulier if particulier else tranche.prix
+    if prix is None:
         return None
-    prix = tranche.prix
     if montagne:
         prix = prix * (1 + majoration_montagne())
     prix += Decimal(peage_ar or 0)
@@ -328,7 +358,23 @@ class Site(models.Model):
     def prix_deplacement(self):
         if self.distance_ar_km is None:
             return None
-        return prix_deplacement(self.distance_ar_km, self.montagne, self.peage_ar)
+        return prix_deplacement(self.distance_ar_km, self.montagne, self.peage_ar, self.client.est_particulier)
+
+    @property
+    def distance_aller_km(self):
+        return None if self.distance_ar_km is None else Decimal(self.distance_ar_km) / 2
+
+    def minimum_sur_place(self):
+        """Durée minimale décomptée sur place à ce site (minutes), ou None. Un client employeur CESU déclare
+        les heures réelles : la grille ne lui en ajoute pas."""
+        if not self.client.est_particulier or self.client.cesu:
+            return None
+        tranche = tranche_deplacement(self.distance_ar_km)
+        return tranche.minimum_particulier_min if tranche else None
+
+    def minimum_sur_place_heures(self):
+        minutes = self.minimum_sur_place()
+        return Decimal(minutes) / 60 if minutes else None
 
 
 class Contact(models.Model):
@@ -383,7 +429,25 @@ class Contrat(models.Model):
     # Facturation des tickets rattachés au contrat (voir facturation/tickets.py)
     taux_horaire_ht = models.DecimalField(
         gettext_lazy("taux horaire HT"), max_digits=8, decimal_places=2, null=True, blank=True,
-        help_text=gettext_lazy("Régie, ou dépassement d'un forfait d'heures. Vide : tarif du catalogue."))
+        help_text=gettext_lazy("Régie, dépassement d'un forfait d'heures ou du temps inclus par utilisateur. "
+                               "Vide : tarif du catalogue."))
+    # Maintenance avec un temps d'assistance limité (voir facturation/inclus.py)
+    minutes_par_utilisateur = models.PositiveSmallIntegerField(
+        gettext_lazy("temps inclus par utilisateur (min par mois)"), null=True, blank=True,
+        help_text=gettext_lazy("À distance, mis en commun entre les utilisateurs du contrat, sans report d'un mois à "
+                               "l'autre. Le dépassement et le temps sur place se facturent en fin de mois. Vide : "
+                               "tout le temps est inclus."))
+    utilisateurs_inclus = models.PositiveSmallIntegerField(
+        gettext_lazy("nombre d'utilisateurs"), null=True, blank=True,
+        help_text=gettext_lazy("Vide : les utilisateurs couverts du périmètre, comptés à la fin du mois."))
+    temps_inclus_depuis = models.DateField(
+        gettext_lazy("décompte à partir du mois de"), null=True, blank=True,
+        help_text=gettext_lazy("Avant ce mois, tout le temps reste inclus. Vide : le mois en cours."))
+    distance_seule = models.BooleanField(
+        gettext_lazy("assistance à distance seulement"), default=False,
+        help_text=gettext_lazy("Forfait pour le téléphone et la prise en main à distance, décompté par tranche de 30 min "
+                               "entamée. Le temps sur place n'y touche pas. Seul forfait facturable à un client "
+                               "employeur CESU."))
 
     class Meta:
         ordering = ["-debut"]
@@ -394,6 +458,36 @@ class Contrat(models.Model):
     def clean(self):
         if self.fin and self.fin < self.debut:
             raise ValidationError({"fin": _("La fin précède le début.")})
+        if self.distance_seule and self.type != self.Type.HEURES:
+            raise ValidationError({"distance_seule": _("Réservé à un forfait d'heures prépayé.")})
+        if self.minutes_par_utilisateur is not None and self.type != self.Type.MAINTENANCE:
+            raise ValidationError({"minutes_par_utilisateur": _("Réservé à un contrat de maintenance.")})
+
+    def save(self, *args, **kwargs):
+        if self.minutes_par_utilisateur is not None:
+            depuis = (self.temps_inclus_depuis or timezone.localdate()).replace(day=1)
+            if depuis != self.temps_inclus_depuis:
+                self.temps_inclus_depuis = depuis
+                if kwargs.get("update_fields") is not None:
+                    kwargs["update_fields"] = {*kwargs["update_fields"], "temps_inclus_depuis"}
+        super().save(*args, **kwargs)
+
+    @property
+    def temps_limite(self):
+        """Maintenance dont le temps d'assistance est limité : le dépassement du mois se facture."""
+        return self.type == self.Type.MAINTENANCE and self.minutes_par_utilisateur is not None
+
+    @property
+    def forfait_distance(self):
+        """Forfait d'assistance à distance : vendu par la société, donc facturable même à un employeur CESU."""
+        return self.type == self.Type.HEURES and self.distance_seule
+
+    @property
+    def forfait_a_facturer(self):
+        """Forfait à distance d'un client employeur CESU pas encore facturé. Pour les autres clients, le forfait se
+        facture par son devis."""
+        return bool(self.forfait_distance and self.client.cesu
+                    and not self.factures_psa.exclude(statut="annulee").exists())
 
     def en_cours(self, jour=None):
         jour = jour or timezone.localdate()

@@ -120,6 +120,7 @@ def envoyer_client(request, pk):
     c = _connecteur()
     retour = suivant(request, f"/clients/{client.pk}/commercial/")
     try:
+        services.refuser_cesu(client)
         lien, cree = services.pousser_client(c.api(), client)
     except ErreurConnecteur as e:
         _journaliser(c, "envoi_client", (_("Envoi de %(code_client)s") % {"code_client": client.code_client}), request.user, False, str(e))

@@ -6,6 +6,7 @@ neutres : une installation de production les déclare (voir .env.exemple), et
 `python manage.py check --deploy` signale celles qui manquent.
 """
 import os
+from decimal import Decimal
 from pathlib import Path
 
 import dj_database_url
@@ -419,6 +420,15 @@ SUPPORT_PREFIXES_ANCIENS = [p.upper() for p in env_liste("SUPPORT_PREFIXES_ANCIE
 # (le taux horaire d'un contrat de régie passe avant), et délai de paiement hors devis (jours).
 FACTURATION_ARTICLE_HEURE_DISTANCE = os.environ.get("FACTURATION_ARTICLE_HEURE_DISTANCE", "SUPPORT-DISTANCE")
 FACTURATION_ARTICLE_HEURE_SUR_PLACE = os.environ.get("FACTURATION_ARTICLE_HEURE_SUR_PLACE", "SUPPORT-SUR-PLACE")
+# Option, éteinte par défaut : code de l'article dont le prix vaut 30 min d'assistance à distance d'un particulier sans
+# contrat. Le temps se compte alors par tranche de 30 min entamée. Vide : tarif horaire et quart d'heure, comme partout.
+FACTURATION_ARTICLE_TRANCHE_PARTICULIER = os.environ.get("FACTURATION_ARTICLE_TRANCHE_PARTICULIER", "").strip()
+# Option, éteinte par défaut : code de l'article qui donne l'heure sur place d'un particulier sans contrat (prix HT du
+# catalogue, facturé au TTC arrondi au centime). Vide : même article que les entreprises.
+FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER = os.environ.get(
+    "FACTURATION_ARTICLE_HEURE_SUR_PLACE_PARTICULIER", "").strip()
+# Option, éteinte par défaut : minutes facturées au moins par ticket, à distance, à une entreprise sans contrat.
+FACTURATION_MINIMUM_DISTANCE_MIN = int(os.environ.get("FACTURATION_MINIMUM_DISTANCE_MIN", "0") or 0)
 FACTURATION_DELAI_PAIEMENT = int(os.environ.get("FACTURATION_DELAI_PAIEMENT", "30"))
 # Proposition envoyée : relance créée automatiquement après ce délai (jours).
 RELANCE_PROPOSITION_JOURS = int(os.environ.get("RELANCE_PROPOSITION_JOURS", "10"))
@@ -429,6 +439,13 @@ DEVIS_EMETTEUR = {
     "nom": os.environ.get("DEVIS_EMETTEUR_NOM", "") or PSA_SOCIETE_NOM,
     "lignes": [l.strip() for l in os.environ.get("DEVIS_EMETTEUR_LIGNES", "").split("|") if l.strip()],
 }
+# Devis d'un client employeur CESU : nom du salarié à déclarer, et taux de l'estimation des cotisations (Urssaf,
+# particuliers employeurs, hors Alsace-Moselle), à revoir chaque année.
+DEVIS_CESU_SALARIE = os.environ.get("DEVIS_CESU_SALARIE", "").strip()
+DEVIS_CESU_TAUX_ANNEE = os.environ.get("DEVIS_CESU_TAUX_ANNEE", "") or "2026"
+DEVIS_CESU_TAUX_SALARIAL = Decimal(os.environ.get("DEVIS_CESU_TAUX_SALARIAL", "") or "21.88")
+DEVIS_CESU_TAUX_PATRONAL = Decimal(os.environ.get("DEVIS_CESU_TAUX_PATRONAL", "") or "44.70")
+DEVIS_CESU_DEDUCTION_HEURE = Decimal(os.environ.get("DEVIS_CESU_DEDUCTION_HEURE", "") or "2")
 DEVIS_MENTIONS = [l.strip() for l in os.environ.get(
     "DEVIS_MENTIONS", "Devis gratuit. Prix en euros. Toute prestation non prévue au devis fera l'objet d'un "
     "devis complémentaire.").split("|") if l.strip()]

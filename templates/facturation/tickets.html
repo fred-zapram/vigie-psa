@@ -5,7 +5,7 @@
   <div>
     <div class="surtitre"><a href="{% url 'facturation' %}">{% translate "Facturation" %}</a></div>
     <h1>{% translate "Tickets à facturer" %}</h1>
-    <div class="sous"><span>{% translate "Temps hors contrat et déplacements, cumulés par client jusqu'à la fin du mois. Le temps couvert par un contrat ou un forfait n'apparaît pas ici." %}</span></div>
+    <div class="sous"><span>{% translate "Temps hors contrat et déplacements, cumulés par client jusqu'à la fin du mois. Le temps couvert par un contrat ou un forfait n'est pas facturé." %}</span></div>
   </div>
   <div class="boutons">
     <a class="bouton bouton--discret" href="?mois={{ precedent|date:'Y-m' }}" aria-label="{% translate 'Mois précédent' %}">‹ {{ precedent|date:"F" }}</a>
@@ -17,7 +17,7 @@
   </div>
 </div>
 
-{% if nb_problemes %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="alert">{% icone 'alerte' 18 %}<span>{% blocktranslate with valeur=articles.0 valeur2=articles.1 %}Tarif horaire manquant : renseigner le prix de vente des articles {{ valeur }} et {{ valeur2 }} au catalogue (ou le taux horaire du contrat de régie). Les clients concernés ne se préparent pas tant qu'il manque.{% endblocktranslate %}</span><a class="bouton bouton--petit" href="/catalogue/">{% translate "Catalogue" %}</a></div>{% endif %}
+{% if nb_problemes %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="alert">{% icone 'alerte' 18 %}<span>{% blocktranslate with valeur=articles.0 valeur2=articles.1 %}Tarif horaire manquant : renseigner le prix de vente des articles {{ valeur }} et {{ valeur2 }} au catalogue (ou le taux horaire du contrat de régie). Les clients concernés ne se préparent pas tant qu'il manque.{% endblocktranslate %}</span><a class="bouton bouton--petit" href="{% url 'produits' %}">{% translate "Catalogue" %}</a></div>{% endif %}
 
 <div class="indicateurs indicateurs--reduits">
   <div class="indicateur"><div class="libelle">{% translate "À facturer" %}</div><div class="valeur">{{ total|euros }}</div><div class="detail">{% blocktranslate count n=resume|length %}HT, {{ n }} client{% plural %}HT, {{ n }} clients{% endblocktranslate %}</div></div>
@@ -49,6 +49,22 @@
 {% empty %}
 <div class="panneau"><div class="panneau-corps vide">{% blocktranslate %}Rien à facturer pour {{ mois }}. Le temps des tickets sans contrat (case « facturable au mois » cochée), la régie, les dépassements de forfait et les déplacements arrivent ici.{% endblocktranslate %}</div></div>
 {% endfor %}
+
+{% if decomptes %}
+<section class="panneau" style="margin-bottom:18px">
+  <div class="panneau-tete"><h2>{% blocktranslate %}Temps inclus des contrats · {{ mois }}{% endblocktranslate %} <span class="compteur">{{ decomptes|length }}</span></h2></div>
+  <div class="tableau-cadre"><table class="tableau">
+    <thead><tr><th>{% translate "Contrat" %}</th><th class="nombre">{% translate "Inclus" %}</th><th class="nombre">{% translate "Passé" %}</th><th class="nombre">{% translate "Reste" %}</th><th class="nombre">{% translate "Dépassement" %}</th></tr></thead>
+    <tbody>{% for d in decomptes %}<tr>
+      <td><a href="{% url 'contrat_modifier' d.contrat.pk %}?suivant={{ request.get_full_path|urlencode }}">{{ d.contrat.client }}</a>{% if d.contrat.intitule %} <span class="discret">{{ d.contrat.intitule }}</span>{% endif %}
+        {% if d.saisies %}<details class="petit"><summary class="discret" style="cursor:pointer">{% blocktranslate count n=d.saisies|length %}{{ n }} intervention{% plural %}{{ n }} interventions{% endblocktranslate %}</summary>{% for s in d.saisies %}<div>{{ s.date|date:"SHORT_DATE_FORMAT" }} · <a href="{% url 'ticket' s.ticket.numero %}">{{ s.ticket.reference }}</a> {{ s.ticket.sujet }} · {{ s.get_mode_display|lower }} · {{ s.duree_texte }}</div>{% endfor %}</details>{% endif %}</td>
+      <td class="nombre">{% if d.inclus is None %}<span class="pastille pastille--attention">{% translate "nombre d'utilisateurs à renseigner" %}</span>{% else %}{{ d.inclus|minutes }}<div class="sous-ligne">{% blocktranslate count n=d.utilisateurs %}{{ n }} utilisateur{% plural %}{{ n }} utilisateurs{% endblocktranslate %}</div>{% endif %}</td>
+      <td class="nombre">{{ d.passe|minutes }}</td>
+      <td class="nombre">{% if d.reste is None %}<span class="discret">—</span>{% else %}{{ d.reste|minutes }}{% endif %}</td>
+      <td class="nombre">{% if d.a_facturer %}<span class="pastille pastille--attention">{% blocktranslate with duree=d.a_facturer|minutes %}{{ duree }} à facturer{% endblocktranslate %}</span>{% endif %}{% if d.facture %} <span class="discret">{% blocktranslate with duree=d.facture|minutes %}{{ duree }} sur facture{% endblocktranslate %}</span>{% endif %}{% if not d.a_facturer and not d.facture %}<span class="discret">—</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
 
 {% if deja %}
 <section class="panneau">

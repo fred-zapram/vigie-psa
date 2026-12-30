@@ -46,9 +46,19 @@ def lien_reservation(bc):
     return f"{base}/{page}?{urlencode(params)}"
 
 
+def secret_webhook():
+    """Collé dans Réglages › Intégrations › Cal.diy, sinon variable CALDIY_WEBHOOK_SECRET ; "" si absent."""
+    from integrations.base import ErreurConfiguration
+    from integrations.registre import connecteur
+    try:
+        return connecteur("caldiy").secret("webhook")
+    except ErreurConfiguration:
+        return ""
+
+
 def signature_valide(corps, signature):
     """cal.diy signe le corps brut en HMAC-SHA256 (en-tête X-Cal-Signature-256, hexadécimal)."""
-    secret = settings.CALDIY_WEBHOOK_SECRET
+    secret = secret_webhook()
     if not secret or not signature:
         return False
     attendu = hmac.new(secret.encode(), corps, hashlib.sha256).hexdigest()
@@ -85,10 +95,14 @@ def lire_reservation(donnees):
         "fin": _date(p.get("endTime")),
         "lieu": lieu if isinstance(lieu, str) else "",
         "numero": str(metadata.get("bon_commande") or "").strip(),
-        "notes": notes or "",
-        "email": premier.get("email", ""),
-        "nom": premier.get("name", ""),
+        "notes": str(notes or ""),
+        "email": str(premier.get("email") or ""),
+        "nom": str(premier.get("name") or ""),
         "metadata": metadata if isinstance(metadata, dict) else {},
+        "type": str(p.get("type") or ""),
+        "titre": str(p.get("eventTitle") or p.get("type") or "").strip(),
+        "reponses": reponses if isinstance(reponses, dict) else {},
+        "organisateur": str((p.get("organizer") or {}).get("email") or "").strip(),
     }
     if not infos["uid"] or not evenement:
         return None

@@ -17,7 +17,7 @@ class ArticleForm(Disposition, forms.ModelForm):
         model = Article
         fields = ["type", "libelle", "reference", "actif", "marque", "reference_fabricant", "ean", "fournisseur",
                   "prix_achat_ht", "prix_vente_ht", "taux_tva", "unite", "recurrent", "decimales",
-                  "mode_tarif", "forfait_plancher", "unites_incluses", "prix_unite_sup",
+                  "mode_tarif", "forfait_plancher", "unites_incluses", "prix_unite_sup", "heures_distance",
                   "longueur_cm", "largeur_cm", "hauteur_cm", "poids_kg", "categorie_carbone", "empreinte_fabricant",
                   "description"]
         widgets = {
@@ -37,7 +37,7 @@ class ArticleForm(Disposition, forms.ModelForm):
             # Les fournisseurs se gèrent dans le tableau « Fournisseurs et prix d'achat ».
             del self.fields["fournisseur"]
         for nom in ("longueur_cm", "largeur_cm", "hauteur_cm", "poids_kg", "prix_achat_ht", "prix_vente_ht",
-                    "empreinte_fabricant", "forfait_plancher", "unites_incluses", "prix_unite_sup"):
+                    "empreinte_fabricant", "forfait_plancher", "unites_incluses", "prix_unite_sup", "heures_distance"):
             self.fields[nom].widget.attrs["class"] = "champ champ--nombre"
         self.fields["prix_achat_ht"].help_text = _("Prix de référence. Chaque changement est gardé dans l'historique.")
         self.fields["decimales"].required = False
@@ -59,7 +59,7 @@ class ArticleForm(Disposition, forms.ModelForm):
         sections = [
             (_("Article"), [("type", "unite", "decimales"), "libelle", ("reference", "actif")]),
             (_("Fabricant"), fabricant),
-            (_("Prix"), [("prix_achat_ht", "prix_vente_ht"), ("taux_tva", "recurrent")]),
+            (_("Prix"), [("prix_achat_ht", "prix_vente_ht"), ("taux_tva", "recurrent"), "heures_distance"]),
             (_("Tarif selon la quantité (visible par l'équipe seulement)"),
              ["mode_tarif", ("forfait_plancher", "unites_incluses", "prix_unite_sup")]),
             (_("Dimensions et poids"), [("longueur_cm", "largeur_cm", "hauteur_cm", "poids_kg")]),

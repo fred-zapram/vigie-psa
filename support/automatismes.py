@@ -71,5 +71,7 @@ def ouvrir_recurrents(maintenant):
 
 def lancer(maintenant=None):
     maintenant = maintenant or timezone.now()
+    from facturation.inclus import figer
+    figer(timezone.localdate(maintenant))  # utilisateurs du mois, pour le temps inclus des contrats
     return {"relances": relancer_clients(maintenant), "fermetures": fermer_resolus(maintenant),
             "alertes": alerter_sla(maintenant), "recurrents": ouvrir_recurrents(maintenant)}

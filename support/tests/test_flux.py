@@ -16,7 +16,15 @@ from support.stockage import NextcloudStorage
 
 from .outils import donnees
 
-MEDIA = tempfile.mkdtemp()
+
+class MediaParClasse(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Un dossier par classe : en parallèle, une classe qui finit n'efface pas les fichiers d'une autre.
+        media = tempfile.mkdtemp(prefix="psa-tests-")
+        cls.addClassCleanup(shutil.rmtree, media, True)
+        cls.enterClassContext(override_settings(MEDIA_ROOT=media))
+        super().setUpClass()
 
 
 def mail_brut(sujet, texte, de="sophie@duval.fr", **en_tetes):
@@ -29,13 +37,8 @@ def mail_brut(sujet, texte, de="sophie@duval.fr", **en_tetes):
     return m
 
 
-@override_settings(MEDIA_ROOT=MEDIA, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-class CourrielTests(TestCase):
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(MEDIA, ignore_errors=True)
-
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class CourrielTests(MediaParClasse):
     def setUp(self):
         self.camille, self.pro, self.part, self.sophie, self.paul = donnees()
 
@@ -177,8 +180,8 @@ class AutomatismesTests(TestCase):
         self.assertEqual(automatismes.alerter_sla(urgent.resolution_due), 0)
 
 
-@override_settings(MEDIA_ROOT=MEDIA, ALLOWED_HOSTS=["app.exemple.fr", "support.exemple.fr", "testserver"])
-class PortailTests(TestCase):
+@override_settings(ALLOWED_HOSTS=["app.exemple.fr", "support.exemple.fr", "testserver"])
+class PortailTests(MediaParClasse):
     hote = {"HTTP_HOST": "support.exemple.fr"}
 
     def setUp(self):
@@ -246,8 +249,7 @@ class PortailTests(TestCase):
         self.assertContains(self.client.get("/aide/redemarrer-la-box-internet/", **self.hote), "Débranchez")
 
 
-@override_settings(MEDIA_ROOT=MEDIA)
-class EcransTests(TestCase):
+class EcransTests(MediaParClasse):
     def setUp(self):
         self.camille, self.pro, self.part, self.sophie, self.paul = donnees()
         self.client.force_login(self.camille)

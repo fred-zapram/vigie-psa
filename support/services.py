@@ -227,7 +227,11 @@ def assigner(ticket, utilisateur, auteur=None):
         ticket.intervenants.add(precedent)
     if utilisateur:
         ticket.intervenants.remove(utilisateur)
-    evenement(ticket, (_("Assigné à %(nom)s (au lieu de %(nom2)s).") % {"nom": nom(utilisateur), "nom2": nom(precedent)}), auteur)
+    if precedent:
+        texte = _("Assigné à %(nom)s (au lieu de %(nom2)s).") % {"nom": nom(utilisateur), "nom2": nom(precedent)}
+    else:
+        texte = _("Assigné à %(nom)s.") % {"nom": nom(utilisateur)}
+    evenement(ticket, texte, auteur)
     return ticket
 
 

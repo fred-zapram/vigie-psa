@@ -20,7 +20,7 @@ from documentation.rendu import tex as md_tex
 from documentation.rendu import tex_echappe
 from langues.nombres import montant
 from django.utils.formats import date_format
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from langues.services import en_langue_documents
 
 DOSSIER_LATEX = Path(__file__).resolve().parent / "latex"
@@ -51,18 +51,23 @@ def _nombre(valeur):
     return texte
 
 
-def _tableau_couts(lignes, mensuel):
+def _tableau_couts(lignes, mensuel, cesu=False, a_l_heure=False):
     if not lignes:
         return []
+    ht = "" if cesu else " HT"  # devis CESU : un salaire, sans TVA (même présentation que le devis)
+    quantite, prix = ("Heures", "Taux horaire net") if a_l_heure else ("Quantité", "Prix unitaire" + ht)
     corps = [r"\begin{tabularx}{\textwidth}{Xrrr}",
-             r"\textbf{Prestation} & \textbf{Quantité} & \textbf{Prix unitaire HT} & \textbf{Total HT} \\ \hline\endhead"]
+             f"\\textbf{{Prestation}} & \\textbf{{{quantite}}} & \\textbf{{{prix}}} & \\textbf{{Total{ht}}} \\\\ \\hline\\endhead"]
     total = Decimal(0)
     for l in lignes:
         total += l.total
         remise = Decimal(getattr(l, "remise", 0) or 0)
         libelle = tex_echappe(l.libelle) + ((_(" (remise %(nombre)s~\\%%)") % {"nombre": _nombre(remise)}) if remise else "")
         prix = getattr(l, "prix_remise", l.prix_unitaire)
-        corps.append(f"{libelle} & {_nombre(l.quantite)} & {_euros(prix)} & {_euros(l.total)} \\\\")
+        quantite = _nombre(l.quantite)
+        if cesu and l.deplacement:
+            quantite = ngettext("%(q)s trajet", "%(q)s trajets", int(l.quantite)) % {"q": quantite}
+        corps.append(f"{libelle} & {quantite} & {_euros(prix)} & {_euros(l.total)} \\\\")
     corps.append(r"\bottomrule")
     libelle = _("Total par mois") if mensuel else _("Total")
     corps.append(f"\\textbf{{{libelle}}} & & & \\textbf{{{_euros(total)}}} \\\\")
@@ -123,10 +128,12 @@ def tex(pc, images=(), finale=False):
         mensuel = [l for l in lignes if l.recurrent]
         L += ["", r"\pagebreak", r"\section{Résumé des coûts}"]
         if ponctuel:
-            L += ["", r"\subsection{Mise en place}", ""] + _tableau_couts(ponctuel, False)
+            L += ["", r"\subsection{Mise en place}", ""] + _tableau_couts(ponctuel, False, devis.cesu, devis.a_l_heure)
         if mensuel:
-            L += ["", r"\subsection{Abonnements}", ""] + _tableau_couts(mensuel, True)
-        L += ["", (_("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. Montants hors taxes.") % {"tex_echappe": tex_echappe(devis.numero), "validite": date_format(devis.validite, "SHORT_DATE_FORMAT")})]
+            L += ["", r"\subsection{Abonnements}", ""] + _tableau_couts(mensuel, True, devis.cesu, devis.a_l_heure)
+        detail = (_("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. À déclarer par vos soins au CESU.") if devis.cesu
+                  else _("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. Montants hors taxes."))
+        L += ["", detail % {"tex_echappe": tex_echappe(devis.numero), "validite": date_format(devis.validite, "SHORT_DATE_FORMAT")}]
     if pc.support.strip():
         L += ["", r"\chapter{Contrat de support}", "", _sous_chapitre(pc.support)]
     L += ["", r"\end{document}", ""]

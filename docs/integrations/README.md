@@ -8,7 +8,7 @@ pas. Chaque connecteur a sa fiche pas à pas dans ce centre d'aide.
 
 | Thème | Connecteurs |
 | --- | --- |
-| Commerce | [Pennylane](pennylane.md) (devis, factures), [Sign](docuseal.md) (signature électronique) |
+| Commerce | [Pennylane](pennylane.md) (devis, factures), [Sign](docuseal.md) (signature électronique), [Cal.diy](caldiy.md) (prospects depuis les rendez-vous) |
 | Produits et services | [Ingram Micro](ingram.md), [TD SYNNEX](tdsynnex.md), [Pax8](pax8.md) |
 | Parc des clients | [Datto RMM](datto.md), [Mosyle](mosyle.md), [Jamf Pro](jamf.md), [Microsoft Intune](intune.md), [UniFi](unifi.md), [Infomaniak](infomaniak.md) |
 | Support | [RustDesk](rustdesk.md), [TeamViewer](teamviewer.md), [AnyDesk](anydesk.md), [Nextcloud Talk](talk.md), [Zoom](zoom.md), [Slack](slack.md) |

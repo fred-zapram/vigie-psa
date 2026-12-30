@@ -155,7 +155,7 @@ class Echeancier(models.Model):
     # --- Mensualités ----------------------------------------------------------------------------
     def periodes(self, jusquau=None):
         """Périodes mensuelles (début, fin) dues à la date donnée, dans l'ordre."""
-        if not (self.mensuel_debut and self.lignes_mensuelles):
+        if self.client.cesu or not (self.mensuel_debut and self.lignes_mensuelles):
             return []
         jusquau = jusquau or timezone.localdate()
         resultat, debut, n = [], self.mensuel_debut, 0
@@ -191,6 +191,7 @@ class Facture(models.Model):
         MENSUELLE = "mensuelle", gettext_lazy("Mensualité")
         TICKETS = "tickets", gettext_lazy("Facture d'interventions")
         CONTRAT = "contrat", gettext_lazy("Échéance de contrat")
+        FORFAIT = "forfait", gettext_lazy("Forfait d'assistance")
         AVOIR = "avoir", gettext_lazy("Avoir")
 
     class Statut(models.TextChoices):
@@ -258,6 +259,12 @@ class Facture(models.Model):
     def modifiable(self):
         """Lignes et dates modifiables tant que rien n'est parti chez Pennylane."""
         return self.statut in (self.Statut.A_EMETTRE, self.Statut.ERREUR)
+
+    @property
+    def bloquee_cesu(self):
+        """Facture préparée avant que le client soit employeur CESU : à abandonner, elle ne part plus.
+        Le forfait d'assistance à distance fait exception : il ne relève pas du CESU."""
+        return bool(self.client.cesu and not self.est_avoir and self.genre != self.Genre.FORFAIT and (self.envoyable or self.finalisable))
 
     @property
     def envoyable(self):
@@ -378,6 +385,10 @@ class ConditionsContrat(models.Model):
     reconduction_tacite = models.BooleanField(
         "reconduction tacite", default=True,
         help_text="À la fin de l'engagement, le contrat repart pour la même durée (12 mois si sans engagement).")
+    reconduction_mensuelle = models.BooleanField(
+        gettext_lazy("puis sans engagement, reconduit mois par mois"), default=False,
+        help_text=gettext_lazy("À la fin de l'engagement, le contrat continue de mois en mois et se résilie avec le "
+                               "préavis. Décoché : il repart pour toute la durée d'engagement."))
     preavis_mois = models.PositiveSmallIntegerField(
         "préavis de résiliation (mois)", default=1,
         help_text="Avant l'échéance de l'engagement en cours.")
@@ -414,6 +425,9 @@ class ConditionsContrat(models.Model):
         from django.core.exceptions import ValidationError
         if self.arrondi_minutes is not None and not 1 <= self.arrondi_minutes <= 240:
             raise ValidationError({"arrondi_minutes": "Entre 1 et 240 minutes."})
+        if self.reconduction_mensuelle and not self.reconduction_tacite:
+            raise ValidationError({"reconduction_mensuelle": _("Cocher aussi la reconduction tacite, sinon le contrat "
+                                                               "s'arrête à la fin de l'engagement.")})
 
     # --- Dates ----------------------------------------------------------------------------------
     @property
@@ -422,29 +436,41 @@ class ConditionsContrat(models.Model):
 
     @property
     def duree_cycle(self):
-        """Durée d'un cycle d'engagement (et de reconduction), en mois."""
-        return self.engagement_mois or 12
+        """Durée d'un cycle d'engagement, en mois."""
+        return self.engagement_mois or (1 if self.reconduction_mensuelle else 12)
+
+    @property
+    def duree_reconduction(self):
+        """Durée de chaque reconduction après le premier engagement, en mois."""
+        return 1 if self.reconduction_mensuelle else self.duree_cycle
+
+    @property
+    def fin_premier_engagement(self):
+        """Fin du premier engagement, ou date de renouvellement saisie (dernier engagement convenu)."""
+        return self.renouvellement_le or ajouter_mois(self.contrat.debut, self.duree_cycle) - timedelta(days=1)
+
+    def engagement_termine(self, jour=None):
+        """Contrat passé en reconduction mensuelle : le client n'est plus engagé."""
+        return self.reconduction_mensuelle and (jour or timezone.localdate()) > self.fin_premier_engagement
+
+    def _fin_de_cycle(self, n):
+        """Dernier jour du premier engagement (n = 0), puis de la n-ième reconduction."""
+        if self.renouvellement_le:
+            suite = ajouter_mois(self.renouvellement_le + timedelta(days=1), n * self.duree_reconduction)
+        else:
+            suite = ajouter_mois(self.contrat.debut, self.duree_cycle + n * self.duree_reconduction)
+        return suite - timedelta(days=1)
 
     def echeance_engagement(self, jour=None):
-        """Fin de l'engagement en cours au jour donné (la fin du contrat si elle vient avant).
+        """Fin de l'engagement ou de la reconduction en cours au jour donné (la fin du contrat si elle vient avant).
 
         Une date de renouvellement saisie (renouvellement_le) sert de point de départ : les cycles
         suivants en partent, comme quand on prolonge les dates de fin d'un contrat Dolibarr."""
         jour = jour or timezone.localdate()
-        if self.renouvellement_le:
-            fin, n = self.renouvellement_le, 0
-            while fin < jour and self.reconduction_tacite and n < 100:
-                fin = ajouter_mois(fin + timedelta(days=1), self.duree_cycle) - timedelta(days=1)
-                n += 1
-        else:
-            n = 1
-            while True:
-                fin = ajouter_mois(self.contrat.debut, n * self.duree_cycle) - timedelta(days=1)
-                if fin >= jour or not self.reconduction_tacite:
-                    break
-                n += 1
-                if n > 100:
-                    break
+        n = 0
+        while self._fin_de_cycle(n) < jour and self.reconduction_tacite and n < 1200:
+            n += 1
+        fin = self._fin_de_cycle(n)
         if self.contrat.fin and self.contrat.fin < fin:
             return self.contrat.fin
         return fin
@@ -475,9 +501,23 @@ class ConditionsContrat(models.Model):
         periode = self.periode_en_cours(jour)
         return periode[1] if periode else None
 
+    def resiliation(self, jour=None):
+        """(dernier jour pour prévenir, fin du contrat qui en résulte).
+
+        En reconduction mensuelle, une résiliation reste toujours possible : c'est la première fin de mois dont le
+        préavis n'est pas dépassé, jamais avant la fin du premier engagement."""
+        jour = jour or timezone.localdate()
+        fin = self.echeance_engagement(jour)
+        limite = ajouter_mois(fin + timedelta(days=1), -self.preavis_mois)
+        n = 0
+        while self.reconduction_mensuelle and not self.contrat.fin and limite < jour and n < 1200:
+            fin = self._fin_de_cycle(n)
+            limite = ajouter_mois(fin + timedelta(days=1), -self.preavis_mois)
+            n += 1
+        return limite, fin
+
     def date_limite_resiliation(self, jour=None):
-        echeance = self.echeance_engagement(jour)
-        return ajouter_mois(echeance + timedelta(days=1), -self.preavis_mois)
+        return self.resiliation(jour)[0]
 
     @property
     def fin_facturation(self):
@@ -505,7 +545,7 @@ class ConditionsContrat(models.Model):
 
     def periodes(self, jusquau=None):
         """Périodes (début, fin, fraction) dues au jour donné. fraction < 1 : période coupée au prorata."""
-        if not self.facturer:
+        if not self.facturer or self.contrat.client.cesu:
             return []
         jusquau = jusquau or timezone.localdate()
         derniere = self.fin_facturation
@@ -537,7 +577,7 @@ class ConditionsContrat(models.Model):
 
     def prochaine_facturation(self, jour=None):
         """Début de la prochaine période à préparer (None si la facturation est arrêtée ou terminée)."""
-        if not self.facturer:
+        if not self.facturer or self.contrat.client.cesu:
             return None
         dues = self.periodes_a_facturer(jour)
         if dues:
@@ -773,3 +813,22 @@ class SuspensionLigne(Suspension):
 
     def __str__(self):
         return f"{self.ligne} suspendue du {self.du:%d/%m/%Y}" + (f" au {self.au:%d/%m/%Y}" if self.au else "")
+
+
+class TempsInclusMois(models.Model):
+    """Nombre d'utilisateurs et temps inclus retenus pour un mois d'un contrat (voir facturation/inclus.py).
+
+    Mis à jour par support_automatismes pendant le mois, puis figé : une arrivée ou un départ ne change pas les mois passés."""
+    contrat = models.ForeignKey(Contrat, on_delete=models.CASCADE, related_name="temps_inclus_mois")
+    mois = models.DateField(gettext_lazy("mois"), help_text=gettext_lazy("Premier jour du mois."))
+    utilisateurs = models.PositiveSmallIntegerField(gettext_lazy("utilisateurs"))
+    minutes_par_utilisateur = models.PositiveSmallIntegerField(gettext_lazy("minutes par utilisateur"))
+
+    class Meta:
+        ordering = ["-mois"]
+        constraints = [models.UniqueConstraint(fields=["contrat", "mois"], name="facturation_temps_inclus_unique")]
+        verbose_name = gettext_lazy("temps inclus du mois")
+        verbose_name_plural = gettext_lazy("temps inclus par mois")
+
+    def __str__(self):
+        return f"{self.contrat} · {self.mois:%m/%Y}"

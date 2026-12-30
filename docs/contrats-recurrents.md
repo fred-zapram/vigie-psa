@@ -14,7 +14,9 @@ Chaque contrat (menu Contrats, lien « facturation ») reçoit des **conditions*
   au début de la période) ou échu (au lendemain de sa fin). Une période coupée par la fin du
   contrat est facturée au prorata des jours (option décochable).
 - **Engagement** : durée en mois (0 : sans), reconduction tacite pour la même durée (12 mois si
-  sans engagement), préavis en mois. Sans fin ni reconduction, la facturation s'arrête à la fin du
+  sans engagement), préavis en mois. Avec « puis sans engagement, reconduit mois par mois », le contrat
+  continue après l'engagement sans nouvelle durée ferme : la facturation se poursuit et le client peut partir
+  à chaque fin de mois, avec le préavis. Sans fin ni reconduction, la facturation s'arrête à la fin du
   premier engagement. L'écran « Contrats récurrents » liste les contrats dont la date limite de
   résiliation tombe dans les 90 jours.
 - **Lignes** : prestation, licences… à prix **mensuel** HT, toutes aux dates du contrat. Une

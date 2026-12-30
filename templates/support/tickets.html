@@ -39,7 +39,7 @@
         <td>{% statut t %}</td>
         <td class="masque-mobile">{% priorite t %}</td>
         <td class="masque-mobile">{% echeance t t.etat %}</td>
-        <td class="masque-mobile">{% if t.assigne %}<span class="avatar" title="{{ t.assigne|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo t.assigne %}</span>{% else %}<span class="non-assigne">{% translate "Personne" %}</span>{% endif %}</td>
+        <td class="masque-mobile">{% if t.assigne %}<span class="avatar" title="{{ t.assigne|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo t.assigne %}</span>{% elif t.est_ouvert %}<button type="button" class="bouton bouton--petit bouton-assigner" aria-haspopup="dialog" data-assigner="{% url 'ticket_intervenants' t.numero %}" data-reference="{{ t.reference }}" aria-label="{% blocktranslate with reference=t.reference %}Assigner {{ reference }}{% endblocktranslate %}">{% translate "Assigner" %} {% icone 'chevron' 13 %}</button>{% else %}<span class="discret">{% translate "Personne" %}</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ t.modifie_le|relatif }}</td>
       </tr>
     {% empty %}
@@ -49,4 +49,49 @@
   </table>
   {% include "espace/_pagination.html" %}
 </div>
+{# Un seul choix pour toute la liste : le bouton « Assigner » d'une ligne l'ouvre à côté de lui. #}
+<form class="assigner-choix" method="post" popover id="assigner-choix" role="dialog" aria-labelledby="assigner-titre">{% csrf_token %}
+  <input type="hidden" name="action" value="assigner"><input type="hidden" name="retour" value="{{ request.get_full_path }}">
+  <div class="envoi-titre" id="assigner-titre">{% translate "Assigner" %} <span data-assigner-reference></span></div>
+  {% for pk, nom, u in assignables %}<button class="envoi-choix" name="assigne" value="{{ pk }}">
+    <span class="avatar" style="width:26px;height:26px;font-size:10px;border-radius:7px">{% photo u %}</span>
+    <span class="nom">{{ nom }}</span>{% if pk == user.pk %}<span class="discret petit">{% translate "moi" %}</span>{% endif %}</button>{% endfor %}
+</form>
 {% endblock %}
+{% block scripts %}<script>
+(function () {
+  var choix = document.getElementById("assigner-choix"), ouvreur = null;
+  if (!choix || !choix.showPopover) return;
+  function placer() {
+    var r = ouvreur.getBoundingClientRect(), marge = 8;
+    var haut = r.bottom + 6;
+    if (haut + choix.offsetHeight > innerHeight - marge) haut = Math.max(marge, r.top - 6 - choix.offsetHeight);
+    choix.style.top = haut + "px";
+    choix.style.left = Math.max(marge, Math.min(r.left, innerWidth - choix.offsetWidth - marge)) + "px";
+  }
+  document.querySelectorAll("[data-assigner]").forEach(function (b) {
+    b.popoverTargetElement = choix;  // ouverture, fermeture et retour du focus gérés par le navigateur
+    b.addEventListener("click", function () {
+      ouvreur = b;
+      choix.action = b.dataset.assigner;
+      choix.querySelector("[data-assigner-reference]").textContent = b.dataset.reference;
+    });
+  });
+  choix.addEventListener("toggle", function (e) {
+    if (e.newState !== "open") return;
+    placer();
+    choix.querySelector(".envoi-choix").focus({ preventScroll: true });
+  });
+  // La liste défile sous le choix : on le ferme plutôt que de le laisser loin de sa ligne.
+  addEventListener("scroll", function (e) {
+    if (choix.matches(":popover-open") && !choix.contains(e.target)) choix.hidePopover();
+  }, true);
+  choix.addEventListener("keydown", function (e) {
+    var pas = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!pas) return;
+    e.preventDefault();
+    var b = Array.from(choix.querySelectorAll(".envoi-choix"));
+    b[(b.indexOf(document.activeElement) + pas + b.length) % b.length].focus();
+  });
+})();
+</script>{% endblock %}

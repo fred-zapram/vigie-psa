@@ -8,6 +8,7 @@
     <div class="sous"><span>{{ prop.objet|default:o.intitule }}</span></div>
   </div>
 </div>
+{% if e.client.cesu %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>{% blocktranslate with client=e.client %}{{ client }} est employeur CESU : aucune facture ne se prépare pour ce devis.{% endblocktranslate %}</span><a class="bouton bouton--petit" href="{% url 'client' e.client.pk %}">{% translate "Fiche client" %}</a></div>{% endif %}
 <div class="indicateurs">
   <div class="indicateur"><div class="libelle">{% translate "Ponctuel du devis" %}</div><div class="valeur">{{ e.total_ponctuel|euros }}</div><div class="detail">HT</div></div>
   <div class="indicateur"><div class="libelle">{% translate "Facturé ou préparé" %}</div><div class="valeur">{{ e.deja_facture_ponctuel|euros }}</div><div class="detail">{% if e.pourcentage_acomptes %}{% blocktranslate with pourcentage_acomptes_floatformat=e.pourcentage_acomptes|floatformat:"-2" %}dont {{ pourcentage_acomptes_floatformat }} % en acompte{% endblocktranslate %}{% else %}{% translate "HT, avoirs déduits" %}{% endif %}</div></div>
@@ -17,7 +18,7 @@
 
 <div class="grille grille--fiche">
   <div class="pile">
-    <section class="panneau">
+    {% if not e.client.cesu %}<section class="panneau">
       <div class="panneau-tete"><h2>{% translate "Préparer une facture" %}</h2></div>
       <div class="panneau-corps" style="display:flex;flex-direction:column;gap:14px">
         {% if acompte_possible %}
@@ -39,7 +40,7 @@
           <div class="aide" style="margin-top:6px">{% blocktranslate with valeur=periodes.0.0|date:"SHORT_DATE_FORMAT" %}Du {{ valeur }}{% endblocktranslate %}{% with d=periodes|last %} {% blocktranslate with valeur=d.1|date:"SHORT_DATE_FORMAT" %}au {{ valeur }}{% endblocktranslate %}{% endwith %}{% translate ". Elles se préparent aussi toutes seules si Pennylane est activé." %}</div>
         </form>{% endif %}
       </div>
-    </section>
+    </section>{% endif %}
     <form class="panneau" method="post" novalidate>{% csrf_token %}
       <div class="panneau-tete"><h2>{% translate "Réglages de l'échéancier" %}</h2></div>
       {% include "espace/_formulaire.html" %}

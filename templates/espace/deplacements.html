@@ -2,20 +2,25 @@
 {% block titre %}{% translate "Déplacements" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>{% translate "Déplacements" %}</h1><div class="sous">{% blocktranslate %}Distance aller-retour par la route depuis {{ depart }}. HT pour un professionnel, TTC pour un particulier.{% endblocktranslate %}</div></div>
-  {% if user.is_superuser %}<div class="boutons"><a class="bouton" href="/admin/clients/tranchedeplacement/">{% icone 'crayon' 16 %} {% translate "Modifier la grille" %}</a></div>{% endif %}
+  <div><h1>{% translate "Déplacements" %}</h1><div class="sous">{% blocktranslate %}Par la route depuis {{ depart }}. Distance aller et prix TTC pour un particulier, distance aller-retour et prix HT pour une entreprise.{% endblocktranslate %}</div></div>
+  {% if user.is_superuser %}<div class="boutons"><a class="bouton" href="{% url 'deplacements_grille' %}">{% icone 'crayon' 16 %} {% translate "Modifier la grille" %}</a></div>{% endif %}
 </div>
 <div class="grille grille--2" style="align-items:start">
   <section class="panneau">
     <div class="panneau-tete"><h2>{% translate "Grille" %}</h2></div>
     <div class="panneau-corps--plein tableau-cadre">
-      <table class="tableau">
-        <thead><tr><th>{% translate "Distance aller-retour" %}</th><th class="nombre">{% translate "Prix" %}</th></tr></thead>
+      <table class="tableau tableau-zones">
+        <thead>
+          <tr><th colspan="2" scope="colgroup" class="grille-groupe">{% translate "Particuliers" %}</th><th colspan="2" scope="colgroup" class="grille-groupe grille-separe">{% translate "Entreprises" %}</th></tr>
+          <tr><th>{% translate "Distance aller" %}</th><th class="nombre">{% translate "Prix TTC" %}</th><th class="grille-separe">{% translate "Distance aller-retour" %}</th><th class="nombre">{% translate "Prix HT" %}</th></tr>
+        </thead>
         <tbody>
         {% for t in tranches %}<tr>
-          <td>{% if t.jusqu_a_km %}{% if t.depuis %}{% blocktranslate with depuis=t.depuis jusqu_a_km=t.jusqu_a_km %}De {{ depuis }} à {{ jusqu_a_km }} km{% endblocktranslate %}{% else %}{% blocktranslate with jusqu_a_km=t.jusqu_a_km %}Moins de {{ jusqu_a_km }} km{% endblocktranslate %}{% endif %}{% else %}{% blocktranslate with depuis=t.depuis %}Plus de {{ depuis }} km{% endblocktranslate %}{% endif %}</td>
-          <td class="nombre">{% if t.prix is None %}<span class="pastille pastille--attention">{% translate "Sur devis" %}</span>{% elif t.prix == 0 %}<span class="pastille pastille--ok">{% translate "Gratuit" %}</span>{% else %}<b>{{ t.prix|euros }}</b>{% endif %}</td>
-        </tr>{% endfor %}
+          <td>{% if t.jusqu_a_km %}{% if t.depuis %}{% blocktranslate with depuis=t.depuis_aller|nombre jusqu_a_km=t.jusqu_a_aller|nombre %}De {{ depuis }} à {{ jusqu_a_km }} km{% endblocktranslate %}{% else %}{% blocktranslate with jusqu_a_km=t.jusqu_a_aller|nombre %}Moins de {{ jusqu_a_km }} km{% endblocktranslate %}{% endif %}{% elif t.depuis %}{% blocktranslate with depuis=t.depuis_aller|nombre %}Plus de {{ depuis }} km{% endblocktranslate %}{% else %}{% translate "Toutes les distances" %}{% endif %}</td>
+          <td class="nombre">{% if t.prix_particulier is None %}<span class="pastille pastille--attention">{% translate "Sur devis" %}</span>{% elif t.prix_particulier == 0 %}<span class="pastille pastille--ok">{% translate "Gratuit" %}</span>{% else %}<b>{{ t.prix_particulier|euros:2 }}</b>{% endif %}{% if t.minimum_heures %}<div class="sous-ligne">{% blocktranslate with heures=t.minimum_heures|nombre %}{{ heures }} h minimum{% endblocktranslate %}</div>{% endif %}</td>
+          <td class="grille-separe">{% if t.jusqu_a_km %}{% if t.depuis %}{% blocktranslate with depuis=t.depuis|nombre jusqu_a_km=t.jusqu_a_km|nombre %}De {{ depuis }} à {{ jusqu_a_km }} km{% endblocktranslate %}{% else %}{% blocktranslate with jusqu_a_km=t.jusqu_a_km|nombre %}Moins de {{ jusqu_a_km }} km{% endblocktranslate %}{% endif %}{% elif t.depuis %}{% blocktranslate with depuis=t.depuis|nombre %}Plus de {{ depuis }} km{% endblocktranslate %}{% else %}{% translate "Toutes les distances" %}{% endif %}</td>
+          <td class="nombre">{% if t.prix is None %}<span class="pastille pastille--attention">{% translate "Sur devis" %}</span>{% elif t.prix == 0 %}<span class="pastille pastille--ok">{% translate "Gratuit" %}</span>{% else %}<b>{{ t.prix|euros:2 }}</b>{% endif %}</td>
+        </tr>{% empty %}<tr><td colspan="4" class="vide">{% translate "Grille vide : tout déplacement est sur devis." %}</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
@@ -30,6 +35,7 @@
         {% if resultat %}<div class="a-droite" style="text-align:right">
           {% if resultat.prix is None %}<span class="prix-grand" style="font-size:22px">{% translate "Sur devis" %}</span>
           {% else %}<span class="prix-grand">{{ resultat.prix|euros:2 }}</span> <span class="discret">{% if resultat.ttc %}TTC{% else %}HT{% endif %}</span>{% endif %}
+          {% if resultat.minimum %}<div class="discret petit">{% blocktranslate with heures=resultat.minimum|nombre %}{{ heures }} h minimum sur place{% endblocktranslate %}</div>{% endif %}
         </div>{% endif %}
       </div>
     </form>
@@ -40,12 +46,12 @@
   <div class="panneau-tete"><h2>{% translate "Sites clients" %} <span class="compteur">{{ sites|length }}</span></h2></div>
   <div class="panneau-corps--plein tableau-cadre">
     <table class="tableau">
-      <thead><tr><th>{% translate "Site" %}</th><th class="masque-mobile">{% translate "Commune" %}</th><th class="nombre">{% translate "Aller-retour" %}</th><th class="nombre masque-mobile">{% translate "Péage" %}</th><th class="nombre">{% translate "Déplacement" %}</th></tr></thead>
+      <thead><tr><th>{% translate "Site" %}</th><th class="masque-mobile">{% translate "Commune" %}</th><th class="nombre">{% translate "Distance" %}</th><th class="nombre masque-mobile">{% translate "Péage" %}</th><th class="nombre">{% translate "Déplacement" %}</th></tr></thead>
       <tbody>
       {% for s in sites %}<tr>
         <td><a class="lien-ligne" href="{% url 'client' s.client.pk %}">{{ s.client }}</a><div class="sous-ligne">{{ s.nom }}{% if s.montagne %} · {% translate "montagne" %}{% endif %}</div></td>
         <td class="masque-mobile">{{ s.commune|default:"—" }}</td>
-        <td class="nombre">{% blocktranslate with distance_ar_km_nombre=s.distance_ar_km|nombre %}{{ distance_ar_km_nombre }} km{% endblocktranslate %}</td>
+        <td class="nombre">{% if s.client.est_particulier %}{% blocktranslate with km=s.distance_aller_km|nombre %}{{ km }} km aller{% endblocktranslate %}{% else %}{% blocktranslate with distance_ar_km_nombre=s.distance_ar_km|nombre %}{{ distance_ar_km_nombre }} km aller-retour{% endblocktranslate %}{% endif %}</td>
         <td class="nombre masque-mobile">{% if s.peage_ar %}{{ s.peage_ar|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="nombre">{% if s.prix is None %}<span class="pastille pastille--attention">{% translate "Sur devis" %}</span>{% elif s.prix == 0 %}<span class="pastille pastille--ok">{% translate "Gratuit" %}</span>{% else %}<b>{{ s.prix|euros:2 }}</b> <span class="discret petit">{% if s.client.est_particulier %}TTC{% else %}HT{% endif %}</span>{% endif %}</td>
       </tr>{% empty %}<tr><td colspan="5" class="vide">{% translate "Aucun site avec une distance renseignée." %}</td></tr>{% endfor %}

@@ -79,6 +79,41 @@ class Periodes(TestCase):
         self.assertIsNone(cond.fin_facturation)
         self.assertEqual(len(cond.periodes(date(2029, 1, 1))), 25)
 
+    def test_engagement_puis_mois_par_mois(self):
+        _, cond = contrat(self.pro, engagement_mois=12, reconduction_mensuelle=True)
+        self.assertEqual(cond.echeance_engagement(date(2027, 6, 1)), date(2027, 12, 31))
+        self.assertEqual(cond.resiliation(date(2027, 6, 1)), (date(2027, 12, 1), date(2027, 12, 31)))
+        # Préavis de la première année dépassé : un mois de plus, pas douze
+        self.assertEqual(cond.resiliation(date(2027, 12, 10)), (date(2028, 1, 1), date(2028, 1, 31)))
+        self.assertFalse(cond.engagement_termine(date(2027, 12, 31)))
+        self.assertTrue(cond.engagement_termine(date(2028, 1, 1)))
+        self.assertEqual(cond.echeance_engagement(date(2028, 2, 10)), date(2028, 2, 29))
+        self.assertEqual(cond.resiliation(date(2028, 2, 10)), (date(2028, 3, 1), date(2028, 3, 31)))
+        self.assertIsNone(cond.fin_facturation)
+        self.assertEqual(len(cond.periodes(date(2029, 1, 1))), 25)
+
+    def test_mois_par_mois_apres_une_date_saisie_et_sans_derive(self):
+        _, cond = contrat(self.pro, engagement_mois=12, reconduction_mensuelle=True,
+                          renouvellement_le=date(2027, 9, 30))
+        self.assertEqual(cond.echeance_engagement(date(2027, 10, 5)), date(2027, 10, 31))
+        _, cond = contrat(self.pro, debut=date(2027, 1, 31), engagement_mois=12, reconduction_mensuelle=True)
+        self.assertEqual(cond.echeance_engagement(date(2028, 3, 15)), date(2028, 3, 30))
+
+    def test_mois_par_mois_exige_la_reconduction_tacite(self):
+        _, cond = contrat(self.pro, reconduction_mensuelle=True, reconduction_tacite=False)
+        with self.assertRaises(ValidationError):
+            cond.clean()
+
+    def test_mois_par_mois_mention_et_alerte(self):
+        _, cond = contrat(self.pro, engagement_mois=12, reconduction_mensuelle=True)
+        ligne(cond)
+        f = recurrents.preparer_echeance(cond, date(2027, 12, 1), date(2027, 12, 31))
+        self.assertIn("Engagement de 12 mois, échéance le 31/12/2027", f.mentions)
+        f = recurrents.preparer_echeance(cond, date(2028, 1, 1), date(2028, 1, 31))
+        self.assertIn("Sans engagement depuis le 01/01/2028, reconduit mois par mois.", f.mentions)
+        self.assertEqual(recurrents.a_echeance(jour=date(2027, 11, 1)), [(cond, date(2027, 12, 1), date(2027, 12, 31))])
+        self.assertEqual(recurrents.a_echeance(jour=date(2028, 3, 1)), [])
+
     def test_sans_engagement_ni_facturation(self):
         _, cond = contrat(self.pro, facturer=False)
         self.assertEqual(cond.periodes(date(2028, 1, 1)), [])
@@ -537,6 +572,13 @@ class EcranLignes(TestCase):
         r = self.client.post(self.url, {"cible": "suspendre:abc"}, follow=True)
         self.assertContains(r, "Ligne inconnue")
         self.assertFalse(self.l.suspensions.exists())
+
+    def test_ecran_mois_par_mois(self):
+        ConditionsContrat.objects.filter(pk=self.cond.pk).update(engagement_mois=12, reconduction_mensuelle=True)
+        r = self.client.get(f"/facturation/contrats/{self.c.pk}/")
+        self.assertContains(r, "puis mois par mois")
+        self.assertNotContains(r, "Renouveler le contrat")
+        self.assertContains(self.client.get("/facturation/contrats/"), "puis mois par mois")
 
     def test_renouveler_depuis_l_ecran(self):
         avant = self.cond.echeance_engagement()

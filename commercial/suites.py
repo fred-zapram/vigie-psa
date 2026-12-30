@@ -1,6 +1,6 @@
 """Suite d'une vente : ce qu'une affaire gagnée demande de créer, d'après la nature des lignes du devis.
 
-- lignes mensuelles → un contrat ;
+- lignes mensuelles et forfaits d'assistance à distance → un contrat ;
 - matériel et licences vendus une fois → une commande (le bon de commande, créé à l'acceptation) ;
 - prestations ponctuelles → un projet, un seul par devis.
 """
@@ -30,6 +30,11 @@ def _resume(lignes):
     if len(lignes) > 2:
         noms.append(_("+ %(n)s autres") % {"n": len(lignes) - 2} if len(lignes) > 3 else lignes[2].libelle)
     return " · ".join(noms)
+
+
+def _sous_contrat(ligne):
+    """Abonnement ou forfait d'assistance à distance : la vente se suit par un contrat."""
+    return ligne.recurrent or bool(ligne.article_id and ligne.article.heures_distance)
 
 
 def _contrat(o, lignes):
@@ -67,19 +72,20 @@ def suites_de_vente(o, modules):
         return [_contrat(o, [])] if o.montant_mensuel else []
     bc = getattr(devis, "bon_commande", None)
     if bc is None:
-        suites = [_contrat(o, [l for l in devis.lignes.all() if l.recurrent])] if devis.total_mensuel else []
+        contrat = [l for l in devis.lignes.select_related("article") if _sous_contrat(l)]
+        suites = [_contrat(o, contrat)] if contrat else []
         if "commandes" in modules and devis.total_ponctuel:
             suites.append(Suite("commande", "bon_commande", _("Commande"), devis.objet or devis.numero,
                                 reverse("bon_commande_depuis_devis", args=[devis.pk]),
                                 _("Créer le bon de commande"), envoi=True))
         return suites
-    lignes = list(bc.lignes.all())
-    recurrentes = [l for l in lignes if l.recurrent]
+    lignes = list(bc.lignes.select_related("article"))
+    sous_contrat = [l for l in lignes if _sous_contrat(l)]
     materiel = [l for l in lignes if not l.recurrent and l.type == l.Type.PRODUIT]
-    prestations = [l for l in lignes if not l.recurrent and l.type in (l.Type.SERVICE, l.Type.INTERVENTION)]
+    prestations = [l for l in lignes if not _sous_contrat(l) and l.type in (l.Type.SERVICE, l.Type.INTERVENTION)]
     suites = []
-    if recurrentes:
-        suites.append(_contrat(o, recurrentes))
+    if sous_contrat:
+        suites.append(_contrat(o, sous_contrat))
     if materiel and "commandes" in modules:
         suites.append(_commande(bc, materiel))
     if prestations and "projet" in modules:

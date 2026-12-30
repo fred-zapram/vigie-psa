@@ -46,7 +46,7 @@ def ouvrir_conditions(contrat):
     from .services import taux_tva_defaut
     from django.conf import settings
     conditions, _ = ConditionsContrat.objects.get_or_create(
-        contrat=contrat, defaults={"taux_tva": taux_tva_defaut(),
+        contrat=contrat, defaults={"taux_tva": taux_tva_defaut(), "facturer": not contrat.client.cesu,
                                    "delai_paiement": getattr(settings, "FACTURATION_DELAI_PAIEMENT", 30)})
     return conditions
 
@@ -162,7 +162,10 @@ def preparer_echeance(conditions, debut, fin, fraction=Decimal("1"), utilisateur
         lignes.append((libelle, l.quantite, prix, l.unite, conditions.taux_tva, l.description))
     titre = contrat.intitule or contrat.get_type_display()
     mentions = f"Contrat « {titre} » du {_date(contrat.debut)}, période du {_date(debut)} au {_date(fin)}."
-    if conditions.engagement_mois:
+    if conditions.engagement_termine(debut):
+        mentions += " " + _("Sans engagement depuis le %(date)s, reconduit mois par mois.") % {
+            "date": _date(conditions.fin_premier_engagement + timedelta(days=1))}
+    elif conditions.engagement_mois:
         mentions += f" Engagement de {conditions.engagement_mois} mois, échéance le " \
                     f"{_date(conditions.echeance_engagement(debut))}."
     if conditions.detail_perimetre and option_active("controle_parc"):
@@ -375,7 +378,9 @@ def a_echeance(jours=90, jour=None):
     for c in ConditionsContrat.objects.select_related("contrat__client"):
         if c.contrat.fin and c.contrat.fin < jour:
             continue
-        limite = c.date_limite_resiliation(jour)
+        limite, fin = c.resiliation(jour)
+        if c.reconduction_mensuelle and fin > c.fin_premier_engagement:
+            continue  # sans engagement : résiliable tous les mois, rien à surveiller
         if jour <= limite <= jour + timedelta(days=jours):
-            resultat.append((c, limite, c.echeance_engagement(jour)))
+            resultat.append((c, limite, fin))
     return sorted(resultat, key=lambda x: x[1])

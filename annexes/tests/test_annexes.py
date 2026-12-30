@@ -32,15 +32,16 @@ def _png(largeur=4, hauteur=3):
 
 PNG = _png()
 
-MEDIA = tempfile.mkdtemp(prefix="annexes-tests-")
 
-
-@override_settings(MEDIA_ROOT=MEDIA, NEXTCLOUD_URL="")
+@override_settings(NEXTCLOUD_URL="")
 class Base(TestCase):
     @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(MEDIA, ignore_errors=True)
+    def setUpClass(cls):
+        # Un dossier par classe : en parallèle, une classe qui finit n'efface pas les fichiers d'une autre.
+        media = tempfile.mkdtemp(prefix="psa-tests-")
+        cls.addClassCleanup(shutil.rmtree, media, True)
+        cls.enterClassContext(override_settings(MEDIA_ROOT=media))
+        super().setUpClass()
 
     def setUp(self):
         self.user = User.objects.create_user("camille", password="x", is_staff=True, is_superuser=True)
@@ -205,6 +206,18 @@ class PropositionCommercialeTests(Base):
         self.assertIn(self.devis.numero, source)
         r = self.client.get(reverse("annexes_tex", args=[self.devis.pk]))
         self.assertIn("documentclass[amber]{zapram}", r.content.decode())
+
+    def test_couts_d_un_devis_cesu(self):
+        self.devis.cesu = True
+        self.devis.statut = "envoyee"
+        self.devis.save()
+        source = services.source_tex(PropositionCommerciale.objects.create(devis=self.devis, titre="Aide"))
+        self.assertIn(r"\textbf{Heures} & \textbf{Taux horaire net} & \textbf{Total} \\ \hline\endhead", source)
+        self.assertIn("À déclarer par vos soins au CESU.", source)
+        self.assertNotIn("HT}", source)
+        self.assertNotIn("hors taxes", source)
+        page = self.client.get(reverse("annexes_proposition", args=[self.devis.pk]))
+        self.assertContains(page, "sans TVA, à déclarer au CESU")
 
     def test_sans_compilateur_message_clair(self):
         pc = PropositionCommerciale.objects.create(devis=self.devis, titre="Wi-Fi")

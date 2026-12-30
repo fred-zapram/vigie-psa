@@ -15,6 +15,8 @@
       <div class="meta">{{ f.reference }} · {{ f.date|date:"SHORT_DATE_FORMAT" }}</div></div>
       <div class="droite"><span class="pastille pastille--{{ f.ton }}">{{ f.statut_lisible }}</span><div class="meta chiffre">{{ f.total_ht|euros:2 }} HT</div></div></li>
   {% endfor %}</ul>{% endif %}
+  {% elif prop.cesu or prop.opportunite.client.cesu %}
+  <div class="panneau-corps"><span class="discret">{% translate "Client employeur CESU : ce devis accepté ne se facture pas. Le client déclare les heures sur le portail CESU." %}</span></div>
   {% else %}
   <div class="panneau-corps" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
     <span class="discret">{% translate "Devis accepté : acomptes, mensualités et solde se préparent ici, puis partent dans Pennylane." %}</span>

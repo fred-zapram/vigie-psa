@@ -100,11 +100,11 @@ tbody tr { page-break-inside: avoid; }
 {% if prop.objet %}<div class="objet"><h2>{{ prop.objet }}</h2></div>{% else %}<div class="objet"></div>{% endif %}
 
 <table>
-  <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th>{% if remises %}<th class="nombre">{% translate "Remise" %}</th>{% endif %}<th class="nombre">{% translate "Total HT" %}</th></tr></thead>
+  <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% if a_l_heure %}{% translate "Heures" %}{% else %}{% translate "Qté" %}{% endif %}</th><th class="nombre">{% if a_l_heure %}{% translate "Taux horaire net" %}{% elif prop.cesu %}{% translate "Prix unitaire" %}{% else %}{% translate "Prix unitaire HT" %}{% endif %}</th>{% if remises %}<th class="nombre">{% translate "Remise" %}</th>{% endif %}<th class="nombre">{% if prop.cesu %}{% translate "Total" %}{% else %}{% translate "Total HT" %}{% endif %}</th></tr></thead>
   <tbody>
   {% for l in lignes %}<tr>
     <td>{{ l.libelle }}{% if l.recurrent %}<span class="mensuel">{% translate "mensuel" %}</span>{% endif %}{% if l.description %}<div class="precisions">{{ l.description }}</div>{% endif %}</td>
-    <td class="nombre">{{ l.quantite|nombre }}</td>
+    <td class="nombre">{% if l.deplacement and prop.cesu %}{% blocktranslate count n=l.quantite with q=l.quantite|nombre %}{{ q }} trajet{% plural %}{{ q }} trajets{% endblocktranslate %}{% else %}{{ l.quantite|nombre }}{% endif %}</td>
     <td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>
     {% if remises %}<td class="nombre">{% if l.remise %}− {{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}
     <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td>
@@ -115,22 +115,29 @@ tbody tr { page-break-inside: avoid; }
 <div class="totaux"><table>
   {% if t.ponctuel_ht or not t.mensuel_ht %}
   {% if t.mensuel_ht %}<tr class="groupe"><td colspan="2">{% translate "Prestations ponctuelles" %}</td></tr>{% endif %}
-  <tr><td>{% translate "Total HT" %}</td><td class="nombre">{{ t.ponctuel_ht|euros:2 }}</td></tr>
+  <tr{% if prop.cesu and not cesu %} class="fort"{% endif %}><td>{% if cesu %}{% translate "Salaire net" %}{% else %}{% if prop.cesu %}{% translate "Total" %}{% else %}{% translate "Total HT" %}{% endif %}{% endif %}</td><td class="nombre">{% if cesu %}{{ cesu.ponctuel_net|euros:2 }}{% else %}{{ t.ponctuel_ht|euros:2 }}{% endif %}</td></tr>
+  {% if cesu.ponctuel_deplacement %}<tr><td>{% translate "Déplacements" %}</td><td class="nombre">{{ cesu.ponctuel_deplacement|euros:2 }}</td></tr>{% endif %}
+  {% if cesu %}<tr><td>{% translate "Cotisations sociales (estimation)" %}</td><td class="nombre">≈ {{ cesu.ponctuel|euros }}</td></tr>
+  <tr class="fort"><td>{% translate "Coût total estimé" %}</td><td class="nombre">≈ {{ cesu.ponctuel_total|euros }}</td></tr>{% endif %}
   {% if t.taux %}<tr><td>{% blocktranslate with taux_nombre=t.taux|nombre %}TVA {{ taux_nombre }} %{% endblocktranslate %}</td><td class="nombre">{{ t.ponctuel_tva|euros:2 }}</td></tr>
   <tr class="fort"><td>{% translate "Total TTC" %}</td><td class="nombre">{{ t.ponctuel_ttc|euros:2 }}</td></tr>{% endif %}
   {% endif %}
   {% if t.mensuel_ht %}
-  <tr class="groupe"><td colspan="2">{% translate "Abonnement mensuel" %}</td></tr>
-  <tr><td>{% translate "Total HT / mois" %}</td><td class="nombre">{{ t.mensuel_ht|euros:2 }}</td></tr>
+  <tr class="groupe"><td colspan="2">{% if prop.cesu %}{% translate "Chaque mois" %}{% else %}{% translate "Abonnement mensuel" %}{% endif %}</td></tr>
+  <tr{% if prop.cesu and not cesu %} class="fort"{% endif %}><td>{% if cesu %}{% translate "Salaire net / mois" %}{% else %}{% if prop.cesu %}{% translate "Total / mois" %}{% else %}{% translate "Total HT / mois" %}{% endif %}{% endif %}</td><td class="nombre">{% if cesu %}{{ cesu.mensuel_net|euros:2 }}{% else %}{{ t.mensuel_ht|euros:2 }}{% endif %}</td></tr>
+  {% if cesu.mensuel_deplacement %}<tr><td>{% translate "Déplacements" %}</td><td class="nombre">{{ cesu.mensuel_deplacement|euros:2 }}</td></tr>{% endif %}
+  {% if cesu %}<tr><td>{% translate "Cotisations sociales (estimation)" %}</td><td class="nombre">≈ {{ cesu.mensuel|euros }}</td></tr>
+  <tr class="fort"><td>{% translate "Coût total estimé / mois" %}</td><td class="nombre">≈ {{ cesu.mensuel_total|euros }}</td></tr>{% endif %}
   {% if t.taux %}<tr><td>{% blocktranslate with taux_nombre=t.taux|nombre %}TVA {{ taux_nombre }} %{% endblocktranslate %}</td><td class="nombre">{{ t.mensuel_tva|euros:2 }}</td></tr>
   <tr class="fort"><td>{% translate "Total TTC / mois" %}</td><td class="nombre">{{ t.mensuel_ttc|euros:2 }}</td></tr>{% endif %}
   {% endif %}
 </table></div>
-{% if not t.taux %}<p class="discret" style="text-align:right">{% translate "TVA non applicable, article 293 B du CGI." %}</p>{% endif %}
+{% if prop.cesu %}<p style="text-align:right;font-weight:600">{% translate "À déclarer par vos soins au CESU." %}{% if salarie %} {% blocktranslate %}Salarié à déclarer : {{ salarie }}.{% endblocktranslate %}{% endif %}</p>
+{% if cesu %}<p class="discret" style="font-size:8pt;text-align:right">{% blocktranslate with annee=cesu.annee deduction=cesu.deduction|euros:2 %}Cotisations salariales et patronales données à titre indicatif : taux {{ annee }} hors Alsace-Moselle, déduction de {{ deduction }} par heure comprise. Vous les réglez au CESU, qui calcule le montant exact (cesu.urssaf.fr).{% endblocktranslate %}{% if cesu.deplacements %} {% translate "Les déplacements sont remboursés, sans cotisations dans la limite du barème fiscal : à déclarer en indemnités kilométriques." %}{% endif %}</p>{% endif %}{% elif not t.taux %}<p class="discret" style="text-align:right">{% translate "TVA non applicable, article 293 B du CGI." %}</p>{% endif %}
 
 {% if prop.conditions %}<div class="conditions"><h2>{% translate "Conditions et remarques" %}</h2>{{ prop.conditions }}</div>{% endif %}
 
-<div class="accord">
+<div class="accord"{% if cesu %} style="margin-top:6mm"{% endif %}>
   <h2>{% translate "Bon pour accord" %}</h2>
   <p>{% blocktranslate with numero=prop.numero version=prop.version %}Je soussigné(e) accepte le présent devis n° {{ numero }} (version {{ version }}) et ses éventuelles annexes, et en approuve les conditions.{% endblocktranslate %}</p>
   <div class="cases">

@@ -337,6 +337,7 @@ a.filtre-puce:hover { text-decoration: none; }
 .onglets .n { color: var(--texte-3); font-weight: 500; font-variant-numeric: tabular-nums; }
 .filtres .champ { height: 36px; width: auto; }
 .filtres .cherche-liste { flex: 1; min-width: 200px; max-width: 360px; }
+.filtres--clients .cherche-liste { min-width: 170px; }
 
 /* --- Formulaires --------------------------------------------------------- */
 .champ { width: 100%; min-height: 38px; padding: 7px 11px; border: 1px solid var(--trait-fort); border-radius: 8px;
@@ -355,6 +356,7 @@ select[multiple].champ { background-image: none; padding-right: 11px; }
 .form-section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--texte-3);
   font-family: Inter, sans-serif; font-weight: 600; margin-bottom: 14px; }
 .rang { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.rang[hidden] { display: none; }
 .zone label, .zone .etiquette { display: block; font-size: 13px; font-weight: 550; color: var(--texte-2); margin-bottom: 5px; }
 .zone--case label { display: inline-flex; gap: 9px; align-items: center; color: var(--texte); font-weight: 500; margin: 6px 0 0; }
 .zone--cases .zone-titre { display: block; font-size: 13px; font-weight: 550; color: var(--texte-2); margin-bottom: 7px; }
@@ -562,6 +564,9 @@ dl.donnees dd { margin: 0; overflow-wrap: anywhere; }
   .tableau .cellule-nom { min-width: 0; }
   .onglets { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; }
   .onglets a { white-space: nowrap; }
+  /* Liste des clients : recherche sur toute la largeur, type et tri côte à côte dessous */
+  .filtres--clients .cherche-liste { flex-basis: 100%; max-width: none; }
+  .filtres--clients select.champ { flex: 1 1 0; min-width: 0; }
   .connexion { grid-template-columns: minmax(0, 1fr); }
   .connexion-visuel { padding: 28px 24px; min-height: 200px; }
   .connexion-visuel h1 { font-size: 24px; }
@@ -1161,6 +1166,17 @@ a.indicateur[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .recherche-vide { padding: 9px 10px; color: var(--texte-2); }
 .recherche-libre { border-top: 1px solid var(--trait); }
 .recherche-libre .titre { color: var(--accent); }
+
+/* --- Grille des déplacements : particuliers | entreprises ------------------ */
+.grille-groupe { color: var(--texte); font-size: 13px; }
+.tableau .grille-separe { border-left: 1px solid var(--trait); padding-left: 18px; }
+@media (max-width: 560px) { /* les quatre colonnes tiennent sur un téléphone */
+  .tableau-zones th, .tableau-zones td { white-space: normal; padding: 9px 6px; font-size: 13px; }
+  .tableau-zones th:first-child, .tableau-zones td:first-child { padding-left: 14px; }
+  .tableau-zones th:last-child, .tableau-zones td:last-child { padding-right: 14px; }
+  .tableau.tableau-zones .grille-separe { padding-left: 10px; }
+  .tableau-zones .pastille { padding: 2px 7px; font-size: 12px; }
+}
 
 /* --- Lignes de devis et de contrat --------------------------------------- */
 .precisions { white-space: pre-line; font-size: 13px; color: var(--texte-2); margin-top: 3px; max-width: 90ch; }
