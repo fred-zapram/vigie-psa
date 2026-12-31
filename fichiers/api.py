@@ -105,9 +105,13 @@ class StockageAPI(Storage):
         infos = self.infos(self.traduire(nom))
         return bool(infos and infos["dossier"])
 
-    def preparer_dossier(self, nom):
-        """Crée le dossier et ses parents ; ne dit rien s'il existe déjà."""
-        self._creer_parents(f"{self.traduire(nom)}/_")
+    def preparer_dossier(self, nom, sous_dossiers=()):
+        """Crée le dossier, ses parents et ses sous-dossiers ; ne dit rien s'ils existent déjà."""
+        dossier = self.traduire(nom)
+        self._creer_parents(f"{dossier}/_")
+        for sous_dossier in sous_dossiers:
+            if not self.infos(f"{dossier}/{sous_dossier}"):
+                self.creer_dossier(f"{dossier}/{sous_dossier}")
 
     def remplacer(self, nom, contenu):
         """Enregistre sous ce nom exact, en écrasant la version précédente."""

@@ -8,6 +8,7 @@ urlpatterns = [
     path("", v.liste, name="bons_commande"),
     path("<int:pk>/", v.fiche, name="bon_commande"),
     path("<int:pk>/modifier/", v.modifier, name="bon_commande_modifier"),
+    path("<int:pk>/pdf/", v.pdf, name="bon_commande_pdf"),
     path("<int:pk>/statut/", v.changer_statut, name="bon_commande_statut"),
     path("<int:pk>/rdv/proposer/", v.proposer_rdv, name="bon_commande_rdv_proposer"),
     path("<int:pk>/rdv/planifier/", v.planifier_rdv, name="bon_commande_rdv_planifier"),

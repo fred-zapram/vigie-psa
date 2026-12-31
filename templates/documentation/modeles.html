@@ -3,7 +3,7 @@
 {% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre"><a href="{% url 'doc_liste' %}">{% translate "Documentation" %}</a></div>
+  <div><div class="surtitre">{% if user.is_superuser %}<a href="{% url 'reglages' %}">{% translate "Réglages" %}</a> <span>›</span> {% endif %}<a href="{% url 'doc_liste' %}">{% translate "Documentation" %}</a></div>
     <h1>{% translate "Modèles de documentation" %}</h1>
     <div class="sous">{% translate "Le plan de départ d'un client. Chaque documentation se modifie ensuite librement, sans toucher au modèle." %}</div></div>
 </div>

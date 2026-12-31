@@ -13,6 +13,7 @@
     </div>
   </div>
   <div class="boutons">
+    <a class="bouton" href="{% url 'bon_commande_pdf' bc.pk %}" target="_blank" rel="noopener">{% icone 'documentation' 16 %} PDF</a>
     <button class="bouton" type="button" onclick="window.print()">{% icone 'imprimer' 16 %} {% translate "Imprimer" %}</button>
     {% if bc.est_ouvert %}<a class="bouton" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>{% endif %}
     <form method="post" action="{% url 'bon_commande_statut' bc.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}

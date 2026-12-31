@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -70,6 +70,16 @@ def fiche(request, pk):
         "fournisseurs": fournisseurs_actifs(bc),
         "achats": achats_du_bc(request, bc),
     })
+
+
+@ecran
+def pdf(request, pk):
+    """PDF du bon de commande, à la charte ; le même est déposé dans le dossier du client."""
+    from .pdf import pdf_bon
+
+    bc = get_object_or_404(BonCommande.objects.select_related("client", "proposition", "contact"), pk=pk)
+    return HttpResponse(pdf_bon(bc), content_type="application/pdf",
+                        headers={"Content-Disposition": f'inline; filename="{bc.numero}.pdf"'})
 
 
 def achats_du_bc(request, bc):

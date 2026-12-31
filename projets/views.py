@@ -105,6 +105,7 @@ def fiche(request, pk):
         "temps": temps, "temps_texte": duree_lisible(temps),
         "estimation_texte": duree_lisible(projet.estimation_min) if projet.estimation_min else "",
         "depassement": bool(projet.estimation_min and temps > projet.estimation_min),
+        "documents": projet.documents.prefetch_related("exports"),
         "saisies": SaisieTempsTache.objects.filter(tache__projet=projet).select_related("tache", "intervenant")[:15],
         "annulees": sum(1 for t in taches if t.statut == Tache.Statut.ANNULEE),
     })

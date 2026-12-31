@@ -11,11 +11,11 @@ import re
 from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 
 from . import plan as trames
 from .modeles_depart import BLOCS
-from .models import Documentation, ModeleDocumentation, Section, SectionModele, SectionSupprimee
+from .models import Documentation, ModeleDocumentation, Section, SectionModele
 
 LONGUEURS = {"partie": 60, "chapitre": 120, "section": 120, "titre": 120}
 
@@ -90,9 +90,15 @@ class Partie:
 
 
 class Plan:
+    """Le plan d'un propriétaire qui a des `sections` (LigneDePlan). Sans `corbeille`, c'est un modèle.
+    Les documents de projet s'en servent aussi (documents_projet/plan.py)."""
+    blocs_types = BLOCS
+    partie_neuve = gettext_lazy("Nouvelle partie")
+
     def __init__(self, proprietaire):
         self.proprietaire = proprietaire
-        self.est_modele = isinstance(proprietaire, ModeleDocumentation)
+        self.est_modele = not hasattr(proprietaire, "corbeille")
+        self.Section, self.lien = proprietaire.sections.model, proprietaire.sections.field.name
         self.parties, self.retirees, self.neuves = [], [], []
         for s in proprietaire.sections.all():
             if not self.parties or self.parties[-1].nom != s.partie:
@@ -124,8 +130,8 @@ class Plan:
 
     def neuve(self, titre="", cle=None, aide="", trame=""):
         champs = {"cle": self.cle(cle or "x-" + (slugify(titre) or "texte")), "titre": titre, "aide": aide}
-        s = (SectionModele(modele=self.proprietaire, contenu=trame, **champs) if self.est_modele
-             else Section(documentation=self.proprietaire, trame=trame, **champs))
+        champs |= {self.lien: self.proprietaire, "contenu" if self.est_modele else "trame": trame}
+        s = self.Section(**champs)
         self.neuves.append(s)
         return s
 
@@ -138,7 +144,6 @@ class Plan:
 
     # Écriture
     def enregistrer(self, utilisateur=None):
-        modele = SectionModele if self.est_modele else Section
         ordre, changees, precedente = 0, [], None
         for p in self.parties:
             if not p.chapitres:
@@ -158,14 +163,15 @@ class Plan:
                         changees.append(s)
                     ordre += 10
         if not self.est_modele:
-            SectionSupprimee.objects.bulk_create([
-                SectionSupprimee(documentation=self.proprietaire, supprimee_par=utilisateur,
-                                 **{c: getattr(s, c) for c in ("cle", "partie", "chapitre", "titre", "ordre",
-                                                               "aide", "contenu", "trame")})
+            Supprimee = self.proprietaire.corbeille.model
+            Supprimee.objects.bulk_create([
+                Supprimee(**{self.lien: self.proprietaire}, supprimee_par=utilisateur,
+                          **{c: getattr(s, c) for c in ("cle", "partie", "chapitre", "titre", "ordre",
+                                                        "aide", "contenu", "trame")})
                 for s in self.retirees if s.contenu.strip()])
-        modele.objects.filter(pk__in=[s.pk for s in self.retirees]).delete()
-        modele.objects.bulk_update(changees, ["partie", "chapitre", "ordre"])
-        modele.objects.bulk_create(self.neuves)
+        self.Section.objects.filter(pk__in=[s.pk for s in self.retirees]).delete()
+        self.Section.objects.bulk_update(changees, ["partie", "chapitre", "ordre"])
+        self.Section.objects.bulk_create(self.neuves)
         self.proprietaire.save(update_fields=["modifie_le"])
 
     def _ranger(self, chapitre):
@@ -184,7 +190,7 @@ class Plan:
     def ajouter(self, niveau, pk=None):
         if niveau == "partie":
             s = self.neuve(cle="x-chapitre")
-            self.parties.append(Partie(_("Nouvelle partie"), [Chapitre(_("Nouveau chapitre"), [s])]))
+            self.parties.append(Partie(str(self.partie_neuve), [Chapitre(_("Nouveau chapitre"), [s])]))
             return s, "partie"
         p, c, s = self.lieu(pk)
         if niveau == "chapitre":
@@ -235,8 +241,8 @@ class Plan:
             titre, texte = blocs.pop(self._rang(blocs, rang, ancien))
             self._texte(s, blocs)
             if texte.strip() not in ("", "[[" + _("à rédiger") + "]]") and not self.est_modele:
-                SectionSupprimee.objects.create(
-                    documentation=self.proprietaire, cle="x-titre", partie=p.nom, chapitre=c.nom, titre=titre[:120],
+                self.proprietaire.corbeille.create(
+                    cle="x-titre", partie=p.nom, chapitre=c.nom, titre=titre[:120],
                     ordre=s.ordre + 1, contenu=texte, supprimee_par=utilisateur)
             return
         for x in retirees:
@@ -281,9 +287,9 @@ class Plan:
 
     def ajouter_bloc(self, code, nom, pk_partie=None):
         """Un chapitre prêt à l'emploi, après le dernier du même genre, sinon à la fin de la partie choisie."""
-        if code not in BLOCS:
+        if code not in self.blocs_types:
             raise ErreurPlan(_("Chapitre type inconnu."))
-        _libelle, chapitre, sections = BLOCS[code]
+        _libelle, chapitre, sections = self.blocs_types[code]
         nom = re.sub(r"\s+", " ", nom).strip()[:80] or _("à nommer")
         n = 2 if code == "site" else 1
         cles = {s.cle for s in self.sections()}
@@ -303,7 +309,7 @@ class Plan:
         elif self.parties:
             partie = self.parties[-1]
         else:
-            partie = Partie(_("Nouvelle partie"))
+            partie = Partie(str(self.partie_neuve))
             self.parties.append(partie)
         partie.chapitres.append(neuf)
         return neuf.sections[0]

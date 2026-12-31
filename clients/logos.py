@@ -9,12 +9,13 @@ import fichiers
 
 from .models import LogoClient
 
+SOUS_DOSSIER = "Charte graphique"
 EXTENSIONS = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 
 
 def chemin(logo):
-    """<dossier du client>/Logo.png : les dossiers portent le code du client, jamais son nom."""
-    return f"{logo.client.dossier_nextcloud.rstrip('/')}/Logo.{EXTENSIONS[logo.type_mime]}"
+    """<dossier du client>/Charte graphique/Logo.png : les dossiers portent le code du client, jamais son nom."""
+    return f"{logo.client.dossier_nextcloud.rstrip('/')}/{SOUS_DOSSIER}/Logo.{EXTENSIONS[logo.type_mime]}"
 
 
 def deposer_les_logos():
@@ -35,4 +36,23 @@ def deposer_les_logos():
         LogoClient.objects.filter(pk=logo.pk, modifie_le=logo.modifie_le).update(
             a_deposer=False, original=b"", fichier=cible)
         nombre += 1
+    ranger_les_anciens(stockage)
     return nombre
+
+
+def ranger_les_anciens(stockage):
+    """Déplace dans le sous-dossier les logos que la 2.13.0 posait à la racine du dossier du client.
+
+    Un fichier que l'équipe a déjà déplacé ou effacé est oublié ; un fichier déjà en place n'est jamais écrasé."""
+    anciens = LogoClient.objects.filter(a_deposer=False).exclude(fichier="").exclude(
+        fichier__contains=f"/{SOUS_DOSSIER}/").select_related("client").defer("contenu", "original")
+    for logo in anciens[:50]:
+        cible = chemin(logo)
+        if stockage.exists(cible):
+            fichier = cible
+        elif stockage.exists(logo.fichier):
+            stockage.deplacer(logo.fichier, cible)
+            fichier = cible
+        else:
+            fichier = ""
+        LogoClient.objects.filter(pk=logo.pk, modifie_le=logo.modifie_le).update(fichier=fichier)

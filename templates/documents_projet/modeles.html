@@ -1,0 +1,21 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Modèles de document" %}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>{% if user.is_superuser %}<div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>{% endif %}<h1>{% translate "Modèles de document" %}</h1>
+    <div class="sous">{% translate "Les chapitrages proposés pour un nouveau document de projet. Les documents déjà commencés ne changent pas." %}</div></div>
+</div>
+<section class="panneau"><div class="tableau-cadre"><table class="tableau">
+  <thead><tr><th>{% translate "Modèle" %}</th><th class="masque-mobile">{% translate "Diffusion" %}</th><th class="nombre">{% translate "Sections" %}</th><th class="nombre">{% translate "Documents" %}</th><th class="masque-mobile">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for m in modeles %}<tr>
+    <td><a class="lien-ligne" href="{% url 'document_modele' m.pk %}">{{ m.nom }}</a>{% if m.pour_qui %}<div class="sous-ligne">{{ m.pour_qui }}</div>{% endif %}</td>
+    <td class="masque-mobile">{{ m.get_tlp_display }}</td><td class="nombre">{{ m.nb_sections }}</td><td class="nombre">{{ m.nb_documents }}</td>
+    <td class="masque-mobile">{% if m.actif %}<span class="pastille pastille--ok">{% translate "Proposé" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Retiré" %}</span>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5"><div class="vide">{% translate "Aucun modèle. Créez le premier ci-dessous." %}</div></td></tr>{% endfor %}</tbody></table></div>
+  <form method="post" class="form-pied plan-nouveau">{% csrf_token %}
+    <input class="champ" name="nom" maxlength="80" required placeholder="{% translate 'Nom du nouveau modèle' %}" aria-label="{% translate 'Nom du nouveau modèle' %}">
+    <select class="champ" name="source" aria-label="{% translate 'Partir de' %}"><option value="">{% translate "Page blanche" %}</option>{% for m in modeles %}<option value="{{ m.pk }}">{% blocktranslate with nom=m.nom %}Copie de « {{ nom }} »{% endblocktranslate %}</option>{% endfor %}</select>
+    <button class="bouton bouton--principal">{% icone 'plus' 16 %} {% translate "Créer" %}</button>
+  </form></section>
+{% endblock %}

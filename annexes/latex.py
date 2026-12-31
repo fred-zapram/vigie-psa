@@ -77,15 +77,37 @@ def _tableau_couts(lignes, mensuel, cesu=False, a_l_heure=False):
     return corps
 
 
-def _sous_chapitre(md):
+def sous_chapitre(md):
     """Texte placé directement sous un chapitre : ## devient une section (2.1), ### une sous-section."""
-    return (md_tex(md).replace("\\subsection{", "\\section{").replace("\\subsubsection{", "\\subsection{"))
+    return remonter(md_tex(md))
 
 
-def _figure(nom_fichier, legende):
+def remonter(source):
+    """Du LaTeX écrit pour une section, remonté d'un niveau pour suivre directement un chapitre."""
+    return source.replace("\\subsection{", "\\section{").replace("\\subsubsection{", "\\subsection{")
+
+
+def figure(nom_fichier, legende):
     return [r"\begin{figure}[H]", r"\centering",
             f"\\includegraphics[keepaspectratio,width=\\textwidth,height=.75\\textheight]{{images/{nom_fichier}}}",
             f"\\caption*{{{tex_echappe(legende)}}}", r"\end{figure}"]
+
+
+@en_langue_documents
+def couts(devis):
+    """Les lignes d'un devis en tableaux LaTeX : mise en place, abonnements, renvoi au devis."""
+    lignes = list(devis.lignes.all())
+    ponctuel = [l for l in lignes if not l.recurrent]
+    mensuel = [l for l in lignes if l.recurrent]
+    L = []
+    if ponctuel:
+        L += ["", r"\subsection{Mise en place}", ""] + _tableau_couts(ponctuel, False, devis.cesu, devis.a_l_heure)
+    if mensuel:
+        L += ["", r"\subsection{Abonnements}", ""] + _tableau_couts(mensuel, True, devis.cesu, devis.a_l_heure)
+    detail = (_("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. À déclarer par vos soins au CESU.") if devis.cesu
+              else _("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. Montants hors taxes."))
+    L += ["", detail % {"tex_echappe": tex_echappe(devis.numero), "validite": date_format(devis.validite, "SHORT_DATE_FORMAT")}]
+    return L
 
 
 @en_langue_documents
@@ -115,27 +137,17 @@ def tex(pc, images=(), finale=False):
             L += ["", r"\section{Besoins exprimés}", "", md_tex(pc.besoins)]
     L += ["", r"\chapter{Proposition}"]
     if pc.solution.strip():
-        L += ["", _sous_chapitre(pc.solution)]
+        L += ["", sous_chapitre(pc.solution)]
     if images:
         L += ["", r"\section{Schémas}"]
         for nom, legende in images:
-            L += _figure(nom, legende)
+            L += figure(nom, legende)
     if pc.mise_en_oeuvre.strip():
         L += ["", r"\section{Mise en œuvre}", "", md_tex(pc.mise_en_oeuvre)]
     if pc.inclure_couts:
-        lignes = list(devis.lignes.all())
-        ponctuel = [l for l in lignes if not l.recurrent]
-        mensuel = [l for l in lignes if l.recurrent]
-        L += ["", r"\pagebreak", r"\section{Résumé des coûts}"]
-        if ponctuel:
-            L += ["", r"\subsection{Mise en place}", ""] + _tableau_couts(ponctuel, False, devis.cesu, devis.a_l_heure)
-        if mensuel:
-            L += ["", r"\subsection{Abonnements}", ""] + _tableau_couts(mensuel, True, devis.cesu, devis.a_l_heure)
-        detail = (_("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. À déclarer par vos soins au CESU.") if devis.cesu
-                  else _("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. Montants hors taxes."))
-        L += ["", detail % {"tex_echappe": tex_echappe(devis.numero), "validite": date_format(devis.validite, "SHORT_DATE_FORMAT")}]
+        L += ["", r"\pagebreak", r"\section{Résumé des coûts}"] + couts(devis)
     if pc.support.strip():
-        L += ["", r"\chapter{Contrat de support}", "", _sous_chapitre(pc.support)]
+        L += ["", r"\chapter{Contrat de support}", "", sous_chapitre(pc.support)]
     L += ["", r"\end{document}", ""]
     return "\n".join(L)
 

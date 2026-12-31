@@ -4,15 +4,16 @@
   <form method="post" data-plan>{% csrf_token %}
     <div class="plan-tete">
       <p>{% translate "Cliquez sur un nom pour le changer. Les flèches ou la poignée déplacent, + ajoute un niveau en dessous." %}</p>
-      <button class="bouton bouton--principal" name="geste" value="ajouter:partie">{% icone 'plus' 16 %} {% translate "Ajouter une partie" %}</button>
+      {% if sans_parties %}<button class="bouton bouton--principal" name="geste" value="ajouter:{% if arbre %}chapitre:{{ arbre.0.partie.id }}{% else %}partie{% endif %}">{% icone 'plus' 16 %} {{ ajout_chapitre }}</button>
+      {% else %}<button class="bouton bouton--principal" name="geste" value="ajouter:partie">{% icone 'plus' 16 %} {% translate "Ajouter une partie" %}</button>{% endif %}
     </div>
     <div class="plan-arbre">
     {% for p in arbre %}
-      <div class="plan-ligne plan-ligne--partie" id="l-partie-{{ p.partie.id }}" data-niveau="partie" data-id="{{ p.partie.id }}">
+      {% if not sans_parties %}<div class="plan-ligne plan-ligne--partie" id="l-partie-{{ p.partie.id }}" data-niveau="partie" data-id="{{ p.partie.id }}">
         <span class="plan-poignee" draggable="true" aria-hidden="true">{% icone 'poignee' 16 %}</span>
         <span class="plan-corps"><textarea class="plan-nom" rows="1" maxlength="60" data-renommer="partie:{{ p.partie.id }}" aria-label="{% translate 'Partie' %}">{{ p.partie.nom }}</textarea></span>
         {% include "documentation/_plan_actions.html" with niveau="partie" id=p.partie.id nom=p.partie.nom sous="chapitre" ajout=ajout_chapitre confirmer=1 %}
-      </div>
+      </div>{% endif %}
       {% for c in p.chapitres %}
       <div class="plan-ligne plan-ligne--chapitre" id="l-chapitre-{{ c.chapitre.id }}" data-niveau="chapitre" data-id="{{ c.chapitre.id }}">
         <span class="plan-poignee" draggable="true" aria-hidden="true">{% icone 'poignee' 16 %}</span>
@@ -30,20 +31,20 @@
       </div>
       {% include "documentation/_plan_titres.html" %}{% endwith %}{% endfor %}
       {% endfor %}
-    {% empty %}<p class="vide">{% translate "Ce plan est vide. Ajoutez une partie, ou un chapitre prêt à l'emploi ci-dessous." %}</p>
+    {% empty %}<p class="vide">{% if sans_parties %}{% translate "Ce plan est vide. Ajoutez un chapitre, ou un chapitre prêt à l'emploi ci-dessous." %}{% else %}{% translate "Ce plan est vide. Ajoutez une partie, ou un chapitre prêt à l'emploi ci-dessous." %}{% endif %}</p>
     {% endfor %}
     </div>
   </form>
   <form method="post" class="plan-bloc" data-plan>{% csrf_token %}
-    <h3>{% translate "Ajouter un chapitre prêt à l'emploi" %}</h3>
+    <h2>{% translate "Ajouter un chapitre prêt à l'emploi" %}</h2>
     <div class="ligne-saisie">
       <select class="champ" name="bloc" aria-label="{% translate 'Chapitre type' %}">{% for code, libelle in blocs %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select>
-      <span class="grandit"><input class="champ" name="bloc_nom" maxlength="80" list="plan-noms" placeholder="{% translate 'Nom du site, du service, du logiciel…' %}" aria-label="{% translate 'Nom' %}"></span>
-      <datalist id="plan-noms">{% for x in sites %}<option value="{{ x.nom }}">{% endfor %}</datalist>
+      {% if not sans_parties %}<span class="grandit"><input class="champ" name="bloc_nom" maxlength="80" list="plan-noms" placeholder="{% translate 'Nom du site, du service, du logiciel…' %}" aria-label="{% translate 'Nom' %}"></span>
+      <datalist id="plan-noms">{% for x in sites %}<option value="{{ x.nom }}">{% endfor %}</datalist>{% endif %}
       {% if arbre|length > 1 %}<select class="champ" name="bloc_partie" aria-label="{% translate 'Partie' %}">{% for p in arbre %}<option value="{{ p.partie.id }}"{% if forloop.last %} selected{% endif %}>{{ p.partie.nom }}</option>{% endfor %}</select>{% endif %}
       <button class="bouton" name="geste" value="bloc">{% icone 'plus' 16 %} {% translate "Ajouter" %}</button>
     </div>
-    <p class="petit discret">{% translate "Un second site ou service se range à la suite du premier ; les autres chapitres vont à la fin de la partie choisie." %}</p>
+    {% if not sans_parties %}<p class="petit discret">{% translate "Un second site ou service se range à la suite du premier ; les autres chapitres vont à la fin de la partie choisie." %}</p>{% endif %}
   </form>
 </section>
 {% if corbeille %}<section class="panneau plan-corbeille">

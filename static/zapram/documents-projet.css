@@ -1,0 +1,17 @@
+/* Documents de projet : compléments de documentation.css. */
+.doc-apercu figure { margin: 0 0 14px; }
+.doc-apercu figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--trait); border-radius: 8px; background: #fff; }
+.doc-apercu figcaption { margin-top: 6px; font-size: 13px; color: var(--texte-2); text-align: center; }
+.doc-texte.depot { background: var(--accent-fond); }
+.doc-images { padding: 10px 16px; border-top: 1px solid var(--trait); }
+.doc-images summary { cursor: pointer; font-weight: 550; }
+.doc-images ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.doc-images button { width: 100%; padding: 6px; border: 1px solid var(--trait); border-radius: 8px; background: var(--surface); color: var(--texte-2); font-size: 12.5px; cursor: pointer; text-align: left; }
+.doc-images button:hover { border-color: var(--accent); color: var(--accent); }
+.doc-images img { display: block; width: 100%; height: 76px; object-fit: contain; background: #fff; border-radius: 5px; margin-bottom: 5px; }
+.doc-images span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-restes { list-style: none; margin: 0 0 16px; padding: 0; }
+.doc-restes li { padding: 8px 0; border-top: 1px solid var(--trait); }
+.modele-choix { border: 0; margin: 0; padding: 0; min-width: 0; }
+.doc-nouveau legend { padding: 18px 20px 8px; font: 700 15.5px/1.3 Montserrat, Inter, sans-serif; }
+.doc-nouveau .modele-ligne:first-of-type { border-top: 1px solid var(--trait); }

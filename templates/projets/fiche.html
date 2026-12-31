@@ -133,6 +133,7 @@
     </section>
   </div>
   <div class="pile">
+    {% include "documents_projet/_bloc.html" with client_pk=projet.client_id lien="projet" lien_pk=projet.pk %}
     <section class="panneau">
       <div class="panneau-tete"><h2>{% translate "Temps passé" %} <span class="compteur">{{ temps_texte }}</span></h2></div>
       {% if saisies %}<div class="tableau-cadre"><table class="tableau"><tbody>

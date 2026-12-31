@@ -1,5 +1,6 @@
 from io import StringIO
 from unittest import mock
+from urllib.error import HTTPError
 
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
@@ -9,7 +10,7 @@ from fichiers.kdrive import KDriveStorage
 
 
 @override_settings(SERVEUR_FICHIERS="kdrive", KDRIVE_ID="123", KDRIVE_UTILISATEUR="psa@exemple.fr",
-                   KDRIVE_MOT_DE_PASSE="x", KDRIVE_DOSSIER="Commun")
+                   KDRIVE_MOT_DE_PASSE="x", KDRIVE_DOSSIER="Commun", CLIENTS_SOUS_DOSSIERS=[])
 class DossiersTests(TestCase):
     def passer(self, *options):
         with mock.patch.object(KDriveStorage, "_requete") as requete:
@@ -55,3 +56,21 @@ class DossiersTests(TestCase):
         self.assertEqual(self.passer(), [])
         c.refresh_from_db()
         self.assertTrue(c.dossier_a_creer)  # créé le jour où un serveur est branché
+
+    @override_settings(CLIENTS_SOUS_DOSSIERS=["Contrats", "Fichiers transmis par le client"])
+    def test_sous_dossiers(self):
+        c = Client.objects.create(nom="Ferme", statut="client")
+        base = f"Commun/EXEMPLE/CLIENTS/{c.code_client}"
+        attendu = [("MKCOL", base), ("MKCOL", f"{base}/Contrats"), ("MKCOL", f"{base}/Fichiers transmis par le client")]
+        self.assertEqual(self.passer()[-3:], attendu)
+        self.assertEqual(self.passer(), [])
+        # Client qui a déjà son dossier : --existants complète les sous-dossiers.
+        self.assertEqual(self.passer("--existants")[-3:], attendu)
+
+    @override_settings(CLIENTS_SOUS_DOSSIERS=["Contrats"])
+    def test_sous_dossier_deja_la(self):
+        Client.objects.create(nom="Ferme", statut="client")
+        existe = HTTPError("", 405, "existe déjà", {}, None)
+        with mock.patch.object(KDriveStorage, "_requete", side_effect=existe):
+            call_command("clients_dossiers", stdout=StringIO())
+        self.assertFalse(Client.objects.get().dossier_a_creer)

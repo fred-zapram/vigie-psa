@@ -50,6 +50,15 @@ class StockageWebDAV(Storage):
                 return False
             raise
 
+    def _creer_dossier(self, chemin):
+        """Crée un dossier (chemin vu par le compte) ; ne dit rien s'il existe déjà."""
+        try:
+            self._requete("MKCOL", chemin, deja_traduit=True).close()
+        except HTTPError as e:
+            # 405 : le dossier existe déjà. D'autres serveurs répondent autrement : on vérifie.
+            if e.code != 405 and not self._existe(chemin, deja_traduit=True):
+                raise
+
     def _creer_dossiers(self, nom):
         # On part du chemin vu par le compte : jamais de dossier parent créé chez lui par erreur.
         dossier = posixpath.dirname(self.traduire(nom))
@@ -58,12 +67,7 @@ class StockageWebDAV(Storage):
             if not partie:
                 continue
             chemin = f"{chemin}/{partie}" if chemin else partie
-            try:
-                self._requete("MKCOL", chemin, deja_traduit=True).close()
-            except HTTPError as e:
-                # 405 : le dossier existe déjà. D'autres serveurs répondent autrement : on vérifie.
-                if e.code != 405 and not self._existe(chemin, deja_traduit=True):
-                    raise
+            self._creer_dossier(chemin)
 
     # --- Contrat Storage de Django ---------------------------------------------------------------
     def _save(self, nom, contenu):
@@ -97,9 +101,11 @@ class StockageWebDAV(Storage):
     def dossier_existe(self, nom):
         return self._existe(nom)
 
-    def preparer_dossier(self, nom):
-        """Crée le dossier et ses parents ; ne dit rien s'il existe déjà."""
+    def preparer_dossier(self, nom, sous_dossiers=()):
+        """Crée le dossier, ses parents et ses sous-dossiers ; ne dit rien s'ils existent déjà."""
         self._creer_dossiers(f"{nom.strip('/')}/_")
+        for sous_dossier in sous_dossiers:
+            self._creer_dossier(f"{self.traduire(nom)}/{sous_dossier}")
 
     def remplacer(self, nom, contenu):
         """Enregistre sous ce nom exact, en écrasant la version précédente."""

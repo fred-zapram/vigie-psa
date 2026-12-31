@@ -1,0 +1,12 @@
+{% load espace i18n %}{# Documents de projet d'un client, d'un devis ou d'un projet. documents, client_pk ; lien et lien_pk : objet relié d'office #}
+<section class="panneau" id="documents">
+  <div class="panneau-tete"><h2>{% translate "Documents de projet" %}{% if documents %} <span class="compteur">{{ documents|length }}</span>{% endif %}</h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'document_nouveau' client_pk %}{% if lien %}?{{ lien }}={{ lien_pk }}{% endif %}">{% icone 'plus' 15 %} {% translate "Rédiger" %}</a></div>
+  {% if documents %}<ul class="liste doc-lignes">{% for d in documents %}<li><div class="corps">
+    <a class="titre" href="{% url 'document' d.pk %}">{{ d.titre }}</a>
+    <div class="meta"><span class="pastille pastille--tlp-{% if d.tlp == 'amberstrict' %}amber{% else %}{{ d.tlp }}{% endif %}">{{ d.get_tlp_display }}</span>
+      {% with e=d.dernier_export %}<span>{% if e %}{% blocktranslate with n=e.version quand=e.cree_le|relatif %}version {{ n }} déposée {{ quand }}{% endblocktranslate %}{% else %}{% translate "en rédaction" %}{% endif %}</span>{% endwith %}
+      {% if detail %}{% if d.devis and 'commercial' in modules %}<a href="{% url 'proposition' d.devis_id %}">{{ d.devis.numero }}</a>{% endif %}{% if d.projet and 'projet' in modules %}<a href="{% url 'projet' d.projet_id %}">{{ d.projet.numero }}</a>{% endif %}{% endif %}</div>
+  </div></li>{% endfor %}</ul>
+  {% else %}<div class="vide">{% translate "Étude, proposition, audit ou dossier de réalisation : aucun pour l'instant." %}</div>{% endif %}
+</section>

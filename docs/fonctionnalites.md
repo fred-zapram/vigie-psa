@@ -266,9 +266,10 @@ un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
   l'emploi* ajoutent d'un coup un site, un service hébergé, une application, une alerte, la téléphonie ou une migration.
 - **Corbeille** : une section rédigée retirée du plan garde son texte dans la corbeille, d'où elle se remet ou s'efface.
   Une section vide disparaît tout de suite. Un texte à la corbeille ne sort ni dans le `.tex` ni dans le PDF.
-- **Modèles** (*Documentation clients > Modèles*) : six au départ (Complète, Essentielle, Particulier,
+- **Modèles** (*Réglages > Modèles de rédaction*, ou *Documentation clients > Modèles*) : six au départ (Complète, Essentielle, Particulier,
   SI hébergé, Infogérance par fiches, Cartographie et sécurité), modifiables avec le même éditeur. Chaque modèle peut être
-  conseillé pour des types de client ; chaque section peut porter une indication et une trame. On crée un modèle à partir
+  conseillé pour des types de client ; chaque section peut porter une indication et un contenu type,
+  qui s'écrit avec aperçu. On crée un modèle à partir
   d'une page blanche, d'un autre modèle ou du plan d'un client (jamais ses textes).
 - **Un modèle modifié ne touche pas les documentations commencées** : l'onglet *Plan* propose d'ajouter les sections qui
   manquent, ou de changer de modèle. Les textes rédigés sont alors gardés.
@@ -285,6 +286,27 @@ un modèle : c'est le plan de départ. Le plan appartient ensuite au client.
   aperçu expurgé, **PDF sans les secrets** au logo et aux couleurs de la société (WeasyPrint, `documentation/pdf_charte.py`,
   avec la liste de ce qui manque tant qu'il n'est pas final), PDF compilé sur le serveur, dépôt du `.tex` dans Nextcloud, et script macOS qui met à jour une
   image disque chiffrée du client depuis 1Password, compile puis l'éjecte.
+
+## Documents de projet
+
+Études, propositions, audits et dossiers de réalisation, sous `/documents/` et depuis la fiche client (*Vue d'ensemble*),
+le devis et le projet. Accès : module Commerce ou Projet. Code : `documents_projet/`.
+
+- **Chapitrages** (*Réglages > Modèles de rédaction > Documents de projet*, ou *Nouveau document > Gérer les modèles*) : Étude de modernisation du SI, Gestion moderne de parc,
+  Proposition courte, Migration, Audit du SI, Dossier de réalisation, ou page blanche. Un document créé a son propre
+  plan : modifier un modèle ne le change pas. *En faire un modèle* reprend le plan et les textes d'exemple, jamais ce qui
+  a été rédigé.
+- **Rédaction** : même Markdown réduit que la documentation permanente. `[[texte]]` marque une zone à compléter,
+  `{{couts}}` reprend les lignes du devis relié, `{{image:id|légende}}` place une image (bouton, collage ou
+  glisser-déposer). `{{secret:…}}` est refusé : un document remis au client ne cite aucun secret.
+- **Devis relié** : une nouvelle version du devis est suivie toute seule. Les montants, et tout PDF qui les montre,
+  demandent le module Commerce.
+- **PDF** (`zapram.cls`, XeLaTeX) : le *brouillon* se télécharge, avec filigrane et zones à compléter en jaune. La
+  *version finale* attend que toutes les zones soient remplies, omet les sections vides et se range dans le dossier du
+  client, `Projets/<titre> - vN.pdf` ou `Projets/<n° du devis>/<titre> - vN.pdf`. Un dépôt ne remplace jamais le
+  précédent.
+- **Ce qui ne change pas** : la proposition commerciale du devis et sa signature. Le document n'est pas joint tout seul à
+  la signature.
 
 ## Règles métier déjà codées
 

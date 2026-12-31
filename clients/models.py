@@ -217,7 +217,8 @@ class Client(models.Model):
                 ("bons_commande", lambda n: ngettext("%(n)s bon de commande", "%(n)s bons de commande", n)),
                 ("bons_livraison", lambda n: ngettext("%(n)s bon de livraison", "%(n)s bons de livraison", n)),
                 ("tickets", lambda n: ngettext("%(n)s ticket", "%(n)s tickets", n)),
-                ("projets", lambda n: ngettext("%(n)s projet", "%(n)s projets", n))):
+                ("projets", lambda n: ngettext("%(n)s projet", "%(n)s projets", n)),
+                ("documents_projet", lambda n: ngettext("%(n)s document de projet", "%(n)s documents de projet", n))):
             gestionnaire = getattr(self, relation, None)
             if gestionnaire is not None:
                 comptes.append((gestionnaire.count(), libelle))

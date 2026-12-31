@@ -5,6 +5,39 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.14.0] - 2026-12-31
+
+Version mineure, compatible avec la 2.13.0. Migrations appliquées au démarrage : `documents_projet` 0001 et 0002, `envois`
+0004. Une variable facultative nouvelle (`CLIENTS_SOUS_DOSSIERS`), aucune dépendance ni tâche planifiée nouvelle.
+Clients qui ont déjà leur dossier : lancer une fois `python manage.py clients_dossiers --existants`, qui ajoute les
+dossiers manquants et dépose les documents antérieurs.
+
+### Ajouté
+
+- Documents de projet : études, propositions, audits et dossiers de réalisation s'écrivent dans la fiche client, avec
+  l'éditeur de la documentation permanente (Markdown réduit, aperçu, plan modifiable, images). Le document se relie à un
+  devis et à un projet, et s'affiche aussi sur leurs écrans. Six chapitrages au choix, modifiables, ou une page blanche.
+- Documents de projet : le chapitre des coûts reprend les lignes du devis relié. Le PDF final se range dans le dossier du
+  client, sous `Projets/` (ou `Projets/<n° du devis>/`), avec un numéro de version ; un dépôt ne remplace jamais le
+  précédent. Un brouillon en filigrane se télécharge à tout moment.
+- Réglages : chapitre *Modèles de rédaction*, avec les plans types des documents de projet et ceux de la documentation
+  permanente. Chaque contenu type s'écrit dans un éditeur avec aperçu, la liste des sections du modèle à côté.
+- Dossier du client sur le serveur de fichiers : créé avec ses sous-dossiers `Administratif`, `Charte graphique`,
+  `Contrats`, `Fichiers transmis par le client` et `Projets`. Liste modifiable par la variable facultative
+  `CLIENTS_SOUS_DOSSIERS`.
+- Dossier du client : les devis envoyés ou acceptés, les bons de commande confirmés et les factures et avoirs de
+  Pennylane y sont déposés en PDF, dans `Devis`, `Bons de commande` et `Factures`, par la tâche `clients_dossiers` déjà
+  en place.
+- Bon de commande : PDF à la charte, bouton *PDF* de sa fiche.
+
+### Modifié
+
+- Logo du client : son fichier est rangé dans le sous-dossier `Charte graphique` du dossier du client, et plus à la
+  racine. Les logos déjà déposés y sont déplacés au premier passage de la tâche `clients_dossiers`.
+- Documentation permanente : un contenu type vidé dans un modèle reste vide ; celui livré avec le logiciel ne revient plus
+  à sa place.
+- Un bouton désactivé apparaît grisé partout dans le logiciel.
+
 ## [2.13.0] - 2026-12-31
 
 Version mineure, compatible avec la 2.12.0. Migrations appliquées au démarrage : `clients` 0020 et `support` 0018.
@@ -832,7 +865,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.13.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.14.0...HEAD
+[2.14.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.13.0...v2.14.0
 [2.13.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.1...v2.12.0
 [2.11.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.0...v2.11.1

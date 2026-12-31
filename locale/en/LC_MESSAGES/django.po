@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:34+0100\n"
+"POT-Creation-Date: 2026-12-31 15:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1009,6 +1009,12 @@ msgid "%(n)s projet"
 msgid_plural "%(n)s projets"
 msgstr[0] "%(n)s project"
 msgstr[1] "%(n)s projects"
+
+#, python-format
+msgid "%(n)s document de projet"
+msgid_plural "%(n)s documents de projet"
+msgstr[0] "%(n)s project document"
+msgstr[1] "%(n)s project documents"
 
 #, python-format
 msgid "%(client)s garde des pièces : %(pieces)s."
@@ -2431,18 +2437,8 @@ msgstr "Offered first when you start documenting a client of this type."
 msgid "Proposer ce modèle pour les nouveaux clients"
 msgstr "Offer this template for new clients"
 
-msgid "Trame"
-msgstr "Starter text"
-
-msgid "Une courte indication, affichée au rédacteur et dans le plan."
-msgstr "A short hint, shown to the writer and in the outline."
-
-msgid ""
-"Texte de départ en Markdown, inséré par « Insérer la trame ». « ## » fait un "
-"titre, [[texte]] une zone à compléter."
-msgstr ""
-"Starter text in Markdown, inserted with “Insert starter text”. “##” makes a "
-"heading, [[text]] marks a gap to fill in."
+msgid "Contenu type"
+msgstr "Standard content"
 
 msgid "Complète"
 msgstr "Complete"
@@ -3601,11 +3597,11 @@ msgstr "Item “%(titre)s” not found in the “%(nom_coffre)s” vault."
 msgid "gardé dans 1Password"
 msgstr "kept in 1Password"
 
-msgid "Cet élément n'est plus dans le plan. La page a été remise à jour."
-msgstr "This item is no longer in the outline. The page has been refreshed."
-
 msgid "Nouvelle partie"
 msgstr "New part"
+
+msgid "Cet élément n'est plus dans le plan. La page a été remise à jour."
+msgstr "This item is no longer in the outline. The page has been refreshed."
 
 msgid "Nouveau chapitre"
 msgstr "New chapter"
@@ -3735,11 +3731,559 @@ msgstr "Template settings"
 msgid "Modèles"
 msgstr "Templates"
 
-msgid "Les documentations déjà commencées gardent leur texte et leur trame."
-msgstr "Documentation already started keeps its text and starter text."
+msgid "Modèles de documentation"
+msgstr "Documentation templates"
+
+msgid ""
+"Inséré par « Insérer le contenu type » pendant la rédaction. Les "
+"documentations déjà commencées gardent le leur."
+msgstr ""
+"Inserted with “Insert the standard content” while writing. Documentation "
+"already started keeps its own."
+
+msgid "Documents de projet"
+msgstr "Project documents"
+
+msgid ""
+"Le chapitre des coûts reprend ses lignes. Une nouvelle version du devis est "
+"suivie toute seule."
+msgstr ""
+"The costs chapter uses its lines. A new version of the quote is followed "
+"automatically."
+
+msgid "Proposer ce chapitrage pour les nouveaux documents"
+msgstr "Offer this chapter outline for new documents"
+
+msgid "Résumé"
+msgstr "Summary"
+
+msgid "Section à rédiger"
+msgstr "Section to write"
+
+msgid "Étude de modernisation du SI"
+msgstr "IT modernization study"
+
+msgid "Projet large : serveurs, réseau, identités"
+msgstr "Large project: servers, network, identities"
+
+msgid "Synthèse de l'offre"
+msgstr "Offer summary"
+
+msgid "Compréhension des enjeux"
+msgstr "Understanding of the challenges"
+
+msgid "Ce que le client veut obtenir, en quelques points"
+msgstr "What the client wants to achieve, in a few points"
+
+msgid "Méthode"
+msgstr "Method"
+
+msgid "Comment le projet sera conduit"
+msgstr "How the project will be run"
+
+msgid "Rôles, âge, versions, risques"
+msgstr "Roles, age, versions, risks"
+
+msgid "Accès Internet, pare-feu, Wi-Fi"
+msgstr "Internet access, firewall, Wi-Fi"
+
+msgid "Postes de travail"
+msgstr "Workstations"
+
+msgid "Nombre, système, gestion actuelle"
+msgstr "Number, system, current management"
+
+msgid "Cadre technique"
+msgstr "Technical context"
+
+msgid "Contraintes, contrats en cours, logiciels métier"
+msgstr "Constraints, current contracts, business software"
+
+msgid "Vue d'ensemble"
+msgstr "Overview"
+
+msgid "La cible en un schéma et quelques phrases"
+msgstr "The target in one diagram and a few sentences"
+
+msgid "Annuaire, connexion unique, arrivées et départs"
+msgstr "Directory, single sign-on, joiners and leavers"
+
+msgid "Partage de fichiers"
+msgstr "File sharing"
+
+msgid "Cloud ou stockage interne, droits d'accès"
+msgstr "Cloud or in-house storage, access rights"
+
+msgid "Quoi, où, combien de temps"
+msgstr "What, where, how long"
+
+msgid "Services d'infrastructure"
+msgstr "Infrastructure services"
+
+msgid "DNS, DHCP, VPN, Wi-Fi"
+msgstr "DNS, DHCP, VPN, Wi-Fi"
+
+msgid "Évolutions futures"
+msgstr "Future developments"
+
+msgid "Ce qui pourra venir ensuite"
+msgstr "What could come next"
+
+msgid "Logiciels et sécurité"
+msgstr "Software and security"
+
+msgid "Déploiement, mises à jour, protection"
+msgstr "Deployment, updates, protection"
+
+msgid "Mise en œuvre"
+msgstr "Implementation"
+
+msgid "Ordre des travaux"
+msgstr "Order of work"
+
+msgid "Calendrier"
+msgstr "Schedule"
+
+msgid "Périodes et présence attendue du client"
+msgstr "Periods and when the client is needed"
+
+msgid "Résumé des coûts"
+msgstr "Cost summary"
+
+msgid "Repris du devis relié au document"
+msgstr "Taken from the quote linked to the document"
 
 msgid "Support"
 msgstr "Support"
+
+msgid "Facultatif : laisser vide pour ne pas en parler"
+msgstr "Optional: leave empty to leave it out"
+
+msgid "Gestion moderne de parc"
+msgstr "Modern fleet management"
+
+msgid "Mise en place d'un MDM, Apple ou mixte"
+msgstr "Setting up an MDM, Apple or mixed"
+
+msgid "Situation actuelle"
+msgstr "Current situation"
+
+msgid "Activité, parc, services, prestataires"
+msgstr "Business, devices, services, providers"
+
+msgid "Besoins exprimés"
+msgstr "Stated needs"
+
+msgid "Ce que le client a demandé"
+msgstr "What the client asked for"
+
+msgid "Questions de sécurité"
+msgstr "Security concerns"
+
+msgid "Risques de la situation actuelle"
+msgstr "Risks of the current situation"
+
+msgid "Principe de fonctionnement"
+msgstr "How it works"
+
+msgid "La solution en quelques phrases"
+msgstr "The solution in a few sentences"
+
+msgid "Schéma d'ensemble"
+msgstr "Overall diagram"
+
+msgid "Annuaire, MDM, appareils, applications"
+msgstr "Directory, MDM, devices, applications"
+
+msgid "Gestion de flotte (MDM)"
+msgstr "Device management (MDM)"
+
+msgid "Outil retenu, inscription, règles appliquées"
+msgstr "Chosen tool, enrollment, applied policies"
+
+msgid "Catalogue, installation, mises à jour"
+msgstr "Catalog, installation, updates"
+
+msgid "Terminaux"
+msgstr "Devices"
+
+msgid "Modèles, achat, appareils personnels"
+msgstr "Models, purchasing, personal devices"
+
+msgid "Facultatif : quoi, où, combien de temps"
+msgstr "Optional: what, where, how long"
+
+msgid "Installation"
+msgstr "Installation"
+
+msgid "Expérience des utilisateurs"
+msgstr "User experience"
+
+msgid "Ce que voit la personne qui reçoit son appareil"
+msgstr "What people see when they receive their device"
+
+msgid "Gestion du changement"
+msgstr "Change management"
+
+msgid "Annonce, prise en main, référent"
+msgstr "Announcement, onboarding, point of contact"
+
+msgid "À la demande ou au contrat"
+msgstr "On demand or by contract"
+
+msgid "Proposition courte"
+msgstr "Short proposal"
+
+msgid "Particulier ou TPE, trois ou quatre pages"
+msgstr "Individual or very small business, three or four pages"
+
+msgid "Votre besoin"
+msgstr "Your need"
+
+msgid "La demande, avec les mots du client"
+msgstr "The request, in the client's own words"
+
+msgid "Notre proposition"
+msgstr "Our proposal"
+
+msgid "Ce qui sera fait, sans jargon"
+msgstr "What will be done, without jargon"
+
+msgid "Déroulement"
+msgstr "How it will go"
+
+msgid "Étapes et dates"
+msgstr "Steps and dates"
+
+msgid "Coûts"
+msgstr "Costs"
+
+msgid "Changer de messagerie, de serveur ou de stockage"
+msgstr "Changing email, server or storage"
+
+msgid "Existant et périmètre"
+msgstr "Existing setup and scope"
+
+msgid "Ce qui migre, ce qui reste"
+msgstr "What migrates, what stays"
+
+msgid "Cible"
+msgstr "Target"
+
+msgid "La situation après la migration"
+msgstr "The situation after the migration"
+
+msgid "Plan de migration"
+msgstr "Migration plan"
+
+msgid "Préparation"
+msgstr "Preparation"
+
+msgid "Accès, inventaire, copie de sécurité"
+msgstr "Access, inventory, backup copy"
+
+msgid "Pilote"
+msgstr "Pilot"
+
+msgid "Quelques utilisateurs d'abord"
+msgstr "A few users first"
+
+msgid "Bascule"
+msgstr "Cutover"
+
+msgid "Date, coupure prévue, vérifications"
+msgstr "Date, planned outage, checks"
+
+msgid "Risques et retour arrière"
+msgstr "Risks and rollback"
+
+msgid "Ce qui peut mal tourner et comment revenir"
+msgstr "What can go wrong and how to go back"
+
+msgid "Communication aux utilisateurs"
+msgstr "User communication"
+
+msgid "Qui prévient, quand, avec quel message"
+msgstr "Who announces it, when, with what message"
+
+msgid "Audit du SI"
+msgstr "IT audit"
+
+msgid "État des lieux remis seul"
+msgstr "Current situation, delivered on its own"
+
+msgid "Périmètre et méthode"
+msgstr "Scope and method"
+
+msgid "Ce qui a été examiné, quand, comment"
+msgstr "What was examined, when, how"
+
+msgid "Constats"
+msgstr "Findings"
+
+msgid "Âge, systèmes, mises à jour"
+msgstr "Age, systems, updates"
+
+msgid "Identités et accès"
+msgstr "Identities and access"
+
+msgid "Comptes, droits, double authentification"
+msgstr "Accounts, rights, two-factor authentication"
+
+msgid "Quoi, où, restauration testée ou non"
+msgstr "What, where, restore tested or not"
+
+msgid "Protection, incidents, données sensibles"
+msgstr "Protection, incidents, sensitive data"
+
+msgid "Risques par priorité"
+msgstr "Risks by priority"
+
+msgid "Du plus urgent au moins urgent"
+msgstr "From most to least urgent"
+
+msgid "Recommandations"
+msgstr "Recommendations"
+
+msgid "Une action par constat important"
+msgstr "One action per important finding"
+
+msgid "Tout de suite, dans l'année, plus tard"
+msgstr "Right away, within the year, later"
+
+msgid "Dossier de réalisation"
+msgstr "Completion report"
+
+msgid "Après la signature : trace du projet et recette"
+msgstr "After signing: project record and acceptance"
+
+msgid "Rappel du périmètre"
+msgstr "Scope recap"
+
+msgid "Ce qui était prévu"
+msgstr "What was planned"
+
+msgid "Ce qui a été installé"
+msgstr "What was installed"
+
+msgid "Matériel, services, réglages"
+msgstr "Equipment, services, settings"
+
+msgid "Écarts avec la proposition"
+msgstr "Differences from the proposal"
+
+msgid "Ce qui a changé et pourquoi"
+msgstr "What changed and why"
+
+msgid "Recette"
+msgstr "Acceptance"
+
+msgid "Contrôles faits avec le client"
+msgstr "Checks carried out with the client"
+
+msgid "Réserves et suites"
+msgstr "Reservations and follow-up"
+
+msgid "Ce qui reste à faire, par qui"
+msgstr "What is left to do, and by whom"
+
+msgid "Passage au support"
+msgstr "Handover to support"
+
+msgid "Qui appeler, à partir de quand"
+msgstr "Who to call, and from when"
+
+msgid "quand s'en servir"
+msgstr "when to use it"
+
+msgid "ordre"
+msgstr "order"
+
+msgid "modèle de document"
+msgstr "document template"
+
+msgid "modèles de document"
+msgstr "document templates"
+
+msgid "section de modèle de document"
+msgstr "document template section"
+
+msgid "sections de modèle de document"
+msgstr "document template sections"
+
+msgid "client"
+msgstr "client"
+
+msgid "titre"
+msgstr "title"
+
+msgid "Affiché sur la page de garde, ex. « Gestion moderne de parc »."
+msgstr "Shown on the cover page, e.g. “Modern fleet management”."
+
+msgid "chapitrage"
+msgstr "chapter outline"
+
+msgid "résumé"
+msgstr "summary"
+
+msgid "devis"
+msgstr "quote"
+
+msgid "projet"
+msgstr "project"
+
+msgid "auteur"
+msgstr "author"
+
+msgid "document de projet"
+msgstr "project document"
+
+msgid "documents de projet"
+msgstr "project documents"
+
+msgid "modifiée par"
+msgstr "modified by"
+
+msgid "section de document"
+msgstr "document section"
+
+msgid "sections de document"
+msgstr "document sections"
+
+msgid "section retirée"
+msgstr "removed section"
+
+msgid "sections retirées"
+msgstr "removed sections"
+
+msgid "image de document"
+msgstr "document image"
+
+msgid "images de document"
+msgstr "document images"
+
+msgid "version"
+msgstr "version"
+
+msgid "fichier"
+msgstr "file"
+
+msgid "montre les montants"
+msgstr "shows amounts"
+
+msgid "déposé le"
+msgstr "filed on"
+
+msgid "déposé par"
+msgstr "filed by"
+
+msgid "version déposée"
+msgstr "filed version"
+
+msgid "versions déposées"
+msgstr "filed versions"
+
+#, python-format
+msgid "secret à retirer : %(cle)s"
+msgstr "secret to remove: %(cle)s"
+
+msgid "devis à relier pour afficher les coûts"
+msgstr "link a quote to show the costs"
+
+msgid "image retirée"
+msgstr "removed image"
+
+msgid "Image retirée"
+msgstr "Image removed"
+
+msgid "Reliez un devis dans les réglages pour afficher les coûts"
+msgstr "Link a quote in the settings to show the costs"
+
+msgid "Coûts du devis : réservés au module Commerce."
+msgstr "Quote costs: restricted to the Sales module."
+
+msgid "Mise en place"
+msgstr "Setup"
+
+msgid "Abonnements, par mois"
+msgstr "Subscriptions, per month"
+
+msgid "Coûts du devis"
+msgstr "Quote costs"
+
+msgid "Coûts : aucun devis relié"
+msgstr "Costs: no linked quote"
+
+msgid ""
+"Document supprimé. Les PDF déjà déposés restent dans le dossier du client."
+msgstr "Document deleted. PDFs already filed stay in the client's folder."
+
+msgid "Réglages du document enregistrés."
+msgstr "Document settings saved."
+
+msgid "Réglages du document"
+msgstr "Document settings"
+
+msgid "Résumé enregistré."
+msgstr "Summary saved."
+
+msgid ""
+"Cette section n'est plus dans le plan. Votre texte est ci-dessous : copiez-"
+"le avant de quitter la page."
+msgstr ""
+"This section is no longer in the outline. Your text is below: copy it before "
+"leaving the page."
+
+#, python-format
+msgid "Ce document a déjà %(n)s images."
+msgstr "This document already has %(n)s images."
+
+msgid "Image refusée : PNG, JPEG, WebP ou GIF, 10 Mo au plus."
+msgstr "Image rejected: PNG, JPEG, WebP or GIF, 10 MB or less."
+
+msgid "Image"
+msgstr "Image"
+
+msgid ""
+"Ce document montre les montants du devis : le PDF demande l'accès au module "
+"Commerce."
+msgstr ""
+"This document shows the quote amounts: the PDF requires access to the Sales "
+"module."
+
+msgid "brouillon"
+msgstr "draft"
+
+msgid ""
+"Il reste des zones à compléter : la version finale attend qu'elles soient "
+"remplies."
+msgstr ""
+"Some areas are still to be completed: the final version is blocked until "
+"they are filled in."
+
+#, python-format
+msgid "Version %(n)s déposée : %(chemin)s"
+msgstr "Version %(n)s filed: %(chemin)s"
+
+msgid ""
+"Ce PDF n'est plus lisible dans le dossier du client : il a pu être déplacé."
+msgstr ""
+"This PDF can no longer be read in the client's folder: it may have been "
+"moved."
+
+msgid "Modèles de document"
+msgstr "Document templates"
+
+msgid "Modèle supprimé. Les documents déjà créés ne changent pas."
+msgstr "Template deleted. Documents already created do not change."
+
+#, python-brace-format
+msgid ""
+"Déjà en place à la création d'un document ; {client} et {societe} prennent "
+"leur nom. Les documents déjà commencés gardent leur texte."
+msgstr ""
+"Already in place when a document is created; {client} and {societe} take "
+"their names. Documents already started keep their text."
 
 msgid "Délais de réponse (SLA)"
 msgstr "Response times (SLA)"
@@ -3907,6 +4451,18 @@ msgstr "Sending mailboxes"
 msgid "Qui envoie devis, factures et relances, et avec quelle signature."
 msgstr "Who sends quotes, invoices and follow-ups, and with which signature."
 
+msgid "Modèles de rédaction"
+msgstr "Writing templates"
+
+msgid "Plans types et textes d'exemple des études, propositions et audits."
+msgstr "Standard outlines and sample text for studies, proposals and audits."
+
+msgid "Documentation permanente"
+msgstr "Permanent documentation"
+
+msgid "Plans types et contenus types proposés pour chaque client."
+msgstr "Standard outlines and content offered for each client."
+
 msgid "Connexions et données"
 msgstr "Connections and data"
 
@@ -3918,9 +4474,6 @@ msgstr "Import"
 
 msgid "Reprendre clients, contacts et articles depuis un fichier CSV."
 msgstr "Bring in clients, contacts and items from a CSV file."
-
-msgid "Installation"
-msgstr "Installation"
 
 msgid "Société, logo et couleurs, agenda, fichiers, modules facultatifs."
 msgstr "Company, logo and colors, calendar, files, optional modules."
@@ -3934,6 +4487,12 @@ msgid ""
 "Délais de réponse, réponses types, étapes du pipeline, journaux et toutes "
 "les données."
 msgstr "Response times, canned replies, pipeline stages, logs and all data."
+
+#, python-format
+msgid "%(n)s modèle proposé"
+msgid_plural "%(n)s modèles proposés"
+msgstr[0] "%(n)s template offered"
+msgstr[1] "%(n)s templates offered"
 
 #, python-format
 msgid "%(n)s compte"
@@ -4114,6 +4673,22 @@ msgstr ""
 
 msgid "Serveur de messagerie injoignable : réessayez dans un instant."
 msgstr "Mail server unreachable: try again in a moment."
+
+#, python-format
+msgid "Devis %(numero)s v%(version)s.pdf"
+msgstr "Quote %(numero)s v%(version)s.pdf"
+
+#, python-format
+msgid "Bon de commande %(numero)s.pdf"
+msgstr "Sales order %(numero)s.pdf"
+
+#, python-format
+msgid "Avoir %(numero)s.pdf"
+msgstr "Credit note %(numero)s.pdf"
+
+#, python-format
+msgid "Facture %(numero)s.pdf"
+msgstr "Invoice %(numero)s.pdf"
 
 msgid "Indiquer au moins une adresse."
 msgstr "Enter at least one address."
@@ -4302,6 +4877,12 @@ msgstr "sent email"
 msgid "envois par e-mail"
 msgstr "sent emails"
 
+msgid "document déposé"
+msgstr "filed document"
+
+msgid "documents déposés"
+msgstr "filed documents"
+
 #, python-format
 msgid ""
 "Le mot de passe de %(adresse)s ne se relit plus : il faut le saisir de "
@@ -4419,10 +5000,6 @@ msgstr "I am following up on our quote %(numero)s: %(objet)s."
 
 msgid "Avez-vous pu en prendre connaissance ?"
 msgstr "Have you had a chance to look at it?"
-
-#, python-format
-msgid "Devis %(numero)s v%(version)s.pdf"
-msgstr "Quote %(numero)s v%(version)s.pdf"
 
 #, python-format
 msgid ""
@@ -12368,6 +12945,15 @@ msgstr "Secret key (item title in 1Password):"
 msgid "Lecture impossible"
 msgstr "Could not read"
 
+msgid "Envoi de l'image…"
+msgstr "Uploading image…"
+
+msgid "Image insérée. Enregistrez pour la voir dans l'aperçu."
+msgstr "Image inserted. Save to see it in the preview."
+
+msgid "Envoi impossible."
+msgstr "Upload failed."
+
 msgid "Copie impossible"
 msgstr "Could not copy"
 
@@ -12446,9 +13032,6 @@ msgstr "Normal: 4 hrs / 2 days"
 
 msgid "Basse : 1 jour / 5 jours"
 msgstr "Low: 1 day / 5 days"
-
-msgid "Postes de travail"
-msgstr "Workstations"
 
 msgid "Ordinateur lent"
 msgstr "Slow computer"
@@ -12620,12 +13203,6 @@ msgstr "User offboarding"
 msgid "Offboarding : accès coupés, données récupérées, matériel rendu."
 msgstr "Offboarding: access revoked, data recovered, equipment returned."
 
-msgid "Préparation"
-msgstr "Preparation"
-
-msgid "Recette"
-msgstr "Acceptance"
-
 msgid "Poste"
 msgstr "Computer"
 
@@ -12730,6 +13307,9 @@ msgstr "added by"
 msgid "alerte sla le"
 msgstr "SLA alert on"
 
+msgid "anterieur"
+msgstr "earlier"
+
 msgid "antivirus"
 msgstr "antivirus"
 
@@ -12753,9 +13333,6 @@ msgstr "article"
 
 msgid "au"
 msgstr "to"
-
-msgid "auteur"
-msgstr "author"
 
 msgid "auteur contact"
 msgstr "author contact"
@@ -12781,9 +13358,6 @@ msgstr "delivery note"
 msgid "bons de livraison"
 msgstr "delivery notes"
 
-msgid "brouillon"
-msgstr "draft"
-
 msgid "canal"
 msgstr "channel"
 
@@ -12796,6 +13370,9 @@ msgstr "cause"
 msgid "champ"
 msgstr "field"
 
+msgid "chemin"
+msgstr "path"
+
 msgid "chrono"
 msgstr "timer"
 
@@ -12807,9 +13384,6 @@ msgstr "target"
 
 msgid "cle"
 msgstr "key"
-
-msgid "client"
-msgstr "client"
 
 msgid "clients"
 msgstr "clients"
@@ -12928,9 +13502,6 @@ msgstr "last remote session by"
 msgid "details"
 msgstr "details"
 
-msgid "devis"
-msgstr "quote"
-
 msgid "devise"
 msgstr "currency"
 
@@ -12942,6 +13513,9 @@ msgstr "free disk (GB)"
 
 msgid "disque total go"
 msgstr "total disk (GB)"
+
+msgid "document"
+msgstr "document"
 
 msgid "documentation"
 msgstr "documentation"
@@ -13036,6 +13610,9 @@ msgstr "error"
 msgid "erreurs"
 msgstr "errors"
 
+msgid "essaye le"
+msgstr "tried on"
+
 msgid "etat"
 msgstr "status"
 
@@ -13077,9 +13654,6 @@ msgstr "done"
 
 msgid "fait le"
 msgstr "done on"
-
-msgid "fichier"
-msgstr "file"
 
 msgid "fin"
 msgstr "end"
@@ -13375,6 +13949,9 @@ msgstr "object ID"
 msgid "objet"
 msgstr "subject"
 
+msgid "objet id"
+msgstr "object id"
+
 msgid "objet repris"
 msgstr "imported record"
 
@@ -13386,9 +13963,6 @@ msgstr "deals"
 
 msgid "options"
 msgstr "options"
-
-msgid "ordre"
-msgstr "order"
 
 msgid "ordre du menus"
 msgstr "menu orders"
@@ -13455,9 +14029,6 @@ msgstr "product"
 
 msgid "produit id"
 msgstr "product ID"
-
-msgid "projet"
-msgstr "project"
 
 msgid "projets"
 msgstr "projects"
@@ -13660,9 +14231,6 @@ msgstr "originating ticket"
 msgid "tickets"
 msgstr "tickets"
 
-msgid "titre"
-msgstr "title"
-
 msgid "total"
 msgstr "total"
 
@@ -13707,9 +14275,6 @@ msgstr "vCard href"
 
 msgid "verifie le"
 msgstr "checked on"
-
-msgid "version"
-msgstr "version"
 
 msgid "visio"
 msgstr "video call"
@@ -15964,9 +16529,6 @@ msgstr "Message-ID"
 msgid "%(reference)s · %(get_type_display)s du %(cree_le)s"
 msgstr "%(reference)s · %(get_type_display)s of %(cree_le)s"
 
-msgid "modifiée par"
-msgstr "modified by"
-
 msgid "notes privées"
 msgstr "private notes"
 
@@ -16092,9 +16654,6 @@ msgstr "Markdown"
 
 msgid "HTML mis en forme"
 msgstr "Formatted HTML"
-
-msgid "résumé"
-msgstr "summary"
 
 msgid "format du contenu"
 msgstr "content format"
@@ -17532,9 +18091,6 @@ msgstr "Save and generate the PDF"
 msgid "texte seul, mise en page dans le PDF"
 msgstr "text only, laid out in the PDF"
 
-msgid "Résumé des coûts"
-msgstr "Cost summary"
-
 #, python-format
 msgid "Repris des lignes du devis %(numero)s, sans TVA, à déclarer au CESU"
 msgstr ""
@@ -17878,12 +18434,87 @@ msgid "Bon de commande %(numero)s"
 msgstr "Sales order %(numero)s"
 
 #, python-format
-msgid "signé le %(signe_le_date)s"
-msgstr "signed on %(signe_le_date)s"
+msgid "N° %(numero)s"
+msgstr "No. %(numero)s"
+
+msgid "Émis par"
+msgstr "Issued by"
+
+#, python-format
+msgid "Client · %(code_client)s"
+msgstr "Client · %(code_client)s"
+
+#, python-format
+msgid "À l'attention de %(prenom)s %(nom)s"
+msgstr "For the attention of %(prenom)s %(nom)s"
+
+msgid "Devis d'origine"
+msgstr "Original quote"
+
+msgid "Devis signé le"
+msgstr "Quote signed on"
 
 #, python-format
 msgid "par %(signataire)s"
 msgstr "by %(signataire)s"
+
+msgid "Désignation"
+msgstr "Description"
+
+msgid "Réalisé"
+msgstr "Actual"
+
+msgid "Prix unitaire"
+msgstr "Unit price"
+
+msgid "Remise"
+msgstr "Discount"
+
+msgid "/ mois"
+msgstr "/ month"
+
+msgid "Prestations ponctuelles"
+msgstr "One-off services"
+
+#, python-format
+msgid "TVA %(taux_nombre)s %%"
+msgstr "VAT %(taux_nombre)s%%"
+
+msgid "Total TTC"
+msgstr "Total incl. VAT"
+
+msgid "Chaque mois"
+msgstr "Every month"
+
+msgid "Abonnement mensuel"
+msgstr "Monthly subscription"
+
+msgid "Total / mois"
+msgstr "Total / month"
+
+msgid "Total HT / mois"
+msgstr "Total excl. VAT / month"
+
+msgid "Total TTC / mois"
+msgstr "Total incl. VAT / month"
+
+msgid "À déclarer par vos soins au CESU."
+msgstr "To be declared by you to CESU."
+
+#, python-format
+msgid "Salarié à déclarer : %(salarie)s."
+msgstr "Employee to declare: %(salarie)s."
+
+#, python-format
+msgid "Quantités réalisées : %(total)s HT, base de la facture de solde."
+msgstr "Actual quantities: %(total)s excl. VAT, used by the final invoice."
+
+msgid "TVA non applicable, article 293 B du CGI."
+msgstr "VAT not applicable, article 293 B of the French Tax Code."
+
+#, python-format
+msgid "signé le %(signe_le_date)s"
+msgstr "signed on %(signe_le_date)s"
 
 #, python-format
 msgid "+ %(total_mensuel_euros)s / mois"
@@ -18036,12 +18667,6 @@ msgstr ""
 "Track delivery with tasks, from the lines of this sales order or from a task "
 "template."
 
-msgid "Désignation"
-msgstr "Description"
-
-msgid "Réalisé"
-msgstr "Actual"
-
 msgid "PU HT"
 msgstr "Unit price excl. VAT"
 
@@ -18051,9 +18676,6 @@ msgstr "Added on delivery"
 #, python-format
 msgid "remise %(remise_nombre)s %%"
 msgstr "discount %(remise_nombre)s%%"
-
-msgid "/ mois"
-msgstr "/ month"
 
 #, python-format
 msgid "n° %(commande_fournisseur)s"
@@ -18309,38 +18931,14 @@ msgid "Devis %(numero)s v%(version)s"
 msgstr "Quote %(numero)s v%(version)s"
 
 #, python-format
-msgid "N° %(numero)s"
-msgstr "No. %(numero)s"
-
-#, python-format
 msgid "version %(version)s"
 msgstr "version %(version)s"
-
-msgid "Émis par"
-msgstr "Issued by"
-
-#, python-format
-msgid "Client · %(code_client)s"
-msgstr "Client · %(code_client)s"
-
-#, python-format
-msgid "À l'attention de %(prenom)s %(nom)s"
-msgstr "For the attention of %(prenom)s %(nom)s"
 
 msgid "Valable jusqu'au"
 msgstr "Valid until"
 
 msgid "Affaire"
 msgstr "Deal"
-
-msgid "Prix unitaire"
-msgstr "Unit price"
-
-msgid "Remise"
-msgstr "Discount"
-
-msgid "Prestations ponctuelles"
-msgstr "One-off services"
 
 msgid "Salaire net"
 msgstr "Net pay"
@@ -18354,40 +18952,11 @@ msgstr "Social contributions (estimate)"
 msgid "Coût total estimé"
 msgstr "Estimated total cost"
 
-#, python-format
-msgid "TVA %(taux_nombre)s %%"
-msgstr "VAT %(taux_nombre)s%%"
-
-msgid "Total TTC"
-msgstr "Total incl. VAT"
-
-msgid "Chaque mois"
-msgstr "Every month"
-
-msgid "Abonnement mensuel"
-msgstr "Monthly subscription"
-
 msgid "Salaire net / mois"
 msgstr "Net pay / month"
 
-msgid "Total / mois"
-msgstr "Total / month"
-
-msgid "Total HT / mois"
-msgstr "Total excl. VAT / month"
-
 msgid "Coût total estimé / mois"
 msgstr "Estimated total cost / month"
-
-msgid "Total TTC / mois"
-msgstr "Total incl. VAT / month"
-
-msgid "À déclarer par vos soins au CESU."
-msgstr "To be declared by you to CESU."
-
-#, python-format
-msgid "Salarié à déclarer : %(salarie)s."
-msgstr "Employee to declare: %(salarie)s."
 
 #, python-format
 msgid ""
@@ -18406,9 +18975,6 @@ msgid ""
 msgstr ""
 "Travel is reimbursed, without contributions within the limit of the tax "
 "scale: declare it as mileage allowance."
-
-msgid "TVA non applicable, article 293 B du CGI."
-msgstr "VAT not applicable, article 293 B of the French Tax Code."
 
 msgid "Conditions et remarques"
 msgstr "Terms and remarks"
@@ -19366,9 +19932,6 @@ msgstr ""
 "No backup codes left? An administrator can remove your two-factor "
 "authentication; you'll set it up again at your next sign-in."
 
-msgid "Documentation permanente"
-msgstr "Permanent documentation"
-
 #, python-format
 msgid "%(r)s rédigées, %(a)s à compléter, %(v)s vides"
 msgstr "%(r)s written, %(a)s to complete, %(v)s empty"
@@ -19423,6 +19986,11 @@ msgstr "Chapter"
 
 msgid "Section"
 msgstr "Section"
+
+msgid ""
+"Ce plan est vide. Ajoutez un chapitre, ou un chapitre prêt à l'emploi ci-"
+"dessous."
+msgstr "This outline is empty. Add a chapter, or a ready-made chapter below."
 
 msgid ""
 "Ce plan est vide. Ajoutez une partie, ou un chapitre prêt à l'emploi ci-"
@@ -19493,11 +20061,11 @@ msgid ""
 "corbeille."
 msgstr "Delete “%(nom)s” and everything in it? Written text goes to the trash."
 
-msgid "Modifier la trame"
-msgstr "Edit the starter text"
+msgid "Modifier le contenu type"
+msgstr "Edit the standard content"
 
-msgid "Écrire une trame"
-msgstr "Write a starter text"
+msgid "Écrire un contenu type"
+msgstr "Write standard content"
 
 msgid "À rédiger"
 msgstr "To be written"
@@ -19566,11 +20134,56 @@ msgstr ""
 msgid "Commencer la documentation"
 msgstr "Start the documentation"
 
-msgid "Plan de la documentation"
-msgstr "Documentation outline"
+msgid "Contenus types"
+msgstr "Standard content"
+
+msgid "Sections du modèle"
+msgstr "Template sections"
 
 msgid "Modifier le plan"
 msgstr "Edit the outline"
+
+msgid "Indication"
+msgstr "Hint"
+
+msgid "affichée au rédacteur sous le titre"
+msgstr "shown to the writer under the heading"
+
+msgid "Sous-titre"
+msgstr "Subheading"
+
+msgid "Gras"
+msgstr "Bold"
+
+msgid "élément"
+msgstr "item"
+
+msgid "Liste"
+msgstr "List"
+
+msgid "Élément"
+msgstr "Item"
+
+msgid "Valeur"
+msgstr "Value"
+
+msgid "Nom de la société"
+msgstr "Company name"
+
+msgid ""
+"Rédigez en Markdown : ## titre, - liste, | tableau |. À compléter : "
+"[[texte]]."
+msgstr ""
+"Write in Markdown: ## heading, - list, | table |. To complete: [[text]]."
+
+msgid "Aucun contenu type : la section commencera vide."
+msgstr "No standard content: the section will start empty."
+
+msgid "L'aperçu se met à jour à l'enregistrement (⌘S)."
+msgstr "The preview updates when you save (⌘S)."
+
+msgid "Plan de la documentation"
+msgstr "Documentation outline"
 
 #, python-format
 msgid "Modifiée %(modifie_le_relatif)s"
@@ -19583,12 +20196,6 @@ msgstr "by %(modifie_par_personne)s"
 msgid "Section vide"
 msgstr "Empty section"
 
-msgid "Sous-titre"
-msgstr "Subheading"
-
-msgid "Gras"
-msgstr "Bold"
-
 #, python-format
 msgid ""
 "Insère %(o)ssecret:cle}} : la clé est le titre de l'élément dans 1Password"
@@ -19597,8 +20204,8 @@ msgstr "Inserts %(o)ssecret:key}}: the key is the item's title in 1Password"
 msgid "Secret 1Password"
 msgstr "1Password secret"
 
-msgid "Insérer la trame"
-msgstr "Insert starter text"
+msgid "Insérer le contenu type"
+msgstr "Insert the standard content"
 
 msgid "Remplacer le contenu par les données de la fiche ?"
 msgstr "Replace the content with data from the record?"
@@ -19617,11 +20224,8 @@ msgstr ""
 msgid "Section vide."
 msgstr "Empty section."
 
-msgid "« Insérer la trame » pour partir du modèle."
-msgstr "“Insert starter text” to start from the template."
-
-msgid "L'aperçu se met à jour à l'enregistrement (⌘S)."
-msgstr "The preview updates when you save (⌘S)."
+msgid "« Insérer le contenu type » pour partir du modèle."
+msgstr "“Insert the standard content” to start from the template."
 
 #, python-format
 msgid "Générer · %(nom)s"
@@ -19777,9 +20381,6 @@ msgstr "Redacted preview"
 msgid "document intermédiaire"
 msgstr "intermediate document"
 
-msgid "Section à rédiger"
-msgstr "Section to write"
-
 msgid "Journal des accès aux secrets"
 msgstr "Secret access log"
 
@@ -19835,9 +20436,6 @@ msgid ""
 msgstr ""
 "A change here applies to future clients. Documentation already started does "
 "not change."
-
-msgid "Modèles de documentation"
-msgstr "Documentation templates"
 
 msgid ""
 "Le plan de départ d'un client. Chaque documentation se modifie ensuite "
@@ -20015,6 +20613,177 @@ msgstr "1Password reference"
 
 msgid "Aucun secret cité pour l'instant."
 msgstr "No secrets referenced yet."
+
+#, python-format
+msgid "version %(n)s déposée %(quand)s"
+msgstr "version %(n)s filed %(quand)s"
+
+msgid "en rédaction"
+msgstr "being written"
+
+msgid ""
+"Étude, proposition, audit ou dossier de réalisation : aucun pour l'instant."
+msgstr "Study, proposal, audit or completion report: none yet."
+
+msgid "Étapes du document"
+msgstr "Document steps"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Plan du document"
+msgstr "Document outline"
+
+msgid ""
+"Quelques lignes avant le sommaire : le client, sa demande, la réponse "
+"proposée. Laisser vide pour s'en passer."
+msgstr ""
+"A few lines before the table of contents: the client, their request, the "
+"proposed answer. Leave empty to skip it."
+
+#, python-format
+msgid "Modifiée %(quand)s par %(nom)s"
+msgstr "Edited %(quand)s by %(nom)s"
+
+msgid "Texte"
+msgstr "Text"
+
+msgid ""
+"Rédigez en Markdown : ## titre, - liste, | tableau |. À compléter : "
+"[[texte]]. Une capture se colle directement."
+msgstr ""
+"Write in Markdown: ## heading, - list, | table |. To complete: [[text]]. "
+"Screenshots can be pasted directly."
+
+msgid "Rien ici : cette partie ne paraîtra pas dans la version finale."
+msgstr "Nothing here: this part will not appear in the final version."
+
+#, python-format
+msgid "%(n)s image du document"
+msgid_plural "%(n)s images du document"
+msgstr[0] "%(n)s document image"
+msgstr[1] "%(n)s document images"
+
+msgid "Insérer dans le texte"
+msgstr "Insert into the text"
+
+msgid "Un changement ici vaut pour les prochains documents."
+msgstr "A change here applies to future documents."
+
+msgid ""
+"Les chapitrages proposés pour un nouveau document de projet. Les documents "
+"déjà commencés ne changent pas."
+msgstr ""
+"The chapter outlines offered for a new project document. Documents already "
+"started do not change."
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "Nouveau document"
+msgstr "New document"
+
+msgid ""
+"Le chapitrage n'est qu'un point de départ : tout s'ajoute, se renomme et se "
+"supprime ensuite."
+msgstr ""
+"The chapter outline is only a starting point: everything can be added, "
+"renamed and deleted afterwards."
+
+msgid "Chapitrage"
+msgstr "Chapter outline"
+
+#, python-format
+msgid "%(n)s chapitre"
+msgid_plural "%(n)s chapitres"
+msgstr[0] "%(n)s chapter"
+msgstr[1] "%(n)s chapters"
+
+msgid "Composer le plan soi-même"
+msgstr "Build the outline yourself"
+
+msgid "Créer le document"
+msgstr "Create the document"
+
+msgid ""
+"XeLaTeX n'est pas installé sur ce serveur : seul le fichier .tex est "
+"disponible."
+msgstr ""
+"XeLaTeX is not installed on this server: only the .tex file is available."
+
+msgid "Version finale"
+msgstr "Final version"
+
+msgid "Il reste à compléter :"
+msgstr "Still to complete:"
+
+#, python-format
+msgid ""
+"Le PDF sera rangé dans le dossier du client sur %(serveur_fichiers)s, sous « "
+"Projets »."
+msgstr ""
+"The PDF will be filed in the client's folder on %(serveur_fichiers)s, under "
+"“Projets”."
+
+msgid "Le PDF sera rangé dans le dossier du client, sous « Projets »."
+msgstr "The PDF will be filed in the client's folder, under “Projets”."
+
+msgid ""
+"Chaque dépôt prend un nouveau numéro de version, sans remplacer les "
+"précédents."
+msgstr ""
+"Each filing gets a new version number and never replaces the previous ones."
+
+#, python-format
+msgid "%(n)s section vide ne paraîtra pas."
+msgid_plural "%(n)s sections vides ne paraîtront pas."
+msgstr[0] "%(n)s empty section will not appear."
+msgstr[1] "%(n)s empty sections will not appear."
+
+msgid "Déposer dans le dossier du client"
+msgstr "File in the client's folder"
+
+msgid "Versions déposées"
+msgstr "Filed versions"
+
+msgid "Aucune version déposée."
+msgstr "No version filed."
+
+msgid ""
+"Pour relire : filigrane « Document intermédiaire », zones à compléter en "
+"jaune. Rien n'est déposé."
+msgstr ""
+"For proofreading: “Document intermédiaire” watermark, areas to complete in "
+"yellow. Nothing is filed."
+
+msgid "Télécharger le brouillon"
+msgstr "Download the draft"
+
+msgid "Fichier LaTeX (.tex)"
+msgstr "LaTeX file (.tex)"
+
+msgid "Votre texte, non enregistré"
+msgstr "Your text, not saved"
+
+msgid "Revenir au document"
+msgstr "Back to the document"
+
+msgid "Votre texte"
+msgstr "Your text"
+
+#, python-format
+msgid "Ce plan est parti de « %(nom)s »."
+msgstr "This outline started from “%(nom)s”."
+
+msgid "Vos changements ne concernent que ce document."
+msgstr "Your changes only affect this document."
+
+msgid ""
+"Le modèle reprend les noms du plan et les textes d'exemple, jamais ce que "
+"vous avez rédigé. Vérifiez qu'aucun nom ne désigne ce client."
+msgstr ""
+"The template takes the outline's names and the sample text, never what you "
+"wrote. Check that no name identifies this client."
 
 msgid ""
 "Les réglages plus rares, les journaux, et chaque donnée du logiciel en liste."
@@ -20462,9 +21231,6 @@ msgstr "Text color"
 msgid "Lien"
 msgstr "Link"
 
-msgid "Image"
-msgstr "Image"
-
 msgid "Nom de la personne"
 msgstr "Person's name"
 
@@ -20841,11 +21607,11 @@ msgstr "No contract."
 
 #, python-format
 msgid ""
-"Dossier du client sur %(fichiers_nom)s : pièces jointes, annexes des devis "
-"et PDF signés y sont rangés."
+"Dossier du client sur %(fichiers_nom)s : devis, bons de commande, factures, "
+"annexes et pièces jointes y sont rangés."
 msgstr ""
-"Client folder on %(fichiers_nom)s: attachments, quote appendices and signed "
-"PDFs are stored there."
+"Client folder on %(fichiers_nom)s: quotes, sales orders, invoices, "
+"appendices and attachments are stored there."
 
 msgid ""
 "Aucun serveur de fichiers n'est branché : pièces jointes, annexes et PDF "
@@ -20864,9 +21630,6 @@ msgstr "Sector, headcount and head office from the official company directory"
 
 msgid "Sections de la fiche"
 msgstr "Record sections"
-
-msgid "Vue d'ensemble"
-msgstr "Overview"
 
 msgid "Infrastructure"
 msgstr "Infrastructure"
@@ -23546,9 +24309,6 @@ msgstr "Export the ticket"
 
 msgid "Exporter"
 msgstr "Export"
-
-msgid "PDF"
-msgstr "PDF"
 
 msgid "Récapitulatif client"
 msgstr "Customer summary"

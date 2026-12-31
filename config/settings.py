@@ -137,6 +137,7 @@ INSTALLED_APPS = [
     "espace",
     "support",
     "documentation",
+    "documents_projet",
     "droits",
     "integrations",
     "catalogue",
@@ -456,6 +457,10 @@ SERVEUR_FICHIERS = os.environ.get("SERVEUR_FICHIERS", "").strip().lower()
 # Dossier des clients sur le serveur de fichiers, tel qu'affiché aux utilisateurs (nom historique,
 # valable pour tous les fournisseurs).
 NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
+# Sous-dossiers créés d'avance dans le dossier de chaque client, séparés par « ; ». Vide : aucun.
+CLIENTS_SOUS_DOSSIERS = [s.strip().replace("/", "-") for s in os.environ.get(
+    "CLIENTS_SOUS_DOSSIERS",
+    "Administratif;Charte graphique;Contrats;Fichiers transmis par le client;Projets").split(";") if s.strip()]
 # kDrive d'Infomaniak (WebDAV) : ID du kDrive, e-mail du compte, mot de passe d'application,
 # dossier du kDrive qui contient la racine des clients (vide : racine du kDrive).
 KDRIVE_ID = os.environ.get("KDRIVE_ID", "").strip()
