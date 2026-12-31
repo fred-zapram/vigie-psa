@@ -1,5 +1,6 @@
+from django.contrib.auth import get_user
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 
 from config.version import VERSION
 from comptes.oidc import AuthentikBackend
@@ -48,6 +49,25 @@ class AuthentikTests(TestCase):
     def test_retrouve_par_sub(self):
         self.b.create_user(self.claims(["PSA - utilisateurs"]))
         self.assertEqual(self.b.filter_users_by_claims(self.claims([])).count(), 1)
+
+    @override_settings(AUTHENTICATION_BACKENDS=["comptes.oidc.AuthentikBackend"])
+    def test_une_connexion_ne_ferme_pas_les_autres_sessions(self):
+        # Safari puis Chrome : l'empreinte de session dépend du mot de passe, qui ne doit pas bouger.
+        c = self.claims(["PSA - utilisateurs"])
+        safari, chrome = Client(), Client()
+        safari.force_login(self.b.create_user(c), backend="comptes.oidc.AuthentikBackend")
+        chrome.force_login(self.b.update_user(self.b.filter_users_by_claims(c).get(), c),
+                           backend="comptes.oidc.AuthentikBackend")
+        self.assertTrue(get_user(chrome).is_authenticated)
+        self.assertTrue(get_user(safari).is_authenticated)
+
+    def test_un_mot_de_passe_utilisable_est_retire(self):
+        c = self.claims(["PSA - utilisateurs"])
+        u = self.b.create_user(c)
+        u.set_password("un-mot-de-passe-local")
+        u.save()
+        self.b.update_user(u, c)
+        self.assertFalse(User.objects.get(pk=u.pk).has_usable_password())
 
 
 class SanteTests(TestCase):

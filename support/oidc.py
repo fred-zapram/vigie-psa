@@ -55,7 +55,10 @@ class PortailBackend(OIDCAuthenticationBackend):
         user.email = claims.get("email", "")
         nom = claims.get("name", "")
         user.first_name, _, user.last_name = nom.partition(" ")
-        user.set_unusable_password()
+        # Seulement s'il y en a un : chaque appel tire une nouvelle valeur, ce qui change l'empreinte de
+        # session et déconnecterait la personne de tous ses autres navigateurs.
+        if user.has_usable_password():
+            user.set_unusable_password()
         user.save()
         relier_contact(user)
         return user
