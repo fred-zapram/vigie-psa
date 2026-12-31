@@ -11,6 +11,7 @@ from django.test import TestCase
 from documentation.models import Documentation, ModeleDocumentation
 from clients.models import Client, Contact, Contrat, Site, creer_grille_exemple
 from commercial.models import Activite, Etape, LigneProposition, Opportunite, Piste, Proposition
+from documents_projet.models import DocumentProjet, ModeleDocument
 from langues.models import PreferenceLangue
 
 MOTS_FRANCAIS = re.compile(
@@ -102,6 +103,9 @@ class EcransSupportEnAnglaisTests(TestCase):
         self.contrat = Contrat.objects.create(client=self.pro, type="maintenance", debut="2026-01-01")
         self.doc_client = Client.objects.create(nom="Oak Farm", statut="client")
         Documentation.pour(self.doc_client)
+        self.document = DocumentProjet.objects.create(client=self.pro, titre="Network",
+                                                      modele=ModeleDocument.objects.first())
+        self.document.appliquer_modele()
 
     def adresses(self):
         n, c = self.ticket.numero, self.pro.pk
@@ -112,7 +116,10 @@ class EcransSupportEnAnglaisTests(TestCase):
                 f"/clients/{c}/parc/", f"/contrats/{self.contrat.pk}/perimetre/", "/documentation/",
                 "/documentation/journal/", f"/documentation/{c}/", f"/documentation/{self.doc_client.pk}/",
                 f"/documentation/{self.doc_client.pk}/plan/", "/documentation/modeles/",
-                f"/documentation/modeles/{ModeleDocumentation.objects.first().pk}/"]
+                f"/documentation/modeles/{ModeleDocumentation.objects.first().pk}/",
+                f"/documents/nouveau/{c}/", f"/documents/{self.document.pk}/", f"/documents/{self.document.pk}/plan/",
+                f"/documents/{self.document.pk}/pdf/", f"/documents/{self.document.pk}/reglages/",
+                "/documents/modeles/", f"/documents/modeles/{ModeleDocument.objects.first().pk}/"]
 
     def rapporter(self, r, url, rapport):
         if os.environ.get("PSA_I18N_RAPPORT"):

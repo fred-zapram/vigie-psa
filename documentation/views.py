@@ -98,7 +98,14 @@ def edition(request, pk):
     return render(request, "documentation/edition.html", {
         "doc": doc, "client": doc.client, "section": section, "arbre": _plan(doc),
         "apercu": rendu.html(section.contenu, _puce(doc, elements)),
-        "trame": section.trame or plan.trame(section.cle), "avancement": doc.avancement(), "erreur_connect": erreur})
+        "trame": _trame(doc, section), "avancement": doc.avancement(), "erreur_connect": erreur})
+
+
+def _trame(doc, section):
+    """La trame de la section, sinon celle du logiciel, sauf si le modèle l'a volontairement laissée vide."""
+    if section.trame or doc.modele and doc.modele.sections.filter(cle=section.cle, contenu="").exists():
+        return section.trame
+    return plan.trame(section.cle)
 
 
 def _commencer(request, client):

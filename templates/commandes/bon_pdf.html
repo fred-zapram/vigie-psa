@@ -1,0 +1,77 @@
+{% load espace i18n %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{% blocktranslate with numero=bc.numero %}Bon de commande {{ numero }}{% endblocktranslate %}</title>
+<meta name="author" content="{{ emetteur.nom }}">
+<style>
+{% include "commercial/_pdf_style.css" %}
+@page { @bottom-left { content: "{{ emetteur.nom }} · {{ bc.numero }}"; font: 400 7.5pt PdfInter; color: #6E7593; } }
+.titre h1 { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="entete">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ emetteur.nom }}">{% else %}<div class="logo-texte">{{ emetteur.nom }}</div>{% endif %}
+  <div class="titre">
+    <h1>{% translate "Bon de commande" %}</h1>
+    <div class="numero">{% blocktranslate with numero=bc.numero %}N° {{ numero }}{% endblocktranslate %}</div>
+  </div>
+</div>
+
+<div class="parties">
+  <div class="partie">
+    <div class="etiquette">{% translate "Émis par" %}</div>
+    <div class="nom">{{ emetteur.nom }}</div>
+    {% for l in emetteur.lignes %}<div>{{ l }}</div>{% endfor %}
+  </div>
+  <div class="partie client">
+    <div class="etiquette">{% blocktranslate with code_client=client.code_client %}Client · {{ code_client }}{% endblocktranslate %}</div>
+    <div class="nom">{{ client.nom }}</div>
+    {% if site.adresse %}<div>{{ site.adresse }}</div>{% endif %}{% if site.code_postal or site.commune %}<div>{{ site.code_postal }} {{ site.commune }}</div>{% endif %}
+    {% if client.siren %}<div class="discret">{% blocktranslate with siren=client.siren %}SIREN {{ siren }}{% endblocktranslate %}</div>{% endif %}
+    {% if contact %}<div style="margin-top:2mm">{% blocktranslate with prenom=contact.prenom nom=contact.nom %}À l'attention de {{ prenom }} {{ nom }}{% endblocktranslate %}{% if contact.role %}, {{ contact.role }}{% endif %}</div>{% endif %}
+  </div>
+</div>
+
+<div class="meta">
+  <div><div class="etiquette">{% translate "Date" %}</div><div class="valeur">{{ date|date:"DATE_FORMAT" }}</div></div>
+  {% if bc.proposition %}<div><div class="etiquette">{% translate "Devis d'origine" %}</div><div class="valeur">{{ bc.proposition.numero }} v{{ bc.proposition.version }}</div></div>{% endif %}
+  {% if bc.signe_le %}<div><div class="etiquette">{% translate "Devis signé le" %}</div><div class="valeur">{{ bc.signe_le|date:"DATE_FORMAT" }}</div>{% if bc.signataire %}<div class="discret">{% blocktranslate with signataire=bc.signataire %}par {{ signataire }}{% endblocktranslate %}</div>{% endif %}</div>{% endif %}
+</div>
+
+<div class="objet">{% if bc.objet %}<h2>{{ bc.objet }}</h2>{% endif %}</div>
+
+<table>
+  <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th>{% if bc.quantites_ajustees %}<th class="nombre">{% translate "Réalisé" %}</th>{% endif %}<th class="nombre">{% if cesu %}{% translate "Prix unitaire" %}{% else %}{% translate "Prix unitaire HT" %}{% endif %}</th>{% if remises %}<th class="nombre">{% translate "Remise" %}</th>{% endif %}<th class="nombre">{% if cesu %}{% translate "Total" %}{% else %}{% translate "Total HT" %}{% endif %}</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}<tr>
+    <td>{{ l.libelle }}{% if l.recurrent %}<span class="mensuel">{% translate "mensuel" %}</span>{% endif %}{% if l.description %}<div class="precisions">{{ l.description }}</div>{% endif %}</td>
+    <td class="nombre">{{ l.quantite|nombre }}</td>
+    {% if bc.quantites_ajustees %}<td class="nombre">{% if l.recurrent %}<span class="discret">—</span>{% else %}{{ l.quantite_facturable|nombre }}{% endif %}</td>{% endif %}
+    <td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>
+    {% if remises %}<td class="nombre">{% if l.remise %}− {{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}
+    <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td>
+  </tr>{% endfor %}
+  </tbody>
+</table>
+
+<div class="totaux"><table>
+  {% if t.ponctuel_ht or not t.mensuel_ht %}
+  {% if t.mensuel_ht %}<tr class="groupe"><td colspan="2">{% translate "Prestations ponctuelles" %}</td></tr>{% endif %}
+  <tr{% if cesu %} class="fort"{% endif %}><td>{% if cesu %}{% translate "Total" %}{% else %}{% translate "Total HT" %}{% endif %}</td><td class="nombre">{{ t.ponctuel_ht|euros:2 }}</td></tr>
+  {% if t.taux %}<tr><td>{% blocktranslate with taux_nombre=t.taux|nombre %}TVA {{ taux_nombre }} %{% endblocktranslate %}</td><td class="nombre">{{ t.ponctuel_tva|euros:2 }}</td></tr>
+  <tr class="fort"><td>{% translate "Total TTC" %}</td><td class="nombre">{{ t.ponctuel_ttc|euros:2 }}</td></tr>{% endif %}
+  {% endif %}
+  {% if t.mensuel_ht %}
+  <tr class="groupe"><td colspan="2">{% if cesu %}{% translate "Chaque mois" %}{% else %}{% translate "Abonnement mensuel" %}{% endif %}</td></tr>
+  <tr{% if cesu %} class="fort"{% endif %}><td>{% if cesu %}{% translate "Total / mois" %}{% else %}{% translate "Total HT / mois" %}{% endif %}</td><td class="nombre">{{ t.mensuel_ht|euros:2 }}</td></tr>
+  {% if t.taux %}<tr><td>{% blocktranslate with taux_nombre=t.taux|nombre %}TVA {{ taux_nombre }} %{% endblocktranslate %}</td><td class="nombre">{{ t.mensuel_tva|euros:2 }}</td></tr>
+  <tr class="fort"><td>{% translate "Total TTC / mois" %}</td><td class="nombre">{{ t.mensuel_ttc|euros:2 }}</td></tr>{% endif %}
+  {% endif %}
+</table></div>
+{% if cesu %}<p style="text-align:right;font-weight:600">{% translate "À déclarer par vos soins au CESU." %}{% if salarie %} {% blocktranslate %}Salarié à déclarer : {{ salarie }}.{% endblocktranslate %}{% endif %}</p>
+{% elif bc.quantites_ajustees %}<p class="discret" style="text-align:right">{% blocktranslate with total=bc.total_ponctuel_realise|euros:2 %}Quantités réalisées : {{ total }} HT, base de la facture de solde.{% endblocktranslate %}</p>{% endif %}
+{% if not cesu and not t.taux %}<p class="discret" style="text-align:right">{% translate "TVA non applicable, article 293 B du CGI." %}</p>{% endif %}
+</body>
+</html>

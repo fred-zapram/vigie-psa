@@ -32,6 +32,12 @@ CHAPITRES = (
         Ecran("boites_envoi", "mail", gettext_lazy("Boîtes d'envoi"),
               gettext_lazy("Qui envoie devis, factures et relances, et avec quelle signature.")),
     )),
+    ("modeles", gettext_lazy("Modèles de rédaction"), (
+        Ecran("document_modeles", "projet", gettext_lazy("Documents de projet"),
+              gettext_lazy("Plans types et textes d'exemple des études, propositions et audits.")),
+        Ecran("doc_modeles", "documentation", gettext_lazy("Documentation permanente"),
+              gettext_lazy("Plans types et contenus types proposés pour chaque client.")),
+    )),
     ("donnees", gettext_lazy("Connexions et données"), (
         Ecran("integrations", "integration", gettext_lazy("Intégrations"),
               gettext_lazy("Les logiciels branchés à Vigie PSA et leurs clés.")),
@@ -49,9 +55,16 @@ CHAPITRES = (
 )
 
 
+def _nb_modeles(classe):
+    n = classe.objects.filter(actif=True).count()
+    return ngettext("%(n)s modèle proposé", "%(n)s modèles proposés", n) % {"n": n}
+
+
 def _etats():
     """{route: (ton, texte)} : ce qu'il est utile de savoir avant d'ouvrir l'écran. Ton vide = simple mention."""
     from config.version import VERSION
+    from documentation.models import ModeleDocumentation
+    from documents_projet.models import ModeleDocument
     from installation.views import a_reprendre
     from integrations.models import Integration
     from integrations.registre import classes
@@ -60,6 +73,8 @@ def _etats():
     comptes = User.objects.filter(is_staff=True, is_active=True).count()
     branches = Integration.objects.filter(active=True, code__in=[c.code for c in classes()]).count()
     etats = {
+        "document_modeles": ("", _nb_modeles(ModeleDocument)),
+        "doc_modeles": ("", _nb_modeles(ModeleDocumentation)),
         "utilisateurs": ("", ngettext("%(n)s compte", "%(n)s comptes", comptes) % {"n": comptes}),
         "integrations": ("", ngettext("%(n)s activée", "%(n)s activées", branches) % {"n": branches}),
         "mises_a_jour": ("", _("Version %(v)s") % {"v": VERSION}),

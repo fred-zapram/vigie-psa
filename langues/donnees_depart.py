@@ -11,6 +11,7 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop as _
 
 from documentation.modeles_depart import MODELES as MODELES_DOCUMENTATION, lignes as lignes_documentation
+from documents_projet.modeles_depart import MODELES as MODELES_DOCUMENTS
 
 from .catalogue import LANGUES
 
@@ -136,15 +137,20 @@ def _renommer(modele, champ, textes, langue, filtre=None):
     return n
 
 
-def _modeles_documentation(langue):
-    """Les modèles de documentation : beaucoup de textes, donc une seule lecture et une écriture par champ."""
+def _modeles_a_plan(langue):
+    """Les modèles de documentation et de document : beaucoup de textes, donc une seule lecture et une
+    écriture par champ."""
     n = 0
     champs = {"partie": 1, "chapitre": 2, "titre": 3, "aide": 4}
     lignes = [ligne for m in MODELES_DOCUMENTATION for ligne in lignes_documentation(m)]
+    lignes_documents = [ligne for m in MODELES_DOCUMENTS for ligne in m["plan"]]
     for modele, textes in (
             ("documentation.ModeleDocumentation",
              {c: {m[c] for m in MODELES_DOCUMENTATION} for c in ("nom", "pour_qui", "description")}),
-            ("documentation.SectionModele", {c: {x[i] for x in lignes if x[i]} for c, i in champs.items()})):
+            ("documentation.SectionModele", {c: {x[i] for x in lignes if x[i]} for c, i in champs.items()}),
+            ("documents_projet.ModeleDocument", {c: {m[c] for m in MODELES_DOCUMENTS} for c in ("nom", "pour_qui")}),
+            ("documents_projet.SectionModeleDocument",
+             {c: {x[i] for x in lignes_documents if x[i]} for c, i in (("chapitre", 1), ("titre", 2), ("aide", 3))})):
         Modele = apps.get_model(modele)
         cibles = {}
         for champ, sources in textes.items():
@@ -186,5 +192,5 @@ def adapter(langue):
     for reference, (libelle, description) in ARTICLES.items():
         n += _renommer("catalogue.Article", "libelle", [libelle], langue, {"reference": reference})
         n += _renommer("catalogue.Article", "description", [description], langue, {"reference": reference})
-    n += _modeles_documentation(langue)
+    n += _modeles_a_plan(langue)
     return n

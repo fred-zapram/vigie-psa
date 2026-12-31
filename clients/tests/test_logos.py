@@ -78,14 +78,31 @@ class LogoTests(TestCase):
         dossier = self.c.dossier_nextcloud
         original = image()
         self.envoyer(original)
-        self.assertEqual(self.deposer(), ({f"{dossier}Logo.png": original}, []))
+        self.assertEqual(self.deposer(), ({f"{dossier}Charte graphique/Logo.png": original}, []))
         logo = LogoClient.objects.get()
-        self.assertEqual((logo.a_deposer, bytes(logo.original), logo.fichier), (False, b"", f"{dossier}Logo.png"))
+        self.assertEqual((logo.a_deposer, bytes(logo.original), logo.fichier), (False, b"", f"{dossier}Charte graphique/Logo.png"))
         self.assertTrue(logo.contenu)
         self.assertEqual(self.deposer(), ({}, []))  # une seule fois
         autre = image("JPEG")
         self.envoyer(autre, "logo.jpg")
-        self.assertEqual(self.deposer(), ({f"{dossier}Logo.jpg": autre}, [f"{dossier}Logo.png"]))
+        self.assertEqual(self.deposer(), ({f"{dossier}Charte graphique/Logo.jpg": autre}, [f"{dossier}Charte graphique/Logo.png"]))
+
+    @override_settings(SERVEUR_FICHIERS="kdrive", KDRIVE_ID="123", KDRIVE_UTILISATEUR="psa@exemple.fr",
+                       KDRIVE_MOT_DE_PASSE="x", KDRIVE_DOSSIER="Commun")
+    def test_logo_pose_a_la_racine_par_la_2_13_0(self):
+        self.envoyer(image())
+        ancien = f"{self.c.dossier_nextcloud}Logo.png"
+        cible = f"{self.c.dossier_nextcloud}Charte graphique/Logo.png"
+        for presents, deplaces, fichier in (([ancien], [(ancien, cible)], cible), ([ancien, cible], [], cible),
+                                            ([], [], "")):
+            with self.subTest(presents=presents):
+                LogoClient.objects.update(a_deposer=False, fichier=ancien)
+                with (mock.patch.object(KDriveStorage, "exists", side_effect=lambda n: n in presents),
+                      mock.patch.object(KDriveStorage, "deplacer") as deplacer):
+                    self.assertEqual(self.deposer(), ({}, []))
+                    self.assertEqual(self.deposer(), ({}, []))  # une seule fois
+                self.assertEqual([a.args for a in deplacer.call_args_list], deplaces)
+                self.assertEqual(LogoClient.objects.get().fichier, fichier)
 
     @override_settings(SERVEUR_FICHIERS="kdrive", KDRIVE_ID="123", KDRIVE_UTILISATEUR="psa@exemple.fr",
                        KDRIVE_MOT_DE_PASSE="x", KDRIVE_DOSSIER="Commun")

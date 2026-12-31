@@ -118,3 +118,30 @@ class Envoi(models.Model):
     @property
     def reussi(self):
         return self.statut == self.Statut.ENVOYE
+
+
+class DepotDocument(models.Model):
+    """Devis, bon de commande ou facture rangé dans le dossier de son client (voir envois/depot.py).
+
+    Sans chemin, le document n'est pas déposé : dernier essai raté, ou document antérieur à cette fonction."""
+
+    class Genre(models.TextChoices):
+        DEVIS = "devis", _("Devis")
+        BON = "bon", _("Bon de commande")
+        FACTURE = "facture", _("Facture")
+
+    genre = models.CharField(max_length=8, choices=Genre.choices)
+    # Clé du devis ou du bon ; identifiant Pennylane de la facture, stable d'une synchro à l'autre.
+    objet_id = models.PositiveBigIntegerField()
+    chemin = models.CharField(max_length=500, blank=True)
+    empreinte = models.CharField(max_length=64, blank=True)
+    anterieur = models.BooleanField(default=False)
+    essaye_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["genre", "objet_id"], name="depot_document_unique")]
+        verbose_name = _("document déposé")
+        verbose_name_plural = _("documents déposés")
+
+    def __str__(self):
+        return self.chemin or f"{self.get_genre_display()} {self.objet_id}"

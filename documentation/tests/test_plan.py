@@ -262,9 +262,18 @@ class ModelesTests(Base):
         self.client.post(f"/documentation/modeles/{m.pk}/section/{s.pk}/", {"aide": "Pourquoi", "contenu": "## But"})
         s.refresh_from_db()
         self.assertEqual((s.aide, s.contenu), ("Pourquoi", "## But"))
+        self.assertContains(self.client.get(f"/documentation/modeles/{m.pk}/section/{s.pk}/"), "<h3>But</h3>")
         self.client.post(f"/documentation/modeles/{m.pk}/reglages/", {"supprimer": "1"})
         self.assertFalse(ModeleDocumentation.objects.filter(pk=m.pk).exists())
         self.assertContains(self.client.get("/documentation/modeles/"), "Complète")
+
+    def test_contenu_type_vide_reste_vide(self):
+        """Une trame effacée du modèle ne revient pas par celle livrée avec le logiciel."""
+        s = self.doc.sections.exclude(trame="").first()
+        self.doc.sections.filter(pk=s.pk).update(trame="", contenu="")
+        self.assertContains(self.client.get(f"/documentation/{self.doc.client.pk}/?section={s.pk}"), "data-trame")
+        self.doc.modele.sections.filter(cle=s.cle).update(contenu="")
+        self.assertNotContains(self.client.get(f"/documentation/{self.doc.client.pk}/?section={s.pk}"), "data-trame")
 
     def test_reserve_au_module(self):
         self.client.force_login(User.objects.create_user("autre", password="x", is_staff=True))

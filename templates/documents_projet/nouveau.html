@@ -1,0 +1,23 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Nouveau document" %} · {{ client.nom }}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'client' client.pk %}">{{ client.nom }}</a> <span>›</span> <span>{% translate "Documents de projet" %}</span></div>
+    <h1>{% translate "Nouveau document" %}</h1>
+    <div class="sous">{% translate "Le chapitrage n'est qu'un point de départ : tout s'ajoute, se renomme et se supprime ensuite." %}</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'document_modeles' %}">{% icone 'copie' 16 %} {% translate "Gérer les modèles" %}</a></div>
+</div>
+<form method="post" class="panneau formulaire doc-nouveau" novalidate>{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <fieldset class="modele-choix"><legend>{% translate "Chapitrage" %}</legend>
+    {% for m, chapitres in modeles %}<label class="modele-ligne">
+      <input type="radio" name="modele" value="{{ m.pk }}"{% if choisi == m.pk|stringformat:"d" %} checked{% endif %}>
+      <span><b>{{ m.nom }}</b><span class="modele-pour">{{ m.pour_qui }}</span><span class="petit discret">{{ chapitres|join:" · " }}</span></span>
+      <span class="modele-nb">{% blocktranslate count n=chapitres|length %}{{ n }} chapitre{% plural %}{{ n }} chapitres{% endblocktranslate %}</span>
+    </label>{% endfor %}
+    <label class="modele-ligne"><input type="radio" name="modele" value=""{% if not choisi %} checked{% endif %}><span><b>{% translate "Page blanche" %}</b><span class="modele-pour">{% translate "Composer le plan soi-même" %}</span></span></label>
+  </fieldset>
+  <div class="form-pied"><button class="bouton bouton--principal">{% translate "Créer le document" %}</button><a class="bouton bouton--discret" href="{% url 'client' client.pk %}">{% translate "Annuler" %}</a></div>
+</form>
+{% endblock %}

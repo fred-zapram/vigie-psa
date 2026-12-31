@@ -12,10 +12,9 @@ from django.utils.translation import gettext as _
 from clients.models import Client
 from espace.views import ecran
 
-from . import structure
+from . import rendu, structure
 from .forms import ModeleForm, SectionModeleForm
 from .models import Documentation, ModeleDocumentation
-from .modeles_depart import BLOCS
 
 
 def _entier(valeur):
@@ -26,14 +25,14 @@ def _entier(valeur):
 
 
 @transaction.atomic
-def _geste(request, proprietaire):
+def _geste(request, proprietaire, classe=structure.Plan):
     """Applique le geste demandé et renvoie l'identifiant HTML de la ligne à remettre au point."""
     type(proprietaire).objects.select_for_update().get(pk=proprietaire.pk)  # un geste à la fois
     # Boutons : « action:niveau:section[:rang] » ; le nom et le titre d'origine viennent à part.
     action, niveau, pk, rang = (request.POST.get("geste", "").split(":") + ["", "", ""])[:4]
     pk, rang = _entier(pk), _entier(rang)
     ancien = request.POST.get(f"ancien-{pk}-{rang}") if niveau == "titre" else None
-    plan = structure.Plan(proprietaire)
+    plan = classe(proprietaire)
     point = f"l-{niveau}-{pk}" + (f"-{rang}" if niveau == "titre" else "")
     if action == "ajouter":
         section, niveau = plan.ajouter(niveau, pk)
@@ -91,22 +90,41 @@ def _arbre(plan):
          "sections": [ligne(s) for s in c.titrees]} for c in p.chapitres]} for p in plan.parties]
 
 
-def _editeur(request, proprietaire, gabarit, contexte):
-    """Affiche l'éditeur de plan ou y applique un geste."""
+def editeur(request, proprietaire, gabarit, contexte, classe=structure.Plan):
+    """Affiche l'éditeur de plan ou y applique un geste. `contexte` donne aussi `lien_section`, l'adresse
+    d'une section sans son identifiant, et `lien_fin`, ce qui le suit."""
     point, nommer = "", False
     if request.method == "POST":
         try:
-            point, nommer = _geste(request, proprietaire)
+            point, nommer = _geste(request, proprietaire, classe)
         except structure.ErreurPlan as e:
             messages.error(request, str(e))
         if request.headers.get("X-Requested-With") != "fetch":
             return redirect(request.path + (f"#{point}" if point else ""))
         proprietaire = type(proprietaire).objects.get(pk=proprietaire.pk)
-    plan = structure.Plan(proprietaire)
+    plan = classe(proprietaire)
     contexte = contexte(proprietaire) | {
         "arbre": _arbre(plan), "est_modele": plan.est_modele, "point": point, "nommer": nommer,
-        "blocs": [(code, _(libelle)) for code, (libelle, _c, _s) in BLOCS.items()]}
+        "blocs": [(code, _(libelle)) for code, (libelle, _c, _s) in classe.blocs_types.items()]}
     return render(request, gabarit, contexte)
+
+
+def contenu_type(request, s, form, **contexte):
+    """Écran d'un contenu type (documentation ou document de projet) : les sections du modèle à gauche, le
+    texte et son aperçu à droite. `contexte` : modele, plan_url, lien_section, fil, aide, apercu(texte)."""
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("« %(intitule)s » enregistrée.") % {"intitule": s.intitule})
+        return redirect(request.path)
+    groupes = []
+    for x in contexte["modele"].sections.all():
+        if not groupes or groupes[-1]["cle"] != (x.partie, x.chapitre):
+            partie = x.partie if not groupes or groupes[-1]["cle"][0] != x.partie else ""
+            groupes.append({"cle": (x.partie, x.chapitre), "partie": partie, "nom": x.chapitre, "sections": []})
+        groupes[-1]["sections"].append(x)
+    texte = form["contenu"].value() or ""
+    return render(request, "documentation/contenu_type.html", contexte | {
+        "section": s, "form": form, "groupes": groupes, "texte": texte, "apercu": contexte["apercu"](texte)})
 
 
 @ecran
@@ -128,8 +146,8 @@ def plan_client(request, pk):
         return redirect("doc_plan", pk=pk)
     if action == "enregistrer_modele":
         return _creer_modele(request, doc) or redirect("doc_plan", pk=pk)
-    return _editeur(request, doc, "documentation/plan.html", lambda d: {
-        "doc": d, "client": client, "avancement": d.avancement(), "corbeille": d.corbeille.all(),
+    return editeur(request, doc, "documentation/plan.html", lambda d: {
+        "doc": d, "client": client, "lien_section": f"/documentation/{pk}/?section=", "avancement": d.avancement(), "corbeille": d.corbeille.all(),
         "manquantes": structure.manquantes(d), "sites": client.sites.all(),
         "modeles": ModeleDocumentation.objects.filter(actif=True)})
 
@@ -165,7 +183,8 @@ def modeles(request):
 @ecran
 def modele(request, pk):
     m = get_object_or_404(ModeleDocumentation, pk=pk)
-    return _editeur(request, m, "documentation/modele.html", lambda x: {"modele": x})
+    return editeur(request, m, "documentation/modele.html", lambda x: {
+        "modele": x, "lien_section": f"/documentation/modeles/{pk}/section/", "lien_fin": "/"})
 
 
 @ecran
@@ -190,14 +209,8 @@ def modele_reglages(request, pk):
 def modele_section(request, pk, section):
     m = get_object_or_404(ModeleDocumentation, pk=pk)
     s = get_object_or_404(m.sections, pk=section)
-    form = SectionModeleForm(request.POST or None, instance=s)
-    retour = f"/documentation/modeles/{pk}/#l-section-{s.pk}"
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, _("« %(intitule)s » enregistrée.") % {"intitule": s.intitule})
-        return redirect(retour)
-    return render(request, "espace/formulaire.html", {
-        "form": form, "titre": s.intitule, "retour": retour, "sous_titre": f"{s.partie} › {s.chapitre}",
-        "fil": [(_("Documentation"), "/documentation/"), (_("Modèles"), "/documentation/modeles/"),
-                (m.nom, f"/documentation/modeles/{pk}/")],
-        "aide": _("Les documentations déjà commencées gardent leur texte et leur trame.")})
+    return contenu_type(
+        request, s, SectionModeleForm(request.POST or None, instance=s), modele=m, apercu=rendu.html,
+        plan_url=f"/documentation/modeles/{pk}/", lien_section=f"/documentation/modeles/{pk}/section/",
+        fil=[(_("Modèles de documentation"), "/documentation/modeles/"), (m.nom, f"/documentation/modeles/{pk}/")],
+        aide=_("Inséré par « Insérer le contenu type » pendant la rédaction. Les documentations déjà commencées gardent le leur."))

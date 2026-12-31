@@ -1,0 +1,42 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ doc.titre }} · {{ client.nom }}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documents_projet/_entete.html" %}
+<div class="doc-grille">
+  <nav class="panneau doc-plan" aria-label="{% translate 'Plan du document' %}">
+    <a href="?section=resume"{% if not section %} aria-current="page"{% endif %}><span class="doc-point doc-point--{{ etat_resume }}"></span>{% translate "Résumé" %}</a>
+    {% for c in chapitres %}
+      {% if c.sections|length > 1 or c.sections.0.titre %}<div class="doc-chapitre">{{ c.nom }}</div>{% endif %}
+      {% for s in c.sections %}<a href="?section={{ s.pk }}" class="{% if s.titre %}doc-sous{% endif %}"{% if s.pk == section.pk %} aria-current="page"{% endif %}><span class="doc-point doc-point--{{ s.etat }}"></span>{{ s.intitule }}</a>{% endfor %}
+    {% endfor %}
+    <div class="doc-plan-pied"><a class="bouton bouton--petit" href="{% url 'document_plan' doc.pk %}">{% icone 'crayon' 14 %} {% translate "Modifier le plan" %}</a></div>
+  </nav>
+
+  <section class="panneau">
+    <div class="panneau-tete"><div>{% if section %}{% if section.titre %}<div class="petit discret">{{ section.chapitre }}</div>{% endif %}<h2>{{ section.intitule }}</h2>{% if section.aide %}<div class="petit discret">{{ section.aide }}</div>{% endif %}{% else %}<h2>{% translate "Résumé" %}</h2><div class="petit discret">{% translate "Quelques lignes avant le sommaire : le client, sa demande, la réponse proposée. Laisser vide pour s'en passer." %}</div>{% endif %}</div>
+      {% if section and section.modifie_par %}<span class="petit discret">{% blocktranslate with quand=section.modifie_le|relatif nom=section.modifie_par|personne %}Modifiée {{ quand }} par {{ nom }}{% endblocktranslate %}</span>{% endif %}</div>
+    <form method="post" id="doc-form">{% csrf_token %}
+      <input type="hidden" name="section" value="{{ section.pk|default:'resume' }}">
+      <div class="doc-outils">
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="## {% translate 'Titre' %}">{% translate "Titre" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="### {% translate 'Sous-titre' %}">{% translate "Sous-titre" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="**{% translate 'texte' %}**">{% translate "Gras" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="- {% translate 'élément' %}">{% translate "Liste" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="&#10;| {% translate 'Élément' %} | {% translate 'Valeur' %} |&#10;|---|---|&#10;|  |  |&#10;">{% translate "Tableau" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="[[{% translate 'à compléter' %}]]">{% translate "À compléter" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="{{ marque_couts }}">{% translate "Coûts du devis" %}</button>
+        <button type="button" class="bouton bouton--petit" data-image="{% url 'document_image_ajouter' doc.pk %}">{% icone 'image' 14 %} {% translate "Image" %}</button>
+        <input type="file" id="doc-image" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      </div>
+      <div class="doc-split">
+        <textarea class="champ doc-texte" name="contenu" id="doc-contenu" spellcheck="true" aria-label="{% translate 'Texte' %}" placeholder="{% translate 'Rédigez en Markdown : ## titre, - liste, | tableau |. À compléter : [[texte]]. Une capture se colle directement.' %}">{{ texte }}</textarea>
+        <div class="doc-apercu">{% if texte %}{{ apercu }}{% else %}<div class="vide">{% translate "Rien ici : cette partie ne paraîtra pas dans la version finale." %}</div>{% endif %}</div>
+      </div>
+      {% if images %}<details class="doc-images"><summary>{% blocktranslate count n=images|length %}{{ n }} image du document{% plural %}{{ n }} images du document{% endblocktranslate %}</summary>
+        <ul>{% for i in images %}<li><button type="button" data-inserer-ligne="{{ i.marque }}" title="{% translate 'Insérer dans le texte' %}"><img src="{% url 'document_image' doc.pk i.pk %}" alt="" loading="lazy"><span>{{ i.nom }}</span></button></li>{% endfor %}</ul></details>{% endif %}
+      <div class="form-pied"><button class="bouton bouton--principal">{% translate "Enregistrer" %}</button><span class="petit discret" role="status" data-image-etat>{% translate "L'aperçu se met à jour à l'enregistrement (⌘S)." %}</span></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

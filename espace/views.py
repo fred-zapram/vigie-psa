@@ -345,7 +345,10 @@ def client_fiche(request, pk):
     blocs = [bloc("support", 0, BLOCS + "_support.html")] if "support" in request.modules else []
     blocs += [bloc("historique", 0, BLOCS + "_historique.html"), bloc("contacts", 1, BLOCS + "_contacts_cles.html"),
               bloc("note", 1, BLOCS + "_note_privee.html")]
+    if not frozenset(("commercial", "projet")).isdisjoint(request.modules):
+        blocs.append(bloc("documents", 1, BLOCS + "_documents_projet.html"))
     return render(request, "espace/clients/fiche.html", {
+        "documents": client.documents_projet.select_related("devis", "projet").prefetch_related("exports"),
         **disposition.ranger(request.user, "ensemble", blocs),
         "client": client,
         "a_surveiller": _a_surveiller(client, request),

@@ -177,6 +177,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :root[data-theme="dark"] .bouton--principal { background: var(--ciel); border-color: var(--ciel); color: #0C0F1C; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bouton--principal {
   background: var(--ciel); border-color: var(--ciel); color: #0C0F1C; } }
+.bouton:disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
 .bouton--discret { background: transparent; border-color: transparent; color: var(--texte-2); }
 .bouton--discret:hover { background: var(--survol); border-color: transparent; color: var(--texte); }
 .bouton--danger { color: var(--alerte); }
@@ -277,6 +278,7 @@ table.tableau { width: 100%; border-collapse: collapse; }
 .liste .corps { flex: 1; min-width: 0; }
 .liste .titre { font-weight: 600; color: var(--texte); }
 .liste .meta { color: var(--texte-3); font-size: 12.5px; margin-top: 1px; }
+.doc-lignes .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; }
 .liste .droite { margin-left: auto; text-align: right; flex: none; }
 
 /* Contacts de la fiche client : panneau « Contacts clés » et onglet Contacts */

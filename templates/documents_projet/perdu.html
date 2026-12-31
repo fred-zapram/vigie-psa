@@ -1,0 +1,8 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ doc.titre }}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documents_projet/_entete.html" %}
+<section class="panneau"><div class="panneau-tete"><h2>{% translate "Votre texte, non enregistré" %}</h2><a class="bouton bouton--petit" href="{% url 'document' doc.pk %}">{% translate "Revenir au document" %}</a></div>
+  <div class="panneau-corps"><textarea class="champ" rows="16" readonly aria-label="{% translate 'Votre texte' %}">{{ texte }}</textarea></div></section>
+{% endblock %}

@@ -87,15 +87,31 @@ un NAS ancien.
   statut (tâche `clients_dossiers`). Suspects, prospects et anciens clients n'en ont pas : importer d'anciens clients ne
   crée aucun dossier. Un premier fichier (devis signé, pièce jointe) crée quand même le dossier. Si le serveur de
   fichiers est en panne, la fiche est créée et le dossier suit dès qu'il répond.
-- **Le logo du client**, `Logo.png` (ou `.jpg`, `.webp`), dans la minute qui suit son ajout sur la fiche (même tâche), si le
-  dossier du client existe. Un nouveau logo remplace le précédent. Retirer le logo de la fiche laisse le fichier dans le
+- **Ses sous-dossiers**, créés vides en même temps : `Administratif` (Kbis, mandat de prélèvement…), `Charte graphique`,
+  `Contrats`, `Fichiers transmis par le client` et `Projets` (le logiciel y range aussi les annexes des devis, dans
+  `Projets/<numéro du devis>/`). Pour une autre liste, `CLIENTS_SOUS_DOSSIERS`, noms séparés par des points-virgules ;
+  vide pour n'en créer aucun. Changer la liste ne renomme et ne supprime rien.
+- **Le logo du client**, `Charte graphique/Logo.png` (ou `.jpg`, `.webp`), dans la minute qui suit son ajout sur la fiche
+  (même tâche), si le dossier du client existe. Un nouveau logo remplace le précédent. Retirer le logo de la fiche laisse le fichier dans le
   dossier. Sans serveur de fichiers, il attend en base et sera rangé le jour où un serveur est branché.
+- **Ses devis, bons de commande et factures**, en PDF, dans la minute (même tâche) :
+    - `Devis/` : chaque devis envoyé ou accepté. Le PDF signé en ligne et sa piste d'audit s'y ajoutent.
+    - `Bons de commande/` : chaque bon confirmé ; le PDF est remplacé si le bon change ensuite.
+    - `Factures/` : factures et avoirs numérotés par Pennylane, si le connecteur est actif. Seulement ceux de moins de
+      31 jours : relier un compte déjà rempli ne rapatrie pas des années de factures.
+
+  Un prospect n'a pas de dossier : ses devis y sont rangés quand il devient client. Si Pennylane ne donne pas un PDF,
+  nouvel essai une heure plus tard. Un bon annulé garde son dernier PDF. Les devis et bons d'avant cette fonction
+  ne sont déposés que sur demande, avec la commande `--existants` ci-dessous.
 - **Le PDF sans les secrets** de sa documentation, dans `Documentation permanente/`, quelques minutes après la dernière
   modification (tâche `documentation_deposer`). Il remplace le précédent. Rien n'est déposé tant qu'aucune
   section n'est rédigée.
 
 Les clients créés avant la version qui apporte cette fonction gardent leur fonctionnement : dossier créé au premier
 fichier. Pour créer aussi ceux des fiches au statut Client, 50 par minute : `python manage.py clients_dossiers --existants`.
+La même commande, lancée une fois, ajoute les sous-dossiers manquants aux clients qui ont déjà leur dossier, et y dépose
+les devis, bons de commande et factures antérieurs. Elle n'efface aucun fichier. Beaucoup de documents : comptez
+plusieurs minutes.
 
 Pour ne pas en vouloir, ajoutez le nom de la tâche à `PSA_TACHES_DESACTIVEES`.
 

@@ -1,0 +1,12 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ modele.nom }}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">{% if user.is_superuser %}<a href="{% url 'reglages' %}">{% translate "Réglages" %}</a> <span>›</span> {% endif %}<a href="{% url 'document_modeles' %}">{% translate "Modèles de document" %}</a></div>
+    <h1>{{ modele.nom }}{% if not modele.actif %} <span class="pastille pastille--neutre">{% translate "Retiré" %}</span>{% endif %}</h1>
+    <div class="sous">{% translate "Un changement ici vaut pour les prochains documents." %}</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'document_modele_reglages' modele.pk %}">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a></div>
+</div>
+{% include "documentation/_plan.html" %}
+{% endblock %}

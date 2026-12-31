@@ -27,12 +27,12 @@
         <button type="button" class="bouton bouton--petit" data-inserer="&#10;| Élément | Valeur |&#10;|---|---|&#10;|  |  |&#10;">{% translate "Tableau" %}</button>
         <button type="button" class="bouton bouton--petit" data-inserer="[[à compléter]]">{% translate "À compléter" %}</button>
         <button type="button" class="bouton bouton--petit" data-secret-nouveau title="{% blocktranslate with o='{{' %}Insère {{ o }}secret:cle}} : la clé est le titre de l'élément dans 1Password{% endblocktranslate %}">{% translate "Secret 1Password" %}</button>
-        {% if trame %}<button type="button" class="bouton bouton--petit" data-trame>{% translate "Insérer la trame" %}</button>{{ trame|json_script:"doc-trame" }}{% endif %}
+        {% if trame %}<button type="button" class="bouton bouton--petit" data-trame>{% translate "Insérer le contenu type" %}</button>{{ trame|json_script:"doc-trame" }}{% endif %}
         {% if section.cle == 'infos' %}<button class="bouton bouton--petit" name="action" value="fiche" formnovalidate data-confirmer="{% translate 'Remplacer le contenu par les données de la fiche ?' %}">{% translate "Remplir depuis la fiche" %}</button>{% endif %}
       </div>
       <div class="doc-split">
         <textarea class="champ doc-texte" name="contenu" id="doc-contenu" spellcheck="true" placeholder="{% blocktranslate with o='{{' %}Rédigez en Markdown : ## titre, - liste, | tableau |. Secret : {{ o }}secret:nom_cle}}. À compléter : [[texte]].{% endblocktranslate %}">{{ section.contenu }}</textarea>
-        <div class="doc-apercu">{% if section.contenu %}{{ apercu }}{% else %}<div class="vide">{% translate "Section vide." %}{% if trame %} {% translate "« Insérer la trame » pour partir du modèle." %}{% endif %}</div>{% endif %}</div>
+        <div class="doc-apercu">{% if section.contenu %}{{ apercu }}{% else %}<div class="vide">{% translate "Section vide." %}{% if trame %} {% translate "« Insérer le contenu type » pour partir du modèle." %}{% endif %}</div>{% endif %}</div>
       </div>
       <div class="form-pied"><button class="bouton bouton--principal">{% translate "Enregistrer" %}</button><span class="petit discret">{% translate "L'aperçu se met à jour à l'enregistrement (⌘S)." %}</span></div>
     </form>

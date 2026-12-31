@@ -259,6 +259,7 @@ inconnue ou une variable manquante.
 | --- | --- | --- |
 | `SERVEUR_FICHIERS` | vide | `nextcloud`, `kdrive`, `dropbox`, `smb`, `google_drive`, `onedrive` ou `local`. Vide : le choix de l'assistant d'installation, sinon `nextcloud` si `NEXTCLOUD_URL` est renseigné, sinon `local` (dossier `DJANGO_MEDIA_ROOT`, pour les essais). |
 | `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs (nom historique, vaut pour tous les fournisseurs). |
+| `CLIENTS_SOUS_DOSSIERS` | `Administratif;Charte graphique;Contrats;Fichiers transmis par le client;Projets` | Sous-dossiers créés d'avance dans le dossier de chaque client, séparés par des points-virgules. Vide : aucun. |
 | `KDRIVE_ID` | vide | kDrive : le nombre qui suit `/drive/` dans l'adresse de kDrive. |
 | `KDRIVE_UTILISATEUR` | vide | kDrive : adresse e-mail du compte Infomaniak. |
 | `KDRIVE_MOT_DE_PASSE` | — | **Secret.** kDrive : mot de passe d'application (obligatoire avec la double authentification). |

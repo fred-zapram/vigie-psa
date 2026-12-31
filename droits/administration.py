@@ -44,7 +44,7 @@ DOMAINES = (
     (_("Relation client"), ("clients",)),
     (_("Commerce"), ("commercial", "annexes", "commandes", "facturation")),
     (_("Support"), ("support", "chrono")),
-    (_("Projets et documentation"), ("projets", "documentation")),
+    (_("Projets et documentation"), ("projets", "documentation", "documents_projet")),
     (_("Parc des clients"), ("parc", "integrations_mosyle")),
     (_("Produits, achats et stock"), ("catalogue", "achats")),
     (_("Comptes"), ("auth", "comptes", "langues")),

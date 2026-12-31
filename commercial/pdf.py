@@ -34,9 +34,12 @@ def _deux(x):
     return Decimal(x).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def totaux(prop):
-    """Totaux HT, TVA et TTC du devis (taux unique, réglage DEVIS_TVA_TAUX). Devis CESU : pas de TVA, un salaire."""
-    taux = Decimal(0) if prop.cesu else Decimal(str(settings.DEVIS_TVA_TAUX))
+def totaux(prop, cesu=None):
+    """Totaux HT, TVA et TTC du devis ou du bon de commande (taux unique, réglage DEVIS_TVA_TAUX).
+
+    CESU : pas de TVA, un salaire."""
+    cesu = prop.cesu if cesu is None else cesu
+    taux = Decimal(0) if cesu else Decimal(str(settings.DEVIS_TVA_TAUX))
     ponctuel, mensuel = prop.total_ponctuel, prop.total_mensuel
     return {
         "taux": taux,

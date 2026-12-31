@@ -1,0 +1,18 @@
+{% load espace i18n %}<div class="entete">
+  <div style="min-width:0">
+    <div class="surtitre"><a href="{% url 'client' client.pk %}">{{ client.nom }}</a> <span>›</span> <span>{% translate "Documents de projet" %}</span></div>
+    <h1>{{ doc.titre }}</h1>
+    <div class="sous">
+      <span class="pastille pastille--tlp-{% if doc.tlp == 'amberstrict' %}amber{% else %}{{ doc.tlp }}{% endif %}">{{ doc.get_tlp_display }}</span>
+      <span class="doc-avancement" title="{% blocktranslate with r=avancement.redigees a=avancement.a_completer v=avancement.vides %}{{ r }} rédigées, {{ a }} à compléter, {{ v }} vides{% endblocktranslate %}"><span class="doc-jauge"><i style="width:{{ avancement.pourcent }}%"></i></span>{% blocktranslate with redigees=avancement.redigees total=avancement.total %}{{ redigees }}/{{ total }} rédigées{% endblocktranslate %}</span>
+      {% if doc.devis and 'commercial' in modules %}<span>{% icone 'propositions' 15 %}<a href="{% url 'proposition' doc.devis_id %}">{{ doc.devis.numero }}</a></span>{% endif %}
+      {% if doc.projet and 'projet' in modules %}<span>{% icone 'projet' 15 %}<a href="{% url 'projet' doc.projet_id %}">{{ doc.projet.numero }}</a></span>{% endif %}
+    </div>
+  </div>
+  <div class="boutons"><a class="bouton" href="{% url 'document_reglages' doc.pk %}">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a></div>
+</div>
+<nav class="onglets" aria-label="{% translate 'Étapes du document' %}" style="margin-bottom:16px">
+  <a href="{% url 'document' doc.pk %}"{% if onglet == 'edition' %} aria-current="true"{% endif %}>{% translate "Rédaction" %}</a>
+  <a href="{% url 'document_plan' doc.pk %}"{% if onglet == 'plan' %} aria-current="true"{% endif %}>{% translate "Plan" %}</a>
+  <a href="{% url 'document_pdf' doc.pk %}"{% if onglet == 'pdf' %} aria-current="true"{% endif %}>{% translate "PDF" %}</a>
+</nav>

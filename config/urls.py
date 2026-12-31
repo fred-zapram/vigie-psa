@@ -23,6 +23,7 @@ urlpatterns = [
     path("support/", include("support.urls")),
     path("chrono/", include("chrono.urls")),
     path("documentation/", include("documentation.urls")),
+    path("documents/", include("documents_projet.urls")),
     path("reglages/integrations/", include("integrations.urls_reglages")),
     path("reglages/importation/", include("importation.urls")),
     path("reglages/tickets/", include("support.urls_reglages")),

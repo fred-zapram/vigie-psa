@@ -37,10 +37,5 @@ class SectionModeleForm(Disposition, forms.ModelForm):
     class Meta:
         model = SectionModele
         fields = ["aide", "contenu"]
-        labels = {"contenu": _("Trame")}
-        help_texts = {
-            "aide": _("Une courte indication, affichée au rédacteur et dans le plan."),
-            "contenu": _("Texte de départ en Markdown, inséré par « Insérer la trame ». « ## » fait un titre, "
-                         "[[texte]] une zone à compléter.")}
-        widgets = {"contenu": forms.Textarea(attrs={"rows": 14})}
+        labels = {"contenu": _("Contenu type")}
     rangs = ["aide", "contenu"]

@@ -14,8 +14,9 @@ class StockageLocal(FileSystemStorage):
     def dossier_existe(self, nom):
         return os.path.isdir(self.path(nom.strip("/") or "."))
 
-    def preparer_dossier(self, nom):
-        os.makedirs(self.path(nom.strip("/")), exist_ok=True)
+    def preparer_dossier(self, nom, sous_dossiers=()):
+        for chemin in (nom.strip("/"), *(f"{nom.strip('/')}/{s}" for s in sous_dossiers)):
+            os.makedirs(self.path(chemin), exist_ok=True)
 
     def remplacer(self, nom, contenu):
         self.delete(nom)

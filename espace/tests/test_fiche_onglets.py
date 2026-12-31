@@ -88,7 +88,7 @@ class DispositionTests(TestCase):
 
     def test_vaut_pour_tous_les_clients_mais_pour_soi_seul(self):
         origine = self.cles(self.a)
-        choix = [["note", "support"], ["contacts", "historique"]]
+        choix = [["note", "support"], ["contacts", "historique", "documents"]]
         self.assertEqual(self.poser(choix).status_code, 200)
         self.assertEqual((self.cles(self.a), self.cles(self.b)), (choix, choix))
         self.client.force_login(User.objects.create_superuser("sacha", password="x"))
@@ -108,7 +108,7 @@ class DispositionTests(TestCase):
 
     def test_bloc_nouveau_dans_sa_colonne_d_origine(self):
         self.poser([["support"], ["note"]])
-        self.assertEqual(self.cles(self.a), [["support", "historique"], ["note", "contacts"]])
+        self.assertEqual(self.cles(self.a), [["support", "historique"], ["note", "contacts", "documents"]])
 
     def test_envois_refuses(self):
         for colonnes in ("x", [["a"]], [["a"], ["a"]], [[1], []], [["a" * 61], []], [[str(i) for i in range(61)], []]):

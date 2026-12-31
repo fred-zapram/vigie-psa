@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:34+0100\n"
+"POT-Creation-Date: 2026-12-31 15:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -949,6 +949,12 @@ msgstr[1] ""
 #, python-format
 msgid "%(n)s projet"
 msgid_plural "%(n)s projets"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s document de projet"
+msgid_plural "%(n)s documents de projet"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2317,15 +2323,7 @@ msgstr ""
 msgid "Proposer ce modèle pour les nouveaux clients"
 msgstr ""
 
-msgid "Trame"
-msgstr ""
-
-msgid "Une courte indication, affichée au rédacteur et dans le plan."
-msgstr ""
-
-msgid ""
-"Texte de départ en Markdown, inséré par « Insérer la trame ». « ## » fait un "
-"titre, [[texte]] une zone à compléter."
+msgid "Contenu type"
 msgstr ""
 
 msgid "Complète"
@@ -3478,10 +3476,10 @@ msgstr ""
 msgid "gardé dans 1Password"
 msgstr ""
 
-msgid "Cet élément n'est plus dans le plan. La page a été remise à jour."
+msgid "Nouvelle partie"
 msgstr ""
 
-msgid "Nouvelle partie"
+msgid "Cet élément n'est plus dans le plan. La page a été remise à jour."
 msgstr ""
 
 msgid "Nouveau chapitre"
@@ -3608,10 +3606,544 @@ msgstr ""
 msgid "Modèles"
 msgstr ""
 
-msgid "Les documentations déjà commencées gardent leur texte et leur trame."
+msgid "Modèles de documentation"
+msgstr ""
+
+msgid ""
+"Inséré par « Insérer le contenu type » pendant la rédaction. Les "
+"documentations déjà commencées gardent le leur."
+msgstr ""
+
+msgid "Documents de projet"
+msgstr ""
+
+msgid ""
+"Le chapitre des coûts reprend ses lignes. Une nouvelle version du devis est "
+"suivie toute seule."
+msgstr ""
+
+msgid "Proposer ce chapitrage pour les nouveaux documents"
+msgstr ""
+
+msgid "Résumé"
+msgstr ""
+
+msgid "Section à rédiger"
+msgstr ""
+
+msgid "Étude de modernisation du SI"
+msgstr "IT modernisation study"
+
+msgid "Projet large : serveurs, réseau, identités"
+msgstr ""
+
+msgid "Synthèse de l'offre"
+msgstr ""
+
+msgid "Compréhension des enjeux"
+msgstr ""
+
+msgid "Ce que le client veut obtenir, en quelques points"
+msgstr ""
+
+msgid "Méthode"
+msgstr ""
+
+msgid "Comment le projet sera conduit"
+msgstr ""
+
+msgid "Rôles, âge, versions, risques"
+msgstr ""
+
+msgid "Accès Internet, pare-feu, Wi-Fi"
+msgstr ""
+
+msgid "Postes de travail"
+msgstr ""
+
+msgid "Nombre, système, gestion actuelle"
+msgstr ""
+
+msgid "Cadre technique"
+msgstr ""
+
+msgid "Contraintes, contrats en cours, logiciels métier"
+msgstr ""
+
+msgid "Vue d'ensemble"
+msgstr ""
+
+msgid "La cible en un schéma et quelques phrases"
+msgstr ""
+
+msgid "Annuaire, connexion unique, arrivées et départs"
+msgstr ""
+
+msgid "Partage de fichiers"
+msgstr ""
+
+msgid "Cloud ou stockage interne, droits d'accès"
+msgstr ""
+
+msgid "Quoi, où, combien de temps"
+msgstr ""
+
+msgid "Services d'infrastructure"
+msgstr ""
+
+msgid "DNS, DHCP, VPN, Wi-Fi"
+msgstr ""
+
+msgid "Évolutions futures"
+msgstr ""
+
+msgid "Ce qui pourra venir ensuite"
+msgstr ""
+
+msgid "Logiciels et sécurité"
+msgstr ""
+
+msgid "Déploiement, mises à jour, protection"
+msgstr ""
+
+msgid "Mise en œuvre"
+msgstr ""
+
+msgid "Ordre des travaux"
+msgstr ""
+
+msgid "Calendrier"
+msgstr ""
+
+msgid "Périodes et présence attendue du client"
+msgstr ""
+
+msgid "Résumé des coûts"
+msgstr ""
+
+msgid "Repris du devis relié au document"
 msgstr ""
 
 msgid "Support"
+msgstr ""
+
+msgid "Facultatif : laisser vide pour ne pas en parler"
+msgstr ""
+
+msgid "Gestion moderne de parc"
+msgstr ""
+
+msgid "Mise en place d'un MDM, Apple ou mixte"
+msgstr ""
+
+msgid "Situation actuelle"
+msgstr ""
+
+msgid "Activité, parc, services, prestataires"
+msgstr ""
+
+msgid "Besoins exprimés"
+msgstr ""
+
+msgid "Ce que le client a demandé"
+msgstr ""
+
+msgid "Questions de sécurité"
+msgstr ""
+
+msgid "Risques de la situation actuelle"
+msgstr ""
+
+msgid "Principe de fonctionnement"
+msgstr ""
+
+msgid "La solution en quelques phrases"
+msgstr ""
+
+msgid "Schéma d'ensemble"
+msgstr ""
+
+msgid "Annuaire, MDM, appareils, applications"
+msgstr ""
+
+msgid "Gestion de flotte (MDM)"
+msgstr ""
+
+msgid "Outil retenu, inscription, règles appliquées"
+msgstr "Chosen tool, enrolment, applied policies"
+
+msgid "Catalogue, installation, mises à jour"
+msgstr "Catalogue, installation, updates"
+
+msgid "Terminaux"
+msgstr ""
+
+msgid "Modèles, achat, appareils personnels"
+msgstr ""
+
+msgid "Facultatif : quoi, où, combien de temps"
+msgstr ""
+
+msgid "Installation"
+msgstr ""
+
+msgid "Expérience des utilisateurs"
+msgstr ""
+
+msgid "Ce que voit la personne qui reçoit son appareil"
+msgstr ""
+
+msgid "Gestion du changement"
+msgstr ""
+
+msgid "Annonce, prise en main, référent"
+msgstr ""
+
+msgid "À la demande ou au contrat"
+msgstr ""
+
+msgid "Proposition courte"
+msgstr ""
+
+msgid "Particulier ou TPE, trois ou quatre pages"
+msgstr ""
+
+msgid "Votre besoin"
+msgstr ""
+
+msgid "La demande, avec les mots du client"
+msgstr ""
+
+msgid "Notre proposition"
+msgstr ""
+
+msgid "Ce qui sera fait, sans jargon"
+msgstr ""
+
+msgid "Déroulement"
+msgstr ""
+
+msgid "Étapes et dates"
+msgstr ""
+
+msgid "Coûts"
+msgstr ""
+
+msgid "Changer de messagerie, de serveur ou de stockage"
+msgstr ""
+
+msgid "Existant et périmètre"
+msgstr ""
+
+msgid "Ce qui migre, ce qui reste"
+msgstr ""
+
+msgid "Cible"
+msgstr ""
+
+msgid "La situation après la migration"
+msgstr ""
+
+msgid "Plan de migration"
+msgstr ""
+
+msgid "Préparation"
+msgstr ""
+
+msgid "Accès, inventaire, copie de sécurité"
+msgstr ""
+
+msgid "Pilote"
+msgstr ""
+
+msgid "Quelques utilisateurs d'abord"
+msgstr ""
+
+msgid "Bascule"
+msgstr ""
+
+msgid "Date, coupure prévue, vérifications"
+msgstr ""
+
+msgid "Risques et retour arrière"
+msgstr ""
+
+msgid "Ce qui peut mal tourner et comment revenir"
+msgstr ""
+
+msgid "Communication aux utilisateurs"
+msgstr ""
+
+msgid "Qui prévient, quand, avec quel message"
+msgstr ""
+
+msgid "Audit du SI"
+msgstr ""
+
+msgid "État des lieux remis seul"
+msgstr ""
+
+msgid "Périmètre et méthode"
+msgstr ""
+
+msgid "Ce qui a été examiné, quand, comment"
+msgstr ""
+
+msgid "Constats"
+msgstr ""
+
+msgid "Âge, systèmes, mises à jour"
+msgstr ""
+
+msgid "Identités et accès"
+msgstr ""
+
+msgid "Comptes, droits, double authentification"
+msgstr ""
+
+msgid "Quoi, où, restauration testée ou non"
+msgstr ""
+
+msgid "Protection, incidents, données sensibles"
+msgstr ""
+
+msgid "Risques par priorité"
+msgstr ""
+
+msgid "Du plus urgent au moins urgent"
+msgstr ""
+
+msgid "Recommandations"
+msgstr ""
+
+msgid "Une action par constat important"
+msgstr ""
+
+msgid "Tout de suite, dans l'année, plus tard"
+msgstr ""
+
+msgid "Dossier de réalisation"
+msgstr ""
+
+msgid "Après la signature : trace du projet et recette"
+msgstr ""
+
+msgid "Rappel du périmètre"
+msgstr ""
+
+msgid "Ce qui était prévu"
+msgstr ""
+
+msgid "Ce qui a été installé"
+msgstr ""
+
+msgid "Matériel, services, réglages"
+msgstr ""
+
+msgid "Écarts avec la proposition"
+msgstr ""
+
+msgid "Ce qui a changé et pourquoi"
+msgstr ""
+
+msgid "Recette"
+msgstr ""
+
+msgid "Contrôles faits avec le client"
+msgstr ""
+
+msgid "Réserves et suites"
+msgstr ""
+
+msgid "Ce qui reste à faire, par qui"
+msgstr ""
+
+msgid "Passage au support"
+msgstr ""
+
+msgid "Qui appeler, à partir de quand"
+msgstr ""
+
+msgid "quand s'en servir"
+msgstr ""
+
+msgid "ordre"
+msgstr ""
+
+msgid "modèle de document"
+msgstr ""
+
+msgid "modèles de document"
+msgstr ""
+
+msgid "section de modèle de document"
+msgstr ""
+
+msgid "sections de modèle de document"
+msgstr ""
+
+msgid "client"
+msgstr ""
+
+msgid "titre"
+msgstr ""
+
+msgid "Affiché sur la page de garde, ex. « Gestion moderne de parc »."
+msgstr ""
+
+msgid "chapitrage"
+msgstr ""
+
+msgid "résumé"
+msgstr ""
+
+msgid "devis"
+msgstr ""
+
+msgid "projet"
+msgstr ""
+
+msgid "auteur"
+msgstr ""
+
+msgid "document de projet"
+msgstr ""
+
+msgid "documents de projet"
+msgstr ""
+
+msgid "modifiée par"
+msgstr ""
+
+msgid "section de document"
+msgstr ""
+
+msgid "sections de document"
+msgstr ""
+
+msgid "section retirée"
+msgstr ""
+
+msgid "sections retirées"
+msgstr ""
+
+msgid "image de document"
+msgstr ""
+
+msgid "images de document"
+msgstr ""
+
+msgid "version"
+msgstr ""
+
+msgid "fichier"
+msgstr ""
+
+msgid "montre les montants"
+msgstr ""
+
+msgid "déposé le"
+msgstr ""
+
+msgid "déposé par"
+msgstr ""
+
+msgid "version déposée"
+msgstr ""
+
+msgid "versions déposées"
+msgstr ""
+
+#, python-format
+msgid "secret à retirer : %(cle)s"
+msgstr ""
+
+msgid "devis à relier pour afficher les coûts"
+msgstr ""
+
+msgid "image retirée"
+msgstr ""
+
+msgid "Image retirée"
+msgstr ""
+
+msgid "Reliez un devis dans les réglages pour afficher les coûts"
+msgstr ""
+
+msgid "Coûts du devis : réservés au module Commerce."
+msgstr ""
+
+msgid "Mise en place"
+msgstr ""
+
+msgid "Abonnements, par mois"
+msgstr ""
+
+msgid "Coûts du devis"
+msgstr ""
+
+msgid "Coûts : aucun devis relié"
+msgstr ""
+
+msgid ""
+"Document supprimé. Les PDF déjà déposés restent dans le dossier du client."
+msgstr ""
+
+msgid "Réglages du document enregistrés."
+msgstr ""
+
+msgid "Réglages du document"
+msgstr ""
+
+msgid "Résumé enregistré."
+msgstr ""
+
+msgid ""
+"Cette section n'est plus dans le plan. Votre texte est ci-dessous : copiez-"
+"le avant de quitter la page."
+msgstr ""
+
+#, python-format
+msgid "Ce document a déjà %(n)s images."
+msgstr ""
+
+msgid "Image refusée : PNG, JPEG, WebP ou GIF, 10 Mo au plus."
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid ""
+"Ce document montre les montants du devis : le PDF demande l'accès au module "
+"Commerce."
+msgstr ""
+
+msgid "brouillon"
+msgstr ""
+
+msgid ""
+"Il reste des zones à compléter : la version finale attend qu'elles soient "
+"remplies."
+msgstr ""
+
+#, python-format
+msgid "Version %(n)s déposée : %(chemin)s"
+msgstr ""
+
+msgid ""
+"Ce PDF n'est plus lisible dans le dossier du client : il a pu être déplacé."
+msgstr ""
+
+msgid "Modèles de document"
+msgstr ""
+
+msgid "Modèle supprimé. Les documents déjà créés ne changent pas."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Déjà en place à la création d'un document ; {client} et {societe} prennent "
+"leur nom. Les documents déjà commencés gardent leur texte."
 msgstr ""
 
 msgid "Délais de réponse (SLA)"
@@ -3776,6 +4308,18 @@ msgstr ""
 msgid "Qui envoie devis, factures et relances, et avec quelle signature."
 msgstr ""
 
+msgid "Modèles de rédaction"
+msgstr ""
+
+msgid "Plans types et textes d'exemple des études, propositions et audits."
+msgstr ""
+
+msgid "Documentation permanente"
+msgstr ""
+
+msgid "Plans types et contenus types proposés pour chaque client."
+msgstr ""
+
 msgid "Connexions et données"
 msgstr ""
 
@@ -3786,9 +4330,6 @@ msgid "Importation"
 msgstr ""
 
 msgid "Reprendre clients, contacts et articles depuis un fichier CSV."
-msgstr ""
-
-msgid "Installation"
 msgstr ""
 
 msgid "Société, logo et couleurs, agenda, fichiers, modules facultatifs."
@@ -3803,6 +4344,12 @@ msgid ""
 "Délais de réponse, réponses types, étapes du pipeline, journaux et toutes "
 "les données."
 msgstr ""
+
+#, python-format
+msgid "%(n)s modèle proposé"
+msgid_plural "%(n)s modèles proposés"
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "%(n)s compte"
@@ -3974,6 +4521,22 @@ msgid ""
 msgstr ""
 
 msgid "Serveur de messagerie injoignable : réessayez dans un instant."
+msgstr ""
+
+#, python-format
+msgid "Devis %(numero)s v%(version)s.pdf"
+msgstr ""
+
+#, python-format
+msgid "Bon de commande %(numero)s.pdf"
+msgstr ""
+
+#, python-format
+msgid "Avoir %(numero)s.pdf"
+msgstr ""
+
+#, python-format
+msgid "Facture %(numero)s.pdf"
 msgstr ""
 
 msgid "Indiquer au moins une adresse."
@@ -4151,6 +4714,12 @@ msgstr ""
 msgid "envois par e-mail"
 msgstr ""
 
+msgid "document déposé"
+msgstr ""
+
+msgid "documents déposés"
+msgstr ""
+
 #, python-format
 msgid ""
 "Le mot de passe de %(adresse)s ne se relit plus : il faut le saisir de "
@@ -4254,10 +4823,6 @@ msgid "Je reviens vers vous au sujet de notre devis %(numero)s : %(objet)s."
 msgstr ""
 
 msgid "Avez-vous pu en prendre connaissance ?"
-msgstr ""
-
-#, python-format
-msgid "Devis %(numero)s v%(version)s.pdf"
 msgstr ""
 
 #, python-format
@@ -11658,6 +12223,15 @@ msgstr ""
 msgid "Lecture impossible"
 msgstr ""
 
+msgid "Envoi de l'image…"
+msgstr ""
+
+msgid "Image insérée. Enregistrez pour la voir dans l'aperçu."
+msgstr ""
+
+msgid "Envoi impossible."
+msgstr ""
+
 msgid "Copie impossible"
 msgstr ""
 
@@ -11735,9 +12309,6 @@ msgid "Normale : 4 h / 2 jours"
 msgstr ""
 
 msgid "Basse : 1 jour / 5 jours"
-msgstr ""
-
-msgid "Postes de travail"
 msgstr ""
 
 msgid "Ordinateur lent"
@@ -11875,12 +12446,6 @@ msgstr ""
 msgid "Offboarding : accès coupés, données récupérées, matériel rendu."
 msgstr ""
 
-msgid "Préparation"
-msgstr ""
-
-msgid "Recette"
-msgstr ""
-
 msgid "Poste"
 msgstr ""
 
@@ -11981,6 +12546,9 @@ msgstr ""
 msgid "alerte sla le"
 msgstr ""
 
+msgid "anterieur"
+msgstr ""
+
 msgid "antivirus"
 msgstr ""
 
@@ -12003,9 +12571,6 @@ msgid "article"
 msgstr ""
 
 msgid "au"
-msgstr ""
-
-msgid "auteur"
 msgstr ""
 
 msgid "auteur contact"
@@ -12032,9 +12597,6 @@ msgstr ""
 msgid "bons de livraison"
 msgstr ""
 
-msgid "brouillon"
-msgstr ""
-
 msgid "canal"
 msgstr ""
 
@@ -12047,6 +12609,9 @@ msgstr ""
 msgid "champ"
 msgstr ""
 
+msgid "chemin"
+msgstr ""
+
 msgid "chrono"
 msgstr ""
 
@@ -12057,9 +12622,6 @@ msgid "cible"
 msgstr ""
 
 msgid "cle"
-msgstr ""
-
-msgid "client"
 msgstr ""
 
 msgid "clients"
@@ -12179,9 +12741,6 @@ msgstr ""
 msgid "details"
 msgstr ""
 
-msgid "devis"
-msgstr ""
-
 msgid "devise"
 msgstr ""
 
@@ -12192,6 +12751,9 @@ msgid "disque libre go"
 msgstr ""
 
 msgid "disque total go"
+msgstr ""
+
+msgid "document"
 msgstr ""
 
 msgid "documentation"
@@ -12287,6 +12849,9 @@ msgstr ""
 msgid "erreurs"
 msgstr ""
 
+msgid "essaye le"
+msgstr ""
+
 msgid "etat"
 msgstr ""
 
@@ -12327,9 +12892,6 @@ msgid "fait"
 msgstr ""
 
 msgid "fait le"
-msgstr ""
-
-msgid "fichier"
 msgstr ""
 
 msgid "fin"
@@ -12626,6 +13188,9 @@ msgstr ""
 msgid "objet"
 msgstr ""
 
+msgid "objet id"
+msgstr ""
+
 msgid "objet repris"
 msgstr ""
 
@@ -12636,9 +13201,6 @@ msgid "opportunités"
 msgstr ""
 
 msgid "options"
-msgstr ""
-
-msgid "ordre"
 msgstr ""
 
 msgid "ordre du menus"
@@ -12705,9 +13267,6 @@ msgid "produit"
 msgstr ""
 
 msgid "produit id"
-msgstr ""
-
-msgid "projet"
 msgstr ""
 
 msgid "projets"
@@ -12911,9 +13470,6 @@ msgstr ""
 msgid "tickets"
 msgstr ""
 
-msgid "titre"
-msgstr ""
-
 msgid "total"
 msgstr ""
 
@@ -12957,9 +13513,6 @@ msgid "vcard href"
 msgstr ""
 
 msgid "verifie le"
-msgstr ""
-
-msgid "version"
 msgstr ""
 
 msgid "visio"
@@ -15066,9 +15619,6 @@ msgstr ""
 msgid "%(reference)s · %(get_type_display)s du %(cree_le)s"
 msgstr ""
 
-msgid "modifiée par"
-msgstr ""
-
 msgid "notes privées"
 msgstr ""
 
@@ -15186,9 +15736,6 @@ msgid "Markdown"
 msgstr ""
 
 msgid "HTML mis en forme"
-msgstr ""
-
-msgid "résumé"
 msgstr ""
 
 msgid "format du contenu"
@@ -16540,9 +17087,6 @@ msgstr ""
 msgid "texte seul, mise en page dans le PDF"
 msgstr ""
 
-msgid "Résumé des coûts"
-msgstr ""
-
 #, python-format
 msgid "Repris des lignes du devis %(numero)s, sans TVA, à déclarer au CESU"
 msgstr ""
@@ -16874,11 +17418,86 @@ msgid "Bon de commande %(numero)s"
 msgstr ""
 
 #, python-format
-msgid "signé le %(signe_le_date)s"
+msgid "N° %(numero)s"
+msgstr ""
+
+msgid "Émis par"
+msgstr ""
+
+#, python-format
+msgid "Client · %(code_client)s"
+msgstr ""
+
+#, python-format
+msgid "À l'attention de %(prenom)s %(nom)s"
+msgstr ""
+
+msgid "Devis d'origine"
+msgstr ""
+
+msgid "Devis signé le"
 msgstr ""
 
 #, python-format
 msgid "par %(signataire)s"
+msgstr ""
+
+msgid "Désignation"
+msgstr ""
+
+msgid "Réalisé"
+msgstr ""
+
+msgid "Prix unitaire"
+msgstr ""
+
+msgid "Remise"
+msgstr ""
+
+msgid "/ mois"
+msgstr ""
+
+msgid "Prestations ponctuelles"
+msgstr ""
+
+#, python-format
+msgid "TVA %(taux_nombre)s %%"
+msgstr ""
+
+msgid "Total TTC"
+msgstr ""
+
+msgid "Chaque mois"
+msgstr ""
+
+msgid "Abonnement mensuel"
+msgstr ""
+
+msgid "Total / mois"
+msgstr ""
+
+msgid "Total HT / mois"
+msgstr ""
+
+msgid "Total TTC / mois"
+msgstr ""
+
+msgid "À déclarer par vos soins au CESU."
+msgstr ""
+
+#, python-format
+msgid "Salarié à déclarer : %(salarie)s."
+msgstr ""
+
+#, python-format
+msgid "Quantités réalisées : %(total)s HT, base de la facture de solde."
+msgstr ""
+
+msgid "TVA non applicable, article 293 B du CGI."
+msgstr ""
+
+#, python-format
+msgid "signé le %(signe_le_date)s"
 msgstr ""
 
 #, python-format
@@ -17020,12 +17639,6 @@ msgid ""
 "commande ou d'un modèle de tâches."
 msgstr ""
 
-msgid "Désignation"
-msgstr ""
-
-msgid "Réalisé"
-msgstr ""
-
 msgid "PU HT"
 msgstr ""
 
@@ -17034,9 +17647,6 @@ msgstr ""
 
 #, python-format
 msgid "remise %(remise_nombre)s %%"
-msgstr ""
-
-msgid "/ mois"
 msgstr ""
 
 #, python-format
@@ -17277,37 +17887,13 @@ msgid "Devis %(numero)s v%(version)s"
 msgstr ""
 
 #, python-format
-msgid "N° %(numero)s"
-msgstr ""
-
-#, python-format
 msgid "version %(version)s"
-msgstr ""
-
-msgid "Émis par"
-msgstr ""
-
-#, python-format
-msgid "Client · %(code_client)s"
-msgstr ""
-
-#, python-format
-msgid "À l'attention de %(prenom)s %(nom)s"
 msgstr ""
 
 msgid "Valable jusqu'au"
 msgstr ""
 
 msgid "Affaire"
-msgstr ""
-
-msgid "Prix unitaire"
-msgstr ""
-
-msgid "Remise"
-msgstr ""
-
-msgid "Prestations ponctuelles"
 msgstr ""
 
 msgid "Salaire net"
@@ -17322,39 +17908,10 @@ msgstr ""
 msgid "Coût total estimé"
 msgstr ""
 
-#, python-format
-msgid "TVA %(taux_nombre)s %%"
-msgstr ""
-
-msgid "Total TTC"
-msgstr ""
-
-msgid "Chaque mois"
-msgstr ""
-
-msgid "Abonnement mensuel"
-msgstr ""
-
 msgid "Salaire net / mois"
 msgstr ""
 
-msgid "Total / mois"
-msgstr ""
-
-msgid "Total HT / mois"
-msgstr ""
-
 msgid "Coût total estimé / mois"
-msgstr ""
-
-msgid "Total TTC / mois"
-msgstr ""
-
-msgid "À déclarer par vos soins au CESU."
-msgstr ""
-
-#, python-format
-msgid "Salarié à déclarer : %(salarie)s."
 msgstr ""
 
 #, python-format
@@ -17368,9 +17925,6 @@ msgstr ""
 msgid ""
 "Les déplacements sont remboursés, sans cotisations dans la limite du barème "
 "fiscal : à déclarer en indemnités kilométriques."
-msgstr ""
-
-msgid "TVA non applicable, article 293 B du CGI."
 msgstr ""
 
 msgid "Conditions et remarques"
@@ -18229,9 +18783,6 @@ msgid ""
 "authentification ; vous la reconfigurerez à la connexion suivante."
 msgstr ""
 
-msgid "Documentation permanente"
-msgstr ""
-
 #, python-format
 msgid "%(r)s rédigées, %(a)s à compléter, %(v)s vides"
 msgstr ""
@@ -18283,6 +18834,11 @@ msgid "Chapitre"
 msgstr ""
 
 msgid "Section"
+msgstr ""
+
+msgid ""
+"Ce plan est vide. Ajoutez un chapitre, ou un chapitre prêt à l'emploi ci-"
+"dessous."
 msgstr ""
 
 msgid ""
@@ -18352,10 +18908,10 @@ msgid ""
 "corbeille."
 msgstr ""
 
-msgid "Modifier la trame"
+msgid "Modifier le contenu type"
 msgstr ""
 
-msgid "Écrire une trame"
+msgid "Écrire un contenu type"
 msgstr ""
 
 msgid "À rédiger"
@@ -18421,10 +18977,54 @@ msgstr ""
 msgid "Commencer la documentation"
 msgstr ""
 
-msgid "Plan de la documentation"
+msgid "Contenus types"
+msgstr ""
+
+msgid "Sections du modèle"
 msgstr ""
 
 msgid "Modifier le plan"
+msgstr ""
+
+msgid "Indication"
+msgstr ""
+
+msgid "affichée au rédacteur sous le titre"
+msgstr ""
+
+msgid "Sous-titre"
+msgstr ""
+
+msgid "Gras"
+msgstr ""
+
+msgid "élément"
+msgstr ""
+
+msgid "Liste"
+msgstr ""
+
+msgid "Élément"
+msgstr ""
+
+msgid "Valeur"
+msgstr ""
+
+msgid "Nom de la société"
+msgstr ""
+
+msgid ""
+"Rédigez en Markdown : ## titre, - liste, | tableau |. À compléter : "
+"[[texte]]."
+msgstr ""
+
+msgid "Aucun contenu type : la section commencera vide."
+msgstr ""
+
+msgid "L'aperçu se met à jour à l'enregistrement (⌘S)."
+msgstr ""
+
+msgid "Plan de la documentation"
 msgstr ""
 
 #, python-format
@@ -18438,12 +19038,6 @@ msgstr ""
 msgid "Section vide"
 msgstr ""
 
-msgid "Sous-titre"
-msgstr ""
-
-msgid "Gras"
-msgstr ""
-
 #, python-format
 msgid ""
 "Insère %(o)ssecret:cle}} : la clé est le titre de l'élément dans 1Password"
@@ -18452,7 +19046,7 @@ msgstr ""
 msgid "Secret 1Password"
 msgstr ""
 
-msgid "Insérer la trame"
+msgid "Insérer le contenu type"
 msgstr ""
 
 msgid "Remplacer le contenu par les données de la fiche ?"
@@ -18470,10 +19064,7 @@ msgstr ""
 msgid "Section vide."
 msgstr ""
 
-msgid "« Insérer la trame » pour partir du modèle."
-msgstr ""
-
-msgid "L'aperçu se met à jour à l'enregistrement (⌘S)."
+msgid "« Insérer le contenu type » pour partir du modèle."
 msgstr ""
 
 #, python-format
@@ -18615,9 +19206,6 @@ msgstr ""
 msgid "document intermédiaire"
 msgstr ""
 
-msgid "Section à rédiger"
-msgstr ""
-
 msgid "Journal des accès aux secrets"
 msgstr ""
 
@@ -18666,9 +19254,6 @@ msgstr ""
 msgid ""
 "Un changement ici vaut pour les prochains clients. Les documentations déjà "
 "commencées ne bougent pas."
-msgstr ""
-
-msgid "Modèles de documentation"
 msgstr ""
 
 msgid ""
@@ -18835,6 +19420,161 @@ msgid "Référence 1Password"
 msgstr ""
 
 msgid "Aucun secret cité pour l'instant."
+msgstr ""
+
+#, python-format
+msgid "version %(n)s déposée %(quand)s"
+msgstr ""
+
+msgid "en rédaction"
+msgstr ""
+
+msgid ""
+"Étude, proposition, audit ou dossier de réalisation : aucun pour l'instant."
+msgstr ""
+
+msgid "Étapes du document"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "Plan du document"
+msgstr ""
+
+msgid ""
+"Quelques lignes avant le sommaire : le client, sa demande, la réponse "
+"proposée. Laisser vide pour s'en passer."
+msgstr ""
+
+#, python-format
+msgid "Modifiée %(quand)s par %(nom)s"
+msgstr ""
+
+msgid "Texte"
+msgstr ""
+
+msgid ""
+"Rédigez en Markdown : ## titre, - liste, | tableau |. À compléter : "
+"[[texte]]. Une capture se colle directement."
+msgstr ""
+
+msgid "Rien ici : cette partie ne paraîtra pas dans la version finale."
+msgstr ""
+
+#, python-format
+msgid "%(n)s image du document"
+msgid_plural "%(n)s images du document"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Insérer dans le texte"
+msgstr ""
+
+msgid "Un changement ici vaut pour les prochains documents."
+msgstr ""
+
+msgid ""
+"Les chapitrages proposés pour un nouveau document de projet. Les documents "
+"déjà commencés ne changent pas."
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Nouveau document"
+msgstr ""
+
+msgid ""
+"Le chapitrage n'est qu'un point de départ : tout s'ajoute, se renomme et se "
+"supprime ensuite."
+msgstr ""
+
+msgid "Chapitrage"
+msgstr ""
+
+#, python-format
+msgid "%(n)s chapitre"
+msgid_plural "%(n)s chapitres"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Composer le plan soi-même"
+msgstr ""
+
+msgid "Créer le document"
+msgstr ""
+
+msgid ""
+"XeLaTeX n'est pas installé sur ce serveur : seul le fichier .tex est "
+"disponible."
+msgstr ""
+
+msgid "Version finale"
+msgstr ""
+
+msgid "Il reste à compléter :"
+msgstr ""
+
+#, python-format
+msgid ""
+"Le PDF sera rangé dans le dossier du client sur %(serveur_fichiers)s, sous « "
+"Projets »."
+msgstr ""
+
+msgid "Le PDF sera rangé dans le dossier du client, sous « Projets »."
+msgstr ""
+
+msgid ""
+"Chaque dépôt prend un nouveau numéro de version, sans remplacer les "
+"précédents."
+msgstr ""
+
+#, python-format
+msgid "%(n)s section vide ne paraîtra pas."
+msgid_plural "%(n)s sections vides ne paraîtront pas."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Déposer dans le dossier du client"
+msgstr ""
+
+msgid "Versions déposées"
+msgstr ""
+
+msgid "Aucune version déposée."
+msgstr ""
+
+msgid ""
+"Pour relire : filigrane « Document intermédiaire », zones à compléter en "
+"jaune. Rien n'est déposé."
+msgstr ""
+
+msgid "Télécharger le brouillon"
+msgstr ""
+
+msgid "Fichier LaTeX (.tex)"
+msgstr ""
+
+msgid "Votre texte, non enregistré"
+msgstr ""
+
+msgid "Revenir au document"
+msgstr ""
+
+msgid "Votre texte"
+msgstr ""
+
+#, python-format
+msgid "Ce plan est parti de « %(nom)s »."
+msgstr ""
+
+msgid "Vos changements ne concernent que ce document."
+msgstr ""
+
+msgid ""
+"Le modèle reprend les noms du plan et les textes d'exemple, jamais ce que "
+"vous avez rédigé. Vérifiez qu'aucun nom ne désigne ce client."
 msgstr ""
 
 msgid ""
@@ -19244,9 +19984,6 @@ msgstr "Text colour"
 msgid "Lien"
 msgstr ""
 
-msgid "Image"
-msgstr ""
-
 msgid "Nom de la personne"
 msgstr ""
 
@@ -19610,8 +20347,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Dossier du client sur %(fichiers_nom)s : pièces jointes, annexes des devis "
-"et PDF signés y sont rangés."
+"Dossier du client sur %(fichiers_nom)s : devis, bons de commande, factures, "
+"annexes et pièces jointes y sont rangés."
 msgstr ""
 
 msgid ""
@@ -19627,9 +20364,6 @@ msgid "Secteur, effectif et siège depuis l'annuaire officiel des entreprises"
 msgstr ""
 
 msgid "Sections de la fiche"
-msgstr ""
-
-msgid "Vue d'ensemble"
 msgstr ""
 
 msgid "Infrastructure"
@@ -22143,9 +22877,6 @@ msgid "Exporter le ticket"
 msgstr ""
 
 msgid "Exporter"
-msgstr ""
-
-msgid "PDF"
 msgstr ""
 
 msgid "Récapitulatif client"

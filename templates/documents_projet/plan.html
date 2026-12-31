@@ -1,0 +1,21 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with nom=doc.titre %}Plan · {{ nom }}{% endblocktranslate %}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documents_projet/_entete.html" %}
+<div class="plan-grille">
+  {% include "documentation/_plan.html" %}
+  <aside class="pile" data-plan-cote>
+    <section class="panneau"><div class="panneau-tete"><h2>{% translate "Chapitrage" %}</h2></div>
+      <div class="panneau-corps">
+        <p>{% if doc.modele %}{% blocktranslate with nom=doc.modele.nom %}Ce plan est parti de « {{ nom }} ».{% endblocktranslate %}{% else %}{% translate "Ce plan ne suit aucun modèle." %}{% endif %} {% translate "Vos changements ne concernent que ce document." %}</p>
+        <details class="plan-volet"><summary>{% translate "En faire un modèle" %}</summary>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="enregistrer_modele">
+            <p class="petit discret">{% translate "Le modèle reprend les noms du plan et les textes d'exemple, jamais ce que vous avez rédigé. Vérifiez qu'aucun nom ne désigne ce client." %}</p>
+            <input class="champ" name="nom" maxlength="80" required placeholder="{% translate 'Nom du modèle' %}" aria-label="{% translate 'Nom du modèle' %}">
+            <button class="bouton bouton--petit">{% translate "Créer le modèle" %}</button></form></details>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

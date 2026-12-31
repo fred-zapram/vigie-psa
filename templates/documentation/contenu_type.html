@@ -1,0 +1,43 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{{ section.intitule }} · {{ modele.nom }}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">{% if user.is_superuser %}<a href="{% url 'reglages' %}">{% translate "Réglages" %}</a> <span>›</span> {% endif %}{% for nom, url in fil %}{% if not forloop.first %} <span>›</span> {% endif %}<a href="{{ url }}">{{ nom }}</a>{% endfor %}</div>
+    <h1>{% translate "Contenus types" %}</h1>
+    <div class="sous">{{ aide }}</div></div>
+</div>
+<div class="doc-grille">
+  <nav class="panneau doc-plan" aria-label="{% translate 'Sections du modèle' %}">
+    {% for g in groupes %}{% if g.partie %}<div class="doc-partie">{{ g.partie }}</div>{% endif %}
+      {% if g.sections|length > 1 or g.sections.0.titre %}<div class="doc-chapitre">{{ g.nom }}</div>{% endif %}
+      {% for s in g.sections %}<a href="{{ lien_section }}{{ s.pk }}/" class="{% if s.titre %}doc-sous{% endif %}"{% if s.pk == section.pk %} aria-current="page"{% endif %}><span class="doc-point{% if s.contenu %} doc-point--redigee{% endif %}"></span>{{ s.intitule }}</a>{% endfor %}
+    {% endfor %}
+    <div class="doc-plan-pied"><a class="bouton bouton--petit" href="{{ plan_url }}#l-section-{{ section.pk }}">{% icone 'crayon' 14 %} {% translate "Modifier le plan" %}</a></div>
+  </nav>
+
+  <section class="panneau">
+    <div class="panneau-tete"><div>{% if section.titre %}<div class="petit discret">{% if section.partie %}{{ section.partie }} › {% endif %}{{ section.chapitre }}</div>{% endif %}<h2>{{ section.intitule }}</h2></div></div>
+    <form method="post" id="doc-form">{% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="contenu-indication"><label for="{{ form.aide.id_for_label }}">{% translate "Indication" %} <span class="discret">{% translate "affichée au rédacteur sous le titre" %}</span></label>{{ form.aide }}{{ form.aide.errors }}</div>
+      <div class="doc-outils">
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="## {% translate 'Titre' %}">{% translate "Titre" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="### {% translate 'Sous-titre' %}">{% translate "Sous-titre" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="**{% translate 'texte' %}**">{% translate "Gras" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer-ligne="- {% translate 'élément' %}">{% translate "Liste" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="&#10;| {% translate 'Élément' %} | {% translate 'Valeur' %} |&#10;|---|---|&#10;|  |  |&#10;">{% translate "Tableau" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="[[{% translate 'à compléter' %}]]">{% translate "À compléter" %}</button>
+        {% if marque_couts %}<button type="button" class="bouton bouton--petit" data-inserer-ligne="{{ marque_couts }}">{% translate "Coûts du devis" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="{client}">{% translate "Nom du client" %}</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="{societe}">{% translate "Nom de la société" %}</button>{% endif %}
+      </div>
+      <div class="doc-split">
+        <textarea class="champ doc-texte" name="contenu" id="doc-contenu" spellcheck="true" aria-label="{% translate 'Contenu type' %}" placeholder="{% translate 'Rédigez en Markdown : ## titre, - liste, | tableau |. À compléter : [[texte]].' %}">{{ texte }}</textarea>
+        <div class="doc-apercu">{% if texte %}{{ apercu }}{% else %}<div class="vide">{% translate "Aucun contenu type : la section commencera vide." %}</div>{% endif %}</div>
+      </div>
+      <div class="form-pied"><button class="bouton bouton--principal">{% translate "Enregistrer" %}</button><span class="petit discret">{% translate "L'aperçu se met à jour à l'enregistrement (⌘S)." %}</span></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

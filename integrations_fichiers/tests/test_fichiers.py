@@ -9,6 +9,7 @@ from django.core.files.base import ContentFile
 from django.test import SimpleTestCase, TestCase, override_settings
 
 import fichiers
+from fichiers.api import StockageAPI
 from fichiers.kdrive import KDriveStorage
 from fichiers.local import StockageLocal
 from fichiers.nextcloud import NextcloudStorage
@@ -177,6 +178,22 @@ class DossierLocal(SimpleTestCase):
             s.save("CLIENTS/DUVAL/b.txt", ContentFile(b"y"))
             with self.assertRaises(FileExistsError):
                 s.deplacer("CLIENTS/DUVAL", "CLIENTS/CU2701-0001")
+
+
+class SousDossiers(SimpleTestCase):
+    def test_dossier_local(self):
+        with tempfile.TemporaryDirectory() as racine:
+            for _x in range(2):  # le second passage ne trouve rien à faire
+                StockageLocal(location=racine).preparer_dossier("CLIENTS/CU1/", ["Contrats", "Projets"])
+            self.assertEqual(sorted(os.listdir(f"{racine}/CLIENTS/CU1")), ["Contrats", "Projets"])
+
+    def test_serveur_sans_webdav(self):
+        """Dropbox, OneDrive, Google Drive, SMB : seuls les dossiers absents sont créés."""
+        presents = {"Commun", "Commun/CU1", "Commun/CU1/Projets"}
+        with (mock.patch.object(StockageAPI, "infos", side_effect=lambda c: {"dossier": True} if c in presents else None),
+              mock.patch.object(StockageAPI, "creer_dossier") as creer):
+            StockageAPI("Commun").preparer_dossier("CU1/", ["Contrats", "Projets"])
+        creer.assert_called_once_with("Commun/CU1/Contrats")
 
 
 class CartesMarketplace(TestCase):

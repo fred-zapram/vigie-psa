@@ -1,0 +1,28 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "PDF" %} · {{ doc.titre }}{% endblock %}
+{% block tete %}{% include "documents_projet/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documents_projet/_entete.html" %}
+{% if not serveur %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %} {% translate "XeLaTeX n'est pas installé sur ce serveur : seul le fichier .tex est disponible." %}</div>{% endif %}
+{% if not permis %}<div class="bandeau bandeau--attention" role="alert">{% icone 'cadenas' %} {% translate "Ce document montre les montants du devis : le PDF demande l'accès au module Commerce." %}</div>{% endif %}
+<div class="plan-grille">
+  <div class="pile">
+    <section class="panneau"><div class="panneau-tete"><h2>{% translate "Version finale" %}</h2></div>
+      <div class="panneau-corps">
+        {% if manques %}<p>{% translate "Il reste à compléter :" %}</p>
+          <ul class="doc-restes">{% for s, liste in manques %}<li><a href="{% url 'document' doc.pk %}?section={{ s.pk|default:'resume' }}">{% if s %}{{ s.chapitre }}{% if s.titre %} › {{ s.titre }}{% endif %}{% else %}{% translate "Résumé" %}{% endif %}</a><div class="petit discret">{{ liste|join:", " }}</div></li>{% endfor %}</ul>
+        {% else %}<p>{% if serveur_fichiers %}{% blocktranslate %}Le PDF sera rangé dans le dossier du client sur {{ serveur_fichiers }}, sous « Projets ».{% endblocktranslate %}{% else %}{% translate "Le PDF sera rangé dans le dossier du client, sous « Projets »." %}{% endif %} {% translate "Chaque dépôt prend un nouveau numéro de version, sans remplacer les précédents." %}</p>
+          {% if vides %}<p class="petit discret">{% blocktranslate count n=vides|length %}{{ n }} section vide ne paraîtra pas.{% plural %}{{ n }} sections vides ne paraîtront pas.{% endblocktranslate %}</p>{% endif %}{% endif %}
+        <form method="post" action="{% url 'document_deposer' doc.pk %}">{% csrf_token %}<button class="bouton bouton--principal"{% if manques or not serveur or not permis %} disabled{% endif %}>{% icone 'dossier' 16 %} {% translate "Déposer dans le dossier du client" %}</button></form>
+      </div></section>
+    <section class="panneau"><div class="panneau-tete"><h2>{% translate "Versions déposées" %}{% if exports %} <span class="compteur">{{ exports|length }}</span>{% endif %}</h2></div>
+      {% if exports %}<ul class="liste doc-lignes">{% for e in exports %}<li><div class="corps">{% if montants or not e.avec_couts %}<a class="titre" href="{% url 'document_version' e.pk %}">{{ e.nom_fichier }}</a>{% else %}<span class="titre">{{ e.nom_fichier }}</span>{% endif %}
+        <div class="meta"><span class="pastille pastille--tlp-{% if e.tlp == 'amberstrict' %}amber{% else %}{{ e.tlp }}{% endif %}">{{ e.get_tlp_display }}</span><span>{{ e.cree_le|date:"SHORT_DATETIME_FORMAT" }}{% if e.cree_par %}, {{ e.cree_par|personne }}{% endif %}</span></div></div></li>{% endfor %}</ul>
+      {% else %}<div class="vide">{% translate "Aucune version déposée." %}</div>{% endif %}</section>
+  </div>
+  <aside class="pile"><section class="panneau"><div class="panneau-tete"><h2>{% translate "Brouillon" %}</h2></div>
+    <div class="panneau-corps"><p>{% translate "Pour relire : filigrane « Document intermédiaire », zones à compléter en jaune. Rien n'est déposé." %}</p>
+      <form method="post" action="{% url 'document_brouillon' doc.pk %}">{% csrf_token %}<button class="bouton"{% if not serveur or not permis %} disabled{% endif %}>{% translate "Télécharger le brouillon" %}</button></form>
+      {% if permis %}<p class="petit" style="margin:12px 0 0"><a href="{% url 'document_tex' doc.pk %}">{% translate "Fichier LaTeX (.tex)" %}</a></p>{% endif %}</div></section></aside>
+</div>
+{% endblock %}

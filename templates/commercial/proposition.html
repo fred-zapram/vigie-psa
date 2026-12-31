@@ -60,6 +60,7 @@
 {% facturation_devis prop %}
 {% envois_de prop %}
 {% include "annexes/_bloc_devis.html" with devis=prop %}
+<div style="margin-top:18px">{% include "documents_projet/_bloc.html" with client_pk=prop.opportunite.client_id documents=prop.documents_projet.all lien="devis" lien_pk=prop.pk %}</div>
 {% endblock %}
 {% block scripts %}<script>
 (function () {
