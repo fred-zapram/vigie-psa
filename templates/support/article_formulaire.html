@@ -9,7 +9,7 @@
   </div>
   {% if article %}<div class="boutons">{% include "support/_menu_export_article.html" %}</div>{% endif %}
 </div>
-<form method="post" class="panneau formulaire kb-formulaire" novalidate data-apercu="{% url 'article_apercu' %}">{% csrf_token %}
+<form method="post" class="panneau formulaire kb-formulaire" novalidate data-apercu="{% url 'article_apercu' %}" data-image="{% url 'article_image_envoyer' %}">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
 
   <div class="form-section kb-contenu">
@@ -21,30 +21,44 @@
     </div>
     {% for e in form.format.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
 
-    <div class="kb-outils" data-kb-html hidden>
-      <div class="onglets kb-vues" role="tablist">
+    <div class="kb-outils">
+      <div class="onglets kb-vues" role="tablist" data-kb-html hidden>
         <button type="button" role="tab" aria-selected="true" data-kb-vue="code">{% translate "Code HTML" %}</button>
         <button type="button" role="tab" aria-selected="false" data-kb-vue="apercu">{% translate "Aperçu" %}</button>
       </div>
-      <label class="bouton bouton--petit kb-importer">{% icone 'importer' 15 %} {% translate "Importer un fichier .html" %}
-        <input type="file" accept=".html,.htm,text/html" data-kb-fichier hidden></label>
+      <div class="kb-ajouts">
+        <button type="button" class="bouton bouton--petit" data-kb-image-bouton>{% icone 'image' 15 %} {% translate "Insérer une image" %}</button>
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-kb-image hidden>
+        <label class="bouton bouton--petit kb-importer" data-kb-html hidden>{% icone 'importer' 15 %} {% translate "Importer un fichier .html" %}
+          <input type="file" accept=".html,.htm,text/html" data-kb-fichier hidden></label>
+      </div>
     </div>
+    <div class="kb-etat" role="status" data-kb-etat hidden></div>
 
     <div class="kb-coller" data-kb-html hidden>
       <div class="kb-coller-zone" contenteditable="true" role="textbox" aria-multiline="true" data-kb-coller
            aria-label="{% translate 'Zone de collage : collez une page déjà mise en forme' %}"
-           data-placeholder="{% translate 'Collez ici une page copiée depuis un navigateur, Word, Freshservice ou une IA : sa mise en forme devient du HTML.' %}"></div>
+           data-placeholder="{% translate "Collez ici une page copiée depuis un navigateur, Word, Freshservice ou une IA, ou une capture d'écran : la mise en forme et les images sont gardées." %}"></div>
     </div>
 
     <div class="zone{% if form.contenu.errors %} erreur{% endif %}" data-kb-panneau="code">
       <label for="{{ form.contenu.id_for_label }}" class="kb-etiquette-texte">{{ form.contenu.label|capfirst }}</label>
       {{ form.contenu }}
       {% for e in form.contenu.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
-      <div class="aide" data-kb-aide-texte>{% translate "Texte simple : une ligne vide sépare les paragraphes." %}</div>
-      <div class="aide" data-kb-aide-html hidden>{% blocktranslate %}Collez le code source, importez un fichier ou utilisez la zone de collage. Les feuilles de style de la page sont recopiées sur chaque élément, puis tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et seulement les styles de mise en forme (couleurs, polices, marges, bordures, tableaux).{% endblocktranslate %}</div>
+      <div class="aide" data-kb-aide-texte>{% translate "Texte simple : une ligne vide sépare les paragraphes. Insérer une image passe l'article en HTML mis en forme." %}</div>
+      <div class="aide" data-kb-aide-html hidden>{% blocktranslate %}Collez le code source, importez un fichier ou utilisez la zone de collage. Les feuilles de style de la page sont recopiées sur chaque élément, puis tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et seulement les styles de mise en forme (couleurs, polices, marges, bordures, tableaux). Les images PNG, JPEG, WebP et GIF contenues dans la page sont gardées.{% endblocktranslate %}</div>
     </div>
     <div class="kb-apercu" data-kb-panneau="apercu" hidden>
       <div class="kb-apercu-alerte" data-kb-alerte hidden>{% icone 'alerte' 16 %}<span>{% translate "Des éléments non autorisés seront retirés à l'enregistrement : voici le rendu final." %}</span></div>
+      <div class="kb-apercu-alerte" data-kb-alerte-images hidden>{% icone 'image' 16 %}<span></span></div>
+      <div class="kb-image-barre">
+        <span data-kb-image-aide>{% translate "Cliquez un passage pour y placer la prochaine image, ou une image pour la décrire ou la retirer." %}</span>
+        <span class="kb-image-choisie" data-kb-image-choisie hidden>
+          <label for="kb-image-alt">{% translate "Description de l'image" %}</label>
+          <input type="text" class="champ" id="kb-image-alt" maxlength="200" autocomplete="off" placeholder="{% translate "Lue aux personnes qui ne voient pas l'image" %}">
+          <button type="button" class="bouton bouton--petit bouton--danger" data-kb-image-retirer>{% translate "Retirer l'image" %}</button>
+        </span>
+      </div>
       <div class="article-html" data-kb-rendu aria-live="polite"></div>
     </div>
   </div>
@@ -66,7 +80,14 @@
   var zone = form.querySelector("textarea[name=contenu]");
   var rendu = form.querySelector("[data-kb-rendu]");
   var alerte = form.querySelector("[data-kb-alerte]");
+  var alerteImages = form.querySelector("[data-kb-alerte-images]");
+  var etat = form.querySelector("[data-kb-etat]");
+  var choisie = form.querySelector("[data-kb-image-choisie]");
+  var alt = document.getElementById("kb-image-alt");
   var coller = form.querySelector("[data-kb-coller]");
+  var cible = null;          // passage ou image choisi dans l'aperçu
+  var curseurPose = false;   // l'auteur a placé son curseur dans le texte
+  var demande = 0;           // seul le dernier aperçu demandé s'affiche
 
   // Visibilité : la liste des clients n'apparaît que pour « Certains clients seulement ».
   var visibilite = form.querySelector("select[name=visibilite]");
@@ -120,15 +141,151 @@
     var donnees = new FormData();
     donnees.append("contenu", zone.value);
     donnees.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+    var envoye = zone.value, numero = ++demande;
+    choisir(null);
     rendu.setAttribute("aria-busy", "true");
     fetch(form.dataset.apercu, { method: "POST", body: donnees, credentials: "same-origin" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (d) {
+        if (numero !== demande) return;
         rendu.innerHTML = d.html;  // déjà nettoyé par le serveur (liste blanche)
         alerte.hidden = !d.nettoye;
+        alerteImages.hidden = !d.images_perdues;
+        alerteImages.querySelector("span").textContent = d.images_perdues;
+        // Images sorties de la page et rangées : le code les cite par leur adresse au lieu de peser des mégaoctets.
+        if (d.images_rangees && zone.value === envoye) zone.value = d.html;
       })
-      .finally(function () { rendu.removeAttribute("aria-busy"); });
+      .catch(function () {
+        if (numero === demande) dire("{{ _('Aperçu impossible. La page dépasse peut-être 30 Mo, ou la connexion est coupée.')|escapejs }}", true);
+      })
+      .finally(function () { if (numero === demande) rendu.removeAttribute("aria-busy"); });
   }
+
+  function dire(texte, erreur) {
+    etat.textContent = texte;
+    etat.hidden = !texte;
+    etat.classList.toggle("erreur", !!erreur);
+  }
+
+  // Choix, dans l'aperçu, de l'endroit où va la prochaine image, ou d'une image à décrire ou retirer.
+  function choisir(element) {
+    if (cible) cible.removeAttribute("data-kb-cible");
+    cible = element;
+    if (cible) cible.setAttribute("data-kb-cible", "");
+    var image = !!cible && cible.tagName === "IMG";
+    choisie.hidden = !image;
+    form.querySelector("[data-kb-image-aide]").hidden = image;
+    alt.value = image ? cible.getAttribute("alt") || "" : "";
+  }
+  function majCode() {  // l'aperçu est le HTML nettoyé : c'est lui qui sera enregistré
+    var copie = rendu.cloneNode(true);
+    copie.querySelectorAll("[data-kb-cible]").forEach(function (e) { e.removeAttribute("data-kb-cible"); });
+    zone.value = copie.innerHTML;
+  }
+  rendu.addEventListener("click", function (e) {
+    if (e.target.closest("a") && e.target.tagName !== "IMG") return;
+    if (e.target.tagName === "IMG") e.preventDefault();
+    var bloc = e.target.tagName === "IMG" ? e.target
+      : e.target.closest("li, td, th, p, h1, h2, h3, h4, h5, h6, figure, blockquote, pre, div");
+    choisir(bloc && bloc !== rendu && rendu.contains(bloc) && bloc !== cible ? bloc : null);
+  });
+  alt.addEventListener("input", function () { if (cible) { cible.setAttribute("alt", alt.value); majCode(); } });
+  alt.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+  form.querySelector("[data-kb-image-retirer]").addEventListener("click", function () {
+    var image = cible, parent = image.parentElement;
+    choisir(null);
+    image.remove();
+    if (parent !== rendu && parent.matches("p, figure") && !parent.querySelector("img") && (parent.tagName === "FIGURE" || !parent.textContent.trim())) parent.remove();
+    majCode();
+  });
+
+  function enParagraphes(texte) {
+    var d = document.createElement("div");
+    d.textContent = texte.trim();
+    return d.innerHTML ? d.innerHTML.split(/\n\s*\n/).map(function (p) { return "<p>" + p.replace(/\n/g, "<br>") + "</p>"; }).join("\n") : "";
+  }
+
+  function insererImage(adresse, nom) {
+    var p = document.createElement("p"), image = document.createElement("img");
+    image.setAttribute("src", adresse);
+    image.setAttribute("alt", nom);
+    p.appendChild(image);
+    var html = format() === "html";
+    if (html && !form.querySelector("[data-kb-panneau=apercu]").hidden) {
+      if (!cible) rendu.appendChild(p);
+      else if (cible.matches("li, td, th")) cible.appendChild(p);
+      else (cible.tagName === "IMG" && cible.parentElement !== rendu && cible.parentElement.matches("p, figure, a") ? cible.parentElement : cible).after(p);
+      choisir(image);
+      majCode();
+      image.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    var fin = curseurPose ? zone.selectionEnd : zone.value.length;
+    var avant = zone.value.slice(0, fin), apres = zone.value.slice(fin);
+    if (!html) {
+      avant = enParagraphes(avant); apres = enParagraphes(apres);
+      form.querySelector("input[name=format][value=html]").checked = true;
+      majFormat();
+    }
+    avant = avant ? avant.replace(/\s*$/, "\n") : "";
+    zone.value = avant + p.outerHTML + (apres ? "\n" + apres.replace(/^\s*/, "") : "");
+    curseurPose = true;
+    zone.selectionStart = zone.selectionEnd = (avant + p.outerHTML).length;
+  }
+
+  function envoyerImages(fichiers) {
+    fichiers = fichiers.filter(function (f) { return /^image\//.test(f.type); });
+    if (!fichiers.length) return;
+    var erreur = "";
+    dire("{{ _('Envoi de l’image…')|escapejs }}");
+    fichiers.reduce(function (suite, f) {
+      return suite.then(function () {
+        var donnees = new FormData();
+        donnees.append("image", f);
+        donnees.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+        return fetch(form.dataset.image, { method: "POST", body: donnees, credentials: "same-origin" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.erreur) erreur = d.erreur;
+            else insererImage(d.adresse, f.name.replace(/\.[^.]+$/, "").replace(/^image$/, ""));
+          })
+          .catch(function () { erreur = "{{ _('Envoi de l’image impossible. Réessayez.')|escapejs }}"; });
+      });
+    }, Promise.resolve()).then(function () { dire(erreur, !!erreur); });
+  }
+  function images(transfert) {
+    return Array.prototype.filter.call(transfert.files || [], function (f) { return /^image\//.test(f.type); });
+  }
+  // Une capture d'écran, ou « Copier l'image » d'un navigateur (qui joint un <img> pointant vers son site).
+  function imageSeule(cd) {
+    var source = cd.getData("text/html");
+    return images(cd).length && !cd.getData("text/plain").trim()
+      && !new DOMParser().parseFromString(source, "text/html").body.textContent.trim();
+  }
+
+  zone.addEventListener("focus", function () { curseurPose = true; });
+  zone.addEventListener("paste", function (e) {
+    if (e.clipboardData && imageSeule(e.clipboardData)) { e.preventDefault(); envoyerImages(images(e.clipboardData)); }
+  });
+  var choixImage = form.querySelector("[data-kb-image]");
+  form.querySelector("[data-kb-image-bouton]").addEventListener("click", function () { choixImage.click(); });
+  choixImage.addEventListener("change", function () {
+    envoyerImages(Array.prototype.slice.call(choixImage.files));
+    choixImage.value = "";
+  });
+
+  // Glisser-déposer : des images, ou une page .html.
+  var bloc = form.querySelector(".kb-contenu");
+  function porteFichiers(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0; }
+  bloc.addEventListener("dragover", function (e) { if (porteFichiers(e)) { e.preventDefault(); bloc.classList.add("kb-depot"); } });
+  bloc.addEventListener("dragleave", function (e) { if (!bloc.contains(e.relatedTarget)) bloc.classList.remove("kb-depot"); });
+  bloc.addEventListener("drop", function (e) {
+    bloc.classList.remove("kb-depot");
+    if (!porteFichiers(e)) return;
+    e.preventDefault();
+    var page = Array.prototype.find.call(e.dataTransfer.files, function (f) { return /\.html?$/i.test(f.name); });
+    if (page) lirePage(page); else envoyerImages(images(e.dataTransfer));
+  });
 
   function inserer(source) {
     zone.value = zone.value.trim() ? zone.value.replace(/\s*$/, "\n\n") + source : source;
@@ -142,6 +299,7 @@
     var cd = e.clipboardData;
     if (!cd) return;
     e.preventDefault();
+    if (imageSeule(cd)) return envoyerImages(images(cd));
     var source = cd.getData("text/html");
     if (!source) {
       var t = document.createElement("div");
@@ -155,11 +313,14 @@
   coller.addEventListener("drop", function (e) { e.preventDefault(); });
 
   form.querySelector("[data-kb-fichier]").addEventListener("change", function (e) {
-    var f = e.target.files[0];
-    if (!f) return;
-    var lecteur = new FileReader();
-    lecteur.onload = function () { inserer(String(lecteur.result)); e.target.value = ""; };
-    lecteur.readAsText(f);
+    if (e.target.files[0]) lirePage(e.target.files[0]);
+    e.target.value = "";
   });
+  function lirePage(f) {
+    var lecteur = new FileReader();
+    dire("");
+    lecteur.onload = function () { inserer(String(lecteur.result)); };
+    lecteur.readAsText(f);
+  }
 })();
 </script>{% endblock %}

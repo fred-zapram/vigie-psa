@@ -130,8 +130,8 @@ def ordre_menu(user):
     return {code: i + 1 for i, code in enumerate(codes)}
 
 
-# Groupes de la barre latérale qu'on peut replier : les modules, plus « Réglages ».
-REPLIABLES = TOUS_LES_CODES | {"reglages"}
+# Groupes de la barre latérale qu'on peut replier : les modules.
+REPLIABLES = TOUS_LES_CODES
 
 
 def menu_replis(user):

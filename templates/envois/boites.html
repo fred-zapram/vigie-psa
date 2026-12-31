@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Boîtes d'envoi" %}</h1>
     <div class="sous">{% translate "Les adresses d'où partent les devis, les factures et les relances, et qui peut s'en servir." %}</div>
   </div>

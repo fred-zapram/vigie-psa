@@ -117,7 +117,7 @@ class CategoriesReglagesTests(TestCase):
     def test_liste_et_lien_dans_le_menu(self):
         r = self.client.get("/reglages/tickets/categories/")
         self.assertContains(r, "Outlook")
-        self.assertContains(r, 'href="/reglages/tickets/categories/"')
+        self.assertContains(self.client.get("/reglages/"), 'href="/reglages/tickets/categories/"')
 
     def test_ajouter_et_sous_categorie(self):
         self.client.post("/reglages/tickets/categories/", {"nom": "Téléphonie IP", "ordre": 0,

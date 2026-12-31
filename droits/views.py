@@ -12,6 +12,7 @@ from support import authentik
 
 from .models import GroupeAuthentik, Module, PreferenceMenu, Synchronisation
 from .modules import PAR_CODE, REPLIABLES, disponibles, menu_replis, modules_de, ordre_menu
+from .reglages import chapitres
 from .synchro import ErreurAuthentik, synchroniser
 from django.utils.translation import gettext as _
 
@@ -21,6 +22,11 @@ administrateur = user_passes_test(lambda u: u.is_active and u.is_superuser)
 # Groupes d'accès aux applications d'Authentik (« Nextcloud - utilisateurs », « 1Password - utilisateurs »,
 # « Apple Business Manager - utilisateurs », « Support - clients »…) : ils ouvrent une application, pas un module.
 SUFFIXES_ACCES = (" - utilisateurs", " - administrateurs", " - clients")
+
+
+@administrateur
+def reglages(request):
+    return render(request, "droits/reglages.html", {"chapitres": chapitres()})
 
 
 def _technique(nom):

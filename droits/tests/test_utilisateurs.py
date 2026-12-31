@@ -35,7 +35,7 @@ class UtilisateursSansFournisseurTests(TestCase):
     def test_liste_et_lien_dans_le_menu(self):
         r = self.client.get("/reglages/utilisateurs/")
         self.assertContains(r, "Inviter un collègue")
-        self.assertContains(r, 'href="/reglages/utilisateurs/"')
+        self.assertContains(self.client.get("/reglages/"), 'href="/reglages/utilisateurs/"')
 
     def test_invitation_puis_mot_de_passe_choisi(self):
         r = self.inviter()

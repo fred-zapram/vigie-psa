@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 15:49+0100\n"
+"POT-Creation-Date: 2026-12-31 12:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3605,6 +3605,84 @@ msgstr ""
 msgid "Les documentations déjà commencées gardent leur texte et leur trame."
 msgstr ""
 
+msgid "Support"
+msgstr ""
+
+msgid "Délais de réponse (SLA)"
+msgstr ""
+
+msgid "Première réponse et résolution, selon la priorité et le type de client."
+msgstr ""
+
+msgid "Les textes prêts à insérer dans une réponse."
+msgstr ""
+
+msgid "Priorité, catégorie ou personne posées à l'arrivée d'un ticket."
+msgstr ""
+
+msgid "Le classement des articles de la base de connaissances."
+msgstr ""
+
+msgid "Ventes et stock"
+msgstr ""
+
+msgid "Leur nom, leur ordre et leur probabilité."
+msgstr ""
+
+msgid "Les facteurs d'émission utilisés sans valeur du fabricant."
+msgstr ""
+
+msgid "Où le matériel est rangé, et l'entrepôt par défaut."
+msgstr ""
+
+msgid "Seuils de stock"
+msgstr ""
+
+msgid "Stock minimum, emplacement et suivi par numéro de série."
+msgstr ""
+
+msgid "Journaux"
+msgstr ""
+
+msgid "Connexions réussies ou refusées, avec l'adresse IP."
+msgstr ""
+
+msgid "Qui a ouvert quel secret d'un client, et quand."
+msgstr ""
+
+msgid "Les devis, factures et relances partis par e-mail."
+msgstr ""
+
+msgid "Les fichiers CSV déjà repris."
+msgstr ""
+
+msgid "Synchronisations des groupes"
+msgstr "Group synchronisations"
+
+msgid "Les relectures des groupes chez le fournisseur d'identité."
+msgstr ""
+
+msgid "Relation client"
+msgstr ""
+
+msgid "Commerce"
+msgstr ""
+
+msgid "Projets et documentation"
+msgstr ""
+
+msgid "Parc des clients"
+msgstr ""
+
+msgid "Produits, achats et stock"
+msgstr ""
+
+msgid "Logiciel"
+msgstr ""
+
+msgid "Propositions commerciales"
+msgstr ""
+
 msgid "Droits d'accès"
 msgstr ""
 
@@ -3640,13 +3718,7 @@ msgstr ""
 msgid "ordre du menu"
 msgstr ""
 
-msgid "Relation client"
-msgstr ""
-
 msgid "Clients et contacts."
-msgstr ""
-
-msgid "Commerce"
 msgstr ""
 
 msgid "Pipeline, pistes, devis, facturation, contrats, relances."
@@ -3655,9 +3727,6 @@ msgstr ""
 msgid ""
 "Bons de commande issus des devis signés : rendez-vous à prendre, commandes "
 "fournisseurs. Rangés dans le menu Commerce, entre Devis et Facturation."
-msgstr ""
-
-msgid "Support"
 msgstr ""
 
 msgid "Tickets, base de connaissances, rapports, invitations au portail."
@@ -3673,6 +3742,84 @@ msgstr ""
 
 msgid "Catalogue des produits et services, grille des déplacements."
 msgstr "Product and service catalogue, travel rates."
+
+msgid "Équipe et accès"
+msgstr ""
+
+msgid "Utilisateurs"
+msgstr ""
+
+msgid "Qui se connecte, ses groupes, sa double authentification."
+msgstr ""
+
+msgid "Quels modules s'ouvrent à quels groupes."
+msgstr ""
+
+msgid "Tickets et e-mails"
+msgstr ""
+
+msgid "Catégories de tickets"
+msgstr ""
+
+msgid "La liste proposée pour classer les demandes, sur deux niveaux."
+msgstr ""
+
+msgid "Boîtes d'envoi"
+msgstr ""
+
+msgid "Qui envoie devis, factures et relances, et avec quelle signature."
+msgstr ""
+
+msgid "Connexions et données"
+msgstr ""
+
+msgid "Les logiciels branchés à Vigie PSA et leurs clés."
+msgstr ""
+
+msgid "Importation"
+msgstr ""
+
+msgid "Reprendre clients, contacts et articles depuis un fichier CSV."
+msgstr ""
+
+msgid "Installation"
+msgstr ""
+
+msgid "Société, logo et couleurs, agenda, fichiers, modules facultatifs."
+msgstr "Company, logo and colours, calendar, files, optional modules."
+
+msgid ""
+"Chercher une nouvelle version, lire ses nouveautés, programmer son "
+"installation."
+msgstr ""
+
+msgid ""
+"Délais de réponse, réponses types, étapes du pipeline, journaux et toutes "
+"les données."
+msgstr ""
+
+#, python-format
+msgid "%(n)s compte"
+msgid_plural "%(n)s comptes"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s activée"
+msgid_plural "%(n)s activées"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Version %(v)s"
+msgstr ""
+
+msgid "À terminer"
+msgstr ""
+
+#, python-format
+msgid "Version %(v)s disponible"
+msgstr ""
 
 msgid ""
 "La synchronisation n'est pas réglée : il manque le jeton Authentik du PSA "
@@ -3845,7 +3992,35 @@ msgstr ""
 msgid "copie"
 msgstr ""
 
+msgid "ajouter la signature de la boîte"
+msgstr ""
+
 msgid "joindre les annexes PDF (proposition commerciale, pièces du devis)"
+msgstr ""
+
+msgid "Signature"
+msgstr ""
+
+msgid "votre signature"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Écrivez-la, ou collez celle de votre messagerie. « {nom} » devient le nom de "
+"la personne qui écrit."
+msgstr ""
+
+msgid "code HTML de la signature"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Collez le code source de la signature. Images : une adresse https ou une "
+"image contenue dans le code. « {nom} » devient le nom de la personne qui "
+"écrit."
+msgstr ""
+
+msgid "Aperçu"
 msgstr ""
 
 msgid "mot de passe d'application"
@@ -3855,6 +4030,12 @@ msgid "Ce que lit le client. Vide : votre prénom, votre nom et la société."
 msgstr ""
 
 msgid "Cette boîte est déjà enregistrée."
+msgstr ""
+
+msgid "Écrire la signature, ou choisir « Automatique »."
+msgstr ""
+
+msgid "Ce code ne contient ni texte ni image affichable."
 msgstr ""
 
 msgid ""
@@ -3895,6 +4076,15 @@ msgstr ""
 msgid "Indiquer le mot de passe de ce compte, ou laisser le compte vide."
 msgstr ""
 
+msgid "Automatique (nom, société, adresse)"
+msgstr ""
+
+msgid "Composée dans l'éditeur"
+msgstr ""
+
+msgid "Code HTML collé"
+msgstr ""
+
 msgid "adresse"
 msgstr ""
 
@@ -3912,6 +4102,12 @@ msgstr ""
 
 msgid "personnes autorisées"
 msgstr "authorised people"
+
+msgid "type de signature"
+msgstr ""
+
+msgid "signature composée"
+msgstr ""
 
 msgid "boîte d'envoi"
 msgstr ""
@@ -4167,10 +4363,12 @@ msgstr ""
 msgid "Boîte %(adresse)s enregistrée."
 msgstr ""
 
-msgid "Ajouter une boîte d'envoi"
+msgid ""
+"Des images de la signature ont été retirées : elles pointaient vers votre "
+"ordinateur ou un autre mail. Utilisez une adresse https."
 msgstr ""
 
-msgid "Boîtes d'envoi"
+msgid "Ajouter une boîte d'envoi"
 msgstr ""
 
 msgid ""
@@ -5319,9 +5517,6 @@ msgstr ""
 
 #, python-format
 msgid "Connecté à %(hote)s (%(utilisateur)s)."
-msgstr ""
-
-msgid "Importation"
 msgstr ""
 
 msgid "Raison sociale ou nom"
@@ -11533,9 +11728,6 @@ msgstr ""
 msgid "Panne matérielle"
 msgstr ""
 
-msgid "Installation"
-msgstr ""
-
 msgid "Comptes et mots de passe"
 msgstr ""
 
@@ -12152,10 +12344,16 @@ msgstr ""
 msgid "groupes"
 msgstr ""
 
+msgid "hauteur"
+msgstr ""
+
 msgid "historique"
 msgstr ""
 
 msgid "ID"
+msgstr ""
+
+msgid "id"
 msgstr ""
 
 msgid "identifiant dans l'ancien outil"
@@ -12165,6 +12363,9 @@ msgid "identifiant dans le PSA"
 msgstr ""
 
 msgid "ignores"
+msgstr ""
+
+msgid "images"
 msgstr ""
 
 msgid "importation"
@@ -12201,6 +12402,9 @@ msgid "justificatif attendu"
 msgstr ""
 
 msgid "lance le"
+msgstr ""
+
+msgid "largeur"
 msgstr ""
 
 msgid "le"
@@ -12450,9 +12654,6 @@ msgid "position"
 msgstr ""
 
 msgid "prestation"
-msgstr ""
-
-msgid "prix"
 msgstr ""
 
 msgid "prix du"
@@ -13238,9 +13439,6 @@ msgid ""
 "seront rattachés tout de suite. Vous pourrez en sortir."
 msgstr ""
 
-msgid "Utilisateurs"
-msgstr ""
-
 msgid "contacts couverts"
 msgstr ""
 
@@ -13580,9 +13778,6 @@ msgid ""
 msgstr ""
 
 msgid "Ajouter un poste"
-msgstr ""
-
-msgid "Logiciel"
 msgstr ""
 
 msgid "ID : 123 456 789"
@@ -14861,6 +15056,12 @@ msgstr ""
 msgid "rubriques d'aide"
 msgstr ""
 
+msgid "image d'article"
+msgstr ""
+
+msgid "images d'articles"
+msgstr ""
+
 msgid "Publié"
 msgstr ""
 
@@ -15830,6 +16031,22 @@ msgstr ""
 msgid "Nouvel article"
 msgstr ""
 
+#, python-format
+msgid ""
+"%(n)s image n'a pas pu être reprise : fichier resté sur l'ordinateur "
+"d'origine, format non accepté (PNG, JPEG, WebP ou GIF) ou plus de 10 Mo. "
+"Ajoutez-la avec « Insérer une image »."
+msgid_plural ""
+"%(n)s images n'ont pas pu être reprises : fichiers restés sur l'ordinateur "
+"d'origine, format non accepté (PNG, JPEG, WebP ou GIF) ou plus de 10 Mo. "
+"Ajoutez-les avec « Insérer une image »."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Image refusée : il faut un fichier PNG, JPEG, WebP ou GIF de 10 Mo au plus."
+msgstr ""
+
 msgid "Aucun article à exporter."
 msgstr ""
 
@@ -16109,9 +16326,6 @@ msgstr ""
 msgid "Envoyer avec le devis en signature"
 msgstr ""
 
-msgid "Signature"
-msgstr ""
-
 msgid "Insérer en figure dans la proposition commerciale"
 msgstr ""
 
@@ -16212,9 +16426,6 @@ msgid ""
 msgstr ""
 
 msgid "Enregistrer et générer le PDF"
-msgstr ""
-
-msgid "Aperçu"
 msgstr ""
 
 msgid "texte seul, mise en page dans le PDF"
@@ -18518,6 +18729,18 @@ msgid "Aucun secret cité pour l'instant."
 msgstr ""
 
 msgid ""
+"Les réglages plus rares, les journaux, et chaque donnée du logiciel en liste."
+msgstr ""
+
+msgid "Toutes les données"
+msgstr ""
+
+msgid ""
+"Pour une correction que les écrans habituels ne permettent pas. Une "
+"modification ici s'applique tout de suite."
+msgstr ""
+
+msgid ""
 "Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des "
 "groupes Authentik. Les administrateurs voient tout."
 msgstr ""
@@ -18678,6 +18901,9 @@ msgid ""
 msgstr ""
 
 msgid "Cette page sert aux réglages de Vigie PSA."
+msgstr ""
+
+msgid "Réservés aux administrateurs. Ils valent pour toute l'équipe."
 msgstr ""
 
 msgid "Inviter un collègue"
@@ -18874,6 +19100,56 @@ msgid ""
 "administrateurs sont ceux du groupe « %(groupe_admins)s »."
 msgstr ""
 
+msgid "Mise en forme"
+msgstr ""
+
+msgctxt "bouton gras"
+msgid "G"
+msgstr ""
+
+msgid "Italique"
+msgstr ""
+
+msgid "Souligné"
+msgstr ""
+
+msgctxt "bouton souligné"
+msgid "S"
+msgstr ""
+
+msgid "Taille du texte ou de l’image choisie"
+msgstr ""
+
+msgid "Petit"
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Grand"
+msgstr ""
+
+msgid "Couleur du texte"
+msgstr "Text colour"
+
+msgid "Lien"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Nom de la personne"
+msgstr ""
+
+msgid "Effacer la mise en forme"
+msgstr ""
+
+msgid "Adresse du lien"
+msgstr ""
+
+msgid "Appliquer"
+msgstr ""
+
 #, python-format
 msgid "de %(expediteur)s"
 msgstr ""
@@ -19051,16 +19327,6 @@ msgid "Bons de livraison"
 msgstr ""
 
 msgid "Livraisons"
-msgstr ""
-
-msgid "Réglages : Entrée pour replier ou déplier"
-msgstr ""
-
-msgid "Catégories de tickets"
-msgstr ""
-
-#, python-format
-msgid "Version %(v)s disponible"
 msgstr ""
 
 msgid "Déplier le menu"
@@ -21206,10 +21472,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
-msgid "Version %(v)s"
-msgstr ""
-
-#, python-format
 msgid "publiée le %(d)s"
 msgstr ""
 
@@ -21393,9 +21655,6 @@ msgid "%(nom)s (%(n)s tâche)"
 msgid_plural "%(nom)s (%(n)s tâches)"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Appliquer"
-msgstr ""
 
 msgid "Aucun modèle de tâches."
 msgstr ""
@@ -22001,6 +22260,9 @@ msgstr ""
 msgid "Code HTML"
 msgstr ""
 
+msgid "Insérer une image"
+msgstr ""
+
 msgid "Importer un fichier .html"
 msgstr ""
 
@@ -22009,10 +22271,12 @@ msgstr ""
 
 msgid ""
 "Collez ici une page copiée depuis un navigateur, Word, Freshservice ou une "
-"IA : sa mise en forme devient du HTML."
+"IA, ou une capture d'écran : la mise en forme et les images sont gardées."
 msgstr ""
 
-msgid "Texte simple : une ligne vide sépare les paragraphes."
+msgid ""
+"Texte simple : une ligne vide sépare les paragraphes. Insérer une image "
+"passe l'article en HTML mis en forme."
 msgstr ""
 
 msgid ""
@@ -22020,16 +22284,32 @@ msgid ""
 "Les feuilles de style de la page sont recopiées sur chaque élément, puis "
 "tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et "
 "seulement les styles de mise en forme (couleurs, polices, marges, bordures, "
-"tableaux)."
+"tableaux). Les images PNG, JPEG, WebP et GIF contenues dans la page sont "
+"gardées."
 msgstr ""
 "Paste the source code, import a file or use the paste area. The page's style "
 "sheets are copied onto each element, then everything is cleaned on the "
 "server: no scripts, forms or frames, and only formatting styles (colours, "
-"fonts, margins, borders, tables)."
+"fonts, margins, borders, tables). PNG, JPEG, WebP and GIF images contained "
+"in the page are kept."
 
 msgid ""
 "Des éléments non autorisés seront retirés à l'enregistrement : voici le "
 "rendu final."
+msgstr ""
+
+msgid ""
+"Cliquez un passage pour y placer la prochaine image, ou une image pour la "
+"décrire ou la retirer."
+msgstr ""
+
+msgid "Description de l'image"
+msgstr ""
+
+msgid "Lue aux personnes qui ne voient pas l'image"
+msgstr ""
+
+msgid "Retirer l'image"
 msgstr ""
 
 msgid ""
@@ -22040,6 +22320,17 @@ msgid ""
 msgstr ""
 
 msgid "Filtrer les clients…"
+msgstr ""
+
+msgid ""
+"Aperçu impossible. La page dépasse peut-être 30 Mo, ou la connexion est "
+"coupée."
+msgstr ""
+
+msgid "Envoi de l’image…"
+msgstr ""
+
+msgid "Envoi de l’image impossible. Réessayez."
 msgstr ""
 
 msgid "Page"

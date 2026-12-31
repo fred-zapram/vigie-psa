@@ -19,7 +19,7 @@ from email.utils import getaddresses, make_msgid, parseaddr
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import EmailMessage, get_connection
+from django.core.mail import EmailMultiAlternatives, get_connection
 from django.db import transaction
 from django.utils import timezone
 
@@ -27,6 +27,7 @@ from config.theme import societe_nom
 from clients.models import Note
 from langues import nombres
 
+from . import signature as signatures
 from .models import Envoi
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
@@ -118,18 +119,13 @@ def _bonjour(nom):
     return (_("Bonjour %(nom)s,") % {"nom": nom}) if nom else _("Bonjour,")
 
 
-def _signature(user, adresse=""):
-    nom = user.get_full_name().strip() if user is not None else ""
-    return "\n".join(x for x in (nom, societe_nom(), adresse or settings.ENVOIS_EMAIL) if x)
-
-
 def _euros(montant):
     """Montant en devise principale, au format de la langue active."""
     return nombres.montant(montant, 2)
 
 
 @en_langue_documents
-def message_devis(prop, user=None, adresse=""):
+def message_devis(prop):
     nom, _x = destinataire(prop)
     objet_devis = prop.objet or prop.opportunite.intitule
     validite = (_(", valable jusqu'au %(validite)s") % {"validite": date_format(prop.validite, "SHORT_DATE_FORMAT")}) if prop.validite else ""
@@ -147,12 +143,12 @@ def message_devis(prop, user=None, adresse=""):
                 + (" " + _("Salarié à déclarer : %(nom)s.") % {"nom": settings.DEVIS_CESU_SALARIE}
                    if settings.DEVIS_CESU_SALARIE else "") + "\n\n" if prop.cesu else "")
              + _("Je reste à votre disposition pour en parler.") + "\n\n"
-             + _("Bien cordialement,") + f"\n{_signature(user, adresse)}")
+             + _("Bien cordialement,"))
     return (_("Devis %(numero)s : %(objet)s") % {"numero": prop.numero, "objet": objet_devis})[:200], corps
 
 
 @en_langue_documents
-def message_facture(facture, user=None, adresse=""):
+def message_facture(facture):
     prop = facture.proposition
     nom, _x = destinataire_facture(facture)
     numero = facture.numero or facture.reference
@@ -178,7 +174,7 @@ def message_facture(facture, user=None, adresse=""):
         objet += f" : {facture.objet}"
     corps = (f"{_bonjour(nom)}\n\n{detail}\n"
              + _("Pour toute question, il suffit de répondre à ce message.") + "\n\n"
-             + _("Bien cordialement,") + f"\n{_signature(user, adresse)}")
+             + _("Bien cordialement,"))
     return objet[:200], corps
 
 
@@ -236,7 +232,7 @@ def adresse_relance(activite):
 
 
 @en_langue_documents
-def message_relance(activite, user=None, adresse=""):
+def message_relance(activite):
     """Objet et texte proposés, à relire : le brouillon préparé dans la relance, sinon le devis en attente,
     sinon un message à compléter."""
     brouillon = brouillon_relance(activite)
@@ -259,7 +255,7 @@ def message_relance(activite, user=None, adresse=""):
         objet = activite.opportunite.intitule if activite.opportunite_id else activite.objet
         texte = ""
     corps = (f"{_bonjour(nom)}\n\n{texte}\n\n" + _("Je reste à votre disposition pour en parler.") + "\n\n"
-             + _("Bien cordialement,") + f"\n{_signature(user, adresse)}")
+             + _("Bien cordialement,"))
     return objet[:200], corps
 
 
@@ -349,11 +345,11 @@ def _copier_dans_envoyes(mail, boite=None):
 
 
 def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, proposition=None, facture=None,
-            activite=None, boite=None):
+            activite=None, boite=None, signature=False):
     """Envoie le mail et garde la trace (réussie ou non). Renvoie l'Envoi ; lève ValidationError si échec.
 
     `boite` : une envois.boites.Boite que `user` a le droit d'utiliser (à vérifier avant). Sans boîte :
-    celle du serveur (ENVOIS_EMAIL)."""
+    celle du serveur (ENVOIS_EMAIL). `signature` : ajouter celle de la boîte à la fin du texte."""
     destinataires, en_copie = adresses(a), adresses(copie)
     if not destinataires:
         raise ValidationError(_("Indiquer au moins un destinataire."))
@@ -362,9 +358,18 @@ def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, prop
     de = expediteur(user, boite)
     adresse = boite.adresse if boite else settings.ENVOIS_EMAIL
     domaine = adresse.split("@")[-1]
-    mail = EmailMessage(objet, corps, de, destinataires, cc=en_copie, connection=connexion(boite),
-                        reply_to=[adresse],
-                        headers={"Message-ID": make_msgid(domain=domaine)})
+    en_html, images = "", []
+    if signature:
+        texte, code = signatures.rendre(user, boite)
+        if code:
+            en_html, images = signatures.version_html(corps, code, domaine)
+        corps = signatures.signer(corps, texte)
+    mail = EmailMultiAlternatives(objet, corps, de, destinataires, cc=en_copie, connection=connexion(boite),
+                                  reply_to=[adresse], headers={"Message-ID": make_msgid(domain=domaine)})
+    if en_html:
+        mail.attach_alternative(en_html, "text/html")
+    for image in images:
+        mail.attach(image)
     for nom, octets, type_mime in pieces:
         mail.attach(nom, octets, type_mime)
     trace = Envoi(genre=genre, client=client, proposition=proposition, facture=facture, activite=activite,

@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Droits d'accès" %}</h1>
     <div class="sous">{% if oidc %}{% translate "Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des groupes Authentik. Les administrateurs voient tout." %}{% else %}{% url 'utilisateurs' as url_utilisateurs %}{% blocktranslate %}Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des groupes. Les groupes se donnent aux personnes dans <a href="{{ url_utilisateurs }}">Utilisateurs</a>. Les administrateurs voient tout.{% endblocktranslate %}{% endif %}</div>
   </div>

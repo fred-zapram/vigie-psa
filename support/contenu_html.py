@@ -8,13 +8,16 @@ portail : il est donc nettoyé sur le serveur, à l'enregistrement ET à l'affic
    (css_inline) : une page générée avec sa charte garde son apparence, sans qu'aucune règle CSS ne puisse
    déborder sur l'application. Aucune feuille distante n'est chargée.
 2. Puis liste blanche (nh3) : balises de mise en forme seulement, aucun script, formulaire, cadre, SVG ni
-   attribut on*. Liens et images en http(s) seulement. Propriétés CSS limitées à la mise en forme : ni
+   attribut on*. Liens en http(s) seulement ; images en http(s), déjà rangées dans la base
+   (images_article.py) ou portées par la page (data:, formats photo seulement, jamais de SVG). Propriétés CSS limitées à la mise en forme : ni
    position, ni url(), ni z-index, rien qui sorte du cadre de l'article.
 """
 import html
 import re
 
 import nh3
+
+from . import images_article
 
 BALISES = {
     "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "div", "span", "section", "article", "header",
@@ -40,7 +43,10 @@ ATTRIBUTS = {
     "details": {"open"},
     "abbr": set(), "q": {"cite"}, "blockquote": {"cite"},
 }
-SCHEMAS = {"http", "https", "mailto", "tel"}
+SCHEMAS = {"http", "https", "mailto", "tel", "data"}  # data: réservé aux images par _filtre
+_IMAGE_DATA = re.compile(r"data:image/(png|jpe?g|gif|webp)(;[\w.=-]+)*;base64,", re.I)
+_IMAGE_WEB = re.compile(r"(https?:)?//", re.I)
+_ESPACES = re.compile(r"[\x00-\x20]+")
 PROPRIETES = {
     "color", "background-color", "opacity",
     "font", "font-family", "font-size", "font-style", "font-weight", "font-variant", "line-height",
@@ -66,7 +72,14 @@ _INTERDIT_STYLE = re.compile(r"url\s*\(|expression\s*\(|@import|\\", re.I)
 
 
 def _filtre(balise, attribut, valeur):
-    """Retire une à une les déclarations CSS qui chargent quelque chose (url(), @import, échappements)."""
+    """Adresses des images et des liens, puis déclarations CSS qui chargent quelque chose (url(), @import…)."""
+    if attribut in ("src", "href", "cite"):
+        adresse = _ESPACES.sub("", valeur)  # les navigateurs lisent « da\nta: » comme « data: »
+        if attribut == "src":
+            # Une adresse relative ou locale (images/x.png) ne mène nulle part une fois la page importée.
+            permise = _IMAGE_DATA.match(adresse) or _IMAGE_WEB.match(adresse) or images_article.adresse_interne(adresse)
+            return (adresse if _IMAGE_DATA.match(adresse) else valeur) if permise else None
+        return None if adresse.lower().startswith("data:") else valeur
     if attribut != "style":
         return valeur
     garde = [d.strip() for d in valeur.split(";") if d.strip() and not _INTERDIT_STYLE.search(d)]
@@ -100,16 +113,39 @@ def nettoyer(source):
         link_rel="noopener noreferrer nofollow",
         set_tag_attribute_values={"a": {"target": "_blank"}, "img": {"loading": "lazy"}},
     )
+    propre = re.sub(r"<img\b(?![^>]*\ssrc=)[^>]*>", "", propre)  # image sans adresse : cadre cassé à l'écran
     return re.sub(r"\n{3,}", "\n\n", propre).strip()
+
+
+_HORS_PAGE = re.compile(r"<!--.*?-->|<(script|style|noscript|template)\b.*?</\1\s*>", re.I | re.S)
+
+
+def images_perdues(source, propre):
+    """Nombre d'images de la page que le nettoyage n'a pas pu garder (fichier resté sur l'ordinateur, SVG…)."""
+    avant = len(re.findall(r"<img\b", _HORS_PAGE.sub("", source or ""), re.I))
+    return max(0, avant - images_article.nombre(propre))
+
+
+def preparer(source):
+    """HTML collé → (HTML à enregistrer, images à enregistrer avec lui, nombre d'images perdues)."""
+    propre = nettoyer(source)
+    perdues = images_perdues(source, propre)
+    propre, images, refusees = images_article.extraire(propre)
+    return propre, images, perdues + refusees
 
 
 def _sans_style(fragment):
     return re.sub(r'\s(style|loading|target|rel)="[^"]*"', "", fragment)
 
 
+# Reprise dans les attributs style (feuille) ou inutile dans l'article (titre d'onglet) : rien n'est perdu.
+_ENTETE_PAGE = re.compile(r"<!--.*?-->|<(style|title)\b.*?</\1\s*>", re.I | re.S)
+
+
 def a_perdu(source, propre):
     """Vrai si le nettoyage a retiré autre chose que des espaces ou la mise en page (pour prévenir l'auteur)."""
-    avant = re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", source or "")))
+    page = _ENTETE_PAGE.sub("", source or "")
+    avant = re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", page)))
     apres = re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", propre or "")))
     return len(apres) < len(avant) - 2 or bool(re.search(r"<\s*(script|iframe|form|object|embed)\b|\son\w+\s*=",
                                                          source or "", re.I))

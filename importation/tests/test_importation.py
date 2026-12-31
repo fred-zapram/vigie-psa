@@ -101,7 +101,7 @@ class ParcoursTests(TestCase):
         self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
         self.assertTrue(r.content.decode("utf-8").startswith("﻿Raison sociale ou nom;"))
         self.assertEqual(self.client.get("/reglages/importation/modele/autre.csv").status_code, 404)
-        self.assertContains(self.client.get("/"), "/reglages/importation/")
+        self.assertContains(self.client.get("/reglages/"), "/reglages/importation/")
 
     def test_import_de_clients_de_bout_en_bout(self):
         Client.objects.create(nom="Menuiserie Duval", siren="123456782")

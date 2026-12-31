@@ -16,11 +16,13 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
 from config.theme import chemin_local, theme_actif
 
+from . import images_article
 from .contenu_html import en_markdown, nettoyer
 from .models import Article
 
@@ -59,7 +61,7 @@ def _visibilite(a):
 def _fiche(a, interne=True):
     return {
         "a": a, "titre": a.titre, "rubrique": str(a.rubrique) if a.rubrique_id else "",
-        "resume": a.resume, "html": a.contenu_html(), "mots_cles": a.mots_cles,
+        "resume": a.resume, "html": mark_safe(images_article.integrer(a.contenu_html())), "mots_cles": a.mots_cles,
         "statut": a.get_statut_display(), "visibilite": _visibilite(a) if interne else "",
         "modifie_le": date_format(timezone.localtime(a.modifie_le), "DATE_FORMAT"), "ancre": f"article-{a.pk}",
     }
@@ -85,8 +87,10 @@ def pdf_articles(articles, interne=True, titre=""):
     return HTML(string=html, base_url=STATIQUE.as_uri() + "/", url_fetcher=lecteur_pdf()).write_pdf()
 
 
-def markdown_article(a, interne=True):
-    """L'article en Markdown : en-tête YAML (titre, rubrique, visibilité…) puis le contenu."""
+def markdown_article(a, interne=True, dossier_images="images/"):
+    """L'article en Markdown : en-tête YAML (titre, rubrique, visibilité…) puis le contenu.
+
+    Ses images sont citées comme des fichiers de `dossier_images`, que l'archive .zip contient."""
     def yaml(v):
         return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -104,6 +108,8 @@ def markdown_article(a, interne=True):
     entete.append(("mis_a_jour", timezone.localtime(a.modifie_le).date().isoformat()))
     if a.format == Article.Format.HTML:
         corps = en_markdown(nettoyer(a.contenu))
+        for image in a.images.defer("contenu"):
+            corps = corps.replace(image.adresse, dossier_images + image.nom_fichier)
     else:
         corps = re.sub(r"\n{3,}", "\n\n", a.contenu.replace("\r\n", "\n")).strip()
     lignes = ["---"] + [f"{cle}: {yaml(val)}" for cle, val in entete] + ["---", "", f"# {a.titre}", ""]
@@ -116,10 +122,25 @@ def nom_fichier(a, extension):
     return f"{slugify(a.titre)[:60].strip('-') or 'article'}.{extension}"
 
 
-def zip_markdown(articles):
-    """Archive .zip : un fichier .md par article, rangé dans le dossier de sa rubrique."""
+def _ajouter_images(z, a, deja):
+    for image in a.images.exclude(pk__in=deja):
+        deja.add(image.pk)
+        z.writestr(f"images/{image.nom_fichier}", bytes(image.contenu), zipfile.ZIP_STORED)  # déjà compressée
+
+
+def zip_article(a):
+    """Un article qui a des images : le fichier .md et son dossier images/."""
     tampon = io.BytesIO()
-    vus = set()
+    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(nom_fichier(a, "md"), markdown_article(a))
+        _ajouter_images(z, a, set())
+    return tampon.getvalue()
+
+
+def zip_markdown(articles):
+    """Archive .zip : un fichier .md par article, rangé dans le dossier de sa rubrique, et les images."""
+    tampon = io.BytesIO()
+    vus, images = set(), set()
     with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
         for a in articles:
             dossier = slugify(str(a.rubrique))[:40] if a.rubrique_id else "sans-rubrique"
@@ -127,7 +148,8 @@ def zip_markdown(articles):
             while chemin in vus:
                 chemin, n = f"{dossier}/{nom_fichier(a, '')[:-1]}-{n}.md", n + 1
             vus.add(chemin)
-            z.writestr(chemin, markdown_article(a))
+            z.writestr(chemin, markdown_article(a, dossier_images="../images/"))
+            _ajouter_images(z, a, images)
     return tampon.getvalue()
 
 

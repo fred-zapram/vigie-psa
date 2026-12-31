@@ -35,6 +35,8 @@ class Boite:
     utilisateur: str = ""
     mot_de_passe: str = field(default="", repr=False)
     compte_propre: bool = False  # sinon : compte SMTP du serveur
+    signature_format: str = "auto"
+    signature: str = ""
     illisible: bool = False  # DJANGO_SECRET_KEY changée : à saisir de nouveau
 
 
@@ -44,6 +46,7 @@ def _depuis(ligne):
     # Une boîte personnelle n'emprunte jamais le compte du serveur.
     return Boite(cle=str(ligne.pk), adresse=ligne.adresse, nom=ligne.nom,
                  utilisateur=ligne.identifiant or ligne.adresse, mot_de_passe=mot_de_passe,
+                 signature_format=ligne.signature_format, signature=ligne.signature,
                  compte_propre=propre or ligne.proprietaire_id is not None,
                  illisible=not mot_de_passe and (propre or ligne.proprietaire_id is not None))
 

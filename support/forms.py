@@ -13,7 +13,7 @@ from django.core import signing
 from clients.models import Client, Contact, Contrat, Site
 from espace.forms import Disposition
 
-from .models import Article, Categorie, Message, Niveau, Probleme, ProfilAgent, SaisieTemps, TacheTicket, Ticket, TicketRecurrent
+from .models import Article, Categorie, ImageArticle, Message, Niveau, Probleme, ProfilAgent, SaisieTemps, TacheTicket, Ticket, TicketRecurrent
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, gettext_lazy
 
@@ -303,18 +303,24 @@ class ArticleForm(Disposition, forms.ModelForm):
         self.fields["clients"].queryset = Client.objects.order_by("nom")
         self.fields["format"].widget.attrs.pop("class", None)
         self.nettoye = False  # vrai si le nettoyage du HTML a retiré quelque chose (message à l'auteur)
+        self.images, self.images_perdues = [], 0  # images sorties du HTML, enregistrées avec l'article
 
     def clean_contenu(self):
-        from .contenu_html import a_perdu, nettoyer
+        from .contenu_html import a_perdu, preparer
 
         contenu = self.cleaned_data.get("contenu", "")
         if self.data.get(self.add_prefix("format")) != Article.Format.HTML:
             return contenu
-        propre = nettoyer(contenu)
+        propre, self.images, self.images_perdues = preparer(contenu)
         if not propre:
             raise forms.ValidationError(_("Le HTML collé ne contient aucun texte affichable."))
         self.nettoye = a_perdu(contenu, propre)
         return propre
+
+    def save(self, commit=True):
+        if commit:
+            ImageArticle.objects.bulk_create(self.images)
+        return super().save(commit)
 
     def clean(self):
         donnees = super().clean()

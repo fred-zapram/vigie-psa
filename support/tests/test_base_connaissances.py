@@ -194,7 +194,8 @@ class EcranTests(TestCase):
 
     def test_apercu(self):
         r = self.client.post("/support/aide/apercu/", {"contenu": "<p>Bonjour</p><script>x</script>"})
-        self.assertEqual(r.json(), {"html": "<p>Bonjour</p>", "nettoye": True})
+        self.assertEqual(r.json(), {"html": "<p>Bonjour</p>", "nettoye": True, "images_rangees": False,
+                                    "images_perdues": ""})
         self.assertEqual(self.client.get("/support/aide/apercu/").status_code, 405)
 
     def test_formulaire_s_affiche(self):

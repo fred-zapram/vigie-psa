@@ -4,6 +4,10 @@ def modules(request):
 
     from .modules import menu_replis, ordre_menu
     user = getattr(request, "user", None)
-    return {"modules": getattr(request, "modules", frozenset()),
+    # Les listes de l'administration ont des noms d'URL comme « clients_client_changelist » : ils ne doivent pas
+    # allumer « Clients » dans la barre latérale, où seul « Réglages » est l'entrée en cours.
+    route = getattr(request, "resolver_match", None)
+    ecran = "" if route is None or route.app_name == "admin" else route.url_name or ""
+    return {"ecran_courant": ecran, "modules": getattr(request, "modules", frozenset()),
             "ordre_menu": SimpleLazyObject(lambda: ordre_menu(user)),
             "menu_replis": SimpleLazyObject(lambda: menu_replis(user))}

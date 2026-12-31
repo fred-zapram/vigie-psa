@@ -1,27 +1,33 @@
-{% extends "admin/base.html" %}
-{% load static %}
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Vigie PSA{% endblock %}
-{% block extrahead %}{{ block.super }}
-<link rel="icon" href="{{ theme.icone }}">
-<link rel="apple-touch-icon" href="{{ theme.icone }}">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vigie PSA">
-<meta name="theme-color" content="{{ theme.couleurs.nuit }}">
-{% endblock %}
-{% block extrastyle %}{{ block.super }}
-<style>
-  /* Couleurs du thème (config/theme.py) */
+{% extends is_popup|yesno:"admin/base.html,espace/base.html" %}
+{% load static i18n admin_urls %}
+{% comment %}
+Listes et fiches de l'administration dans l'habillage du logiciel (barre latérale, en-tête, charte).
+Les fenêtres de choix (« ajouter », loupe) s'ouvrent à part : elles gardent le cadre de Django aux couleurs du thème.
+{% endcomment %}
+{% block titre %}{% if cl %}{{ cl.opts.verbose_name_plural|capfirst }}{% elif original %}{{ original }}{% else %}{{ title }}{% endif %}{% endblock %}
+{% block title %}{{ title }} | Vigie PSA{% endblock %}
+{% block tete %}
+{% block extrastyle %}{% if not is_popup %}<link rel="stylesheet" href="{% static 'zapram/administration.css' %}">
+{% else %}<link rel="icon" href="{{ theme.icone }}"><style>
   {% with c=theme.couleurs %}:root, html[data-theme="light"] {
-    --primary: {{ c.principale }}; --secondary: {{ c.nuit }}; --accent: {{ c.ciel }};
-    --header-bg: {{ c.nuit }}; --header-link-color: #fff; --header-branding-color: #fff;
-    --breadcrumbs-bg: {{ c.principale }}; --link-fg: {{ c.principale }}; --link-hover-color: {{ c.nuit }};
-    --button-bg: {{ c.principale }}; --button-hover-bg: {{ c.nuit }}; --default-button-bg: {{ c.nuit }};
-    --selected-row: {{ c.pale }}; --selected-bg: {{ c.pale }};
+    --primary: {{ c.principale }}; --secondary: {{ c.nuit }}; --header-bg: {{ c.nuit }}; --breadcrumbs-bg: {{ c.principale }};
+    --link-fg: {{ c.principale }}; --link-hover-color: {{ c.nuit }}; --button-bg: {{ c.principale }}; --button-hover-bg: {{ c.nuit }};
+    --default-button-bg: {{ c.nuit }}; --selected-row: {{ c.pale }}; --selected-bg: {{ c.pale }};
   }{% endwith %}
-  #site-name img { height: 28px; vertical-align: middle; }
-  .bouton-authentik { display:block; text-align:center; margin:0 0 20px; padding:12px; border-radius:6px;
-    background:var(--primary); color:#fff !important; font-weight:600; text-decoration:none; }
-  .bouton-authentik:hover { background:var(--secondary); }
-</style>{% endblock %}
-{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">{% if theme.logo_blanc %}<img src="{{ theme.logo_blanc }}" alt="{{ societe }}">{% else %}{{ societe }}{% endif %} PSA</a></div>
-{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}{% endblock %}
+</style>{% endif %}{% endblock %}
+{% block extrahead %}{% endblock %}
+{% endblock %}
+{% block contenu %}
+<script>document.body.dataset.adminUtcOffset = "{% now 'Z' %}"</script>
+<div class="administration {% block bodyclass %}{% endblock %}">
+  <div class="entete">
+    <div>
+      <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a> <span>›</span> <a href="{% url 'administration' %}">{% translate "Administration" %}</a>{% if opts and not cl %} <span>›</span> <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>{% endif %}</div>
+      <h1>{% if cl %}{{ cl.opts.verbose_name_plural|capfirst }}{% elif original and change %}{{ original }}{% else %}{{ title }}{% endif %}</h1>
+    </div>
+  </div>
+  <div id="content" class="{% block coltype %}colM{% endblock %}">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

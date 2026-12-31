@@ -697,7 +697,7 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
   if (!nav) return;
   var jeton = (document.querySelector('meta[name="csrf"]') || {}).content || "";
   var annonce = nav.querySelector("[data-menu-annonce]");
-  function code(g) { return g.dataset.module || g.dataset.repliCode; }
+  function code(g) { return g.dataset.module; }
   function enregistrer() {
     var replis = Array.prototype.map.call(nav.querySelectorAll(".nav-groupe--replie"), code).filter(Boolean);
     fetch(nav.dataset.menuReplis, { method: "POST", credentials: "same-origin",
@@ -1039,17 +1039,173 @@ window.psaTexte = window.psaTexte || function (texte, valeurs) {
   });
 })();
 
-/* Envoi d'un mail : l'adresse écrite dans la signature suit la boîte choisie dans « De ». */
+/* Signatures des mails : aperçu de celle de la boîte choisie dans « De », et du code HTML collé dans les réglages.
+   Le cadre est en bac à sable, sans script ; allow-same-origin sert seulement à mesurer sa hauteur. */
 (function () {
-  document.querySelectorAll("select[data-boite-envoi]").forEach(function (choix) {
-    var texte = document.getElementById(choix.dataset.boiteEnvoi);
-    if (!texte || !choix.options.length) return;
-    function adresse() { return choix.options[choix.selectedIndex].text.trim().split(/\s/)[0]; }
-    var avant = adresse();
-    choix.addEventListener("change", function () {
-      var apres = adresse(), i = avant ? texte.value.lastIndexOf(avant) : -1;
-      if (i >= 0) texte.value = texte.value.slice(0, i) + apres + texte.value.slice(i + avant.length);
-      avant = apres;
+  "use strict";
+  function ajuster(cadre) {
+    var doc = cadre.contentDocument;
+    if (doc && doc.body && cadre.offsetParent) cadre.style.height = Math.min(doc.documentElement.offsetHeight + 24, 480) + "px";
+  }
+  function suivre(cadre) {
+    cadre.addEventListener("load", function () { ajuster(cadre); });
+    ajuster(cadre);
+  }
+  document.querySelectorAll("[data-signatures]").forEach(function (zone) {
+    var champs = zone.closest("form").elements, de = champs.de, avec = champs.signature;
+    function montrer() {
+      zone.hidden = !avec.checked;
+      zone.querySelectorAll("[data-signature]").forEach(function (s) {
+        s.hidden = s.dataset.signature !== de.value;
+        var cadre = s.querySelector("iframe");
+        if (cadre) ajuster(cadre);
+      });
+    }
+    zone.querySelectorAll("iframe").forEach(suivre);
+    de.addEventListener("change", montrer);
+    avec.addEventListener("change", montrer);
+    montrer();
+  });
+  document.querySelectorAll("textarea[data-apercu-url]").forEach(function (source) {
+    var jeton = (document.querySelector('meta[name="csrf"]') || {}).content || "";
+    var titre = document.createElement("span"), cadre = document.createElement("iframe"), attente, tour = 0;
+    titre.className = "zone-titre signature-apercu-titre";
+    titre.textContent = cadre.title = source.dataset.apercuTitre;
+    cadre.className = "signature-html";
+    cadre.setAttribute("sandbox", "allow-same-origin");
+    source.closest(".zone").append(titre, cadre);
+    suivre(cadre);
+    function rafraichir() {
+      var mien = ++tour;
+      titre.hidden = cadre.hidden = !source.value.trim();
+      if (cadre.hidden) return;
+      fetch(source.dataset.apercuUrl, { method: "POST", body: new URLSearchParams({ html: source.value }), credentials: "same-origin",
+        headers: { "X-CSRFToken": jeton, "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && mien === tour) cadre.srcdoc = d.html; }).catch(function () {});
+    }
+    source.addEventListener("input", function () { clearTimeout(attente); attente = setTimeout(rafraichir, 400); });
+    source.form.addEventListener("change", function (e) { if (e.target.name === "signature_format") ajuster(cadre); });
+    rafraichir();
+  });
+})();
+
+/* Éditeur de signature : mise en forme simple, écrite en HTML dans la zone de texte cachée. Tout contenu venu du
+   champ ou du presse-papiers passe par le nettoyage du serveur avant d'entrer dans la page. */
+(function () {
+  "use strict";
+  var LARGEURS = { "2": 80, "3": 140, "5": 220 };
+  var jeton = (document.querySelector('meta[name="csrf"]') || {}).content || "";
+  document.querySelectorAll("[data-editeur]").forEach(function (bloc) {
+    var source = bloc.querySelector("textarea"), zone = bloc.querySelector(".editeur-zone"), barre = bloc.querySelector(".editeur-barre");
+    var lien = bloc.querySelector(".editeur-lien"), adresse = bloc.querySelector("[data-adresse]"), boutonLien = bloc.querySelector("[data-lien]");
+    var taille = bloc.querySelector("[data-taille]"), fichier = bloc.querySelector("[data-fichier]"), place = null, image = null;
+
+    function nettoyer(html) {
+      return fetch(bloc.dataset.editeur, { method: "POST", body: new URLSearchParams({ html: html }), credentials: "same-origin",
+        headers: { "X-CSRFToken": jeton, "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { return d.code; });
+    }
+    function retenir() {
+      var s = document.getSelection();
+      if (s.rangeCount && zone.contains(s.getRangeAt(0).commonAncestorContainer)) place = s.getRangeAt(0).cloneRange();
+    }
+    function revenir() {
+      zone.focus();
+      if (!place) { place = document.createRange(); place.selectNodeContents(zone); place.collapse(false); }
+      var s = document.getSelection(); s.removeAllRanges(); s.addRange(place);
+    }
+    function ecrire() { source.value = zone.textContent.trim() || zone.querySelector("img") ? zone.innerHTML : ""; }
+    function commander(nom, valeur) {
+      revenir();
+      document.execCommand("styleWithCSS", false, false);
+      document.execCommand(nom, false, valeur);
+      retenir(); ecrire(); etat();
+    }
+    function choisir(img) {
+      if (image) image.classList.remove("choisie");
+      image = img;
+      if (image) image.classList.add("choisie");
+    }
+    function etat() {
+      barre.querySelectorAll("[data-commande]").forEach(function (b) {
+        if (b.dataset.commande !== "removeFormat") b.setAttribute("aria-pressed", document.queryCommandState(b.dataset.commande));
+      });
+    }
+    function inserer(f) {
+      if (!f || !/^image\/(png|jpeg|gif|webp)$/.test(f.type)) return;
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        // Deux fois la largeur affichée au plus : net sur les écrans fins, léger dans chaque mail.
+        var l = Math.min(img.naturalWidth, 440), h = Math.max(1, Math.round(img.naturalHeight * l / img.naturalWidth));
+        var toile = document.createElement("canvas");
+        toile.width = l; toile.height = h;
+        toile.getContext("2d").drawImage(img, 0, 0, l, h);
+        URL.revokeObjectURL(url);
+        commander("insertHTML", '<img src="' + toile.toDataURL("image/png") + '" width="' + Math.min(l, LARGEURS["3"]) + '" alt="">');
+      };
+      img.src = url;
+    }
+    function basculerLien(ouvrir) {
+      lien.hidden = !ouvrir; boutonLien.setAttribute("aria-expanded", ouvrir);
+      if (ouvrir) adresse.focus();
+    }
+    function appliquerLien() {
+      var a = adresse.value.trim();
+      if (!a) return basculerLien(false);
+      var texte = a;
+      if (!/^(https?:|mailto:|tel:)/i.test(a)) {
+        a = /^[^\s\/]+@[^\s\/]+$/.test(a) ? "mailto:" + a : /^\+?[\d\s.()-]{6,}$/.test(a) ? "tel:" + a.replace(/[^\d+]/g, "") : "https://" + a;
+      }
+      if (place && !place.collapsed) commander("createLink", a);
+      else {
+        var ancre = document.createElement("a");
+        ancre.href = a; ancre.textContent = texte;
+        commander("insertHTML", ancre.outerHTML);
+      }
+      adresse.value = ""; basculerLien(false);
+    }
+
+    source.hidden = true; zone.hidden = barre.hidden = false;
+    document.execCommand("defaultParagraphSeparator", false, "div");
+    if (source.value.trim()) nettoyer(source.value).then(function (code) { zone.innerHTML = code; })
+      .catch(function () { zone.hidden = barre.hidden = true; source.hidden = false; });
+
+    // Un clic dans la barre ne fait pas perdre le texte sélectionné.
+    barre.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
+    barre.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.commande) commander(b.dataset.commande);
+      else if ("nom" in b.dataset) commander("insertText", "{nom}");
+      else if ("image" in b.dataset) fichier.click();
+      else basculerLien(lien.hidden);
     });
+    taille.addEventListener("change", function () {
+      if (image && zone.contains(image)) { image.setAttribute("width", LARGEURS[taille.value]); image.removeAttribute("height"); image.style.width = image.style.height = ""; ecrire(); }
+      else commander("fontSize", taille.value);
+    });
+    bloc.querySelector("[data-couleur]").addEventListener("change", function (e) { commander("foreColor", e.target.value); });
+    bloc.querySelector("[data-appliquer]").addEventListener("click", appliquerLien);
+    adresse.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); appliquerLien(); } else if (e.key === "Escape") { basculerLien(false); revenir(); }
+    });
+    fichier.addEventListener("change", function () { inserer(fichier.files[0]); fichier.value = ""; });
+    zone.addEventListener("input", function () { retenir(); ecrire(); });
+    zone.addEventListener("click", function (e) {
+      if (e.target.closest("a")) e.preventDefault();
+      choisir(e.target.tagName === "IMG" ? e.target : null);
+    });
+    zone.addEventListener("keydown", function () { choisir(null); });
+    document.addEventListener("selectionchange", function () { if (document.activeElement === zone) { retenir(); etat(); } });
+    zone.addEventListener("paste", function (e) {
+      var p = e.clipboardData, html = p.getData("text/html"), texte = p.getData("text/plain");
+      e.preventDefault(); retenir();
+      if (!html && !texte && p.files.length) return inserer(p.files[0]);
+      if (!html) return commander("insertText", texte);
+      nettoyer(html).then(function (code) { commander("insertHTML", code); }).catch(function () { commander("insertText", texte); });
+    });
+    zone.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer.files.length) inserer(e.dataTransfer.files[0]); });
+    source.form.addEventListener("submit", function () { choisir(null); if (!zone.hidden && zone.innerHTML.trim()) ecrire(); });
   });
 })();

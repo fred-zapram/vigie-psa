@@ -4,7 +4,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Catégories de tickets" %}</h1>
     <div class="sous">{% blocktranslate count n=total %}{{ n }} catégorie, {{ actives }} proposée(s). Deux niveaux au plus : Messagerie › Outlook.{% plural %}{{ n }} catégories, dont {{ actives }} proposées. Deux niveaux au plus : Messagerie › Outlook.{% endblocktranslate %}</div>
   </div>

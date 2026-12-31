@@ -31,6 +31,8 @@ urlpatterns = [
     path("tickets/<int:numero>/resolu/", p.resolu, name="portail_resolu"),
     path("tickets/<int:numero>/avis/", p.avis, name="portail_avis"),
     path("fichiers/<int:pk>/", p.fichier, name="portail_fichier"),
+    # Même adresse que côté équipe (images_article.RACINE).
+    path("support/aide/images/<uuid:pk>/", p.article_image, name="portail_article_image"),
     path("aide/", p.aide, name="portail_aide"),
     path("preferences/langue/", include("langues.urls")),
     path("aide/suggestions/", p.suggestions, name="portail_suggestions"),

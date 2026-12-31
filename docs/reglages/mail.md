@@ -73,6 +73,24 @@ utilisable. Beaucoup de serveurs refusent un expéditeur qui n'est ni le compte 
 Une copie de chaque envoi est rangée dans le dossier « Envoyés » de la boîte (`ENVOIS_IMAP_ENVOYES`,
 `Sent` par défaut).
 
+### Signature
+
+Chaque boîte ajoutée à l'écran a sa signature, à régler sur la fiche de la boîte :
+
+- **Automatique** : nom de la personne, société et adresse ;
+- **Composée dans l'éditeur** : écrivez-la comme dans une messagerie (gras, italique, taille, couleur, lien, image),
+  ou collez-y celle de votre messagerie ;
+- **Code HTML collé** : collez le code source de votre signature (Outlook, Gmail, générateur en ligne). Il est nettoyé
+  (pas de script ni de formulaire) et l'aperçu montre ce qui partira.
+
+`{nom}` est remplacé par le nom de la personne qui écrit, utile pour une boîte partagée. Les images doivent avoir une
+adresse `https` ou être contenues dans le code (`data:`) ; celles qui pointent vers votre ordinateur sont retirées. La
+boîte du serveur signe toujours en automatique : ajoutez la même adresse dans *Boîtes d'envoi* pour lui donner une
+signature.
+
+Au moment d'écrire, la signature s'affiche sous le message. Décochez *Ajouter la signature de la boîte* pour un mail
+déjà signé ; c'est fait d'office quand un brouillon préparé finit par votre nom.
+
 Pour envoyer une relance : créez-la avec le type *Mail*, puis cliquez *Écrire*. Pour préparer le
 mail à l'avance, rangez-le dans le *Résultat* de la relance : une ligne `À : …` (facultative), une
 ligne `Objet : …`, puis le texte avec sa signature. *Écrire* le reprend tel quel.

@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Mises à jour" %}</h1>
     <div class="sous">{% blocktranslate %}Version installée : {{ version }}.{% endblocktranslate %}
       {% if reglage.verifie_le %}<span title="{{ reglage.verifie_le|date:'DATETIME_FORMAT' }}">{% blocktranslate with quand=reglage.verifie_le|relatif %}Dernière recherche {{ quand }}.{% endblocktranslate %}</span>{% else %}{% translate "Aucune recherche pour l'instant." %}{% endif %}</div>

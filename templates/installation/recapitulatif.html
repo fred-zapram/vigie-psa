@@ -4,7 +4,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Installation" %}</h1>
     <div class="sous">{% blocktranslate %}Les choix faits à l'installation de {{ societe_nom }} : chaque étape se modifie à tout moment.{% endblocktranslate %}</div>
   </div>
