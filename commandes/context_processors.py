@@ -6,7 +6,7 @@ def navigation(request):
     user = getattr(request, "user", None)
     if not (user and user.is_authenticated and user.is_staff):
         return {}
-    if request.path.startswith(("/admin/", "/oidc/", "/sante/")):
+    if request.path.startswith(("/oidc/", "/sante/")):
         return {}
     if "commandes" not in getattr(request, "modules", ()):
         return {}

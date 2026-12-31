@@ -202,7 +202,7 @@ class EcransTests(Base):
         self.assertContains(r, "Factice")
         self.assertContains(r, 'role="switch"')
         self.assertContains(r, "Désactivé")
-        self.assertContains(self.client.get("/"), 'data-libelle="Intégrations"')
+        self.assertContains(self.client.get("/reglages/"), 'href="/reglages/integrations/"')
 
     def test_liste_rangee_par_theme(self):
         from integrations.registre import classe

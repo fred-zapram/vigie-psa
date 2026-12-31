@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Utilisateurs" %}</h1>
     <div class="sous">{% if oidc %}{% blocktranslate %}Les comptes viennent de {{ fournisseur }} : on y invite les collègues (groupe « {{ groupe_utilisateurs }} »). Ici, vous pouvez couper l'accès au PSA d'un compte et voir ce qu'il ouvre.{% endblocktranslate %}{% else %}{% translate "Invitez vos collègues, choisissez les modules qu'ils ouvrent et coupez un accès en un clic." %}{% endif %}</div>
   </div>

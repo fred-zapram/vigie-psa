@@ -16,7 +16,7 @@
 <script>try{var d=document.documentElement,t=localStorage.getItem("zapram-theme");if(t)d.dataset.theme=t;if(localStorage.getItem("zapram-barre")==="courte")d.dataset.barre="courte";var l=parseInt(localStorage.getItem("zapram-barre-largeur"),10);if(l>=200&&l<=400)d.style.setProperty("--barre-large",l+"px")}catch(e){}</script>
 </head>
 <body>
-{% with r=request.resolver_match.url_name %}
+{% with r=ecran_courant %}
 <div class="app">
   <aside class="barre" id="barre-menu" aria-label="{% translate 'Menu' %}">
     <a class="marque" href="{% url 'accueil' %}" aria-label="{% translate 'Vigie PSA, tableau de bord' %}">
@@ -89,21 +89,8 @@
         <a href="{% url 'achats_livraisons' %}" data-libelle="{% translate 'Bons de livraison' %}" {% if 'achats_livraison' in r %}aria-current="page"{% endif %}>{% icone 'livraison' %}<span class="libelle">{% translate "Livraisons" %}</span></a>
       </div>
       {% endif %}
-      {% if user.is_superuser %}
-      <div class="nav-groupe nav-groupe--fin{% if 'reglages' in menu_replis %} nav-groupe--replie{% endif %}" data-repli-code="reglages">
-        <div class="nav-titre" data-repli tabindex="0" role="button" aria-expanded="{% if 'reglages' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate 'Réglages : Entrée pour replier ou déplier' %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Réglages" %}</span></div>
-        <a href="{% url 'utilisateurs' %}" data-libelle="{% translate 'Utilisateurs' %}" {% if r == 'utilisateurs' or r == 'utilisateur' or r == 'utilisateur_inviter' %}aria-current="page"{% endif %}>{% icone 'utilisateurs' %}<span class="libelle">{% translate "Utilisateurs" %}</span></a>
-        <a href="{% url 'reglages_categories' %}" data-libelle="{% translate 'Catégories de tickets' %}" {% if r|slice:':19' == 'reglages_categories' or r == 'reglages_categorie' %}aria-current="page"{% endif %}>{% icone 'categorie' %}<span class="libelle">{% translate "Catégories de tickets" %}</span></a>
-        <a href="{% url 'droits' %}" data-libelle="{% translate "Droits d'accès" %}" {% if r == 'droits' %}aria-current="page"{% endif %}>{% icone 'droits' %}<span class="libelle">{% translate "Droits d'accès" %}</span></a>
-        <a href="{% url 'boites_envoi' %}" data-libelle="{% translate "Boîtes d'envoi" %}" {% if r|slice:':11' == 'boite_envoi' or r == 'boites_envoi' %}aria-current="page"{% endif %}>{% icone 'mail' %}<span class="libelle">{% translate "Boîtes d'envoi" %}</span></a>
-        <a href="{% url 'integrations' %}" data-libelle="{% translate 'Intégrations' %}" {% if r|slice:':11' == 'integration' %}aria-current="page"{% endif %}>{% icone 'integration' %}<span class="libelle">{% translate "Intégrations" %}</span></a>
-        <a href="{% url 'installation' %}" data-libelle="{% translate 'Installation' %}" {% if r|slice:':12' == 'installation' %}aria-current="page"{% endif %}>{% icone 'reglages' %}<span class="libelle">{% translate "Installation" %}</span></a>
-        <a href="{% url 'importation' %}" data-libelle="{% translate 'Importation' %}" {% if r|slice:':11' == 'importation' %}aria-current="page"{% endif %}>{% icone 'importer' %}<span class="libelle">{% translate "Importation" %}</span></a>
-        <a href="{% url 'mises_a_jour' %}" data-libelle="{% translate 'Mises à jour' %}" {% if r|slice:':12' == 'mises_a_jour' %}aria-current="page"{% endif %}>{% icone 'actualiser' %}<span class="libelle">{% translate "Mises à jour" %}</span>{% if nav_mise_a_jour %}<span class="compte" title="{% blocktranslate with v=nav_mise_a_jour %}Version {{ v }} disponible{% endblocktranslate %}">{{ nav_mise_a_jour }}</span>{% endif %}</a>
-        <a href="/admin/" data-libelle="{% translate 'Administration' %}">{% icone 'reglages' %}<span class="libelle">{% translate "Administration" %}</span></a>
-      </div>
-      {% endif %}
       <div class="nav-groupe nav-groupe--fin">
+        {% if user.is_superuser %}<a href="{% url 'reglages' %}" data-libelle="{% translate 'Réglages' %}" {% if request.path|slice:':10' == '/reglages/' or request.path|slice:':7' == '/admin/' %}aria-current="page"{% endif %}>{% icone 'reglages' %}<span class="libelle">{% translate "Réglages" %}</span>{% if nav_mise_a_jour %}<span class="compte" title="{% blocktranslate with v=nav_mise_a_jour %}Version {{ v }} disponible{% endblocktranslate %}">{{ nav_mise_a_jour }}</span>{% endif %}</a>{% endif %}
         <a href="{% url 'aide' %}" data-libelle="{% translate "Centre d'aide" %}" {% if r == 'aide' or r == 'aide_guide' or r == 'aide_journal' %}aria-current="page"{% endif %}>{% icone 'documentation' %}<span class="libelle">{% translate "Centre d'aide" %}</span></a>
       </div>
       <p class="visuel-masque" aria-live="polite" data-menu-annonce></p>
@@ -195,12 +182,7 @@
       {% if 'achats' in modules %}<a href="{% url 'achats_commandes' %}">{% icone 'achats' 20 %}{% translate "Achats" %}</a>
       <a href="{% url 'achats_stock' %}">{% icone 'stock' 20 %}{% translate "Stock" %}</a>
       <a href="{% url 'achats_livraisons' %}">{% icone 'livraison' 20 %}{% translate "Bons de livraison" %}</a>{% endif %}
-      {% if user.is_superuser %}<a href="{% url 'utilisateurs' %}">{% icone 'utilisateurs' 20 %}{% translate "Utilisateurs" %}</a>
-      <a href="{% url 'droits' %}">{% icone 'droits' 20 %}{% translate "Droits d'accès" %}</a>
-      <a href="{% url 'integrations' %}">{% icone 'integration' 20 %}{% translate "Intégrations" %}</a>
-      <a href="{% url 'importation' %}">{% icone 'importer' 20 %}{% translate "Importation" %}</a>
-      <a href="{% url 'mises_a_jour' %}">{% icone 'actualiser' 20 %}{% translate "Mises à jour" %}{% if nav_mise_a_jour %} <span class="compte">{{ nav_mise_a_jour }}</span>{% endif %}</a>
-      <a href="/admin/">{% icone 'reglages' 20 %}{% translate "Administration" %}</a>{% endif %}
+      {% if user.is_superuser %}<a href="{% url 'reglages' %}">{% icone 'reglages' 20 %}{% translate "Réglages" %}{% if nav_mise_a_jour %} <span class="compte">{{ nav_mise_a_jour }}</span>{% endif %}</a>{% endif %}
       <a class="feuille-version" href="{% url 'aide_journal' %}">{% blocktranslate %}Vigie PSA {{ version }} · Journal des versions{% endblocktranslate %}</a>
     </div>
   </details>

@@ -16,7 +16,7 @@ from clients.models import Client
 from . import rendezvous, services
 from .forms import (CHANGEMENTS_MANAGER, FORMULAIRES_CHANGEMENT, DemandePortailForm, MessagePortailForm,
                     SatisfactionForm)
-from .models import (Article, CategorieArticle, Message, PieceJointe, Ticket, consommation_forfait_minutes,
+from .models import (Article, CategorieArticle, ImageArticle, Message, PieceJointe, Ticket, consommation_forfait_minutes,
                      duree_lisible, forfait_actif, solde_forfait_minutes)
 from .oidc import relier_contact
 from .views import _servir
@@ -190,6 +190,16 @@ def article(request, slug):
         return redirect("portail_article", slug=slug)
     Article.objects.filter(pk=a.pk).update(vues=F("vues") + 1)
     return render(request, "support/portail/article.html", {"a": a})
+
+
+@client_portail
+def article_image(request, pk):
+    """Image d'un article que ce contact peut lire (même cloisonnement que l'article)."""
+    from . import images_article
+
+    if not Article.publics(request.acces).filter(images=pk).exists():
+        raise Http404
+    return images_article.reponse(get_object_or_404(ImageArticle, pk=pk))
 
 
 @client_portail

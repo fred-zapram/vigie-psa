@@ -7,6 +7,7 @@ types ; base de connaissances ; règles d'automatisation ; accès au portail.
 """
 import math
 import re
+import uuid
 from datetime import timedelta
 
 from django.conf import settings
@@ -801,6 +802,33 @@ class CategorieArticle(models.Model):
         return self.nom
 
 
+class ImageArticle(models.Model):
+    """Image d'un article d'aide, gardée en base (voir images_article.py)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    contenu = models.BinaryField()
+    type_mime = models.CharField(max_length=20)
+    largeur = models.PositiveIntegerField(default=0)
+    hauteur = models.PositiveIntegerField(default=0)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = gettext_lazy("image d'article")
+        verbose_name_plural = gettext_lazy("images d'articles")
+
+    def __str__(self):
+        return str(self.pk)
+
+    @property
+    def adresse(self):
+        from .images_article import RACINE
+        return f"{RACINE}{self.pk}/"
+
+    @property
+    def nom_fichier(self):
+        from .images_article import EXTENSIONS
+        return f"{self.pk}.{EXTENSIONS[self.type_mime]}"
+
+
 class Article(models.Model):
     class Statut(models.TextChoices):
         BROUILLON = "brouillon", gettext_lazy("Brouillon")
@@ -834,6 +862,7 @@ class Article(models.Model):
                                      verbose_name=gettext_lazy("clients qui voient l'article"),
                                      help_text=gettext_lazy("Seulement si la visibilité est « Certains clients "
                                                             "seulement » : leur portail affiche l'article."))
+    images = models.ManyToManyField(ImageArticle, blank=True, editable=False, related_name="articles")
     vues = models.PositiveIntegerField(default=0, editable=False)
     utile_oui = models.PositiveIntegerField("utile", default=0, editable=False)
     utile_non = models.PositiveIntegerField(gettext_lazy("pas utile"), default=0, editable=False)
@@ -854,7 +883,19 @@ class Article(models.Model):
             while Article.objects.filter(slug=slug).exclude(pk=self.pk).exists():
                 slug, n = f"{base}-{n}", n + 1
             self.slug = slug
-        super().save(*args, **kwargs)
+        champs = kwargs.get("update_fields")
+        if champs is not None and "contenu" not in champs:
+            return super().save(*args, **kwargs)
+        from . import images_article
+        from .contenu_html import preparer
+
+        with transaction.atomic():
+            # Écrit sans passer par le formulaire (administration, import) : les images sortent aussi du HTML.
+            if self.format == self.Format.HTML and "data:" in self.contenu:
+                self.contenu, images, _perdues = preparer(self.contenu)
+                ImageArticle.objects.bulk_create(images)
+            super().save(*args, **kwargs)
+            images_article.relier(self)
 
     @classmethod
     def publics(cls, acces=None):

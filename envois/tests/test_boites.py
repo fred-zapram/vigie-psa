@@ -86,7 +86,7 @@ class Droits(Base):
 class Saisie(Base):
     def test_boite_personnelle_chiffree_et_jamais_reaffichee(self):
         r = self.client.post(reverse("boite_perso_nouvelle"),
-                             {"adresse": "Camille@Exemple.fr", "nom": "", "mot_de_passe": "tres-secret"})
+                             {"adresse": "Camille@Exemple.fr", "nom": "", "mot_de_passe": "tres-secret", "signature_format": "auto"})
         self.assertRedirects(r, reverse("profil"))
         b = BoiteEnvoi.objects.get()
         self.assertEqual((b.adresse, b.proprietaire, b.mot_de_passe), ("camille@exemple.fr", self.camille, "tres-secret"))
@@ -102,7 +102,7 @@ class Saisie(Base):
 
     def test_modifier_le_nom_garde_le_mot_de_passe(self):
         b = boite("camille@exemple.fr", self.camille)
-        self.client.post(reverse("boite_perso", args=[b.pk]), {"adresse": "camille@exemple.fr", "nom": "Camille"})
+        self.client.post(reverse("boite_perso", args=[b.pk]), {"adresse": "camille@exemple.fr", "nom": "Camille", "signature_format": "auto"})
         b.refresh_from_db()
         self.assertEqual((b.nom, b.mot_de_passe), ("Camille", "secret-boite"))
 
@@ -110,14 +110,14 @@ class Saisie(Base):
         self.camille.is_superuser = True
         self.camille.save()
         url = reverse("boite_envoi_nouvelle")
-        donnees = {"adresse": "contact@exemple.fr", "mot_de_passe": "s", "personnes": [self.alex.pk]}
+        donnees = {"adresse": "contact@exemple.fr", "mot_de_passe": "s", "personnes": [self.alex.pk], "signature_format": "auto"}
         self.assertContains(self.client.post(url, {**donnees, "personnes": []}), "obligatoire")
         self.assertRedirects(self.client.post(url, donnees), reverse("boites_envoi"))
         b = BoiteEnvoi.objects.get()
         self.assertEqual((b.proprietaire, list(b.personnes.all())), (None, [self.alex]))
         self.assertContains(self.client.post(url, donnees), "déjà enregistrée")
         self.client.post(reverse("boite_envoi", args=[b.pk]),
-                         {"adresse": "contact@exemple.fr", "personnes": [self.alex.pk], "effacer": "on"})
+                         {"adresse": "contact@exemple.fr", "personnes": [self.alex.pk], "effacer": "on", "signature_format": "auto"})
         b.refresh_from_db()
         self.assertEqual(b.mot_de_passe_chiffre, "")
         self.assertContains(self.client.get(reverse("boites_envoi")), "Compte du serveur")
@@ -133,7 +133,7 @@ class Saisie(Base):
     @override_settings(EMAIL_BACKEND=SMTP)
     def test_compte_refuse_puis_trop_d_essais(self):
         refus = smtplib.SMTPAuthenticationError(535, b"non")
-        donnees = {"adresse": "camille@exemple.fr", "mot_de_passe": "faux"}
+        donnees = {"adresse": "camille@exemple.fr", "mot_de_passe": "faux", "signature_format": "auto"}
         with mock.patch(SMTP + ".open", side_effect=refus) as ouvrir:
             for _ in range(boites.ESSAIS_MAX):
                 self.assertContains(self.client.post(reverse("boite_perso_nouvelle"), donnees), "refuse ce compte")

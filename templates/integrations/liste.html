@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Intégrations" %}</h1>
     <div class="sous">{% translate "Les logiciels branchés à Vigie PSA. Un interrupteur suffit pour activer ou couper un connecteur ; ses clés se collent dans sa configuration, chiffrées et jamais réaffichées." %}</div>
   </div>

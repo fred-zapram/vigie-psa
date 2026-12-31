@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 15:49+0100\n"
+"POT-Creation-Date: 2026-12-31 12:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3732,6 +3732,84 @@ msgstr "Templates"
 msgid "Les documentations déjà commencées gardent leur texte et leur trame."
 msgstr "Documentation already started keeps its text and starter text."
 
+msgid "Support"
+msgstr "Support"
+
+msgid "Délais de réponse (SLA)"
+msgstr "Response times (SLA)"
+
+msgid "Première réponse et résolution, selon la priorité et le type de client."
+msgstr "First response and resolution, by priority and client type."
+
+msgid "Les textes prêts à insérer dans une réponse."
+msgstr "Texts ready to insert into a reply."
+
+msgid "Priorité, catégorie ou personne posées à l'arrivée d'un ticket."
+msgstr "Priority, category or person set when a ticket arrives."
+
+msgid "Le classement des articles de la base de connaissances."
+msgstr "How knowledge base articles are sorted."
+
+msgid "Ventes et stock"
+msgstr "Sales and stock"
+
+msgid "Leur nom, leur ordre et leur probabilité."
+msgstr "Their name, order and probability."
+
+msgid "Les facteurs d'émission utilisés sans valeur du fabricant."
+msgstr "Emission factors used when there is no manufacturer's value."
+
+msgid "Où le matériel est rangé, et l'entrepôt par défaut."
+msgstr "Where equipment is stored, and the default warehouse."
+
+msgid "Seuils de stock"
+msgstr "Stock thresholds"
+
+msgid "Stock minimum, emplacement et suivi par numéro de série."
+msgstr "Minimum stock, location and serial number tracking."
+
+msgid "Journaux"
+msgstr "Logs"
+
+msgid "Connexions réussies ou refusées, avec l'adresse IP."
+msgstr "Successful and refused sign-ins, with the IP address."
+
+msgid "Qui a ouvert quel secret d'un client, et quand."
+msgstr "Who opened which client secret, and when."
+
+msgid "Les devis, factures et relances partis par e-mail."
+msgstr "Quotes, invoices and follow-ups sent by email."
+
+msgid "Les fichiers CSV déjà repris."
+msgstr "CSV files already imported."
+
+msgid "Synchronisations des groupes"
+msgstr "Group synchronizations"
+
+msgid "Les relectures des groupes chez le fournisseur d'identité."
+msgstr "Each time groups were read again from the identity provider."
+
+msgid "Relation client"
+msgstr "Customers"
+
+msgid "Commerce"
+msgstr "Sales"
+
+msgid "Projets et documentation"
+msgstr "Projects and documentation"
+
+msgid "Parc des clients"
+msgstr "Client devices"
+
+msgid "Produits, achats et stock"
+msgstr "Products, purchasing and stock"
+
+msgid "Logiciel"
+msgstr "Software"
+
+msgid "Propositions commerciales"
+msgstr "Commercial proposals"
+
 msgid "Droits d'accès"
 msgstr "Access rights"
 
@@ -3767,14 +3845,8 @@ msgstr "open to all users"
 msgid "ordre du menu"
 msgstr "menu order"
 
-msgid "Relation client"
-msgstr "Customers"
-
 msgid "Clients et contacts."
 msgstr "Clients and contacts."
-
-msgid "Commerce"
-msgstr "Sales"
 
 msgid "Pipeline, pistes, devis, facturation, contrats, relances."
 msgstr "Pipeline, leads, quotes, invoicing, contracts, reminders."
@@ -3785,9 +3857,6 @@ msgid ""
 msgstr ""
 "Purchase orders created from signed quotes: appointments to book, supplier "
 "orders. Listed in the Sales menu, between Quotes and Invoicing."
-
-msgid "Support"
-msgstr "Support"
 
 msgid "Tickets, base de connaissances, rapports, invitations au portail."
 msgstr "Tickets, knowledge base, reports, portal invitations."
@@ -3804,6 +3873,84 @@ msgstr "Client projects, tasks, task templates, time spent."
 
 msgid "Catalogue des produits et services, grille des déplacements."
 msgstr "Product and service catalog, travel rates."
+
+msgid "Équipe et accès"
+msgstr "Team and access"
+
+msgid "Utilisateurs"
+msgstr "Users"
+
+msgid "Qui se connecte, ses groupes, sa double authentification."
+msgstr "Who signs in, their groups and their two-factor authentication."
+
+msgid "Quels modules s'ouvrent à quels groupes."
+msgstr "Which modules open to which groups."
+
+msgid "Tickets et e-mails"
+msgstr "Tickets and email"
+
+msgid "Catégories de tickets"
+msgstr "Ticket categories"
+
+msgid "La liste proposée pour classer les demandes, sur deux niveaux."
+msgstr "The list used to sort requests, on two levels."
+
+msgid "Boîtes d'envoi"
+msgstr "Sending mailboxes"
+
+msgid "Qui envoie devis, factures et relances, et avec quelle signature."
+msgstr "Who sends quotes, invoices and follow-ups, and with which signature."
+
+msgid "Connexions et données"
+msgstr "Connections and data"
+
+msgid "Les logiciels branchés à Vigie PSA et leurs clés."
+msgstr "The software connected to Vigie PSA and its keys."
+
+msgid "Importation"
+msgstr "Import"
+
+msgid "Reprendre clients, contacts et articles depuis un fichier CSV."
+msgstr "Bring in clients, contacts and items from a CSV file."
+
+msgid "Installation"
+msgstr "Installation"
+
+msgid "Société, logo et couleurs, agenda, fichiers, modules facultatifs."
+msgstr "Company, logo and colors, calendar, files, optional modules."
+
+msgid ""
+"Chercher une nouvelle version, lire ses nouveautés, programmer son "
+"installation."
+msgstr "Check for a new version, read what's new, schedule its installation."
+
+msgid ""
+"Délais de réponse, réponses types, étapes du pipeline, journaux et toutes "
+"les données."
+msgstr "Response times, canned replies, pipeline stages, logs and all data."
+
+#, python-format
+msgid "%(n)s compte"
+msgid_plural "%(n)s comptes"
+msgstr[0] "%(n)s account"
+msgstr[1] "%(n)s accounts"
+
+#, python-format
+msgid "%(n)s activée"
+msgid_plural "%(n)s activées"
+msgstr[0] "%(n)s enabled"
+msgstr[1] "%(n)s enabled"
+
+#, python-format
+msgid "Version %(v)s"
+msgstr "Version %(v)s"
+
+msgid "À terminer"
+msgstr "To be completed"
+
+#, python-format
+msgid "Version %(v)s disponible"
+msgstr "Version %(v)s available"
 
 msgid ""
 "La synchronisation n'est pas réglée : il manque le jeton Authentik du PSA "
@@ -3984,8 +4131,40 @@ msgstr "Several addresses: separate them with commas."
 msgid "copie"
 msgstr "cc"
 
+msgid "ajouter la signature de la boîte"
+msgstr "add the mailbox signature"
+
 msgid "joindre les annexes PDF (proposition commerciale, pièces du devis)"
 msgstr "attach the PDF appendices (commercial proposal, quote attachments)"
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "votre signature"
+msgstr "your signature"
+
+#, python-brace-format
+msgid ""
+"Écrivez-la, ou collez celle de votre messagerie. « {nom} » devient le nom de "
+"la personne qui écrit."
+msgstr ""
+"Write it, or paste the one from your email app. “{nom}” becomes the name of "
+"the person writing."
+
+msgid "code HTML de la signature"
+msgstr "signature HTML code"
+
+#, python-brace-format
+msgid ""
+"Collez le code source de la signature. Images : une adresse https ou une "
+"image contenue dans le code. « {nom} » devient le nom de la personne qui "
+"écrit."
+msgstr ""
+"Paste the source code of the signature. Images: an https address or an image "
+"contained in the code. “{nom}” becomes the name of the person writing."
+
+msgid "Aperçu"
+msgstr "Preview"
 
 msgid "mot de passe d'application"
 msgstr "app password"
@@ -3996,6 +4175,12 @@ msgstr ""
 
 msgid "Cette boîte est déjà enregistrée."
 msgstr "This mailbox is already saved."
+
+msgid "Écrire la signature, ou choisir « Automatique »."
+msgstr "Write the signature, or choose “Automatic”."
+
+msgid "Ce code ne contient ni texte ni image affichable."
+msgstr "This code contains no displayable text or image."
 
 msgid ""
 "À créer chez votre hébergeur de messagerie, pour Vigie PSA seulement. Rangé "
@@ -4042,6 +4227,15 @@ msgstr "Enter a password or delete it, not both."
 msgid "Indiquer le mot de passe de ce compte, ou laisser le compte vide."
 msgstr "Enter this account's password, or leave the account empty."
 
+msgid "Automatique (nom, société, adresse)"
+msgstr "Automatic (name, company, address)"
+
+msgid "Composée dans l'éditeur"
+msgstr "Composed in the editor"
+
+msgid "Code HTML collé"
+msgstr "Pasted HTML code"
+
 msgid "adresse"
 msgstr "address"
 
@@ -4059,6 +4253,12 @@ msgstr "owner"
 
 msgid "personnes autorisées"
 msgstr "authorized people"
+
+msgid "type de signature"
+msgstr "signature type"
+
+msgid "signature composée"
+msgstr "composed signature"
 
 msgid "boîte d'envoi"
 msgstr "sending mailbox"
@@ -4333,11 +4533,15 @@ msgstr "Mailbox %(adresse)s removed."
 msgid "Boîte %(adresse)s enregistrée."
 msgstr "Mailbox %(adresse)s saved."
 
+msgid ""
+"Des images de la signature ont été retirées : elles pointaient vers votre "
+"ordinateur ou un autre mail. Utilisez une adresse https."
+msgstr ""
+"Some images were removed from the signature: they pointed to your computer "
+"or to another email. Use an https address."
+
 msgid "Ajouter une boîte d'envoi"
 msgstr "Add a sending mailbox"
-
-msgid "Boîtes d'envoi"
-msgstr "Sending mailboxes"
 
 msgid ""
 "Le compte est essayé auprès du serveur de messagerie au moment d'enregistrer."
@@ -5565,9 +5769,6 @@ msgstr "%(nom_serveur)s is not responding (%(erreur)s)."
 #, python-format
 msgid "Connecté à %(hote)s (%(utilisateur)s)."
 msgstr "Connected to %(hote)s (%(utilisateur)s)."
-
-msgid "Importation"
-msgstr "Import"
 
 msgid "Raison sociale ou nom"
 msgstr "Company or last name"
@@ -12234,9 +12435,6 @@ msgstr "Slow computer"
 msgid "Panne matérielle"
 msgstr "Hardware failure"
 
-msgid "Installation"
-msgstr "Installation"
-
 msgid "Comptes et mots de passe"
 msgstr "Accounts and passwords"
 
@@ -12892,11 +13090,17 @@ msgstr "type"
 msgid "groupes"
 msgstr "groups"
 
+msgid "hauteur"
+msgstr "height"
+
 msgid "historique"
 msgstr "history"
 
 msgid "ID"
 msgstr "ID"
+
+msgid "id"
+msgstr "id"
 
 msgid "identifiant dans l'ancien outil"
 msgstr "ID in the previous tool"
@@ -12906,6 +13110,9 @@ msgstr "ID in the PSA"
 
 msgid "ignores"
 msgstr "ignored"
+
+msgid "images"
+msgstr "images"
 
 msgid "importation"
 msgstr "import"
@@ -12942,6 +13149,9 @@ msgstr "receipt expected"
 
 msgid "lance le"
 msgstr "started on"
+
+msgid "largeur"
+msgstr "width"
 
 msgid "le"
 msgstr "on"
@@ -13191,9 +13401,6 @@ msgstr "position"
 
 msgid "prestation"
 msgstr "service"
-
-msgid "prix"
-msgstr "price"
 
 msgid "prix du"
 msgstr "price from"
@@ -14005,9 +14212,6 @@ msgstr ""
 "%(nom)s's active devices that are not in any other contract will be added "
 "right away. You can remove them afterward."
 
-msgid "Utilisateurs"
-msgstr "Users"
-
 msgid "contacts couverts"
 msgstr "covered contacts"
 
@@ -14374,9 +14578,6 @@ msgstr ""
 
 msgid "Ajouter un poste"
 msgstr "Add a computer"
-
-msgid "Logiciel"
-msgstr "Software"
 
 msgid "ID : 123 456 789"
 msgstr "ID: 123 456 789"
@@ -15706,6 +15907,12 @@ msgstr "help topic"
 msgid "rubriques d'aide"
 msgstr "help topics"
 
+msgid "image d'article"
+msgstr "article image"
+
+msgid "images d'articles"
+msgstr "article images"
+
 msgid "Publié"
 msgstr "Published"
 
@@ -16737,6 +16944,28 @@ msgstr "Article saved."
 msgid "Nouvel article"
 msgstr "New item"
 
+#, python-format
+msgid ""
+"%(n)s image n'a pas pu être reprise : fichier resté sur l'ordinateur "
+"d'origine, format non accepté (PNG, JPEG, WebP ou GIF) ou plus de 10 Mo. "
+"Ajoutez-la avec « Insérer une image »."
+msgid_plural ""
+"%(n)s images n'ont pas pu être reprises : fichiers restés sur l'ordinateur "
+"d'origine, format non accepté (PNG, JPEG, WebP ou GIF) ou plus de 10 Mo. "
+"Ajoutez-les avec « Insérer une image »."
+msgstr[0] ""
+"%(n)s image could not be kept: file left on the original computer, "
+"unsupported format (PNG, JPEG, WebP or GIF only) or larger than 10 MB. Add "
+"it with “Insert an image”."
+msgstr[1] ""
+"%(n)s images could not be kept: files left on the original computer, "
+"unsupported format (PNG, JPEG, WebP or GIF only) or larger than 10 MB. Add "
+"them with “Insert an image”."
+
+msgid ""
+"Image refusée : il faut un fichier PNG, JPEG, WebP ou GIF de 10 Mo au plus."
+msgstr "Image rejected: use a PNG, JPEG, WebP or GIF file of 10 MB or less."
+
 msgid "Aucun article à exporter."
 msgstr "No articles to export."
 
@@ -17022,9 +17251,6 @@ msgstr "online project"
 msgid "Envoyer avec le devis en signature"
 msgstr "Send with the quote for signature"
 
-msgid "Signature"
-msgstr "Signature"
-
 msgid "Insérer en figure dans la proposition commerciale"
 msgstr "Insert as a figure in the commercial proposal"
 
@@ -17138,9 +17364,6 @@ msgstr ""
 
 msgid "Enregistrer et générer le PDF"
 msgstr "Save and generate the PDF"
-
-msgid "Aperçu"
-msgstr "Preview"
 
 msgid "texte seul, mise en page dans le PDF"
 msgstr "text only, laid out in the PDF"
@@ -19630,6 +19853,21 @@ msgid "Aucun secret cité pour l'instant."
 msgstr "No secrets referenced yet."
 
 msgid ""
+"Les réglages plus rares, les journaux, et chaque donnée du logiciel en liste."
+msgstr ""
+"Less common settings, logs, and every record in the software as a list."
+
+msgid "Toutes les données"
+msgstr "All data"
+
+msgid ""
+"Pour une correction que les écrans habituels ne permettent pas. Une "
+"modification ici s'applique tout de suite."
+msgstr ""
+"For corrections the usual screens don't allow. A change made here applies "
+"immediately."
+
+msgid ""
 "Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des "
 "groupes Authentik. Les administrateurs voient tout."
 msgstr ""
@@ -19799,6 +20037,9 @@ msgstr ""
 
 msgid "Cette page sert aux réglages de Vigie PSA."
 msgstr "This page is for Vigie PSA settings."
+
+msgid "Réservés aux administrateurs. Ils valent pour toute l'équipe."
+msgstr "Administrators only. They apply to the whole team."
 
 msgid "Inviter un collègue"
 msgstr "Invite a colleague"
@@ -20022,6 +20263,56 @@ msgstr ""
 "from the “%(groupe_utilisateurs)s” group in %(fournisseur)s. Administrators "
 "are the members of the “%(groupe_admins)s” group."
 
+msgid "Mise en forme"
+msgstr "Formatting"
+
+msgctxt "bouton gras"
+msgid "G"
+msgstr "B"
+
+msgid "Italique"
+msgstr "Italic"
+
+msgid "Souligné"
+msgstr "Underline"
+
+msgctxt "bouton souligné"
+msgid "S"
+msgstr "U"
+
+msgid "Taille du texte ou de l’image choisie"
+msgstr "Size of the selected text or image"
+
+msgid "Petit"
+msgstr "Small"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Grand"
+msgstr "Large"
+
+msgid "Couleur du texte"
+msgstr "Text color"
+
+msgid "Lien"
+msgstr "Link"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Nom de la personne"
+msgstr "Person's name"
+
+msgid "Effacer la mise en forme"
+msgstr "Clear formatting"
+
+msgid "Adresse du lien"
+msgstr "Link address"
+
+msgid "Appliquer"
+msgstr "Apply"
+
 #, python-format
 msgid "de %(expediteur)s"
 msgstr "from %(expediteur)s"
@@ -20208,16 +20499,6 @@ msgstr "Delivery notes"
 
 msgid "Livraisons"
 msgstr "Deliveries"
-
-msgid "Réglages : Entrée pour replier ou déplier"
-msgstr "Settings: Enter to collapse or expand"
-
-msgid "Catégories de tickets"
-msgstr "Ticket categories"
-
-#, python-format
-msgid "Version %(v)s disponible"
-msgstr "Version %(v)s available"
 
 msgid "Déplier le menu"
 msgstr "Expand the menu"
@@ -22490,10 +22771,6 @@ msgstr[0] "%(n)s version"
 msgstr[1] "%(n)s versions"
 
 #, python-format
-msgid "Version %(v)s"
-msgstr "Version %(v)s"
-
-#, python-format
 msgid "publiée le %(d)s"
 msgstr "released on %(d)s"
 
@@ -22688,9 +22965,6 @@ msgid "%(nom)s (%(n)s tâche)"
 msgid_plural "%(nom)s (%(n)s tâches)"
 msgstr[0] "%(nom)s (%(n)s task)"
 msgstr[1] "%(nom)s (%(n)s tasks)"
-
-msgid "Appliquer"
-msgstr "Apply"
 
 msgid "Aucun modèle de tâches."
 msgstr "No task templates."
@@ -23337,6 +23611,9 @@ msgstr ""
 msgid "Code HTML"
 msgstr "HTML code"
 
+msgid "Insérer une image"
+msgstr "Insert an image"
+
 msgid "Importer un fichier .html"
 msgstr "Import an .html file"
 
@@ -23345,31 +23622,53 @@ msgstr "Paste area: paste an already formatted page"
 
 msgid ""
 "Collez ici une page copiée depuis un navigateur, Word, Freshservice ou une "
-"IA : sa mise en forme devient du HTML."
+"IA, ou une capture d'écran : la mise en forme et les images sont gardées."
 msgstr ""
-"Paste a page copied from a browser, Word, Freshservice or an AI here: its "
-"formatting becomes HTML."
+"Paste here a page copied from a browser, Word, Freshservice or an AI, or a "
+"screenshot: formatting and images are kept."
 
-msgid "Texte simple : une ligne vide sépare les paragraphes."
-msgstr "Plain text: a blank line separates paragraphs."
+msgid ""
+"Texte simple : une ligne vide sépare les paragraphes. Insérer une image "
+"passe l'article en HTML mis en forme."
+msgstr ""
+"Plain text: a blank line separates paragraphs. Inserting an image switches "
+"the article to formatted HTML."
 
 msgid ""
 "Collez le code source, importez un fichier ou utilisez la zone de collage. "
 "Les feuilles de style de la page sont recopiées sur chaque élément, puis "
 "tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et "
 "seulement les styles de mise en forme (couleurs, polices, marges, bordures, "
-"tableaux)."
+"tableaux). Les images PNG, JPEG, WebP et GIF contenues dans la page sont "
+"gardées."
 msgstr ""
 "Paste the source code, import a file or use the paste area. The page's style "
 "sheets are copied onto each element, then everything is cleaned on the "
 "server: no scripts, forms or frames, and only formatting styles (colors, "
-"fonts, margins, borders, tables)."
+"fonts, margins, borders, tables). PNG, JPEG, WebP and GIF images contained "
+"in the page are kept."
 
 msgid ""
 "Des éléments non autorisés seront retirés à l'enregistrement : voici le "
 "rendu final."
 msgstr ""
 "Disallowed elements will be removed when saving: this is the final result."
+
+msgid ""
+"Cliquez un passage pour y placer la prochaine image, ou une image pour la "
+"décrire ou la retirer."
+msgstr ""
+"Click a passage to place the next image there, or click an image to describe "
+"or remove it."
+
+msgid "Description de l'image"
+msgstr "Image description"
+
+msgid "Lue aux personnes qui ne voient pas l'image"
+msgstr "Read out to people who can't see the image"
+
+msgid "Retirer l'image"
+msgstr "Remove image"
 
 msgid ""
 "Les articles publiés apparaissent sur le portail de tous les clients, ou "
@@ -23383,6 +23682,19 @@ msgstr ""
 
 msgid "Filtrer les clients…"
 msgstr "Filter clients…"
+
+msgid ""
+"Aperçu impossible. La page dépasse peut-être 30 Mo, ou la connexion est "
+"coupée."
+msgstr ""
+"Preview unavailable. The page may be larger than 30 MB, or the connection is "
+"down."
+
+msgid "Envoi de l’image…"
+msgstr "Uploading image…"
+
+msgid "Envoi de l’image impossible. Réessayez."
+msgstr "Image upload failed. Please try again."
 
 msgid "Page"
 msgstr "Page"

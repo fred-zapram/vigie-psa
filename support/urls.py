@@ -39,6 +39,9 @@ urlpatterns = [
     path("aide/", v.articles, name="articles"),
     path("aide/nouveau/", v.article_formulaire, name="article_nouveau"),
     path("aide/<int:pk>/", v.article_formulaire, name="article_modifier"),
+    # Même adresse que sur le portail (urls_portail) : le HTML enregistré la cite telle quelle.
+    path("aide/images/", v.article_image_envoyer, name="article_image_envoyer"),
+    path("aide/images/<uuid:pk>/", v.article_image, name="article_image"),
     path("aide/apercu/", v.article_apercu, name="article_apercu"),
     path("aide/<int:pk>/export/<str:format_>/", v.article_export, name="article_export"),
     path("aide/export/<str:format_>/", v.articles_export, name="articles_export"),

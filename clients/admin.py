@@ -70,9 +70,9 @@ class ClientAdmin(admin.ModelAdmin):
 
     @admin.display(description="type", ordering="type")
     def type_badge(self, obj):
-        couleur = "#7DA2FF" if obj.est_particulier else "#002395"
-        return format_html('<span style="color:#fff;background:{};padding:2px 8px;border-radius:10px">{}</span>',
-                           couleur, obj.get_categorie_display() or obj.get_type_display())
+        ton = "neutre" if obj.est_particulier else "info"
+        return format_html('<span class="pastille pastille--{}">{}</span>',
+                           ton, obj.get_categorie_display() or obj.get_type_display())
 
     @admin.display(description="commune")
     def commune(self, obj):

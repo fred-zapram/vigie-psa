@@ -1,0 +1,178 @@
+/* Listes et fiches de l'administration Django, dans l'habillage de Vigie PSA.
+   La feuille de base de Django n'est pas chargée : elle toucherait la barre latérale. Ses feuilles de listes, de
+   formulaires et de widgets lisent les variables ci-dessous ; le reste est redessiné sous .administration. */
+:root {
+  --primary: var(--klein); --primary-fg: #fff; --secondary: var(--nuit);
+  --body-fg: var(--texte); --body-bg: var(--surface); --body-quiet-color: var(--texte-2);
+  --body-medium-color: var(--texte-2); --body-loud-color: var(--texte);
+  --header-bg: transparent; --header-link-color: var(--texte); --header-color: var(--texte);
+  --link-fg: var(--accent); --link-hover-color: var(--accent); --link-selected-fg: var(--accent);
+  --hairline-color: var(--trait); --border-color: var(--trait-fort); --error-fg: var(--alerte);
+  --darkened-bg: var(--surface-2); --selected-bg: var(--accent-fond); --selected-row: var(--accent-fond);
+  --button-fg: var(--accent-texte); --button-bg: var(--accent); --button-hover-bg: var(--accent);
+  --default-button-bg: var(--accent); --default-button-hover-bg: var(--accent);
+  --close-button-bg: var(--surface); --close-button-hover-bg: var(--survol);
+  --delete-button-bg: var(--alerte); --delete-button-hover-bg: var(--alerte);
+  --font-family-primary: Inter, system-ui, sans-serif; --font-family-monospace: ui-monospace, Menlo, monospace;
+}
+.administration { position: relative; }
+.administration .hidden, .administration .empty-form, .administration .hiddenfields { display: none !important; }
+.administration br.clear { display: none; }
+.administration .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.administration fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* Actions de la page (Ajouter, Historique) : à droite du titre */
+.administration .object-tools { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; position: absolute; right: 0; top: 14px; }
+.administration .entete { padding-right: 260px; }
+.administration .object-tools a, .administration .submit-row input, .administration .submit-row a,
+.administration #toolbar input[type="submit"], .administration #changelist .actions .button,
+.administration.delete-confirmation input[type="submit"], .administration .cancel-link,
+.administration .paginator input {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 14px; margin: 0; border: 1px solid var(--trait-fort); border-radius: 8px;
+  background: var(--surface); box-shadow: none; color: var(--texte); font: 550 14px/1 Inter, sans-serif; text-transform: none; cursor: pointer; }
+.administration .object-tools a:hover, .administration .submit-row input:hover, .administration .submit-row a:hover,
+.administration #toolbar input[type="submit"]:hover, .administration #changelist .actions .button:hover,
+.administration .cancel-link:hover { border-color: var(--accent); background: var(--survol); color: var(--texte); text-decoration: none; }
+.administration .object-tools a.addlink, .administration .submit-row input.default { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
+.administration .submit-row input.default { text-transform: none; }
+.administration .submit-row a.deletelink, .administration .submit-row a.closelink { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; }
+.administration .submit-row input.default:hover, .administration .object-tools a.addlink:hover { background: var(--accent); color: var(--accent-texte); filter: brightness(1.12); }
+.administration .submit-row a.deletelink, .administration.delete-confirmation input[type="submit"] { background: transparent; border-color: var(--alerte); color: var(--alerte); }
+.administration .submit-row a.deletelink:hover, .administration.delete-confirmation input[type="submit"]:hover { background: var(--alerte-fond); border-color: var(--alerte); color: var(--alerte); }
+
+/* Champs */
+.administration input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="file"], [type="hidden"]),
+.administration select, .administration textarea {
+  min-height: 38px; padding: 7px 11px; border: 1px solid var(--trait-fort); border-radius: 8px; background-color: var(--surface);
+  color: var(--texte); font: inherit; max-width: 100%; box-sizing: border-box; margin: 0; }
+.administration textarea { line-height: 1.5; }
+.administration input:focus, .administration select:focus, .administration textarea:focus { border-color: var(--accent); outline: 2px solid var(--accent-fond); outline-offset: 0; }
+.administration input[type="checkbox"], .administration input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); }
+.administration .vTextField { width: 24em; }
+.administration .vIntegerField, .administration .vPositiveSmallIntegerField { width: 8em; }
+.administration ::placeholder { color: var(--texte-3); }
+
+/* Listes */
+.administration #changelist { gap: 18px; min-height: 0; }
+.administration .changelist-form-container, .administration #changelist-filter, .administration .module:not(#changelist, .calendarbox, .clockbox),
+.administration .submit-row, .administration.delete-confirmation #content {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); }
+.administration .changelist-form-container { overflow: hidden; }
+.administration #toolbar { margin: 0; padding: 14px 18px; border: 0; background: none; }
+.administration #changelist-search > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.administration #changelist-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.administration #toolbar #searchbar { width: 320px; height: 36px; padding: 7px 11px; font-size: 14px; }
+.administration #changelist .actions { padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: none; border-top: 1px solid var(--trait); }
+.administration #changelist .actions label { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.administration #changelist .actions select { height: 36px; margin: 0; padding: 0 8px; font-size: 14px; }
+.administration table { border-collapse: collapse; border-spacing: 0; }
+.administration thead th, .administration #changelist table thead th { background: none; padding: 0; text-align: left; font-size: 12px; font-weight: 600;
+  color: var(--texte-3); border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); white-space: nowrap; text-transform: none; }
+.administration #changelist table thead th .text a, .administration #changelist table thead th .text span { display: block; padding: 10px 14px; color: inherit; }
+.administration thead th.sorted { position: relative; color: var(--accent); }
+.administration thead th.sorted .text { padding-right: 34px; }
+.administration .sortoptions { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 6px; font-size: 11px; }
+.administration .sortoptions a.toggle::before { content: "▲"; }
+.administration .sortoptions a.toggle.descending::before { content: "▼"; }
+.administration .sortoptions a.sortremove::before { content: "✕"; }
+.administration .sortoptions .sortpriority { color: var(--texte-3); }
+.administration #result_list td, .administration #result_list tbody th { padding: 11px 14px; text-align: left; vertical-align: middle; font-size: 14px;
+  font-weight: 400; border-bottom: 1px solid var(--trait); }
+.administration #result_list tbody th { min-width: 140px; }
+.administration #result_list input[type="number"], .administration #result_list .vIntegerField { width: 8em; }
+.administration #result_list tbody th a { font-weight: 600; color: var(--texte); }
+.administration #result_list tbody tr:hover { background: var(--surface-2); }
+.administration #result_list td.action-checkbox, .administration #result_list .action-checkbox-column { padding-left: 18px; width: 1%; }
+.administration #result_list .field-code_client a, .administration .nowrap { white-space: nowrap; }
+.administration .paginator { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 18px; margin: 0; border: 0 !important; background: none !important; color: var(--texte-2); font-size: 13px; }
+.administration .paginator a, .administration .paginator .this-page { padding: 4px 9px; border-radius: 6px; }
+.administration .paginator .this-page { background: var(--accent-fond); color: var(--accent); font-weight: 600; }
+.administration .paginator ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+.administration .toplinks { list-style: none; margin: 0; padding: 10px 18px; font-weight: 500; }
+.administration .toplinks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+/* Filtres */
+.administration #changelist-filter { flex: 0 0 220px; margin: 0; padding: 14px 0 6px; }
+.administration #changelist-filter h2 { font: 600 14px/1.2 Montserrat, sans-serif; text-transform: none; letter-spacing: 0; padding: 0 16px; margin: 0 0 10px; background: none; }
+.administration #changelist-filter h3 { font-family: Inter, sans-serif; font-size: 13px; padding: 0 16px; }
+.administration #changelist-filter #changelist-filter-extra-actions { border: 0; margin: 0; }
+.administration #changelist-filter details { border-top: 1px solid var(--trait); }
+.administration #changelist-filter details summary { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; font-size: 13px; font-weight: 550; cursor: pointer; }
+.administration #changelist-filter details > summary::before { content: ""; order: 2; margin-left: auto; width: 6px; height: 6px; border: solid var(--texte-3); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.administration #changelist-filter details[open] > summary::before { content: ""; transform: rotate(45deg); }
+.administration #changelist-filter ul { list-style: none; margin: 0; padding: 0 10px 10px; border: 0; }
+.administration #changelist-filter li a { padding: 4px 8px; border-radius: 6px; font-size: 13px; }
+.administration #changelist-filter li a:hover { background: var(--survol); text-decoration: none; }
+.administration #changelist-filter li.selected { border: 0; padding: 0; margin: 0; }
+.administration #changelist-filter li.selected a { background: var(--accent-fond); font-weight: 600; }
+
+/* Fiches */
+.administration .module { margin: 0 0 18px; }
+.administration #changelist.module { margin: 0; }
+.administration #content form > div > .module, .administration .inline-group, .administration .submit-row { max-width: 1040px; }
+.administration .inline-group .module { overflow-x: auto; }
+.administration fieldset .fieldset-heading, .administration fieldset .inline-heading, .administration .inline-group h2,
+.administration :not(.inline-related) .collapse summary { border: 0; background: none; color: var(--texte); padding: 14px 18px; font: 650 15px/1.2 Montserrat, sans-serif; text-transform: none; }
+.administration .collapse summary { cursor: pointer; }
+.administration .collapse summary .fieldset-heading { padding: 0; }
+.administration .description { padding: 0 18px 10px; color: var(--texte-2); }
+.administration .form-row { padding: 12px 18px; font-size: 14px; border-bottom: 1px solid var(--trait); overflow: visible; }
+.administration .form-row:last-child { border-bottom: 0; }
+.administration .form-multiline { gap: 12px 28px; }
+.administration .form-multiline > div { padding: 0; }
+.administration fieldset .fieldBox { margin: 0; }
+.administration label { font-size: 13px; font-weight: 550; color: var(--texte-2); }
+.administration .required label, .administration label.required { font-weight: 650; color: var(--texte); }
+.administration .aligned label { width: 180px; min-width: 180px; padding: 9px 14px 0 0; }
+.administration .aligned .checkbox-row { align-items: center; padding-left: 180px; gap: 9px; }
+.administration .aligned .fieldBox.checkbox-row { padding-left: 0; }
+.administration .aligned .vCheckboxLabel { width: auto; min-width: 0; padding: 0; color: var(--texte); }
+.administration .aligned label + div.readonly { padding: 8px 0; }
+.administration .aligned div.help { margin: 5px 0 0 180px; padding: 0; color: var(--texte-3); font-size: 12.5px; max-width: 70ch; }
+.administration .aligned .checkbox-row + div.help { margin: 5px 0 0 205px; padding: 0; }
+.administration .form-multiline .checkbox-row { min-height: 38px; }
+.administration .form-multiline .checkbox-row + div.help { margin-left: 25px; }
+.administration .related-widget-wrapper img { filter: grayscale(1); opacity: .75; width: 18px; height: 18px; }
+.administration .aligned .form-row div.radiolist { margin: 6px 0 0; }
+.administration .related-widget-wrapper { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.administration .submit-row { padding: 12px 18px; gap: 8px; position: sticky; bottom: 12px; z-index: 5; box-shadow: var(--ombre-haute); }
+.administration .inline-related h3 { margin: 0; padding: 10px 18px; font-size: 13px; background: var(--surface-2); border: solid var(--trait); border-width: 1px 0; }
+.administration .inline-related h3 .delete { float: right; }
+.administration .tabular td, .administration #change-history td, .administration #change-history tbody th { padding: 8px 14px; text-align: left; vertical-align: top; font-size: 14px; border-bottom: 1px solid var(--trait); }
+.administration .tabular thead th, .administration #change-history table thead th { padding: 9px 14px; }
+.administration #content-main > .module #change-history thead th { padding: 9px 18px; }
+.administration .tabular td.original { padding: 0; width: 0; }
+.administration .tabular tr.has_original td { padding-top: 26px; }
+.administration .tabular td.original p { position: absolute; margin: 0; height: auto; padding: 5px 14px; font-size: 12px; font-weight: 400; color: var(--texte-3); width: auto; overflow: visible; white-space: nowrap; }
+.administration .add-row td, .administration .add-row { padding: 10px 18px !important; background: none !important; border: 0; }
+.administration .errornote { padding: 10px 14px; margin: 0 0 14px; border-radius: 8px; border: 0; background: var(--alerte-fond); color: var(--alerte); }
+.administration ul.errorlist { list-style: none; margin: 0 0 6px; padding: 0; color: var(--alerte); font-size: 12.5px; font-weight: 550; }
+.administration .form-row.errors input, .administration .form-row.errors select, .administration .form-row.errors textarea { border-color: var(--alerte); }
+.administration.delete-confirmation #content { padding: 20px 22px; max-width: 760px; }
+.administration.delete-confirmation h2 { margin: 16px 0 6px; }
+.administration.delete-confirmation form > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.administration #content-main > .module:not(#changelist) table { width: 100%; }
+.administration #content-main > .module:not(#changelist) caption { text-align: left; padding: 14px 18px; font-weight: 650; }
+.administration #content-main > .module:not(#changelist) tbody th, .administration #content-main > .module:not(#changelist) tbody td { padding: 10px 18px; text-align: left; border-top: 1px solid var(--trait); }
+/* Calendrier, horloge et listes de choix : posés par Django à la fin de la page */
+.calendarbox, .clockbox { font-size: 13px; border-radius: var(--rayon); border: 1px solid var(--trait); background: var(--surface); box-shadow: var(--ombre-haute); }
+.calendarbox table { border-collapse: collapse; }
+.calendar td, .calendar th { text-align: center; }
+
+@media (max-width: 1080px) {
+  .administration #changelist { flex-direction: column; align-items: stretch; }
+  .administration #changelist-filter { order: 0; flex: none; }
+}
+@media (max-width: 820px) {
+  .administration .entete { padding-right: 0; }
+  .administration .object-tools { position: static; margin: -8px 0 16px; }
+  .administration .aligned .flex-container:not(.checkbox-row, .form-multiline) { flex-direction: column; align-items: stretch; }
+  .administration .aligned label { width: auto; min-width: 0; padding: 0 0 5px; }
+  .administration .aligned .checkbox-row { padding-left: 0; }
+  .administration .aligned div.help, .administration .aligned .checkbox-row + div.help { margin-left: 0; }
+  .administration .form-multiline { flex-direction: column; }
+  .administration .vTextField, .administration .vLargeTextField, .administration .colM .aligned .vLargeTextField { width: 100%; }
+  .administration #toolbar #searchbar { width: 100%; flex: 1; }
+  .administration .submit-row { position: static; }
+  .administration .submit-row input, .administration .submit-row a { flex: 1 1 100%; justify-content: center; }
+}

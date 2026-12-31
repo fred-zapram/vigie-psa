@@ -5,8 +5,39 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.12.0] - 2026-12-31
+
+Version mineure, compatible avec la 2.11.1. Migrations appliquées au démarrage : `support` 0017 et `envois` 0003.
+Aucune variable ni dépendance nouvelle. Les pages HTML déjà importées dans la base de connaissances sans leurs images
+sont à réimporter.
+
+### Ajouté
+
+- Base de connaissances : *Insérer une image* dans un article, par choix de fichier, collage d'une capture d'écran ou
+  glisser-déposer. Dans l'aperçu, cliquer un passage choisit l'endroit, cliquer une image permet de la décrire ou de la
+  retirer. Les images suivent les droits de l'article sur le portail.
+- Boîtes d'envoi : chaque boîte, partagée ou personnelle, a sa signature. *Automatique* (nom, société, adresse),
+  *Composée dans l'éditeur* (gras, couleur, taille, lien, image, sans code), ou *Code HTML collé*, avec aperçu. `{nom}` y
+  devient le nom de la personne qui écrit. À l'écriture d'un devis, d'une facture ou d'une relance, la signature de la
+  boîte choisie s'affiche sous le message et se décoche.
+
+### Modifié
+
+- Base de connaissances : l'export Markdown d'un article qui contient des images est une archive `.zip` (le fichier
+  `.md` et son dossier `images/`).
+- Réglages : une seule entrée dans la barre latérale, qui ouvre une page rangée en quatre chapitres (Équipe et accès,
+  Tickets et e-mails, Connexions et données, Logiciel). Les adresses des écrans ne changent pas ; sur téléphone,
+  *Catégories de tickets*, *Boîtes d'envoi* et *Installation* deviennent accessibles depuis le menu,
+  qui défile désormais au lieu de déborder en haut de l'écran.
+- Administration (`/admin/`) : l'accueil devient une page rangée (Support, Ventes et stock, Journaux, Toutes les données)
+  et chaque liste, fiche, filtre et suppression s'affiche dans le cadre du logiciel, aux couleurs de la charte, en clair,
+  en sombre et sur téléphone. Rien n'est retiré ; les adresses ne changent pas.
+
 ### Corrigé
 
+- Base de connaissances : les images contenues dans une page HTML importée ou collée ne sont plus retirées. Elles
+  paraissent à l'écran, sur le portail et dans les PDF. Une image impossible à reprendre est signalée.
+- Base de connaissances : importer une page avec une feuille de style n'annonce plus à tort des éléments retirés.
 - Connexion par fournisseur d'identité (OpenID) : se connecter dans un navigateur ne déconnecte plus la même personne de
   ses autres navigateurs, côté équipe comme sur le portail client.
 
@@ -777,7 +808,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.1...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.1...v2.12.0
 [2.11.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.0...v2.11.1
 [2.11.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.9.0...v2.10.0

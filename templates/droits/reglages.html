@@ -1,0 +1,16 @@
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Réglages" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <h1>{% translate "Réglages" %}</h1>
+    <div class="sous">{% translate "Réservés aux administrateurs. Ils valent pour toute l'équipe." %}</div>
+  </div>
+</div>
+
+<div class="reglages">
+  {% for code, titre, ecrans in chapitres %}
+  {% include "droits/_chapitre.html" %}
+  {% endfor %}
+</div>
+{% endblock %}

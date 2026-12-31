@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{% translate "Réglages" %}</div>
+    <div class="surtitre"><a href="{% url 'reglages' %}">{% translate "Réglages" %}</a></div>
     <h1>{% translate "Importation" %}</h1>
     <div class="sous">{% translate "Reprendre des clients, des contacts ou des articles depuis un fichier CSV. Rien n'est écrit avant votre validation, après un aperçu ligne à ligne." %}</div>
   </div>

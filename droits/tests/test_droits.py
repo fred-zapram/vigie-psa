@@ -1,12 +1,15 @@
 from unittest import mock
 
+from django.contrib import admin
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from clients.models import Client
 from comptes.oidc import AuthentikBackend
+from droits.administration import OPTIONS
 from droits.models import GroupeAuthentik, Module, Synchronisation
-from droits.modules import module_de, modules_de
+from droits.modules import module_de, modules_de, option_active
 from droits.synchro import synchroniser
 
 
@@ -268,7 +271,7 @@ class MenuParModulesTests(TestCase):
         self.assertIn('data-libelle="Documentation clients"', relation)
         self.assertNotIn('data-libelle="Contrats"', relation)
         produits = html[html.index('data-module="produits"'):]
-        self.assertIn('data-libelle="Déplacements"', produits[:produits.index('data-libelle="Droits')])
+        self.assertIn('data-libelle="Déplacements"', produits[:produits.index('data-libelle="Réglages')])
 
     def test_bons_de_commande_sans_commerce(self):
         it = User.objects.create_user("ak-it", is_staff=True)
@@ -301,10 +304,9 @@ class ReplisMenuTests(TestCase):
     def test_replier_puis_deplier(self):
         self.assertContains(self.client.get("/"), 'aria-expanded="true"')
         r = self.client.post("/preferences/menu/replis/", {"replis": '["support", "reglages", "inconnu", "support"]'})
-        self.assertEqual(r.json()["replis"], ["reglages", "support"])
+        self.assertEqual(r.json()["replis"], ["support"])  # « Réglages » n'est plus un groupe
         r = self.client.get("/")
         self.assertContains(r, 'class="nav-groupe nav-groupe--replie" data-module="support"')
-        self.assertContains(r, 'nav-groupe--fin nav-groupe--replie')
         self.assertContains(r, 'class="nav-groupe" data-module="commercial"')
         self.client.post("/preferences/menu/replis/", {"replis": "[]"})
         self.assertNotContains(self.client.get("/"), "nav-groupe--replie")
@@ -322,3 +324,85 @@ class ReplisMenuTests(TestCase):
         self.assertEqual(self.client.get("/preferences/menu/replis/").status_code, 405)
         self.client.logout()
         self.assertEqual(self.client.post("/preferences/menu/replis/", {"replis": "[]"}).status_code, 403)
+
+
+class PageReglagesTests(TestCase):
+    """Une seule entrée « Réglages » dans la barre latérale ; les écrans sont sur la page, par chapitre."""
+    ECRANS = ("/reglages/utilisateurs/", "/reglages/droits/", "/reglages/tickets/categories/", "/reglages/boites-envoi/",
+              "/reglages/integrations/", "/reglages/importation/", "/reglages/installation/", "/reglages/mises-a-jour/", "/admin/")
+
+    def setUp(self):
+        self.camille = User.objects.create_user("camille", is_staff=True, is_superuser=True)
+
+    def test_page_par_chapitres(self):
+        self.client.force_login(self.camille)
+        r = self.client.get("/reglages/")
+        for titre in ("Équipe et accès", "Tickets et e-mails", "Connexions et données", "Logiciel"):
+            self.assertContains(r, f"{titre}</h2>")
+        for url in self.ECRANS:
+            self.assertContains(r, f'href="{url}"', count=1)
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        self.assertContains(r, "1 compte<")
+
+    def test_une_seule_entree_dans_le_menu(self):
+        self.client.force_login(self.camille)
+        r = self.client.get("/")
+        self.assertContains(r, 'data-libelle="Réglages"', count=1)
+        for url in self.ECRANS:
+            self.assertNotContains(r, f'href="{url}"')
+
+    def test_entree_active_et_retour_depuis_un_ecran(self):
+        self.client.force_login(self.camille)
+        r = self.client.get("/reglages/droits/")
+        self.assertContains(r, 'data-libelle="Réglages" aria-current="page"')
+        self.assertContains(r, '<div class="surtitre"><a href="/reglages/">Réglages</a></div>', html=True)
+
+    def test_reservee_aux_administrateurs(self):
+        self.client.force_login(User.objects.create_user("ak-jp", is_staff=True))
+        self.assertNotContains(self.client.get("/"), 'data-libelle="Réglages"')
+        self.assertEqual(self.client.get("/reglages/").status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.client.get("/reglages/").status_code, 302)
+
+
+class AdministrationTests(TestCase):
+    """/admin/ dans l'habillage du logiciel : accueil en chapitres, listes et fiches de Django habillées."""
+
+    def setUp(self):
+        self.camille = User.objects.create_user("camille", is_staff=True, is_superuser=True)
+        self.client.force_login(self.camille)
+
+    def test_accueil_mene_a_toutes_les_donnees(self):
+        r = self.client.get("/admin/")
+        for titre in ("Support", "Ventes et stock", "Journaux", "Toutes les données"):
+            self.assertContains(r, f"{titre}</h2>")
+        for modele in admin.site._registry:
+            url = reverse(f"admin:{modele._meta.app_label}_{modele._meta.model_name}_changelist")
+            self.assertContains(r, f'href="{url}"', count=1 if option_visible(modele) else 0)
+
+    def test_toutes_les_listes_et_les_fiches_d_ajout_s_ouvrent(self):
+        for modele, reglage in admin.site._registry.items():
+            base = f"admin:{modele._meta.app_label}_{modele._meta.model_name}"
+            r = self.client.get(reverse(f"{base}_changelist"))
+            if not option_visible(modele):
+                continue
+            self.assertContains(r, 'data-libelle="Réglages" aria-current="page"')
+            self.assertContains(r, 'aria-current="page"', count=1)
+            if reglage.has_add_permission(r.wsgi_request):
+                self.assertContains(self.client.get(reverse(f"{base}_add")), 'class="administration')
+
+    def test_fenetre_de_choix_sans_barre_laterale(self):
+        r = self.client.get("/admin/clients/client/add/?_popup=1")
+        self.assertNotContains(r, 'data-libelle="Réglages"')
+        self.assertContains(r, 'name="_popup"')
+
+    def test_reservee_aux_administrateurs(self):
+        self.client.force_login(User.objects.create_user("ak-jp", is_staff=True))
+        self.assertEqual(self.client.get("/admin/").status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+
+def option_visible(modele):
+    option = OPTIONS.get(modele._meta.app_label)
+    return not option or option_active(option)

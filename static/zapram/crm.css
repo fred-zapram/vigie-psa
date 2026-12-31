@@ -674,9 +674,11 @@ select.champ--ligne { padding-right: 30px; text-overflow: ellipsis; }
     font-size: 10px; border-radius: 999px; padding: 0 5px; line-height: 16px; }
   .onglets-mobile details { display: contents; }
   .onglets-mobile .feuille { position: fixed; left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 86px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
     background: var(--surface); border: 1px solid var(--trait); border-radius: 14px; box-shadow: var(--ombre-haute); padding: 6px; }
   .onglets-mobile .feuille a { flex-direction: row; gap: 12px; font-size: 15px; color: var(--texte); padding: 12px; border-radius: 9px; font-weight: 500; }
   .onglets-mobile .feuille a .icone { color: var(--texte-3); }
+  .onglets-mobile .feuille .compte { position: static; margin-left: auto; font-size: 11.5px; padding: 1px 8px; }
   .onglets-mobile .feuille a.feuille-version { justify-content: center; margin-top: 4px; padding: 10px 12px 4px;
     border-top: 1px solid var(--trait); border-radius: 0; font-size: 12px; font-weight: 400; color: var(--texte-3);
     font-variant-numeric: tabular-nums; }
@@ -1422,3 +1424,62 @@ p.aide { font-size: 13px; color: var(--texte-2); }
 @media print { .fiche-barre > .bouton { display: none; } }
 .blocs--organiser .panneau-tete > :not(h2) { visibility: hidden; }
 .infra-alertes { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+
+/* --- Signature des mails : aperçu sur fond blanc, comme chez le client --- */
+.signature-html { display: block; width: 100%; height: 120px; padding: 10px; border: 1px solid var(--trait); border-radius: 8px;
+  background: #fff; color-scheme: light; }
+.signature-html[hidden], .signature-apercu-titre[hidden] { display: none; }
+.signature-envoi { padding-bottom: 18px; }
+.signature-envoi .zone-titre, .signature-apercu-titre { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 550; color: var(--texte-2); }
+.signature-apercu-titre { margin-top: 12px; }
+.signature-texte { white-space: pre-line; color: var(--texte-2); }
+.editeur-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.editeur-lien { display: flex; gap: 6px; margin-bottom: 8px; max-width: 420px; }
+.editeur-barre[hidden], .editeur-lien[hidden], .editeur-riche textarea[hidden], .editeur-zone[hidden] { display: none; }
+.editeur-barre select.champ { width: auto; min-height: 30px; height: 30px; padding: 0 28px 0 10px; font-size: 13px; }
+.editeur-barre input[type="color"] { width: 34px; height: 30px; padding: 3px; border: 1px solid var(--trait-fort); border-radius: 7px; background: var(--surface); }
+.editeur-barre [aria-pressed="true"] { background: var(--accent-fond); border-color: var(--accent); }
+.editeur-lien .champ { min-height: 30px; }
+/* Comme dans le mail : Arial sur fond blanc, même en thème sombre. */
+.editeur-zone { min-height: 130px; padding: 12px; border: 1px solid var(--trait-fort); border-radius: 8px; overflow-x: auto;
+  background: #fff; color: #000; color-scheme: light; font: 14px/1.5 Arial, Helvetica, sans-serif; }
+.editeur-zone:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-fond); }
+.editeur-zone a { color: #00e; text-decoration: underline; }
+.editeur-zone img { cursor: pointer; }
+.editeur-zone img.choisie { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- Page Réglages : un bloc par chapitre, une ligne par écran ----------- */
+.reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; align-items: start; max-width: 1240px; }
+.reglages-chapitre h2 { margin: 0 0 10px; }
+.reglages-chapitre ul { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.reglages-chapitre li + li { border-top: 1px solid var(--trait); }
+.reglages-chapitre a { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px 12px 18px;
+  color: var(--texte); transition: background-color .12s; }
+.reglages-chapitre a:hover { background: var(--survol); text-decoration: none; }
+.reglages-chapitre a:focus-visible { outline-offset: -2px; border-radius: var(--rayon); }
+.reglages-chapitre a > .icone { color: var(--accent); }
+.reglages-chapitre a > .chevron { color: var(--texte-3); transform: rotate(-90deg); }
+.reglages-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.reglages-texte b { font-weight: 600; }
+.reglages-texte span { color: var(--texte-2); font-size: 13px; line-height: 1.4; text-wrap: pretty; }
+.reglages-etat { flex: none; color: var(--texte-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.reglages .pastille { flex: none; }
+@media (max-width: 1080px) { .reglages { grid-template-columns: minmax(0, 1fr); max-width: 720px; gap: 24px; } }
+@media (max-width: 480px) {
+  .reglages-chapitre a { flex-wrap: wrap; gap: 2px 14px; position: relative; padding-right: 40px; }
+  .reglages-texte { flex-basis: calc(100% - 34px); }
+  .reglages-etat, .reglages .pastille { margin-left: 34px; }
+  .reglages-chapitre a > .chevron { position: absolute; right: 14px; top: calc(50% - 8px); }
+}
+
+/* Accueil de l'administration : les mêmes blocs, puis toutes les listes par domaine */
+.reglages--administration { display: block; columns: 2; column-gap: 24px; }
+.reglages--administration .reglages-chapitre { break-inside: avoid; margin-bottom: 28px; }
+.donnees { max-width: 1240px; margin-top: 32px; }
+.donnees > p { color: var(--texte-2); margin: 4px 0 12px; max-width: 75ch; }
+.donnees .panneau { padding: 20px 22px 22px; display: grid; gap: 24px 28px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.donnees h3 { margin-bottom: 6px; }
+.donnees ul { list-style: none; margin: 0; padding: 0; }
+.donnees li a { display: block; padding: 4px 0; color: var(--texte-2); }
+.donnees li a:hover { color: var(--accent); }
+@media (max-width: 1080px) { .reglages--administration { columns: 1; } .donnees { max-width: 720px; } }

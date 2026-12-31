@@ -2,6 +2,7 @@
 (/relances/), module Commercial ; boîtes d'envoi, partagées (Réglages) et personnelles (Mon profil)."""
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from commercial.models import Activite, Proposition
@@ -10,11 +11,12 @@ from droits.views import administrateur
 from espace.views import ecran, suivant
 from facturation.models import Facture
 
-from . import boites, services
+from . import boites, services, signature
 from .forms import BoitePartageeForm, BoitePersonnelleForm, EnvoiDevisForm, EnvoiForm
 from .models import BoiteEnvoi, Envoi
 from django.utils.translation import gettext as _
 from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_POST
 
 
 def _erreur(e):
@@ -22,12 +24,12 @@ def _erreur(e):
 
 
 def _boite(form):
-    """(adresse de la boîte proposée, réglage à afficher)"""
+    """Réglage de la boîte proposée, à afficher."""
     if form.defaut is None:
-        return "", {"adresse": "", "copie_envoyes": False, "aucune": True, "alerte": _(
+        return {"adresse": "", "copie_envoyes": False, "aucune": True, "alerte": _(
             "Aucune boîte d'envoi ne vous est ouverte. Ajoutez la vôtre dans Mon profil, ou demandez à un "
             "administrateur l'accès à une boîte partagée.")}
-    return form.defaut.adresse, services.etat_reglage(form.defaut)
+    return services.etat_reglage(form.defaut)
 
 
 def _initial(destinataire, objet, corps):
@@ -42,15 +44,15 @@ def devis(request, pk):
         messages.error(request, _("Ajouter au moins une ligne avant d'envoyer le devis."))
         return redirect("proposition", pk=pk)
     form = EnvoiDevisForm(request.POST or None, user=request.user)
-    adresse, reglage = _boite(form)
-    form.initial = _initial(services.destinataire(prop)[1], *services.message_devis(prop, request.user, adresse))
+    reglage = _boite(form)
+    form.initial = _initial(services.destinataire(prop)[1], *services.message_devis(prop))
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
             pieces = services.pieces_devis(prop, avec_annexes=d["annexes"])
             trace = services.envoyer(genre=Envoi.Genre.DEVIS, client=prop.opportunite.client, a=d["a"],
                                      copie=d["copie"], objet=d["objet"], corps=d["message"], pieces=pieces,
-                                     user=request.user, proposition=prop, boite=d["de"])
+                                     user=request.user, proposition=prop, boite=d["de"], signature=d["signature"])
         except ValidationError as e:
             messages.error(request, _erreur(e))
         else:
@@ -76,15 +78,15 @@ def facture(request, pk):
         messages.error(request, raison)
         return redirect("facture", pk=pk)
     form = EnvoiForm(request.POST or None, user=request.user)
-    adresse, reglage = _boite(form)
-    form.initial = _initial(services.destinataire_facture(f)[1], *services.message_facture(f, request.user, adresse))
+    reglage = _boite(form)
+    form.initial = _initial(services.destinataire_facture(f)[1], *services.message_facture(f))
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
             pieces = services.pieces_facture(f)
             trace = services.envoyer(genre=Envoi.Genre.FACTURE, client=f.client, a=d["a"], copie=d["copie"],
                                      objet=d["objet"], corps=d["message"], pieces=pieces, user=request.user,
-                                     facture=f, boite=d["de"])
+                                     facture=f, boite=d["de"], signature=d["signature"])
         except ValidationError as e:
             messages.error(request, _erreur(e))
         else:
@@ -112,14 +114,16 @@ def relance(request, pk):
                       else _("Cette relance n'est pas un mail."))
         return redirect(retour)
     form = EnvoiForm(request.POST or None, user=request.user)
-    adresse, reglage = _boite(form)
-    form.initial = _initial(services.adresse_relance(a), *services.message_relance(a, request.user, adresse))
+    reglage = _boite(form)
+    form.initial = _initial(services.adresse_relance(a), *services.message_relance(a))
+    # Un brouillon préparé avec sa signature n'en reçoit pas une seconde.
+    form.initial["signature"] = not signature.deja_signe(form.initial["message"], request.user)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
             trace = services.envoyer(genre=Envoi.Genre.RELANCE, client=a.client, a=d["a"], copie=d["copie"],
                                      objet=d["objet"], corps=d["message"], pieces=[], user=request.user,
-                                     activite=a, boite=d["de"])
+                                     activite=a, boite=d["de"], signature=d["signature"])
         except ValidationError as e:
             messages.error(request, _erreur(e))
         else:
@@ -144,6 +148,9 @@ def _boite_formulaire(request, form, ligne, retour, fil, aide):
         if form.is_valid():
             boite = form.save()
             messages.success(request, _("Boîte %(adresse)s enregistrée.") % {"adresse": boite.adresse})
+            if form.images_perdues:
+                messages.warning(request, _("Des images de la signature ont été retirées : elles pointaient vers votre "
+                                            "ordinateur ou un autre mail. Utilisez une adresse https."))
             return redirect(retour)
     return render(request, "espace/formulaire.html", {
         "form": form, "titre": ligne.adresse if ligne else _("Ajouter une boîte d'envoi"),
@@ -182,3 +189,14 @@ def boite_personnelle(request, pk=None):
                              [(_("Mon profil"), "/preferences/profil/")],
                              _("Vous seul écrirez depuis cette boîte. Le compte est essayé auprès du serveur de "
                                "messagerie au moment d'enregistrer."))
+
+
+@ecran
+@require_POST
+def signature_apercu(request):
+    """Signature nettoyée : `code` pour l'éditeur, `html` telle qu'elle partira pour l'aperçu du code collé."""
+    if not peut(request, "commercial"):
+        raise PermissionDenied
+    code = signature.nettoyer(request.POST.get("html", ""))
+    boite = boites.Boite(cle="", adresse="", signature_format="html", signature=code)
+    return JsonResponse({"code": code, "html": signature.rendre(request.user, boite)[1]})

@@ -55,7 +55,8 @@ body { margin: 0; font: 400 10pt/1.55 PdfInter, sans-serif; color: #141A33; }
 .contenu ul, .contenu ol { margin: 0 0 3mm; padding-left: 6mm; }
 .contenu li { margin-bottom: 1mm; }
 .contenu a { color: {{ couleurs.principale }}; }
-.contenu img { max-width: 100%; height: auto; }
+.contenu img { max-width: 100%; max-height: 200mm; height: auto; object-fit: contain; }
+.contenu figure { page-break-inside: avoid; }
 .contenu table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; }
 .contenu th, .contenu td { border: .3mm solid #E3E6EF; padding: 1.8mm 2.4mm; text-align: left; vertical-align: top; }
 .contenu th { background: #F5F6FA; font-weight: 600; }

@@ -22,12 +22,12 @@ from . import authentik, notifications, rendezvous, services
 from .forms import (ArticleForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, NotePriveeForm,
                     ProfilAgentForm, ProprietesForm, QualificationForm, ReponseForm,
                     RetourNiveau1Form, TacheTicketForm, TempsForm, TicketForm, equipe, equipe_par_niveau, nom_agent)
-from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAgent, Categorie, PieceJointe, Priorite,
+from .models import (AccesPortail, Article, ImageArticle, InvitationPortail, Niveau, ProfilAgent, Categorie, PieceJointe, Priorite,
                      ReponseType, SaisieTemps, Ticket,
                      numero_de_reference,
                      arrondir_duree, consommation_forfait_minutes, duree_lisible, solde_forfait_minutes)
 from django.utils.formats import date_format
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 
 from .templatetags.support import TON_STATUT
 
@@ -552,6 +552,8 @@ def article_formulaire(request, pk=None):
             return redirect("articles")
         if form.is_valid():
             article = form.save()
+            if form.images_perdues:
+                messages.warning(request, texte_images_perdues(form.images_perdues))
             if form.nettoye:
                 messages.warning(request, _("Article enregistré. Des éléments non autorisés (scripts, formulaires, "
                                             "cadres ou styles de positionnement) ont été retirés du HTML."))
@@ -570,11 +572,46 @@ def article_formulaire(request, pk=None):
 @require_POST
 def article_apercu(request):
     """Aperçu du HTML tel qu'il sera enregistré et affiché (après nettoyage)."""
-    from .contenu_html import a_perdu, nettoyer
+    from .contenu_html import a_perdu, preparer
 
     source = request.POST.get("contenu", "")
-    propre = nettoyer(source)
-    return JsonResponse({"html": propre, "nettoye": a_perdu(source, propre)})
+    propre, images, perdues = preparer(source)
+    ImageArticle.objects.bulk_create(images)
+    return JsonResponse({"html": propre, "nettoye": a_perdu(source, propre), "images_rangees": bool(images),
+                         "images_perdues": texte_images_perdues(perdues) if perdues else ""})
+
+
+def texte_images_perdues(n):
+    return ngettext(
+        "%(n)s image n'a pas pu être reprise : fichier resté sur l'ordinateur d'origine, format non accepté "
+        "(PNG, JPEG, WebP ou GIF) ou plus de 10 Mo. Ajoutez-la avec « Insérer une image ».",
+        "%(n)s images n'ont pas pu être reprises : fichiers restés sur l'ordinateur d'origine, format non accepté "
+        "(PNG, JPEG, WebP ou GIF) ou plus de 10 Mo. Ajoutez-les avec « Insérer une image ».", n) % {"n": n}
+
+
+@ecran
+@require_POST
+def article_image_envoyer(request):
+    """Image choisie, collée ou déposée dans l'écran de saisie : rangée, puis citée par le HTML."""
+    from . import images_article
+
+    fichier = request.FILES.get("image")
+    try:
+        if not fichier or fichier.size > images_article.POIDS_MAX:
+            raise images_article.ImageRefusee("taille")
+        image = images_article.preparer(fichier.read())
+    except images_article.ImageRefusee:
+        return JsonResponse({"erreur": _("Image refusée : il faut un fichier PNG, JPEG, WebP ou GIF de 10 Mo au plus.")},
+                            status=400)
+    image.save()
+    return JsonResponse({"adresse": image.adresse})
+
+
+@ecran
+def article_image(request, pk):
+    from . import images_article
+
+    return images_article.reponse(get_object_or_404(ImageArticle, pk=pk))
 
 
 def _telecharger(contenu, type_, nom):
@@ -594,6 +631,8 @@ def article_export(request, pk, format_):
     a = get_object_or_404(Article.objects.select_related("rubrique").prefetch_related("clients"), pk=pk)
     if format_ == "pdf":
         return _telecharger(export_aide.pdf_articles([a]), "application/pdf", export_aide.nom_fichier(a, "pdf"))
+    if format_ == "md" and a.images.exists():  # le .md et ses images, dans une archive
+        return _telecharger(export_aide.zip_article(a), "application/zip", export_aide.nom_fichier(a, "zip"))
     if format_ == "md":
         return _telecharger(export_aide.markdown_article(a), "text/markdown; charset=utf-8",
                             export_aide.nom_fichier(a, "md"))

@@ -4,6 +4,7 @@ from . import utilisateurs as u
 from . import views as v
 
 urlpatterns = [
+    path("", v.reglages, name="reglages"),
     path("droits/", v.droits, name="droits"),
     path("droits/synchroniser/", v.synchroniser_vue, name="droits_synchroniser"),
     path("droits/groupe/", v.groupe_creer, name="droits_groupe_creer"),

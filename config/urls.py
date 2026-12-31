@@ -4,6 +4,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from comptes.views import sante
+from droits import administration
 from droits import views as droits_vues
 from installation import views as installation_vues
 
@@ -17,6 +18,7 @@ urlpatterns = [
     # Une seule page de connexion : celle de l'espace de travail. /admin/login/ reste
     # l'adresse de retour après déconnexion déclarée dans Authentik.
     path("admin/login/", RedirectView.as_view(url="/connexion/", query_string=True, permanent=False)),
+    path("admin/", administration.accueil, name="administration"),
     path("admin/", admin.site.urls),
     path("support/", include("support.urls")),
     path("chrono/", include("chrono.urls")),

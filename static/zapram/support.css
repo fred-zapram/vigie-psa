@@ -355,6 +355,7 @@ a.carte-action:hover { text-decoration: none; background: var(--surface-2); }
 .article-html h4, .article-html h5, .article-html h6 { font-size: 1em; }
 .article-html ul, .article-html ol { margin: 0 0 1em; padding-left: 1.4em; }
 .article-html li + li { margin-top: .25em; }
+.article-html li > p:has(> img) { margin-top: .6em; }
 .article-html img { max-width: 100%; height: auto; border-radius: 6px; }
 .article-html { overflow-x: auto; }
 .article-html table { border-collapse: collapse; margin: 0 0 1.2em; max-width: 100%; }
@@ -380,6 +381,19 @@ a.carte-action:hover { text-decoration: none; background: var(--surface-2); }
 .kb-vues button[aria-selected="true"] { background: var(--surface); color: var(--texte); box-shadow: var(--ombre); }
 .kb-outils:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .kb-importer { cursor: pointer; }
+.kb-ajouts { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.kb-outils [hidden], .kb-image-barre [hidden] { display: none; }
+.kb-etat { margin-bottom: 10px; font-size: 13.5px; color: var(--texte-2); }
+.kb-etat.erreur { color: var(--alerte); font-weight: 550; }
+.kb-contenu.kb-depot { outline: 2px dashed var(--accent); outline-offset: -6px; border-radius: var(--rayon); }
+/* Barre de l'aperçu : posée sur le papier clair de l'article, donc en couleurs fixes. */
+.kb-image-barre { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #E3E6EF; font-size: 13.5px; color: #5A6180; }
+.kb-image-choisie { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.kb-image-choisie label { font-weight: 550; color: #141A33; }
+.kb-image-choisie input { flex: 1 1 220px; width: auto; min-width: 0; }
+.kb-apercu img { cursor: pointer; }
+.kb-apercu [data-kb-cible] { outline: 2px solid #1D3A9E; outline-offset: -2px; border-radius: 4px; }
+.kb-formulaire .form-pied { flex-wrap: wrap; }
 .kb-coller { margin-bottom: 12px; }
 .kb-coller-zone { min-height: 64px; padding: 14px 16px; border: 1.5px dashed var(--trait-fort); border-radius: var(--rayon);
   background: var(--surface-2); color: var(--texte-2); font-size: 14px; outline: none; transition: border-color .15s, background .15s; }

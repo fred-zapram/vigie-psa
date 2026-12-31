@@ -1,0 +1,23 @@
+{% load i18n %}{# Éditeur de signature (crm.js). Sans JavaScript, le champ reste une zone de texte ordinaire. #}
+<div class="editeur-riche" data-editeur="{{ url }}">
+  <div class="editeur-barre" role="toolbar" aria-label="{% translate 'Mise en forme' %}" hidden>
+    <button type="button" class="bouton bouton--petit bouton--icone" data-commande="bold" title="{% translate 'Gras' %}" aria-label="{% translate 'Gras' %}"><b>{% translate "G" context "bouton gras" %}</b></button>
+    <button type="button" class="bouton bouton--petit bouton--icone" data-commande="italic" title="{% translate 'Italique' %}" aria-label="{% translate 'Italique' %}"><i>I</i></button>
+    <button type="button" class="bouton bouton--petit bouton--icone" data-commande="underline" title="{% translate 'Souligné' %}" aria-label="{% translate 'Souligné' %}"><u>{% translate "S" context "bouton souligné" %}</u></button>
+    <select class="champ" data-taille aria-label="{% translate 'Taille du texte ou de l’image choisie' %}">
+      <option value="2">{% translate "Petit" %}</option><option value="3" selected>{% translate "Normal" %}</option><option value="5">{% translate "Grand" %}</option>
+    </select>
+    <input type="color" data-couleur value="#002395" title="{% translate 'Couleur du texte' %}" aria-label="{% translate 'Couleur du texte' %}">
+    <button type="button" class="bouton bouton--petit" data-lien aria-expanded="false">{% translate "Lien" %}</button>
+    <button type="button" class="bouton bouton--petit" data-image>{% translate "Image" %}</button>
+    <button type="button" class="bouton bouton--petit" data-nom>{% translate "Nom de la personne" %}</button>
+    <button type="button" class="bouton bouton--petit bouton--discret" data-commande="removeFormat">{% translate "Effacer la mise en forme" %}</button>
+    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-fichier hidden>
+  </div>
+  <div class="editeur-lien" hidden>
+    <input class="champ" type="text" inputmode="url" data-adresse placeholder="exemple.fr" aria-label="{% translate 'Adresse du lien' %}">
+    <button type="button" class="bouton bouton--petit" data-appliquer>{% translate "Appliquer" %}</button>
+  </div>
+  <div class="editeur-zone" contenteditable="true" role="textbox" aria-multiline="true" aria-label="{% translate 'Signature' %}" hidden></div>
+  {{ champ }}
+</div>

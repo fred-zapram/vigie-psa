@@ -1,0 +1,11 @@
+{% load espace %}<section class="reglages-chapitre" aria-labelledby="chapitre-{{ code }}">
+  <h2 id="chapitre-{{ code }}">{{ titre }}</h2>
+  <ul class="panneau">
+    {% for e in ecrans %}<li><a href="{{ e.url }}">
+      {% icone e.icone 20 %}
+      <span class="reglages-texte"><b>{{ e.nom }}</b><span>{{ e.description }}</span></span>
+      {% if e.etat %}<span class="{% if e.etat.0 %}pastille pastille--{{ e.etat.0 }}{% else %}reglages-etat{% endif %}">{{ e.etat.1 }}</span>{% endif %}
+      {% icone 'chevron' 16 'chevron' %}
+    </a></li>{% endfor %}
+  </ul>
+</section>

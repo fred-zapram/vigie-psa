@@ -21,6 +21,11 @@ class BoiteEnvoi(models.Model):
     Le mot de passe est chiffré et jamais réaffiché. Une boîte partagée sans mot de passe est une autre
     adresse du compte du serveur (alias) : elle s'envoie avec ce compte.
     """
+    class Signature(models.TextChoices):
+        AUTO = "auto", _("Automatique (nom, société, adresse)")
+        EDITEUR = "editeur", _("Composée dans l'éditeur")
+        HTML = "html", _("Code HTML collé")
+
     cle = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)  # lie le chiffré à cette ligne
     adresse = models.EmailField(_("adresse"))
     nom = models.CharField(_("nom affiché"), max_length=120, blank=True)
@@ -30,6 +35,9 @@ class BoiteEnvoi(models.Model):
                                      related_name="boites_envoi", verbose_name=_("propriétaire"))
     personnes = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="boites_envoi_partagees",
                                        verbose_name=_("personnes autorisées"))
+    signature_format = models.CharField(_("type de signature"), max_length=7, choices=Signature.choices, default=Signature.AUTO)
+    signature_editeur = models.TextField(_("signature composée"), blank=True)
+    signature_html = models.TextField(_("code HTML de la signature"), blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
 
@@ -45,6 +53,12 @@ class BoiteEnvoi(models.Model):
 
     def __str__(self):
         return self.adresse
+
+    @property
+    def signature(self):
+        """Contenu de la signature choisie ; vide si elle est automatique."""
+        return {self.Signature.EDITEUR: self.signature_editeur, self.Signature.HTML: self.signature_html}.get(
+            self.signature_format, "")
 
     @property
     def contexte(self):

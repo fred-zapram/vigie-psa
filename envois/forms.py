@@ -6,9 +6,11 @@ from django.core.validators import validate_email
 
 from espace.forms import Disposition
 
-from . import boites
+from . import boites, signature
 from .models import BoiteEnvoi
 from .services import adresses, expediteur
+from django.template.loader import render_to_string
+from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext as _, gettext_lazy
 
 
@@ -32,17 +34,24 @@ class EnvoiForm(Disposition, forms.Form):
     objet = forms.CharField(max_length=200)
     message = forms.CharField(widget=forms.Textarea(attrs={"rows": 12}))
 
-    rangs = ["de", ("a", "copie"), "objet", "message"]
+    signature = forms.BooleanField(label=gettext_lazy("ajouter la signature de la boîte"), required=False, initial=True)
+
+    rangs = ["de", ("a", "copie"), "objet", "message", "signature"]
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
         self.boites = boites.disponibles(user)
         self.defaut = boites.par_defaut(user, self.boites)
         champ = self.fields["de"]
         champ.choices = [(b.cle, f"{b.adresse} ({parseaddr(expediteur(user, b))[0]})") for b in self.boites]
         champ.initial = self.defaut.cle if self.defaut else None
-        # crm.js : l'adresse de la signature suit la boîte choisie.
-        champ.widget.attrs["data-boite-envoi"] = "id_message"
+
+    def signatures(self):
+        """Aperçu sous le message : une signature par boîte, crm.js montre celle de la boîte choisie."""
+        choisie = str(self["de"].value() or "")
+        return [{"cle": b.cle, "texte": texte, "html": html, "choisie": b.cle == choisie}
+                for b in self.boites for texte, html in [signature.rendre(self.user, b)]]
 
     def clean_de(self):
         """La Boite elle-même : ChoiceField a déjà refusé une clé hors de la liste de cette personne."""
@@ -59,10 +68,35 @@ class EnvoiDevisForm(EnvoiForm):
     annexes = forms.BooleanField(label=gettext_lazy("joindre les annexes PDF (proposition commerciale, pièces du devis)"),
                                  required=False, initial=True)
 
-    rangs = ["de", ("a", "copie"), "objet", "message", "annexes"]
+    rangs = ["de", ("a", "copie"), "objet", "message", "signature", "annexes"]
+
+
+SIGNATURE = (gettext_lazy("Signature"), ["signature_format", "signature_editeur", "signature_html"])
+
+
+class Editeur(forms.Textarea):
+    """Zone de texte avec barre de mise en forme (crm.js) : elle envoie du HTML, nettoyé à l'enregistrement."""
+
+    def render(self, name, value, attrs=None, renderer=None):
+        return render_to_string("envois/_editeur.html", {"champ": super().render(name, value, attrs, renderer),
+                                                          "url": reverse("signature_apercu")})
 
 
 class _Boite(Disposition, forms.ModelForm):
+    signature_editeur = forms.CharField(
+        label=gettext_lazy("votre signature"), required=False, max_length=1_500_000,
+        help_text=gettext_lazy("Écrivez-la, ou collez celle de votre messagerie. « {nom} » devient le nom de la personne "
+                               "qui écrit."),
+        widget=Editeur(attrs={"rows": 6, "data-si-champ": "signature_format", "data-si-valeur": "editeur"}))
+    signature_html = forms.CharField(
+        label=gettext_lazy("code HTML de la signature"), required=False, max_length=1_500_000,
+        help_text=gettext_lazy("Collez le code source de la signature. Images : une adresse https ou une image contenue "
+                               "dans le code. « {nom} » devient le nom de la personne qui écrit."),
+        widget=forms.Textarea(attrs={"rows": 8, "spellcheck": "false", "data-si-champ": "signature_format",
+                                     "data-si-valeur": "html", "data-apercu-titre": gettext_lazy("Aperçu"),
+                                     "data-apercu-url": reverse_lazy("signature_apercu")}))
+    images_perdues = False  # vrai si des images du code collé ne sont pas utilisables (message à la personne)
+
     mot_de_passe = forms.CharField(
         label=gettext_lazy("mot de passe d'application"), required=False, max_length=500, strip=False,
         widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password", "spellcheck": "false"}))
@@ -90,6 +124,22 @@ class _Boite(Disposition, forms.ModelForm):
         except forms.ValidationError as e:
             self.add_error("mot_de_passe", e)
 
+    def clean(self):
+        d = super().clean()
+        for genre, champ, erreur in (
+                (BoiteEnvoi.Signature.EDITEUR, "signature_editeur", _("Écrire la signature, ou choisir « Automatique ».")),
+                (BoiteEnvoi.Signature.HTML, "signature_html", _("Ce code ne contient ni texte ni image affichable."))):
+            if d.get("signature_format") != genre:
+                # Masqué, ce champ n'est pas envoyé : on garde ce qui y était pour pouvoir y revenir.
+                d[champ] = getattr(self.instance, champ)
+            elif champ not in self.errors:
+                source = d[champ]
+                d[champ] = propre = signature.nettoyer(source)
+                self.images_perdues = signature.images_perdues(source, propre)
+                if signature.vide(propre):
+                    self.add_error(champ, erreur)
+        return d
+
     def save(self, commit=True):
         if self.cleaned_data.get("mot_de_passe"):
             self.instance.mot_de_passe = self.cleaned_data["mot_de_passe"]
@@ -99,9 +149,9 @@ class _Boite(Disposition, forms.ModelForm):
 class BoitePersonnelleForm(_Boite):
     class Meta:
         model = BoiteEnvoi
-        fields = ["adresse", "nom"]
+        fields = ["adresse", "nom", "signature_format", "signature_editeur", "signature_html"]
 
-    rangs = ["adresse", "mot_de_passe", "nom"]
+    sections = [(None, ["adresse", "mot_de_passe", "nom"]), SIGNATURE]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -124,14 +174,14 @@ class BoitePersonnelleForm(_Boite):
 class BoitePartageeForm(_Boite):
     class Meta:
         model = BoiteEnvoi
-        fields = ["adresse", "nom", "identifiant", "personnes"]
+        fields = ["adresse", "nom", "identifiant", "personnes", "signature_format", "signature_editeur", "signature_html"]
         widgets = {"personnes": forms.CheckboxSelectMultiple}
 
     effacer = forms.BooleanField(label=gettext_lazy("Effacer le mot de passe et envoyer avec le compte du serveur"),
                                  required=False)
 
     sections = [(None, ["adresse", "nom"]), (gettext_lazy("Connexion"), ["mot_de_passe", "identifiant", "effacer"]),
-                (gettext_lazy("Droits d'envoi"), ["personnes"])]
+                (gettext_lazy("Droits d'envoi"), ["personnes"]), SIGNATURE]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

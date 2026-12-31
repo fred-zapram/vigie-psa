@@ -16,6 +16,12 @@
 <form method="post" class="panneau formulaire" novalidate style="max-width:760px">{% csrf_token %}
   {% if genre == "relance" %}<input type="hidden" name="suivant" value="{{ retour }}">{% endif %}
   {% include "espace/_formulaire.html" %}
+  {% if form.boites %}<div class="form-section signature-envoi" data-signatures>
+    <span class="zone-titre">{% translate "Signature" %}</span>
+    {% for s in form.signatures %}<div data-signature="{{ s.cle }}"{% if not s.choisie %} hidden{% endif %}>
+      {% if s.html %}<iframe class="signature-html" sandbox="allow-same-origin" title="{% translate 'Signature' %}" srcdoc="{{ s.html }}"></iframe>{% else %}<div class="signature-texte">{{ s.texte }}</div>{% endif %}
+    </div>{% endfor %}
+  </div>{% endif %}
   <div class="form-section" style="padding-bottom:16px">
     <div class="reserve">{% if genre == 'relance' %}{% icone 'coche' %}{% else %}{% icone 'dossier' %}{% endif %}<span>{% if genre == "relance" %}{% translate "Une fois le mail parti, la relance est cochée et l'envoi s'ajoute à l'historique." %}{% else %}{% translate "Joint :" %} {% for p in pieces %}<b>{{ p }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}{% if genre == "devis" %}{% translate ", généré à l'instant à partir du devis" %}{% else %}{% translate ", le PDF numéroté de Pennylane" %}{% endif %}.{% endif %}
       {% if reglage.copie_envoyes %}<br>{% translate "Une copie se range dans le dossier « Envoyés » de la boîte." %}{% endif %}
