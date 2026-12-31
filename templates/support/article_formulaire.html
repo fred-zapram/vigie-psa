@@ -21,16 +21,22 @@
     </div>
     {% for e in form.format.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
 
+    {% if modeles %}<div class="kb-modeles" data-kb-modeles>
+      <span id="kb-modeles-titre">{% translate "Partir d'un modèle" %}</span>
+      <div role="group" aria-labelledby="kb-modeles-titre">{% for m in modeles %}<button type="button" class="bouton bouton--petit" data-kb-modele="{{ forloop.counter0 }}">{{ m.nom }}</button>{% endfor %}</div>
+    </div>
+    {{ modeles|json_script:"kb-modeles" }}{% endif %}
+
     <div class="kb-outils">
-      <div class="onglets kb-vues" role="tablist" data-kb-html hidden>
-        <button type="button" role="tab" aria-selected="true" data-kb-vue="code">{% translate "Code HTML" %}</button>
+      <div class="onglets kb-vues" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-kb-vue="code">{% translate "Saisie" %}</button>
         <button type="button" role="tab" aria-selected="false" data-kb-vue="apercu">{% translate "Aperçu" %}</button>
       </div>
       <div class="kb-ajouts">
         <button type="button" class="bouton bouton--petit" data-kb-image-bouton>{% icone 'image' 15 %} {% translate "Insérer une image" %}</button>
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-kb-image hidden>
-        <label class="bouton bouton--petit kb-importer" data-kb-html hidden>{% icone 'importer' 15 %} {% translate "Importer un fichier .html" %}
-          <input type="file" accept=".html,.htm,text/html" data-kb-fichier hidden></label>
+        <label class="bouton bouton--petit kb-importer">{% icone 'importer' 15 %} {% translate "Importer un fichier .html ou .md" %}
+          <input type="file" accept=".html,.htm,.md,.markdown,text/html,text/markdown" data-kb-fichier hidden></label>
       </div>
     </div>
     <div class="kb-etat" role="status" data-kb-etat hidden></div>
@@ -46,12 +52,13 @@
       {{ form.contenu }}
       {% for e in form.contenu.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
       <div class="aide" data-kb-aide-texte>{% translate "Texte simple : une ligne vide sépare les paragraphes. Insérer une image passe l'article en HTML mis en forme." %}</div>
+      <div class="aide" data-kb-aide-md hidden>{% blocktranslate %}<code>## Titre</code>, <code>**gras**</code>, <code>- liste</code>, <code>1. étape</code>, <code>[lien](https://…)</code>. Le titre de l'article, les logos et la date s'ajoutent tout seuls : voir l'aperçu.{% endblocktranslate %}</div>
       <div class="aide" data-kb-aide-html hidden>{% blocktranslate %}Collez le code source, importez un fichier ou utilisez la zone de collage. Les feuilles de style de la page sont recopiées sur chaque élément, puis tout est nettoyé sur le serveur : ni script, ni formulaire, ni cadre, et seulement les styles de mise en forme (couleurs, polices, marges, bordures, tableaux). Les images PNG, JPEG, WebP et GIF contenues dans la page sont gardées.{% endblocktranslate %}</div>
     </div>
     <div class="kb-apercu" data-kb-panneau="apercu" hidden>
       <div class="kb-apercu-alerte" data-kb-alerte hidden>{% icone 'alerte' 16 %}<span>{% translate "Des éléments non autorisés seront retirés à l'enregistrement : voici le rendu final." %}</span></div>
       <div class="kb-apercu-alerte" data-kb-alerte-images hidden>{% icone 'image' 16 %}<span></span></div>
-      <div class="kb-image-barre">
+      <div class="kb-image-barre" data-kb-html hidden>
         <span data-kb-image-aide>{% translate "Cliquez un passage pour y placer la prochaine image, ou une image pour la décrire ou la retirer." %}</span>
         <span class="kb-image-choisie" data-kb-image-choisie hidden>
           <label for="kb-image-alt">{% translate "Description de l'image" %}</label>
@@ -59,6 +66,7 @@
           <button type="button" class="bouton bouton--petit bouton--danger" data-kb-image-retirer>{% translate "Retirer l'image" %}</button>
         </span>
       </div>
+      <div data-kb-entete></div>
       <div class="article-html" data-kb-rendu aria-live="polite"></div>
     </div>
   </div>
@@ -114,7 +122,17 @@
     });
   }
 
-  // Format : texte simple ou HTML mis en forme.
+  // Modèles de départ : seulement tant que rien n'a été écrit par l'auteur.
+  var blocModeles = form.querySelector("[data-kb-modeles]");
+  var plans = blocModeles ? JSON.parse(document.getElementById("kb-modeles").textContent) : [];
+  function majModeles() {
+    if (!blocModeles) return;
+    var ecrit = zone.value.trim();
+    blocModeles.hidden = !!ecrit && !plans.some(function (p) { return p.contenu.trim() === ecrit; });
+  }
+  zone.addEventListener("input", majModeles);
+
+  // Format : texte simple, Markdown ou HTML mis en forme.
   function format() {
     var c = form.querySelector("input[name=format]:checked");
     return c ? c.value : "texte";
@@ -122,25 +140,25 @@
   function vue(nom) {
     form.querySelectorAll("[data-kb-vue]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.kbVue === nom ? "true" : "false"); });
     form.querySelectorAll("[data-kb-panneau]").forEach(function (p) { p.hidden = p.dataset.kbPanneau !== nom; });
+    majModeles();
     if (nom === "apercu") apercu();
   }
   function majFormat() {
     var html = format() === "html";
     form.querySelectorAll("[data-kb-html], [data-kb-aide-html]").forEach(function (e) { e.hidden = !html; });
-    form.querySelector("[data-kb-aide-texte]").hidden = html;
+    form.querySelector("[data-kb-aide-texte]").hidden = format() !== "texte";
+    form.querySelector("[data-kb-aide-md]").hidden = format() !== "md";
     zone.classList.toggle("kb-code", html);
-    if (!html) vue("code");
+    vue("code");
   }
   form.querySelectorAll("input[name=format]").forEach(function (r) { r.addEventListener("change", majFormat); });
   form.querySelectorAll("[data-kb-vue]").forEach(function (b) { b.addEventListener("click", function () { vue(b.dataset.kbVue); }); });
   majFormat();
-  if (format() === "html" && zone.value.trim() && !zone.closest(".zone").classList.contains("erreur")) vue("apercu");
+  if (format() !== "texte" && zone.value.trim() && !zone.closest(".zone").classList.contains("erreur")) vue("apercu");
 
   // Aperçu : le serveur nettoie et renvoie exactement ce qui sera enregistré.
   function apercu() {
-    var donnees = new FormData();
-    donnees.append("contenu", zone.value);
-    donnees.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+    var donnees = new FormData(form);  // titre, rubrique et visibilité : l'en-tête en dépend
     var envoye = zone.value, numero = ++demande;
     choisir(null);
     rendu.setAttribute("aria-busy", "true");
@@ -148,12 +166,13 @@
       .then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (d) {
         if (numero !== demande) return;
+        form.querySelector("[data-kb-entete]").innerHTML = d.entete;
         rendu.innerHTML = d.html;  // déjà nettoyé par le serveur (liste blanche)
         alerte.hidden = !d.nettoye;
         alerteImages.hidden = !d.images_perdues;
         alerteImages.querySelector("span").textContent = d.images_perdues;
         // Images sorties de la page et rangées : le code les cite par leur adresse au lieu de peser des mégaoctets.
-        if (d.images_rangees && zone.value === envoye) zone.value = d.html;
+        if (d.images_rangees && zone.value === envoye) zone.value = d.source;
       })
       .catch(function () {
         if (numero === demande) dire("{{ _('Aperçu impossible. La page dépasse peut-être 30 Mo, ou la connexion est coupée.')|escapejs }}", true);
@@ -183,6 +202,7 @@
     zone.value = copie.innerHTML;
   }
   rendu.addEventListener("click", function (e) {
+    if (format() !== "html") return;  // ailleurs, l'aperçu ne se modifie pas : la source fait foi
     if (e.target.closest("a") && e.target.tagName !== "IMG") return;
     if (e.target.tagName === "IMG") e.preventDefault();
     var bloc = e.target.tagName === "IMG" ? e.target
@@ -222,6 +242,14 @@
     }
     var fin = curseurPose ? zone.selectionEnd : zone.value.length;
     var avant = zone.value.slice(0, fin), apres = zone.value.slice(fin);
+    if (format() === "md") {
+      var citation = "![" + nom.replace(/[\[\]]/g, " ") + "](" + adresse + ")";
+      zone.value = avant + citation + apres;
+      zone.selectionStart = zone.selectionEnd = (avant + citation).length;
+      curseurPose = true;
+      vue("code");
+      return;
+    }
     if (!html) {
       avant = enParagraphes(avant); apres = enParagraphes(apres);
       form.querySelector("input[name=format][value=html]").checked = true;
@@ -283,7 +311,7 @@
     bloc.classList.remove("kb-depot");
     if (!porteFichiers(e)) return;
     e.preventDefault();
-    var page = Array.prototype.find.call(e.dataTransfer.files, function (f) { return /\.html?$/i.test(f.name); });
+    var page = Array.prototype.find.call(e.dataTransfer.files, function (f) { return /\.(html?|md|markdown)$/i.test(f.name); });
     if (page) lirePage(page); else envoyerImages(images(e.dataTransfer));
   });
 
@@ -293,6 +321,51 @@
     if (html && !html.checked) { html.checked = true; majFormat(); }
     vue("apercu");
   }
+
+  function choisirFormat(valeur) {
+    form.querySelector("input[name=format][value=" + valeur + "]").checked = true;
+    majFormat();
+  }
+
+  // Fichier .md : l'en-tête YAML (celui de l'export, ou d'un autre outil) remplit les champs encore vides, et le
+  // titre du document devient celui de l'article, que le gabarit affiche déjà.
+  function insererMarkdown(source) {
+    var champs = {}, vide = !zone.value.trim();
+    source = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    var yaml = source.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
+    if (yaml) {
+      source = source.slice(yaml[0].length);
+      yaml[1].split("\n").forEach(function (l) {
+        var m = l.match(/^(\w+):\s*(.*)$/);
+        if (m) champs[m[1]] = m[2].trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1").replace(/\\(["\\])/g, "$1");
+      });
+    }
+    function remplir(nom, valeur) {
+      var champ = form.querySelector("[name=" + nom + "]");
+      if (valeur && !champ.value.trim()) champ.value = champ.maxLength > 0 ? valeur.slice(0, champ.maxLength) : valeur;
+    }
+    if (vide) {
+      var titre = source.match(/^\s*# +(.+?)[ #]*(?:\n|$)/);
+      if (titre) source = source.slice(titre[0].length);
+      remplir("titre", champs.titre || champs.title || (titre ? titre[1].replace(/[*_`]/g, "") : ""));
+      if (champs.resume && source.trim().indexOf("> " + champs.resume) === 0) source = source.trim().slice(champs.resume.length + 2);
+      remplir("resume", champs.resume);
+      remplir("mots_cles", champs.mots_cles);
+    }
+    zone.value = (vide ? "" : zone.value.replace(/\s*$/, "\n\n")) + source.trim() + "\n";
+    choisirFormat("md");
+    vue("apercu");
+  }
+
+  if (blocModeles) blocModeles.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-kb-modele]");
+    if (!b) return;
+    zone.value = plans[b.dataset.kbModele].contenu;
+    choisirFormat("md");
+    zone.focus();
+    zone.setSelectionRange(0, 0);
+    zone.scrollTop = 0;
+  });
 
   // Collage d'une page mise en forme : on garde le HTML du presse-papiers, jamais ce que le navigateur en ferait.
   coller.addEventListener("paste", function (e) {
@@ -319,7 +392,14 @@
   function lirePage(f) {
     var lecteur = new FileReader();
     dire("");
-    lecteur.onload = function () { inserer(String(lecteur.result)); };
+    lecteur.onload = function () {
+      var voulu = /\.(md|markdown)$/i.test(f.name) ? "md" : "html", rempli = zone.value.trim();
+      if (rempli && format() !== voulu && !(format() === "texte" && voulu === "html")) {
+        vue("code");
+        dire("{{ _('Cet article a déjà un contenu dans un autre format. Videz-le, ou créez un nouvel article pour ce fichier.')|escapejs }}", true);
+      } else if (voulu === "md") insererMarkdown(String(lecteur.result));
+      else inserer(String(lecteur.result));
+    };
     lecteur.readAsText(f);
   }
 })();

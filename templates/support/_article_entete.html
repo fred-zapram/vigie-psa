@@ -1,0 +1,12 @@
+{% load i18n %}{# En-tête commun d'un article : portail et aperçu de l'équipe (e : support/gabarit_article.py). #}
+<header class="article-entete">
+  <div class="article-logos">
+    {% if theme.logo %}<img src="{{ theme.logo }}" alt="{{ societe }}">{% else %}<span class="article-societe">{{ societe }}</span>{% endif %}
+    {% if e.logo_client %}<img class="article-logo-client" src="{{ e.logo_client.source }}" alt="{{ e.logo_client.client.nom }}">{% endif %}
+    <span class="pastille pastille--tlp-{{ e.tlp.code }}" title="{{ e.tlp.aide }}">{{ e.tlp.nom }}</span>
+  </div>
+  {% if e.rubrique %}<div class="article-rubrique">{{ e.rubrique }}</div>{% endif %}
+  <h1>{{ e.titre }}</h1>
+  {% if e.resume %}<p class="article-chapeau">{{ e.resume }}</p>{% endif %}
+  <div class="article-date">{% blocktranslate with modifie_le_date=e.modifie_le|date:"DATE_FORMAT" %}Mis à jour le {{ modifie_le_date }}{% endblocktranslate %}</div>
+</header>

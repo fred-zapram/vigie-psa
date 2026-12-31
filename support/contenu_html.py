@@ -17,7 +17,7 @@ import re
 
 import nh3
 
-from . import images_article
+from . import images_article, markdown_article
 
 BALISES = {
     "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "div", "span", "section", "article", "header",
@@ -132,6 +132,15 @@ def preparer(source):
     perdues = images_perdues(source, propre)
     propre, images, refusees = images_article.extraire(propre)
     return propre, images, perdues + refusees
+
+
+def preparer_markdown(source):
+    """Markdown saisi → (Markdown à enregistrer, son HTML nettoyé, images à enregistrer, nombre d'images perdues,
+    vrai si le nettoyage a retiré quelque chose)."""
+    source, images = markdown_article.extraire(source)
+    brut = markdown_article.en_html(source)
+    propre = nettoyer(brut)
+    return source, propre, images, images_perdues(brut, propre), a_perdu(brut, propre)
 
 
 def _sans_style(fragment):

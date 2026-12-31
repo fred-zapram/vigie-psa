@@ -1,0 +1,3 @@
+{% if widget.is_initial %}<span class="champ-logo"><img src="{{ widget.value.source }}" alt="">
+  <label class="case-choix"><input class="case" type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"> <span>{{ widget.clear_checkbox_label }}</span></label></span>{% endif %}
+<input type="file" name="{{ widget.name }}"{% for nom, valeur in widget.attrs.items %}{% if valeur is not False %} {{ nom }}{% if valeur is not True %}="{{ valeur }}"{% endif %}{% endif %}{% endfor %}>

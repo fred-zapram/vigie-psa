@@ -20,7 +20,7 @@
   </div>
 </section>
 
-<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+<form method="post" enctype="multipart/form-data" class="panneau formulaire" novalidate>{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-pied">
     <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>

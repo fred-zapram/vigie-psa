@@ -841,6 +841,7 @@ class Article(models.Model):
 
     class Format(models.TextChoices):
         TEXTE = "texte", gettext_lazy("Texte simple")
+        MARKDOWN = "md", gettext_lazy("Markdown")
         HTML = "html", gettext_lazy("HTML mis en forme")
 
     titre = models.CharField(max_length=200)
@@ -851,7 +852,7 @@ class Article(models.Model):
     format = models.CharField(gettext_lazy("format du contenu"), max_length=5, choices=Format.choices,
                               default=Format.TEXTE)
     contenu = models.TextField(help_text=gettext_lazy(
-        "Texte simple : une ligne vide sépare les paragraphes. HTML : collé ou importé, il est nettoyé "
+        "Texte simple : une ligne vide sépare les paragraphes. Markdown : titres, listes et liens. HTML : collé ou importé, il est nettoyé "
         "(aucun script, styles de mise en forme seulement)."))
     mots_cles = models.CharField(gettext_lazy("mots-clés"), max_length=200, blank=True,
                                  help_text=gettext_lazy("Servent à suggérer l'article quand un client écrit sa demande."))
@@ -887,12 +888,15 @@ class Article(models.Model):
         if champs is not None and "contenu" not in champs:
             return super().save(*args, **kwargs)
         from . import images_article
-        from .contenu_html import preparer
+        from .contenu_html import preparer, preparer_markdown
 
         with transaction.atomic():
             # Écrit sans passer par le formulaire (administration, import) : les images sortent aussi du HTML.
             if self.format == self.Format.HTML and "data:" in self.contenu:
                 self.contenu, images, _perdues = preparer(self.contenu)
+                ImageArticle.objects.bulk_create(images)
+            elif self.format == self.Format.MARKDOWN and "data:" in self.contenu:
+                self.contenu, _html, images, *_reste = preparer_markdown(self.contenu)
                 ImageArticle.objects.bulk_create(images)
             super().save(*args, **kwargs)
             images_article.relier(self)
@@ -910,6 +914,12 @@ class Article(models.Model):
             reserves = cls.clients.through.objects.filter(client__in=acces.clients()).values("article_id")
             filtre |= Q(visibilite=cls.Visibilite.CERTAINS, pk__in=reserves)
         return qs.filter(filtre)
+
+    @property
+    def tlp(self):
+        from .gabarit_article import niveau_tlp
+
+        return niveau_tlp(self.visibilite)
 
     def visible_pour_client(self, client):
         """L'article peut-il être lu sur le portail par les contacts de ce client ?"""
@@ -929,14 +939,18 @@ class Article(models.Model):
 
         if self.format == self.Format.HTML:
             return mark_safe(nettoyer(self.contenu))
+        if self.format == self.Format.MARKDOWN:
+            from .markdown_article import en_html
+
+            return mark_safe(nettoyer(en_html(self.contenu)))
         return mark_safe(linebreaks(self.contenu, autoescape=True))  # linebreaks échappe déjà le texte
 
     def texte_brut(self):
         """Contenu en texte simple (réponse de ticket, mail), quel que soit son format."""
-        from .contenu_html import en_texte, nettoyer
+        from .contenu_html import en_texte
 
-        if self.format == self.Format.HTML:
-            return en_texte(nettoyer(self.contenu))
+        if self.format != self.Format.TEXTE:
+            return en_texte(self.contenu_html())
         return self.contenu.strip()
 
     @classmethod

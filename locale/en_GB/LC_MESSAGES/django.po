@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:25+0100\n"
+"POT-Creation-Date: 2026-12-31 13:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -954,6 +954,12 @@ msgstr[1] ""
 
 #, python-format
 msgid "%(client)s garde des pièces : %(pieces)s."
+msgstr ""
+
+msgid "logo de client"
+msgstr ""
+
+msgid "logos de clients"
 msgstr ""
 
 msgid "jusqu'à (km aller-retour, exclu)"
@@ -4386,6 +4392,9 @@ msgstr ""
 msgid "Espace de travail"
 msgstr ""
 
+msgid "Retirer ce logo"
+msgstr ""
+
 msgid "Identité"
 msgstr ""
 
@@ -4416,8 +4425,20 @@ msgstr ""
 "working for the client and can create a portal account. Never gmail.com, "
 "outlook.com…"
 
+msgid "Logo"
+msgstr ""
+
+msgid ""
+"PNG, JPEG ou WebP, de préférence sur fond transparent ou blanc. Affiché dans "
+"la liste des clients, sur la fiche et sur les articles d'aide réservés à ce "
+"seul client. Le fichier est rangé dans le dossier du client."
+msgstr ""
+
 msgid ""
 "Reçoit dans le pipeline les demandes de changement hors contrat de ce client."
+msgstr ""
+
+msgid "Logo refusé : il faut un fichier PNG, JPEG ou WebP de 5 Mo au plus."
 msgstr ""
 
 #, python-format
@@ -6300,9 +6321,6 @@ msgid "étapes"
 msgstr ""
 
 msgid "assistant terminé le"
-msgstr ""
-
-msgid "Logo"
 msgstr ""
 
 msgid "Logo blanc (fonds sombres)"
@@ -11933,6 +11951,9 @@ msgid ""
 "tickets facturés au mois."
 msgstr ""
 
+msgid "a deposer"
+msgstr ""
+
 msgid "actif"
 msgstr ""
 
@@ -12350,10 +12371,10 @@ msgstr ""
 msgid "historique"
 msgstr ""
 
-msgid "ID"
+msgid "id"
 msgstr ""
 
-msgid "id"
+msgid "ID"
 msgstr ""
 
 msgid "identifiant dans l'ancien outil"
@@ -12621,6 +12642,9 @@ msgid "ordre"
 msgstr ""
 
 msgid "ordre du menus"
+msgstr ""
+
+msgid "original"
 msgstr ""
 
 msgid "origine"
@@ -14433,6 +14457,9 @@ msgid ""
 "chrono sont possibles)."
 msgstr ""
 
+msgid "Le Markdown saisi ne contient aucun texte affichable."
+msgstr ""
+
 msgid "Le HTML collé ne contient aucun texte affichable."
 msgstr ""
 
@@ -14707,6 +14734,84 @@ msgid ""
 msgstr ""
 
 msgid "Répétition"
+msgstr ""
+
+msgid "Peut circuler entre nos clients, sans publication sur un site ouvert."
+msgstr ""
+
+msgid "Réservé aux entreprises destinataires."
+msgstr ""
+
+msgid "Réservé à notre équipe."
+msgstr ""
+
+msgid "Titre de l'article"
+msgstr ""
+
+msgid "Tutoriel pas à pas"
+msgstr ""
+
+msgid ""
+"Ce guide explique comment [but à atteindre]. Durée : environ [5] minutes.\n"
+"\n"
+"## Avant de commencer\n"
+"\n"
+"- [Ce qu'il faut avoir sous la main]\n"
+"- [Accès ou droits nécessaires]\n"
+"\n"
+"## Étapes\n"
+"\n"
+"1. Ouvrez [application ou réglage].\n"
+"2. Cliquez sur **[nom du bouton]**.\n"
+"3. [Action suivante]\n"
+"\n"
+"## Vérifier que tout fonctionne\n"
+"\n"
+"[Ce que vous devez voir à l'écran]\n"
+"\n"
+"## Si cela ne marche pas\n"
+"\n"
+"Écrivez-nous depuis le portail en précisant l'étape où vous êtes bloqué.\n"
+msgstr ""
+
+msgid ""
+"## Ce que vous constatez\n"
+"\n"
+"[Le symptôme ou le message d'erreur exact]\n"
+"\n"
+"## À essayer en premier\n"
+"\n"
+"1. [Vérification la plus simple]\n"
+"2. [Vérification suivante]\n"
+"\n"
+"## Pourquoi cela arrive\n"
+"\n"
+"[La cause, en une ou deux phrases]\n"
+"\n"
+"## Toujours bloqué ?\n"
+"\n"
+"Écrivez-nous depuis le portail en indiquant :\n"
+"\n"
+"- l'appareil concerné ;\n"
+"- l'heure du problème ;\n"
+"- une capture d'écran du message.\n"
+msgstr ""
+
+msgid "Question-réponse"
+msgstr ""
+
+msgid ""
+"**En bref :** [la réponse en une phrase].\n"
+"\n"
+"## En détail\n"
+"\n"
+"[L'explication, avec un exemple]\n"
+"\n"
+"## Questions proches\n"
+"\n"
+"**[Autre question fréquente ?]**\n"
+"\n"
+"[Réponse courte]\n"
 msgstr ""
 
 msgid "Durée trop longue pour les heures ouvrées."
@@ -15077,6 +15182,9 @@ msgstr ""
 msgid "Texte simple"
 msgstr ""
 
+msgid "Markdown"
+msgstr ""
+
 msgid "HTML mis en forme"
 msgstr ""
 
@@ -15087,8 +15195,9 @@ msgid "format du contenu"
 msgstr ""
 
 msgid ""
-"Texte simple : une ligne vide sépare les paragraphes. HTML : collé ou "
-"importé, il est nettoyé (aucun script, styles de mise en forme seulement)."
+"Texte simple : une ligne vide sépare les paragraphes. Markdown : titres, "
+"listes et liens. HTML : collé ou importé, il est nettoyé (aucun script, "
+"styles de mise en forme seulement)."
 msgstr ""
 
 msgid "mots-clés"
@@ -16022,7 +16131,7 @@ msgstr ""
 
 msgid ""
 "Article enregistré. Des éléments non autorisés (scripts, formulaires, cadres "
-"ou styles de positionnement) ont été retirés du HTML."
+"ou styles de positionnement) ont été retirés."
 msgstr ""
 
 msgid "Article enregistré."
@@ -21988,6 +22097,10 @@ msgstr ""
 msgid "Aucun temps saisi sur cette tâche."
 msgstr ""
 
+#, python-format
+msgid "Mis à jour le %(modifie_le_date)s"
+msgstr ""
+
 msgid "Désactivée"
 msgstr ""
 
@@ -22066,9 +22179,6 @@ msgid "Exporter l'article"
 msgstr ""
 
 msgid "Mis en page avec le logo, prêt à envoyer ou imprimer"
-msgstr ""
-
-msgid "Markdown"
 msgstr ""
 
 msgid "Fichier .md pour un autre outil ou une IA"
@@ -22257,13 +22367,16 @@ msgid ""
 "restent dans le module Projets."
 msgstr ""
 
-msgid "Code HTML"
+msgid "Partir d'un modèle"
+msgstr ""
+
+msgid "Saisie"
 msgstr ""
 
 msgid "Insérer une image"
 msgstr ""
 
-msgid "Importer un fichier .html"
+msgid "Importer un fichier .html ou .md"
 msgstr ""
 
 msgid "Zone de collage : collez une page déjà mise en forme"
@@ -22277,6 +22390,12 @@ msgstr ""
 msgid ""
 "Texte simple : une ligne vide sépare les paragraphes. Insérer une image "
 "passe l'article en HTML mis en forme."
+msgstr ""
+
+msgid ""
+"<code>## Titre</code>, <code>**gras**</code>, <code>- liste</code>, <code>1. "
+"étape</code>, <code>[lien](https://…)</code>. Le titre de l'article, les "
+"logos et la date s'ajoutent tout seuls : voir l'aperçu."
 msgstr ""
 
 msgid ""
@@ -22331,6 +22450,11 @@ msgid "Envoi de l’image…"
 msgstr ""
 
 msgid "Envoi de l’image impossible. Réessayez."
+msgstr ""
+
+msgid ""
+"Cet article a déjà un contenu dans un autre format. Videz-le, ou créez un "
+"nouvel article pour ce fichier."
 msgstr ""
 
 msgid "Page"
@@ -22514,8 +22638,7 @@ msgstr ""
 msgid "Posez-nous la question"
 msgstr ""
 
-#, python-format
-msgid "Mis à jour le %(modifie_le_date)s"
+msgid "Toute l'aide"
 msgstr ""
 
 msgid "Télécharger en PDF"

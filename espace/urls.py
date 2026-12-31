@@ -25,6 +25,7 @@ urlpatterns = [
     path("clients/<int:pk>/contacts/<int:contact_pk>/<slug:role>/", v.client_contact_role, name="client_contact_role"),
     path("clients/<int:pk>/actualiser/", v.client_actualiser, name="client_actualiser"),
     path("clients/<int:pk>/modifier/", v.client_formulaire, name="client_modifier"),
+    path("clients/<int:pk>/logo/", v.client_logo, name="client_logo"),
     path("clients/<int:pk>/note/", v.client_note, name="client_note"),
     path("clients/<int:pk>/note-privee/", v.client_note_privee, name="client_note_privee"),
     path("clients/<int:client_pk>/sites/nouveau/", v.site_formulaire, name="site_nouveau"),

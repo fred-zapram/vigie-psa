@@ -40,7 +40,7 @@
     {% for c in page %}{% with contact=c.contacts.all.0 site=c.sites.all.0 %}
       <tr>
         {% if modifier %}<td class="col-case"><input type="checkbox" class="case" name="client" value="{{ c.pk }}" aria-label="{% translate 'Sélectionner' %} {{ c.nom }}"></td>{% endif %}
-        <td><div class="cellule-nom"><span class="avatar{% if c.est_particulier %} avatar--part{% endif %}">{{ c.nom|initiales }}</span>
+        <td><div class="cellule-nom">{% avatar_client c %}
           <div><a class="lien-ligne" href="{% url 'client' c.pk %}">{{ c.nom }}</a>
           <div class="sous-ligne"><span class="code-client">{{ c.code_client }}</span> · {% if c.est_particulier %}{% translate "Particulier" %}{% if c.cesu %} · CESU{% endif %}{% else %}{{ c.get_categorie_display|default:_("Professionnel") }}{% if c.secteur %} · {{ c.secteur }}{% endif %}{% endif %}{% if site.commune %} · {{ site.commune }}{% endif %}</div></div></div></td>
         <td class="masque-mobile">{% if contact %}{{ contact }}<div class="sous-ligne">{{ contact.mobile|default:contact.telephone|default:contact.email }}</div>{% else %}<span class="discret">{{ c.telephone|default:c.email|default:"—" }}</span>{% endif %}</td>

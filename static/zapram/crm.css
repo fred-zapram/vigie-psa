@@ -244,6 +244,12 @@ a.indicateur:hover { text-decoration: none; background: var(--surface-2); }
 .avatar--part { background: color-mix(in srgb, var(--ciel) 28%, var(--surface)); color: var(--nuit); }
 .avatar { overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Logo d'un client : entier, sur fond blanc dans les deux thèmes ; la fiche laisse sa largeur à un logo en longueur. */
+.avatar--logo { background: #fff; border: 1px solid var(--trait); padding: 2px; }
+.avatar--logo img { object-fit: contain; }
+.avatar--logo.avatar--grand { width: auto; min-width: 52px; max-width: 168px; padding: 6px 8px; }
+.avatar--logo.avatar--grand img { width: auto; height: auto; max-width: 150px; max-height: 38px; }
+@media (max-width: 760px) { .avatar--logo.avatar--grand img { max-width: 76px; } }
 .avatar--photo { width: 112px; height: 112px; border-radius: 24px; font-size: 36px; }
 
 /* --- Tableaux ------------------------------------------------------------ */
@@ -1483,3 +1489,7 @@ p.aide { font-size: 13px; color: var(--texte-2); }
 .donnees li a { display: block; padding: 4px 0; color: var(--texte-2); }
 .donnees li a:hover { color: var(--accent); }
 @media (max-width: 1080px) { .reglages--administration { columns: 1; } .donnees { max-width: 720px; } }
+
+/* Logo d'un client dans son formulaire : fond blanc, comme sur les articles et les PDF. */
+.champ-logo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.champ-logo img { max-width: 180px; max-height: 60px; padding: 6px 8px; background: #fff; border: 1px solid var(--trait); border-radius: 6px; }

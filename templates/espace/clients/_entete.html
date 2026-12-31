@@ -1,6 +1,6 @@
 {% load espace i18n %}<div class="entete">
   <div style="display:flex;gap:16px;align-items:center;min-width:0">
-    <span class="avatar avatar--grand{% if client.est_particulier %} avatar--part{% endif %}">{{ client.nom|initiales }}</span>
+    {% avatar_client client grand=True %}
     <div style="min-width:0">
       <div class="surtitre"><a href="{% url 'clients' %}">{% translate "Clients" %}</a> <span>›</span> <span class="code-client" title="{% translate 'Code client' %}">{{ client.code_client }}</span></div>
       <h1>{{ client.nom }} {% pastille client.statut client.get_statut_display %}{% if client.cesu %} <span class="pastille pastille--marque">CESU</span>{% endif %}</h1>

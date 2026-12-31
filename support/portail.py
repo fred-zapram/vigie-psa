@@ -182,6 +182,8 @@ def aide(request):
 
 @client_portail
 def article(request, slug):
+    from .gabarit_article import entete
+
     a = get_object_or_404(Article.publics(request.acces), slug=slug)
     if request.method == "POST" and request.POST.get("utile") in ("oui", "non"):
         champ = "utile_oui" if request.POST["utile"] == "oui" else "utile_non"
@@ -189,7 +191,7 @@ def article(request, slug):
         messages.success(request, _("Merci pour votre retour."))
         return redirect("portail_article", slug=slug)
     Article.objects.filter(pk=a.pk).update(vues=F("vues") + 1)
-    return render(request, "support/portail/article.html", {"a": a})
+    return render(request, "support/portail/article.html", {"a": a, "e": entete(a)})
 
 
 @client_portail

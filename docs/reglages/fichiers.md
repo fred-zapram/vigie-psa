@@ -87,6 +87,9 @@ un NAS ancien.
   statut (tâche `clients_dossiers`). Suspects, prospects et anciens clients n'en ont pas : importer d'anciens clients ne
   crée aucun dossier. Un premier fichier (devis signé, pièce jointe) crée quand même le dossier. Si le serveur de
   fichiers est en panne, la fiche est créée et le dossier suit dès qu'il répond.
+- **Le logo du client**, `Logo.png` (ou `.jpg`, `.webp`), dans la minute qui suit son ajout sur la fiche (même tâche), si le
+  dossier du client existe. Un nouveau logo remplace le précédent. Retirer le logo de la fiche laisse le fichier dans le
+  dossier. Sans serveur de fichiers, il attend en base et sera rangé le jour où un serveur est branché.
 - **Le PDF sans les secrets** de sa documentation, dans `Documentation permanente/`, quelques minutes après la dernière
   modification (tâche `documentation_deposer`). Il remplace le précédent. Rien n'est déposé tant qu'aucune
   section n'est rédigée.

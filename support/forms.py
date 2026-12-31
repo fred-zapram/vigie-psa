@@ -306,9 +306,14 @@ class ArticleForm(Disposition, forms.ModelForm):
         self.images, self.images_perdues = [], 0  # images sorties du HTML, enregistrées avec l'article
 
     def clean_contenu(self):
-        from .contenu_html import a_perdu, preparer
+        from .contenu_html import a_perdu, preparer, preparer_markdown
 
         contenu = self.cleaned_data.get("contenu", "")
+        if self.data.get(self.add_prefix("format")) == Article.Format.MARKDOWN:
+            contenu, propre, self.images, self.images_perdues, self.nettoye = preparer_markdown(contenu)
+            if not propre:
+                raise forms.ValidationError(_("Le Markdown saisi ne contient aucun texte affichable."))
+            return contenu
         if self.data.get(self.add_prefix("format")) != Article.Format.HTML:
             return contenu
         propre, self.images, self.images_perdues = preparer(contenu)
