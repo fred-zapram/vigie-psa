@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import Avg, Case, Count, F, IntegerField, Q, Sum, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -543,6 +544,8 @@ def articles(request):
 
 @ecran
 def article_formulaire(request, pk=None):
+    from .gabarit_article import modeles
+
     article = get_object_or_404(Article, pk=pk) if pk else None
     form = ArticleForm(request.POST or None, instance=article)
     if request.method == "POST":
@@ -556,7 +559,7 @@ def article_formulaire(request, pk=None):
                 messages.warning(request, texte_images_perdues(form.images_perdues))
             if form.nettoye:
                 messages.warning(request, _("Article enregistré. Des éléments non autorisés (scripts, formulaires, "
-                                            "cadres ou styles de positionnement) ont été retirés du HTML."))
+                                            "cadres ou styles de positionnement) ont été retirés."))
             else:
                 messages.success(request, _("Article enregistré."))
             if request.POST.get("rester"):
@@ -564,6 +567,7 @@ def article_formulaire(request, pk=None):
             return redirect("articles")
     return render(request, "support/article_formulaire.html", {
         "form": form, "article": article, "titre": article.titre if article else _("Nouvel article"),
+        "modeles": [] if article else modeles(),
         "retour": "/support/aide/", "fil": [(_("Support"), "/support/"), (_("Base de connaissances"), "/support/aide/")],
     })
 
@@ -571,13 +575,22 @@ def article_formulaire(request, pk=None):
 @ecran
 @require_POST
 def article_apercu(request):
-    """Aperçu du HTML tel qu'il sera enregistré et affiché (après nettoyage)."""
-    from .contenu_html import a_perdu, preparer
+    """Aperçu de l'article tel qu'il sera affiché : en-tête commun et contenu après nettoyage."""
+    from .contenu_html import a_perdu, preparer, preparer_markdown
+    from .gabarit_article import entete_saisie
 
-    source = request.POST.get("contenu", "")
-    propre, images, perdues = preparer(source)
+    source, format_ = request.POST.get("contenu", ""), request.POST.get("format")
+    if format_ == Article.Format.MARKDOWN:
+        source, propre, images, perdues, nettoye = preparer_markdown(source)
+    elif format_ == Article.Format.TEXTE:
+        propre, images, perdues, nettoye = Article(format=format_, contenu=source).contenu_html(), [], 0, False
+    else:
+        propre, images, perdues = preparer(source)
+        nettoye, source = a_perdu(source, propre), propre
     ImageArticle.objects.bulk_create(images)
-    return JsonResponse({"html": propre, "nettoye": a_perdu(source, propre), "images_rangees": bool(images),
+    entete = render_to_string("support/_article_entete.html", {"e": entete_saisie(request.POST)}, request=request)
+    return JsonResponse({"html": propre, "source": source, "entete": entete, "nettoye": nettoye,
+                         "images_rangees": bool(images),
                          "images_perdues": texte_images_perdues(perdues) if perdues else ""})
 
 

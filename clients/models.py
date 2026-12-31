@@ -5,6 +5,7 @@ Un Client est un professionnel ou un particulier, du premier contact
 puis archivé, rangé à part. Les modules
 commercial, support et forfaits viendront s'y rattacher dans les lots suivants.
 """
+import base64
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
@@ -254,6 +255,36 @@ class Client(models.Model):
                 except models.ProtectedError:
                     pass  # contact encore cité ailleurs (ticket…) : on le garde, sans client
         return supprimes
+
+
+class LogoClient(models.Model):
+    """Logo du client : liste, fiche et en-tête des articles d'aide qui lui sont réservés (voir clients/logos.py).
+
+    Table à part : la liste des clients ne charge jamais les images."""
+    client = models.OneToOneField(Client, on_delete=models.CASCADE, related_name="logo")
+    type_mime = models.CharField(max_length=20)
+    contenu = models.BinaryField()  # copie réduite, pour l'affichage
+    original = models.BinaryField(default=b"")  # fichier reçu, jusqu'à son dépôt dans le dossier du client
+    a_deposer = models.BooleanField(default=True, editable=False)
+    fichier = models.CharField(max_length=300, blank=True, editable=False)  # chemin du dernier dépôt
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = gettext_lazy("logo de client")
+        verbose_name_plural = gettext_lazy("logos de clients")
+
+    def __str__(self):
+        return str(self.client)
+
+    @property
+    def adresse(self):
+        """Adresse pour l'équipe ; elle change avec le logo, le navigateur peut donc garder l'image."""
+        return f"/clients/{self.client_id}/logo/?v={int(self.modifie_le.timestamp())}"
+
+    @property
+    def source(self):
+        """Adresse data: : l'image suit les droits de la page qui la montre, sans adresse à protéger."""
+        return f"data:{self.type_mime};base64,{base64.b64encode(bytes(self.contenu)).decode()}"
 
 
 class TrancheDeplacement(models.Model):

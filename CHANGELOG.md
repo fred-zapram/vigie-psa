@@ -5,6 +5,30 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.13.0] - 2026-12-31
+
+Version mineure, compatible avec la 2.12.0. Migrations appliquées au démarrage : `clients` 0020 et `support` 0018.
+Aucune variable, dépendance ni tâche planifiée nouvelle.
+
+### Ajouté
+
+- Base de connaissances : gabarit commun à tous les articles, le même sur le portail, dans l'aperçu et dans le PDF.
+  Logo de la société, titre, résumé, date et niveau TLP s'ajoutent au contenu, quel que soit son format. Sur le portail,
+  *Télécharger en PDF* passe en haut de l'article.
+- Logo du client : champ *Logo* de sa fiche (PNG, JPEG ou WebP). Il remplace les initiales dans la liste des clients, la
+  recherche et l'en-tête de la fiche, et s'affiche à côté de celui de la société sur les articles d'aide réservés à ce
+  seul client. Le fichier d'origine est rangé dans le dossier du client (Nextcloud, kDrive…) par la tâche
+  `clients_dossiers` déjà en place ; la base garde une copie réduite pour l'affichage.
+- Base de connaissances : niveau TLP déduit de la visibilité (tous les clients : `TLP:GREEN` ; certains clients :
+  `TLP:AMBER` ; interne : `TLP:AMBER+STRICT`), sans rien à saisir.
+- Base de connaissances : format *Markdown*, import d'un fichier `.md` (l'en-tête d'un article exporté remplit titre,
+  résumé et mots-clés) et trois modèles de départ : tutoriel pas à pas, dépannage, question-réponse.
+
+### Corrigé
+
+- Export PDF de la base de connaissances : le nom de la société est celui choisi à l'installation, et plus seulement la
+  variable `PSA_SOCIETE_NOM`.
+
 ## [2.12.0] - 2026-12-31
 
 Version mineure, compatible avec la 2.11.1. Migrations appliquées au démarrage : `support` 0017 et `envois` 0003.
@@ -808,7 +832,8 @@ renseigné, `PSA_OPTIONS` vide).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.12.0...HEAD
+[Non publié]: https://github.com/fred-zapram/vigie-psa/compare/v2.13.0...HEAD
+[2.13.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.1...v2.12.0
 [2.11.1]: https://github.com/fred-zapram/vigie-psa/compare/v2.11.0...v2.11.1
 [2.11.0]: https://github.com/fred-zapram/vigie-psa/compare/v2.10.0...v2.11.0

@@ -12,9 +12,9 @@
     <thead><tr><th>{% translate "Article" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Visible par" %}</th><th class="nombre masque-mobile">{% translate "Lectures" %}</th><th class="nombre masque-mobile">{% translate "Utile" %}</th><th class="masque-mobile">{% translate "Mis à jour" %}</th></tr></thead>
     <tbody>
     {% for a in articles %}<tr>
-      <td><a class="lien-ligne" href="{% url 'article_modifier' a.pk %}">{{ a.titre }}</a><div class="sous-ligne">{{ a.rubrique|default:_("Sans rubrique") }}</div></td>
+      <td><a class="lien-ligne" href="{% url 'article_modifier' a.pk %}">{{ a.titre }}</a><div class="sous-ligne">{{ a.rubrique|default:_("Sans rubrique") }}{% if a.format == 'html' %} · HTML{% elif a.format == 'md' %} · Markdown{% endif %}</div></td>
       <td>{% if a.statut == 'publie' %}<span class="pastille pastille--ok">{% translate "Publié" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Brouillon" %}</span>{% endif %}</td>
-      <td class="masque-mobile">{% if a.visibilite == 'clients' %}{% translate "Tous les clients" %}{% elif a.visibilite == 'certains' %}{% with noms=a.clients.all %}<span title="{{ noms|join:', ' }}">{% blocktranslate count n=noms|length %}{{ n }} client{% plural %}{{ n }} clients{% endblocktranslate %}</span>{% endwith %}{% else %}{% translate "Équipe" %}{% endif %}{% if a.format == 'html' %} <span class="pastille pastille--neutre kb-pastille-html">HTML</span>{% endif %}</td>
+      <td class="masque-mobile">{% if a.visibilite == 'clients' %}{% translate "Tous les clients" %}{% elif a.visibilite == 'certains' %}{% with noms=a.clients.all %}<span title="{{ noms|join:', ' }}">{% blocktranslate count n=noms|length %}{{ n }} client{% plural %}{{ n }} clients{% endblocktranslate %}</span>{% endwith %}{% else %}{% translate "Équipe" %}{% endif %}{% with t=a.tlp %} <span class="pastille pastille--tlp-{{ t.code }} kb-pastille" title="{{ t.aide }}">{{ t.nom }}</span>{% endwith %}</td>
       <td class="nombre masque-mobile">{{ a.vues }}</td>
       <td class="nombre masque-mobile">{% if a.utile_oui or a.utile_non %}{{ a.utile_oui }} / {{ a.utile_oui|add:a.utile_non }}{% else %}<span class="discret">—</span>{% endif %}</td>
       <td class="masque-mobile discret">{{ a.modifie_le|relatif }}</td>

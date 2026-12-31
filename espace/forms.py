@@ -12,6 +12,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.template.loader import render_to_string
 from django.utils import timezone
 
 from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacement
@@ -20,6 +21,9 @@ from commercial.models import (Activite, Etape, LigneProposition, Opportunite, P
 from django.utils.translation import gettext as _, gettext_lazy
 
 from .recherche import rechercher
+
+LOGO_POIDS_MAX = 5 * 1024 * 1024  # octets reçus
+LOGO_COTE_MAX = 600  # pixels : net à l'impression pour un logo de 5 cm
 
 
 def controler_quantite(form, donnees, *champs):
@@ -79,6 +83,18 @@ class Disposition:
         return [("", self._rangs(self.rangs or list(self.fields)))]
 
 
+class ChampLogo(forms.ClearableFileInput):
+    """Fichier image avec, s'il existe déjà, le logo actuel et une case pour le retirer."""
+    template_name = "espace/_champ_logo.html"
+    clear_checkbox_label = gettext_lazy("Retirer ce logo")
+
+    def is_initial(self, value):
+        return bool(value and getattr(value, "source", None))
+
+    def _render(self, template_name, context, renderer=None):  # gabarit du projet, pas ceux de django.forms
+        return render_to_string(template_name, context)
+
+
 class ClientForm(Disposition, forms.ModelForm):
     class Meta:
         model = Client
@@ -91,7 +107,7 @@ class ClientForm(Disposition, forms.ModelForm):
     sections = [
         (gettext_lazy("Identité"), [("categorie", "statut"), ("cesu",), ("nom", "code"), ("email", "telephone")]),
         (gettext_lazy("Portail support"), ["domaines", "carbone_portail"]),
-        (gettext_lazy("Entreprise"), [("siren", "secteur", "effectif"), ("duns", "compte_apple")]),
+        (gettext_lazy("Entreprise"), [("siren", "secteur", "effectif"), ("duns", "compte_apple"), ("logo",)]),
         (gettext_lazy("Suivi commercial"), [("source", "apporteur"), ("responsable", "reference_externe")]),
         (gettext_lazy("Notes"), ["notes"]),
         (gettext_lazy("Note privée"), ["note_privee"]),
@@ -102,6 +118,12 @@ class ClientForm(Disposition, forms.ModelForm):
         widget=forms.TextInput(attrs={"placeholder": gettext_lazy("duval.fr, menuiserie-duval.com"), "autocomplete": "off"}),
         help_text=gettext_lazy("Séparés par des virgules. Une personne qui écrit depuis ces domaines est reconnue comme "
                   "collaborateur du client et peut créer son compte sur le portail. Jamais gmail.com, orange.fr…"))
+    logo = forms.FileField(
+        label=gettext_lazy("Logo"), required=False,
+        widget=ChampLogo(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+        help_text=gettext_lazy("PNG, JPEG ou WebP, de préférence sur fond transparent ou blanc. Affiché dans la liste "
+                               "des clients, sur la fiche et sur les articles d'aide réservés à ce seul client. "
+                               "Le fichier est rangé dans le dossier du client."))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -119,7 +141,25 @@ class ClientForm(Disposition, forms.ModelForm):
             Q(pk__in=utilisateurs_du_module("commercial").values("pk")) | Q(pk=actuel)).order_by(
             "first_name", "username")
         if self.instance.pk:
+            self.fields["logo"].initial = getattr(self.instance, "logo", None)
             self.fields["domaines"].initial = ", ".join(self.instance.domaines_mail.values_list("domaine", flat=True))
+
+    def clean_logo(self):
+        """None : inchangé. False : à retirer. Sinon : champs de LogoClient."""
+        fichier = self.cleaned_data.get("logo")
+        if fichier is False or "logo" not in self.files:
+            return False if fichier is False else None
+        from support import images_article
+        try:
+            if fichier.size > LOGO_POIDS_MAX:
+                raise images_article.ImageRefusee("taille")
+            original = fichier.read()
+            octets, type_mime, _taille = images_article.reencoder(original, cote_max=LOGO_COTE_MAX)
+            if type_mime == "image/gif":
+                raise images_article.ImageRefusee("format")
+        except images_article.ImageRefusee:
+            raise ValidationError(_("Logo refusé : il faut un fichier PNG, JPEG ou WebP de 5 Mo au plus.")) from None
+        return {"contenu": octets, "type_mime": type_mime, "original": original, "a_deposer": True}
 
     def clean_domaines(self):
         from clients.models import DomaineMail, normaliser_domaine
@@ -147,7 +187,16 @@ class ClientForm(Disposition, forms.ModelForm):
         client = super().save(commit=commit)
         if commit:
             self.enregistrer_domaines(client)
+            self.enregistrer_logo(client)
         return client
+
+    def enregistrer_logo(self, client):
+        from clients.models import LogoClient
+        logo = self.cleaned_data.get("logo")
+        if logo is False:
+            LogoClient.objects.filter(client=client).delete()
+        elif logo:
+            LogoClient.objects.update_or_create(client=client, defaults=logo)
 
     def enregistrer_domaines(self, client):
         from clients.models import DomaineMail

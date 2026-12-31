@@ -21,7 +21,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from catalogue.models import Article
-from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacement, prix_deplacement, tranche_deplacement
+from clients.models import (Client, Contact, Contrat, LogoClient, Note, Site, TrancheDeplacement, prix_deplacement,
+                            tranche_deplacement)
 from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
 from comptes.models import Profil
 
@@ -206,6 +207,7 @@ def clients_liste(request):
     fiches = (Client.objects.annotate(
                 affaires=Count("opportunites", filter=Q(opportunites__etape__nature="en_cours"), distinct=True),
                 dernier=Max("historique__date"))
+              .select_related("logo").defer("logo__contenu", "logo__original")
               .prefetch_related("sites", "contacts").in_bulk(list(page.object_list)))
     page.object_list = [fiches[pk] for pk in page.object_list if pk in fiches]
     return render(request, "espace/clients/liste.html", {
@@ -555,7 +557,7 @@ def _signaler_cesu(request, client):
 def client_formulaire(request, pk=None):
     client = get_object_or_404(Client, pk=pk) if pk else None
     Formulaire = ClientForm if client else ClientCreationForm
-    form = Formulaire(request.POST or None, instance=client,
+    form = Formulaire(request.POST or None, request.FILES or None, instance=client,
                       initial=None if client else {"responsable": request.user})
     if request.method == "POST" and form.is_valid():
         c = form.save()
@@ -572,6 +574,12 @@ def client_formulaire(request, pk=None):
         "form": form, "titre": _("Modifier %(client)s") % {"client": client} if client else _("Nouveau client"),
         "retour": f"/clients/{client.pk}/" if client else "/clients/",
         "fil": [(_("Clients"), "/clients/")] + ([(client.nom, f"/clients/{client.pk}/")] if client else [])})
+
+
+@ecran
+def client_logo(request, pk):
+    from support.images_article import reponse
+    return reponse(get_object_or_404(LogoClient.objects.only("contenu", "type_mime"), client_id=pk))
 
 
 @ecran
@@ -897,7 +905,8 @@ def recherche(request):
     if len(q) >= 2:
         res = {
             "clients": Client.objects.filter(Q(nom__icontains=q) | Q(code__icontains=q) | Q(code_client__icontains=q)
-                                             | Q(email__icontains=q))[:10],
+                                             | Q(email__icontains=q)).select_related("logo").defer(
+                                                 "logo__contenu", "logo__original")[:10],
             "contacts": Contact.objects.filter(Q(nom__icontains=q) | Q(prenom__icontains=q)
                                                | Q(email__icontains=q)).prefetch_related("clients")[:10],
             "affaires": Opportunite.objects.filter(Q(intitule__icontains=q) | Q(client__nom__icontains=q))

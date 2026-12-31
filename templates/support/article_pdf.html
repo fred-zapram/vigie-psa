@@ -15,6 +15,7 @@
 @page {
   size: A4; margin: 17mm 17mm 21mm;
   @bottom-left { content: "{{ societe }} · {{ titre_pied|safe }}"; font: 400 7.5pt PdfInter; color: #6E7593; }
+  @bottom-center { content: "{{ tlp.nom }}"; font: 600 7.5pt PdfInter; color: #3A4160; }
   @bottom-right { content: "{% translate 'Page' %} " counter(page) " / " counter(pages); font: 400 7.5pt PdfInter; color: #6E7593; }
 }
 * { box-sizing: border-box; }
@@ -23,7 +24,11 @@ body { margin: 0; font: 400 10pt/1.55 PdfInter, sans-serif; color: #141A33; }
 .etiquette { font-size: 7.2pt; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #6E7593; }
 
 .entete { display: flex; justify-content: space-between; align-items: flex-start; }
+.logos { display: flex; align-items: center; }
 .logo { width: 40mm; }
+.logo-client { max-width: 40mm; max-height: 16mm; margin-left: 5mm; padding-left: 5mm; border-left: .3mm solid #E3E6EF; box-sizing: content-box; }
+.tlp { display: inline-block; margin-top: 1.5mm; padding: .7mm 2mm; background: #000; font-size: 8pt; font-weight: 700; }
+.tlp-green { color: #33FF00; } .tlp-amber { color: #FFC000; }
 .logo-texte { font: 700 15pt/1.1 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.principale }}; max-width: 80mm; }
 .entete .droite { text-align: right; }
 .interne { margin-top: 2mm; display: inline-block; font-size: 7.2pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
@@ -62,6 +67,7 @@ body { margin: 0; font: 400 10pt/1.55 PdfInter, sans-serif; color: #141A33; }
 .contenu th { background: #F5F6FA; font-weight: 600; }
 .contenu tr { page-break-inside: avoid; }
 .contenu blockquote { margin: 0 0 3mm; border-left: 1mm solid {{ couleurs.principale }}; background: #F9FAFD; padding: 2.5mm 4mm; }
+.contenu blockquote > :last-child, .contenu li > ul, .contenu li > ol { margin-bottom: 0; }
 .contenu pre, .contenu code, .contenu kbd { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; }
 .contenu pre { white-space: pre-wrap; background: #F5F6FA; border-radius: 2mm; padding: 3mm 4mm; }
 .mots-cles { margin-top: 6mm; font-size: 8pt; color: #6E7593; }
@@ -70,9 +76,11 @@ body { margin: 0; font: 400 10pt/1.55 PdfInter, sans-serif; color: #141A33; }
 </head>
 <body{% if recueil %} class="recueil"{% endif %}>
 <div class="entete">
-  {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ societe }}">{% else %}<div class="logo-texte">{{ societe }}</div>{% endif %}
+  <div class="logos">{% if logo %}<img class="logo" src="{{ logo }}" alt="{{ societe }}">{% else %}<div class="logo-texte">{{ societe }}</div>{% endif %}
+    {% if logo_client %}<img class="logo-client" src="{{ logo_client.source }}" alt="{{ logo_client.client.nom }}">{% endif %}</div>
   <div class="droite">
     <div class="etiquette">{% if recueil %}{% translate "Base de connaissances" %}{% else %}{% translate "Article d'aide" %}{% endif %}</div>
+    <div class="tlp tlp-{{ tlp.code }}">{{ tlp.nom }}</div>
     {% if interne %}<div class="interne">{% translate "Export interne" %}</div>{% endif %}
   </div>
 </div>
@@ -95,6 +103,7 @@ body { margin: 0; font: 400 10pt/1.55 PdfInter, sans-serif; color: #141A33; }
     {% if f.resume %}<div class="resume">{{ f.resume }}</div>{% endif %}
     <div class="meta">
       {% if interne %}<span class="pastille{% if f.a.statut == 'publie' %} publie{% endif %}">{{ f.statut }}</span><span class="pastille">{{ f.visibilite }}</span>{% endif %}
+      {% if recueil %}<span class="pastille">{{ f.tlp.nom }}</span>{% endif %}
       <span class="pastille">{% blocktranslate with quand=f.modifie_le %}Mis à jour le {{ quand }}{% endblocktranslate %}</span>
     </div>
   </div>

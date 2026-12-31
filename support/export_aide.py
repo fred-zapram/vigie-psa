@@ -20,10 +20,11 @@ from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
-from config.theme import chemin_local, theme_actif
+from config.theme import chemin_local, societe_nom, theme_actif
 
 from . import images_article
 from .contenu_html import en_markdown, nettoyer
+from .gabarit_article import logo_du_client, niveau_du_recueil
 from .models import Article
 
 STATIQUE = (Path(settings.BASE_DIR) / "static" / "zapram").resolve()
@@ -60,7 +61,7 @@ def _visibilite(a):
 
 def _fiche(a, interne=True):
     return {
-        "a": a, "titre": a.titre, "rubrique": str(a.rubrique) if a.rubrique_id else "",
+        "a": a, "tlp": a.tlp, "titre": a.titre, "rubrique": str(a.rubrique) if a.rubrique_id else "",
         "resume": a.resume, "html": mark_safe(images_article.integrer(a.contenu_html())), "mots_cles": a.mots_cles,
         "statut": a.get_statut_display(), "visibilite": _visibilite(a) if interne else "",
         "modifie_le": date_format(timezone.localtime(a.modifie_le), "DATE_FORMAT"), "ancre": f"article-{a.pk}",
@@ -73,8 +74,9 @@ def _contexte(articles, interne=True, titre=""):
     return {
         "fiches": fiches, "recueil": len(fiches) > 1, "interne": interne,
         "titre": titre, "titre_pied": re.sub(r'["\\\n<>]', " ", titre)[:90],
-        "societe": settings.PSA_SOCIETE_NOM, "exporte_le": date_format(timezone.localtime(), "DATE_FORMAT"),
-        "couleurs": theme_actif()["couleurs"],
+        "societe": societe_nom(), "exporte_le": date_format(timezone.localtime(), "DATE_FORMAT"),
+        "couleurs": theme_actif()["couleurs"], "tlp": niveau_du_recueil(articles),
+        "logo_client": logo_du_client(articles[0].visibilite, articles[0].clients.all()) if len(articles) == 1 else None,
         "logo": Path(chemin_local("logo")).resolve().as_uri() if chemin_local("logo") else "",
     }
 
@@ -108,10 +110,11 @@ def markdown_article(a, interne=True, dossier_images="images/"):
     entete.append(("mis_a_jour", timezone.localtime(a.modifie_le).date().isoformat()))
     if a.format == Article.Format.HTML:
         corps = en_markdown(nettoyer(a.contenu))
-        for image in a.images.defer("contenu"):
-            corps = corps.replace(image.adresse, dossier_images + image.nom_fichier)
     else:
         corps = re.sub(r"\n{3,}", "\n\n", a.contenu.replace("\r\n", "\n")).strip()
+    if a.format != Article.Format.TEXTE:
+        for image in a.images.defer("contenu"):
+            corps = corps.replace(image.adresse, dossier_images + image.nom_fichier)
     lignes = ["---"] + [f"{cle}: {yaml(val)}" for cle, val in entete] + ["---", "", f"# {a.titre}", ""]
     if a.resume:
         lignes += [f"> {a.resume}", ""]

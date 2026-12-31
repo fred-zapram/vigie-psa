@@ -1,7 +1,8 @@
 """Crée sur le serveur de fichiers le dossier des clients qui n'en ont pas encore (tâche planifiée).
 
 Seulement au statut Client, comme le coffre 1Password : un suspect, un prospect ou un ancien client
-importé reste « à créer », et son dossier suit s'il passe au statut Client.
+importé reste « à créer », et son dossier suit s'il passe au statut Client. Y range aussi les logos
+en attente.
 
     python manage.py clients_dossiers               # clients au statut Client (chaque minute dans psa_planificateur)
     python manage.py clients_dossiers --existants   # y ajoute tous les clients déjà enregistrés
@@ -12,6 +13,7 @@ client, le dossier est retenté au passage suivant.
 from django.core.management.base import BaseCommand, CommandError
 
 import fichiers
+from clients.logos import deposer_les_logos
 from clients.models import Client
 
 PAR_PASSAGE = 50  # un gros import ne doit pas retarder les autres tâches
@@ -41,5 +43,11 @@ class Command(BaseCommand):
                 raise CommandError(f"{fichiers.nom_serveur()} : {e}. Nouvel essai au prochain passage.") from e
             Client.objects.filter(pk=pk).update(dossier_a_creer=False)
             crees += 1
+        try:
+            logos = deposer_les_logos()
+        except OSError as e:
+            raise CommandError(f"{fichiers.nom_serveur()} : {e}. Nouvel essai au prochain passage.") from e
+        if logos:
+            self.stdout.write(f"{logos} logo(s) rangé(s) dans le dossier de leur client.")
         if crees:
             self.stdout.write(f"{crees} dossier(s) de client créé(s), {attente.count()} en attente.")

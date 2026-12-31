@@ -3,6 +3,7 @@ langues.libelles.ecrire_liste ; ne pas éditer à la main."""
 from django.utils.translation import gettext_noop as _
 
 LIBELLES = [
+    _('a deposer'),
     _('actif'),
     _('action'),
     _('activités'),
@@ -154,8 +155,8 @@ LIBELLES = [
     _('groupes'),
     _('hauteur'),
     _('historique'),
-    _('ID'),
     _('id'),
+    _('ID'),
     _("identifiant dans l'ancien outil"),
     _('identifiant dans le PSA'),
     _('identifiant Pennylane'),
@@ -255,6 +256,7 @@ LIBELLES = [
     _('options'),
     _('ordre'),
     _('ordre du menus'),
+    _('original'),
     _('origine'),
     _('outil'),
     _('par'),

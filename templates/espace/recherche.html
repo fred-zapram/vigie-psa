@@ -5,7 +5,7 @@
 {% if vide %}<div class="panneau vide">{% blocktranslate %}Rien trouvé pour « {{ q }} ».{% endblocktranslate %}</div>{% endif %}
 <div class="pile">
 {% if res.clients %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Clients" %}</h2></div><ul class="liste">
-  {% for c in res.clients %}<li><span class="avatar">{{ c.nom|initiales }}</span><div class="corps"><a class="titre" href="{% url 'client' c.pk %}">{{ c }}</a><div class="meta"><span class="code-client">{{ c.code_client }}</span> · {{ c.get_type_display }}</div></div><div class="droite">{% pastille c.statut c.get_statut_display %}</div></li>{% endfor %}</ul></section>{% endif %}
+  {% for c in res.clients %}<li>{% avatar_client c %}<div class="corps"><a class="titre" href="{% url 'client' c.pk %}">{{ c }}</a><div class="meta"><span class="code-client">{{ c.code_client }}</span> · {{ c.get_type_display }}</div></div><div class="droite">{% pastille c.statut c.get_statut_display %}</div></li>{% endfor %}</ul></section>{% endif %}
 {% if res.affaires %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Affaires" %}</h2></div><ul class="liste">
   {% for o in res.affaires %}<li><div class="corps"><a class="titre" href="{% url 'affaire' o.pk %}">{{ o }}</a><div class="meta">{{ o.client }}</div></div><div class="droite">{% pastille o.etape.nature o.etape.nom %}</div></li>{% endfor %}</ul></section>{% endif %}
 {% if res.contacts %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Contacts" %}</h2></div><ul class="liste">

@@ -55,6 +55,18 @@ def initiales(texte):
     return ("".join(m[0] for m in mots[:2]) or "?").upper()
 
 
+@register.simple_tag
+def avatar_client(client, grand=False):
+    """Logo du client, sinon ses initiales."""
+    taille = " avatar--grand" if grand else ""
+    logo = getattr(client, "logo", None)
+    if logo:
+        return format_html('<span class="avatar avatar--logo{}"><img src="{}" alt="" loading="lazy"></span>',
+                           taille, logo.adresse)
+    return format_html('<span class="avatar{}{}">{}</span>', taille, " avatar--part" if client.est_particulier else "",
+                       initiales(client.nom))
+
+
 @register.filter
 def personne(u):
     if not u:

@@ -174,7 +174,7 @@ class EcranTests(TestCase):
         self.assertIn("Réinitialiser son mot de passe", a.contenu)
         # L'auteur est prévenu que des éléments ont été retirés.
         r = self.client.get("/support/aide/")
-        self.assertContains(r, "ont été retirés du HTML")
+        self.assertContains(r, "ont été retirés.")
         self.assertContains(r, "HTML")
 
     def test_certains_clients_exige_un_client(self):
@@ -194,8 +194,11 @@ class EcranTests(TestCase):
 
     def test_apercu(self):
         r = self.client.post("/support/aide/apercu/", {"contenu": "<p>Bonjour</p><script>x</script>"})
-        self.assertEqual(r.json(), {"html": "<p>Bonjour</p>", "nettoye": True, "images_rangees": False,
-                                    "images_perdues": ""})
+        donnees = r.json()
+        self.assertIn("article-logos", donnees.pop("entete"))
+        self.assertEqual(donnees, {"html": "<p>Bonjour</p>", "source": "<p>Bonjour</p>", "nettoye": True,
+                                   "images_rangees": False,
+                                   "images_perdues": ""})
         self.assertEqual(self.client.get("/support/aide/apercu/").status_code, 405)
 
     def test_formulaire_s_affiche(self):

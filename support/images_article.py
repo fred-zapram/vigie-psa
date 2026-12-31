@@ -39,11 +39,9 @@ def adresse_interne(src):
     return bool(_ADRESSE.fullmatch(src))
 
 
-def preparer(donnees):
-    """Octets reçus → ImageArticle prête à enregistrer (pas encore en base)."""
+def reencoder(donnees, cote_max=COTE_MAX):
+    """Octets reçus → (octets réencodés, type MIME, (largeur, hauteur)), ou ImageRefusee."""
     from PIL import Image, ImageOps, UnidentifiedImageError
-
-    from .models import ImageArticle
 
     if not donnees or len(donnees) > POIDS_MAX:
         raise ImageRefusee("taille")
@@ -62,10 +60,10 @@ def preparer(donnees):
                     octets, taille = donnees, image.size
                 else:
                     image = ImageOps.exif_transpose(image)
-                    if max(image.size) > COTE_MAX:
+                    if max(image.size) > cote_max:
                         if image.mode == "P":
                             image = image.convert("RGBA")
-                        image.thumbnail((COTE_MAX, COTE_MAX), Image.Resampling.LANCZOS)
+                        image.thumbnail((cote_max, cote_max), Image.Resampling.LANCZOS)
                     if format_ == "JPEG" and image.mode not in ("RGB", "L"):
                         image = image.convert("RGB")
                     for cle in ("exif", "xmp", "XML:com.adobe.xmp", "comment"):
@@ -79,10 +77,18 @@ def preparer(donnees):
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError, Image.DecompressionBombError,
             Image.DecompressionBombWarning) as e:
         raise ImageRefusee("format") from e
-    return ImageArticle(contenu=octets, type_mime=FORMATS[format_], largeur=taille[0], hauteur=taille[1])
+    return octets, FORMATS[format_], taille
 
 
-def _decoder(src):
+def preparer(donnees):
+    """Octets reçus → ImageArticle prête à enregistrer (pas encore en base)."""
+    from .models import ImageArticle
+
+    octets, type_mime, (largeur, hauteur) = reencoder(donnees)
+    return ImageArticle(contenu=octets, type_mime=type_mime, largeur=largeur, hauteur=hauteur)
+
+
+def decoder(src):
     entete, _, corps = src.partition(",")
     try:
         return base64.b64decode(urllib.parse.unquote(corps))
@@ -101,7 +107,7 @@ def extraire(propre):
             return m[0]
         if src[1] not in vues:
             try:
-                image = preparer(_decoder(src[1]))
+                image = preparer(decoder(src[1]))
                 images.append(image)
                 vues[src[1]] = image.adresse
             except ImageRefusee:
@@ -127,7 +133,12 @@ def relier(article):
     """Rattache à l'article les images que son contenu cite, et efface celles que plus aucun article n'utilise."""
     from .models import ImageArticle
 
-    citees = references(article.contenu) if article.format == article.Format.HTML else set()
+    if article.format == article.Format.HTML:
+        citees = references(article.contenu)
+    elif article.format == article.Format.MARKDOWN:
+        citees = references(article.contenu_html())
+    else:
+        citees = set()
     article.images.set(ImageArticle.objects.filter(pk__in=citees).only("pk"))
     ImageArticle.objects.filter(articles=None, cree_le__lt=timezone.now() - ORPHELINE).only("pk").delete()
 
