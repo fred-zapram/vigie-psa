@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Connexion par fournisseur d'identité (OpenID) : se connecter dans un navigateur ne déconnecte plus la même personne de
+  ses autres navigateurs, côté équipe comme sur le portail client.
+
 ## [2.11.1] - 2026-12-30
 
 Version corrective, compatible avec la 2.11.0. Migration appliquée au démarrage : `clients` 0019. Les fiches au statut

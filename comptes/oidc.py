@@ -66,7 +66,10 @@ class AuthentikBackend(OIDCAuthenticationBackend):
         admin = bool(settings.PSA_GROUPES_ADMINS & groupes)
         user.is_staff = True  # l'écran de travail est l'admin Django
         user.is_superuser = admin
-        user.set_unusable_password()
+        # Seulement s'il y en a un : chaque appel tire une nouvelle valeur, ce qui change l'empreinte de
+        # session et déconnecterait la personne de tous ses autres navigateurs.
+        if user.has_usable_password():
+            user.set_unusable_password()
         user.save()
         if not admin:
             equipe, _ = Group.objects.get_or_create(name="Équipe CRM")
